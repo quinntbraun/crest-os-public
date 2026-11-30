@@ -12,8 +12,8 @@ import {formatCurrentProviderSource} from './current-business-provider-source.ts
 import type {CurrentBusinessProviderSource} from './current-business-provider-source.ts';
 import {formatCurrentAttachmentInventory} from './current-attachment-inventory.ts';
 import {createExportOriginalIndex} from './source-export-original-index.ts';
-import type {CurrentBusinessRows,CurrentBusinessSourceBinding} from './current-business-source.ts';
-export function formatCurrentBusinessPortableSource(capture:CurrentBusinessRows,binding:CurrentBusinessSourceBinding,identity?:CurrentBusinessIdentitySource,sessions?:CurrentBusinessSessionSource,provider?:CurrentBusinessProviderSource){
+import type {CurrentBusinessRows,CurrentBusinessFormatBinding} from './current-business-source.ts';
+export function formatCurrentBusinessPortableSource(capture:CurrentBusinessRows,binding:CurrentBusinessFormatBinding,identity?:CurrentBusinessIdentitySource,sessions?:CurrentBusinessSessionSource,provider?:CurrentBusinessProviderSource){
  if(!binding||Object.keys(binding).sort().join(',')!=='appReleaseId,sourceSchemaVersion'||typeof binding.appReleaseId!=='string'||!/^[a-f0-9]{40}$/.test(binding.appReleaseId)||!currentBusinessBindingMatches(capture.profile,binding.sourceSchemaVersion))throw Error('CURRENT_BUSINESS_PORTABLE_SOURCE_BINDING_REQUIRED');
  const csv=formatCurrentBusinessCsv(capture),workbook=formatCurrentBusinessWorkbook(capture,binding),identityBundle=identity?formatCurrentIdentitySource(identity,capture):undefined;
  if((sessions||provider)&&!identityBundle)throw Error('CURRENT_BUSINESS_PORTABLE_SOURCE_BINDING_REQUIRED');

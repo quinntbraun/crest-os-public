@@ -19,7 +19,10 @@ if(process.argv.length===3&&process.argv[2]==='--list'){
   const child=spawn(process.execPath,testArgs,{stdio:'inherit',windowsHide:true,env:testEnv});
   return new Promise(resolve=>{child.once('error',()=>resolve({code:1,signal:null}));child.once('close',(code,signal)=>resolve({code,signal}));});
  };
- const result=await run(args,env);
+ let result=await run(args,env);
+ if(result.code===0&&selected==='opening-worksheet'){
+  result=await run(['--conditions=react-server','--test','--test-reporter=tap','--test-concurrency=1','tests/integration/opening-journal145-http-auth.test.mjs'],{...env,CREST_TEST_OPENING_LIVE_BROWSER:'1'});
+ }
  let screenshots=[];
  try {
   screenshots=(await readdir('.local/review')).filter(name=>/^(settings|workspace|home|quote|amendment|appointment|field|completion|mileage|travel|finance|task-entry)-.*\.png$/.test(name)).sort();

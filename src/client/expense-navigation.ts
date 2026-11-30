@@ -1,7 +1,9 @@
 import {expenseDate} from '../bookkeeping/expenses/expense-contract';
 
-// Harmless view/filter metadata only. Never retain a bill, payment payload,
-// amount, original reference or authorization in the URL.
+// Harmless view/filter metadata only. Never retain a bill payload, payment,
+// amount, original operation reference or authorization in this projection.
+// A separately validated opaque saved-bill link is read by the supplier screen
+// only; it is not retained by pane changes or sign-in navigation.
 export function readExpenseNavigation(input:Readonly<Record<string,unknown>>){
  const view=input.view==='suppliers'||input.view==='exports'?input.view:'purchases';
  const knownView=input.view===undefined||input.view==='purchases'||input.view==='suppliers'||input.view==='exports';

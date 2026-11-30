@@ -13,8 +13,8 @@ export class RecoveryImageIdentityError extends Error{readonly stage:Stage;const
 function require(value:unknown):asserts value{if(!value)throw Error('REVIEW_REQUIRED');}
 export type RecoveryImageIdentityLauncher=(args:string[])=>ChildProcessWithoutNullStreams;
 const probe="import {readFileSync} from 'node:fs';import {isDeepStrictEqual} from 'node:util';const app=await import('/app/server/application.mjs');const file=JSON.parse(readFileSync('/app/server/build-identity.json','utf8'));const compiled=app.getServerBuildIdentity();if(!isDeepStrictEqual(compiled,file))throw Error('IDENTITY_MISMATCH');console.log(JSON.stringify({identity:compiled}));";
-export function createRecoveryImageIdentityVerifier(launch:RecoveryImageIdentityLauncher){
- async function command(args:string[],signal:AbortSignal,allowNonzero=false){
+export function createRecoveryImageCommandRunner(launch:RecoveryImageIdentityLauncher){
+ return async function command(args:string[],signal:AbortSignal,allowNonzero=false){
   signal.throwIfAborted();const child=launch(args);let stdout='',bytes=0,oversized=false,timer:ReturnType<typeof setTimeout>|undefined;
   const stop=()=>{child.kill('SIGTERM');timer??=setTimeout(()=>child.kill('SIGKILL'),5000);timer.unref();};
   signal.addEventListener('abort',stop,{once:true});
@@ -23,6 +23,9 @@ export function createRecoveryImageIdentityVerifier(launch:RecoveryImageIdentity
   try{const code=await new Promise<number|null>((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});signal.throwIfAborted();require(!oversized&&(allowNonzero||code===0));return{code,stdout};}
   finally{signal.removeEventListener('abort',stop);if(timer)clearTimeout(timer);}
  }
+}
+export function createRecoveryImageIdentityVerifier(launch:RecoveryImageIdentityLauncher){
+ const command=createRecoveryImageCommandRunner(launch);
  return async(input:Readonly<{archive:unknown;buildManifest:unknown}>,external:AbortSignal)=>{
   let stage:Stage='archive',launched=false,failed=false,evidence:Readonly<Record<string,unknown>>|undefined;
   const signal=AbortSignal.any([external,AbortSignal.timeout(30000)]),name='crest-recovery-image-probe-'+randomUUID();

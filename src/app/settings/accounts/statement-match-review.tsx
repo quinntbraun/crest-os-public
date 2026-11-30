@@ -46,7 +46,7 @@ export function StatementMatchReview({context,statementId,format,parse}:{
   controller.current=request;setBusy(true);
   try{
    const draft=context.statementMatchDrafts?await financeAccounts.readStatementMatchDraft(context,statementId,null,signal):null;
-   const savedFrom=draft?.allocations.length?draft.movementFromOn:'';
+   const savedFrom=draft?draft.movementFromOn:'';
    const requestedFrom=savedFrom&&(!fromOn||savedFrom<fromOn)?savedFrom:fromOn;
    const result=await financeAccounts.readStatementMatchReview(context,statementId,requestedFrom||null,signal);
    if(signal.aborted)return;
@@ -61,7 +61,7 @@ export function StatementMatchReview({context,statementId,format,parse}:{
  }
  const byMovement=new Map(snapshot?.movements.map(row=>[row.id,row]));
  const assessment=snapshot?reviewStatementMatches(snapshot,matches,id=>byMovement.get(id)):null;
- const changed=JSON.stringify(matches)!==JSON.stringify(saved?.allocations??[]);
+ const changed=JSON.stringify(matches)!==JSON.stringify(saved?.allocations??[])||(!saved&&context.openingPostedReports===true);
  const remainingRows=new Map(assessment?.outstanding.map(row=>[row.rowId,row.remainingCents]));
  const allocatedMovements=new Map<string,bigint>();
  for(const match of matches){
@@ -145,6 +145,7 @@ export function StatementMatchReview({context,statementId,format,parse}:{
       <button type="submit" className={context.statementMatchDrafts&&context.writeState==='ready'&&changed?'secondary':undefined}>Add proposed match</button>
      </>}
     </fieldset></form>}
+    {matches.length===0&&context.openingPostedReports&&<p className="muted">This draft has no transaction matches. Saving your review note does not approve the reconciliation.</p>}
     {matches.length>0&&<ul>{matches.map((match,index)=>{
      const row=snapshot.rows.find(row=>row.id===match.statementRowId)!;
      const movement=byMovement.get(match.movementId)!;

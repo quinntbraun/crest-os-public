@@ -2,12 +2,13 @@ import {fork} from 'node:child_process';
 import {lstat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {syntheticDocumentSourceSupported} from './synthetic-document-source.mjs';
 
 const unavailable=()=>Error('SYNTHETIC_EXPENSE_RECEIPT_DISPATCH_UNCONFIRMED');
 const worker=fileURLToPath(new URL('../.local/server/synthetic-expense-receipt-worker.mjs',import.meta.url));
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export async function openSyntheticExpenseReceipts(directory,{id,businessId},sourceSchemaVersion){
- if(!['linux','win32'].includes(process.platform)||(!Number.isSafeInteger(sourceSchemaVersion)||sourceSchemaVersion<49||sourceSchemaVersion>121)||!uuid.test(businessId)||! /^[a-f0-9]{16}$/.test(id))throw unavailable();
+ if(!['linux','win32'].includes(process.platform)||!await syntheticDocumentSourceSupported(sourceSchemaVersion,49)||!uuid.test(businessId)||! /^[a-f0-9]{16}$/.test(id))throw unavailable();
  const profileDirectory=join(directory,'expense-receipts'),workerProfile=join(profileDirectory,'worker.json');
  const [root,profile,program]=await Promise.all([lstat(profileDirectory),lstat(workerProfile),lstat(worker)]);
  if(!root.isDirectory()||root.isSymbolicLink()||!profile.isFile()||profile.isSymbolicLink()||profile.size<1||profile.size>16384||!program.isFile()||program.isSymbolicLink())

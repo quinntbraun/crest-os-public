@@ -13,8 +13,19 @@ RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp AS $receipt
   'revision',saved.revision::text,'operationId',saved.operation_id,
   'auditEventId',saved.audit_event_id,'recordedBy',saved.recorded_by,
   'recordedAt',to_char(saved.recorded_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
-  'evidenceSha256',saved.evidence_sha256,'evidence',saved.evidence)
+  'evidenceSha256',saved.evidence_sha256)
 $receipt$;
+
+CREATE FUNCTION crest_private.opening_balance_details_view(saved crest.opening_balance_details_schedule_revisions)
+RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp SET row_security=on AS $view$
+ SELECT crest_private.opening_balance_details_receipt(saved)||jsonb_build_object('evidence',saved.evidence,'accounts',
+  (SELECT coalesce(jsonb_agg(jsonb_build_object('schemaVersion',1,'id',a.id,'currency',a.currency,
+   'version',v.version::text,'name',v.name,'active',v.active,'code',a.code,'accountType',a.account_type,
+   'normalSide',a.normal_side,'controlKind',a.control_kind,'reportRole',a.report_role) ORDER BY a.id),'[]')
+   FROM crest.accounts a JOIN crest.account_versions v ON v.business_id=a.business_id AND v.account_id=a.id
+   WHERE a.business_id=saved.business_id AND EXISTS(SELECT FROM crest.opening_balance_details_item_revisions i
+    WHERE i.business_id=saved.business_id AND i.schedule_revision_id=saved.id AND i.account_id=a.id AND i.account_version=v.version)))
+$view$;
 
 CREATE FUNCTION crest_private.opening_balance_details_item_evidence(saved crest.opening_balance_details_item_revisions)
 RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog,pg_temp SET row_security=on AS $item$
@@ -177,9 +188,11 @@ ALTER FUNCTION crest_private.check_opening_balance_details_history() OWNER TO cr
 ALTER FUNCTION crest_private.check_opening_balance_details_identity_history() OWNER TO crest_finance_integrity_owner;
 REVOKE CREATE ON SCHEMA crest_private FROM crest_finance_integrity_owner;
 REVOKE ALL ON FUNCTION crest_private.opening_balance_details_receipt(crest.opening_balance_details_schedule_revisions),
+ crest_private.opening_balance_details_view(crest.opening_balance_details_schedule_revisions),
  crest_private.opening_balance_details_item_evidence(crest.opening_balance_details_item_revisions),
  crest_private.check_opening_balance_details_history(),
  crest_private.check_opening_balance_details_identity_history() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION crest_private.opening_balance_details_receipt(crest.opening_balance_details_schedule_revisions),
+ crest_private.opening_balance_details_view(crest.opening_balance_details_schedule_revisions),
  crest_private.opening_balance_details_item_evidence(crest.opening_balance_details_item_revisions)
  TO crest_finance_integrity_owner,crest_finance_account_owner;

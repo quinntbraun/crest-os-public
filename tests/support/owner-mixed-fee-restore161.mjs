@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {captureMixedFeeRecovery161} from './owner-mixed-fee-recovery161.mjs';
+import {exerciseOpeningFundsCandidateRestore} from './opening-funds-candidate-restore.mjs';
+import {captureOwnerMixedFeeSource,verifyOwnerMixedFeeSource} from '../../src/bookkeeping/owner-mixed-fee-source.ts';
+
+async function originals(client,business){
+ const fees=(await client.query("SELECT f.id,f.operation_id,crest_private.owner_mixed_fee_receipt(f) AS receipt,o.result FROM crest.money_account_fees f JOIN crest_private.operations o ON(o.business_id,o.operation_id)=(f.business_id,f.operation_id) WHERE f.business_id=$1 AND o.command_type='finance.owner.mixed_fee.record' ORDER BY f.id",[business])).rows;for(const row of fees)assert.deepEqual(row.receipt,row.result);
+ const matches=(await client.query("SELECT a.id,a.operation_id,crest_private.owner_external_match_action_receipt(a.business_id,a.id) AS receipt,o.result FROM crest.owner_external_match_actions a JOIN crest_private.operations o ON(o.business_id,o.operation_id)=(a.business_id,a.operation_id) WHERE a.business_id=$1 ORDER BY a.id",[business])).rows;for(const row of matches)assert.deepEqual(row.receipt,row.result);
+ const operations=(await client.query("SELECT operation_id,command_type,result_schema_version,result FROM crest_private.operations WHERE business_id=$1 AND command_type IN('finance.owner.mixed_fee.record','finance.owner.mixed_fee.retire','finance.owner.external_match.save','finance.owner.external_match.release','finance.owner.reimburse','finance.owner.funding_correct','finance.owner.funding_restore') ORDER BY operation_id",[business])).rows;
+ return {fees,matches,operations};
+}
+export async function exerciseMixedFeeRestore161({sandbox,target,admin,business,directory,runtimeCandidate=false}){
+ const plan=JSON.parse(await readFile(runtimeCandidate?'planning/OWNER_FEE161_PLAN.json':'planning/OWNER_MIXED_FEE161_RECOVERY_BASELINES.json'));if(runtimeCandidate)plan.candidateSha256=plan.sha256;assert.equal(plan.registered,false);assert.equal(plan.baseSourceSchemaVersion,160);
+ const before=await captureMixedFeeRecovery161({admin,target,business}),receipts=await originals(admin,business),capture=JSON.parse(await readFile(directory+'/capture.json'));
+ assert.equal(receipts.fees.length,4);assert.equal(receipts.matches.length,6);assert.equal(receipts.operations.filter(row=>row.command_type==='finance.owner.mixed_fee.retire').length,1);assert.equal(receipts.operations.filter(row=>row.command_type==='finance.owner.reimburse').length,1);await writeFile(directory+'/restricted-controls.json',JSON.stringify(before,null,2)+'\n');
+ const restored=await exerciseOpeningFundsCandidateRestore(admin,target,async(client,restoredTarget)=>{
+  const signature='crest_commands.business_source_page_v19(uuid,text,text,text[],integer)';assert.equal((await client.query("SELECT has_function_privilege('crest_export',$1,'EXECUTE') AS allowed",[signature])).rows[0].allowed,runtimeCandidate);if(!runtimeCandidate)await client.query('GRANT EXECUTE ON FUNCTION '+signature+' TO crest_export');
+  const reader=await sandbox.connect(restoredTarget);let recovered;try{await reader.query('SET ROLE crest_export');await reader.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');recovered=(await captureOwnerMixedFeeSource(business,async(sql,args)=>(await reader.query(sql,args)).rows,()=>{})).forRecoveryTools();}finally{await reader.query('ROLLBACK');await reader.end();if(!runtimeCandidate)await client.query('REVOKE EXECUTE ON FUNCTION '+signature+' FROM crest_export');}
+  assert.deepEqual(recovered.sources,capture.sources);assert.equal(recovered.recordCount,capture.recordCount);assert.deepEqual(verifyOwnerMixedFeeSource(recovered),verifyOwnerMixedFeeSource(capture));assert.deepEqual(await originals(client,business),receipts);
+  const after=await captureMixedFeeRecovery161({admin:client,target:restoredTarget,business});assert.deepEqual(after,before);
+ },{schemaVersion:160,openingBalanceDetails:true,additionalProposals:runtimeCandidate?[plan.file]:plan.parts.map(part=>part.file),ownerMixedFees:true,ownerFeeRuntime:runtimeCandidate,diagnosticDirectory:directory});
+ assert.equal(restored.registered,false);assert.equal(restored.candidateSha256,plan.candidateSha256);assert.equal(restored.independentCluster,true);assert.equal(restored.tableCount,264);assert.equal(restored.rolesRecreated,72);assert.equal(restored.productionReopenAccepted,false);
+ await writeFile(directory+'/independent-restore.json',JSON.stringify(restored,null,2)+'\n');return {restored,all214BusinessSourcesExact:true,originalFeeMatchingRepaymentCorrectionAndRetirementReceiptsExact:true,restrictedFinancialOriginalForeignKeyRoutineAndSchemaControlsExact:true,typedFeeForeignKeyVerified:true,wrongKeyAndDamagedCiphertextRefused:true,registered:false,normalRecoveryAdmission:false,coordinatedImageAndObjectsPending:true,offLaptopDrillPending:true,completeBackup:false};
+}

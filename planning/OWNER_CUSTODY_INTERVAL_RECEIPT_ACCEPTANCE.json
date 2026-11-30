@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 91921,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 78991.7924,
+  "artifactDirectory": ".local/owner-fee161-runtime-56845039-73ce-4467-a3a9-6a695ffdcf3c",
+  "rawProofSha256": "2cf839da4d74fcc955924cd6eab0d0a848887f8c225fe8afeccdabba4c947e25",
+  "baseSourceSchemaVersion": 162,
+  "registered": false,
+  "proposalFiles": [
+    {
+      "file": "planning/proposals/owner_custody_interval163_inventory.sql",
+      "sha256": "66b034d91842dbb2c28a95d41384a1f1ebcf96caeddb245be091811ee8e31ac3"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_boundaries.sql",
+      "sha256": "bd2d06e6945082fe9ffc61d04d61f11b3124b110c99c109953c170148bc6e4ee"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_matching.sql",
+      "sha256": "0ab883e6c6ded79f9f4a47c2ffef587386492054e8d2daba019febd8f9757e7b"
+    },
+    {
+      "file": "planning/proposals/owner_custody_receipt163_runtime.sql",
+      "sha256": "b4bc0aa8928152101a404b6cecbe48e69ec50753b5b301071af213bf52363f7b"
+    }
+  ],
+  "pinnedReceiptBodySha256": "46a9957d6da7871796d910770db203e056f9a2e4a7d2f0ce005c873733424c3e",
+  "proposedRuntimeExecuteRole": "crest_finance_preview",
+  "webExportAndBackupExecuteDenied": true,
+  "actualNormalAndFullyWithheldReceiptCommandsVerified": true,
+  "grossFeeMatchingVerified": true,
+  "netCashNotCountedTwice": true,
+  "zeroNetCashMovementAbsent": true,
+  "receiptCases": [
+    {
+      "grossCents": "100",
+      "feeCents": "5",
+      "netCents": "95",
+      "matchingBasis": "gross_fee",
+      "attributionComplete": true,
+      "zeroNetCashMovementAbsent": null
+    },
+    {
+      "grossCents": "100",
+      "feeCents": "100",
+      "netCents": "0",
+      "matchingBasis": "gross_fee",
+      "attributionComplete": true,
+      "zeroNetCashMovementAbsent": true
+    }
+  ],
+  "actualTypedConsumerReplayVerified": true,
+  "fourAlteredActualCapturesRefused": true,
+  "fullNormal162OwnerSourceConsistencyVerified": true,
+  "priorAccepted162ReceiptProofUnchanged": true,
+  "selectedDateBookLotJournalControlsVerified": true,
+  "start": {
+    "on": "2026-06-30",
+    "bookCents": "100",
+    "remainingLotCents": "100",
+    "controlBalanceCents": "100",
+    "lotCount": 1,
+    "rangeCount": 0,
+    "lotSourceSha256": "3f90c65a23327f9b0442aee106c1a1f71f0bec6abc2dcf52e04909457902a8e6",
+    "journalSourceSha256": "06ced0e597e704c21b1c38703f564c4ff494da92702c6d276e210fd352a18cfd",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "end": {
+    "on": "2026-07-31",
+    "bookCents": "193",
+    "remainingLotCents": "193",
+    "controlBalanceCents": "193",
+    "lotCount": 2,
+    "rangeCount": 6,
+    "lotSourceSha256": "7bc070a237b5db6a1054785ce82b8d6ceaef0822299f054288cba8a44ec8d419",
+    "journalSourceSha256": "d4fb1281a054a139e30bef4f257a3500245ad40907a9c51c0f3d8152dd3a50fe",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "populatedRestoreRangeBranchVerified": true,
+  "populatedEmbeddedReceiptBranchVerified": true,
+  "correctionAndRevisionInvalidationVerified": true,
+  "pausedReadAndScopeExpiryWindowRefusalsVerified": true,
+  "intervalReadFixtureGrantRevoked": true,
+  "sourceCompletenessVerified": false,
+  "fullFlowAliasCoverageVerified": false,
+  "openingCompletenessVerified": false,
+  "externalCoverageVerified": false,
+  "closeAuthorized": false,
+  "normalApplicationEntryRoute": false,
+  "normalInterruptedReceiptUiVerified": false,
+  "registeredRecoveryAdmission": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false
+}

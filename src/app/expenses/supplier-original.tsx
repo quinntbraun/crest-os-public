@@ -3,7 +3,9 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {authentication} from '../../client/authentication';
+import {financeAccounts} from '../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../client/finance-accounts';
+import {reconcileSupplierOriginalEligibility} from '../../client/supplier-original-eligibility';
 import {fileTypes} from '../../files/validation-contract';
 import {exactCustomerObject as exact} from '../../customer/customer-contract';
 import type {SupplierBillDraftRevision} from '../../bookkeeping/expenses/supplier-bill-draft-contract';
@@ -29,15 +31,16 @@ export function SupplierOriginalUpload({context,bill,lockDraft,onAvailable,disab
  const active=useRef<AbortController|null>(null);
  const [file,setFile]=useState<File|null>(null),[busy,setBusy]=useState(false),[status,setStatus]=useState('');
  const [pending,setPending]=useState<Intent|null>(null),[selection,resetSelection]=useState(0);
+ const [cancelledOriginal,setCancelledOriginal]=useState<string|null>(null);
  useEffect(()=>()=>active.current?.abort(),[]);
  async function attempt(input:Intent,onlyCheck=false){
-  if(active.current||!context.recoveryEpoch)return;
+  if(active.current||!context.recoveryEpoch||cancelledOriginal)return;
   const request=new AbortController(),{signal}=request;active.current=request;
   setPending(input);setBusy(true);setStatus('Checking the original bill…');lockDraft(true);
   try{
    const {originalId}=input;
    const statusResponse=await fileRequest('status',{originalId},signal);
-   const current:unknown=await statusResponse.json();
+   const current:unknown=await statusResponse.json();signal.throwIfAborted();
    const accept=(value:unknown)=>{
     if(!exact(value,['originalId','billId','billRevision','state','fileSha256'])||value.originalId!==originalId
      ||value.billId!==bill.billId||value.billRevision!==bill.revision)throw Error();
@@ -50,28 +53,38 @@ export function SupplierOriginalUpload({context,bill,lockDraft,onAvailable,disab
    };
    const absent=exact(current,['originalId','state'])&&current.originalId===originalId&&current.state==='absent';
    if(!absent&&accept(current))return;
+   if(context.heldSupplierCancellation167){
+    const result=await reconcileSupplierOriginalEligibility({current,signal,
+     published:value=>exact(value,['originalId','billId','billRevision','state','fileSha256'])&&value.originalId===originalId&&value.billId===bill.billId&&value.billRevision===bill.revision&&value.state==='available'&&sha(value.fileSha256),
+     cancelled:async()=>{const [state]=await financeAccounts.supplierCancellationStates(context,[bill.billId],signal);if(!state||state.state==='absent')throw Error();return state.state==='cancelled';},
+     readOriginal:async()=>{const response=await fileRequest('status',{originalId},signal);const value:unknown=await response.json();if(!(exact(value,['originalId','state'])&&value.originalId===originalId&&value.state==='absent')){if(!exact(value,['originalId','billId','billRevision','state','fileSha256'])||value.originalId!==originalId||value.billId!==bill.billId||value.billRevision!==bill.revision||!((value.state==='available'&&sha(value.fileSha256))||(value.state==='reserved'&&value.fileSha256===null)))throw Error();}return value;}
+    });
+    signal.throwIfAborted();
+    if(result.state==='available'){accept(result.original);return;}
+    if(result.state==='cancelled'){setCancelledOriginal(originalId);setPending(null);setFile(null);resetSelection(value=>value+1);lockDraft(false);setStatus('This supplier bill was cancelled as a duplicate. This upload cannot be completed. Its original reference is retained below.');return;}
+   }
    if(onlyCheck){setStatus('The original is awaiting verification. Retry this upload to finish it.');return;}
    if(absent){
     const reserved=await fileRequest('reserve',{originalId,billId:bill.billId,billRevision:bill.revision,
      recoveryEpoch:context.recoveryEpoch,operationId:input.reserveId,contentType:input.type,byteSize:input.file.size},signal);
-    if(accept(await reserved.json()))return;
+    const result:unknown=await reserved.json();signal.throwIfAborted();if(accept(result))return;
    }
    if(input.retryUpload){
     setStatus('Uploading the original bill…');
     const uploaded=await fileRequest('upload',input.file,signal,originalId,input.type);
-    const result:unknown=await uploaded.json();
+    const result:unknown=await uploaded.json();signal.throwIfAborted();
     if(!exact(result,['originalId','state'])||result.originalId!==originalId||result.state!=='uploaded')throw Error();
     setPending({...input,retryUpload:false});
    }
    setStatus('Verifying the original and preparing its preview…');
    const verified=await fileRequest('verify',{originalId,operationId:input.verifyId},signal);
-   if(!accept(await verified.json()))throw Error();
+   const result:unknown=await verified.json();signal.throwIfAborted();if(!accept(result))throw Error();
   }catch{if(!signal.aborted)setStatus('Verification could not be confirmed. Check this same upload or retry it.');}
   finally{if(active.current===request){active.current=null;setBusy(false);}}
  }
  function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
-  if(disabled||pending||!file||context.writeState!=='ready')return;
+  if(disabled||pending||cancelledOriginal||!file||context.writeState!=='ready')return;
   const type=file.type||(/\.heic$/i.test(file.name)?'image/heic':'');
   if(!fileTypes.some(allowed=>allowed===type)||file.size===0||file.size>25*1024*1024){
    setStatus('Choose a PDF, JPEG, PNG, or HEIC file up to 25 MB.');return;
@@ -80,7 +93,7 @@ export function SupplierOriginalUpload({context,bill,lockDraft,onAvailable,disab
  }
  return <>
   <form aria-label="Verify supplier bill original" onSubmit={submit}>
-   <fieldset className="expense-form" disabled={disabled||busy||!!pending||context.writeState!=='ready'}>
+   <fieldset className="expense-form" disabled={disabled||busy||!!pending||!!cancelledOriginal||context.writeState!=='ready'}>
     <legend>Original supplier bill</legend>
     <label>Original bill file <input key={selection} type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,application/pdf,image/jpeg,image/png,image/heic"
      aria-describedby="supplier-original-formats" required onChange={event=>setFile(event.target.files?.[0]??null)}/></label>
@@ -89,6 +102,7 @@ export function SupplierOriginalUpload({context,bill,lockDraft,onAvailable,disab
    </fieldset>
   </form>
   <p role="status">{status}</p>
+  {cancelledOriginal&&<details><summary>Cancelled upload reference</summary><p className="save-reference"><code>{cancelledOriginal}</code></p><p>The saved bill and any existing verified originals remain in its history.</p></details>}
   {pending&&<>
    <button type="button" disabled={busy} onClick={()=>void attempt(pending,true)}>Check original upload</button>
    <button type="button" className="secondary" disabled={busy} onClick={()=>void attempt(pending)}>Retry original upload</button>

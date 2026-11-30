@@ -136,6 +136,7 @@ export function SaveReviewScreen({initialKind='crm.customer.save'}:{initialKind?
    <select id="save-review-kind" value={kind} onChange={event=>{const selected=choices.find(([value])=>value===event.target.value);if(selected)setKind(selected[0]);}}>{groups.map(group=><optgroup key={group.label} label={group.label}>
     {choices.filter(([value])=>group.matches(value)).map(([value,label])=><option key={value} value={value}>{label}</option>)}
    </optgroup>)}</select>
+   <p className="field-help">Owner-money attempts have their own accounting reviews: <a href="/settings/accounts?view=reports#owner-repayments-heading">repayments</a> and <a href="/settings/accounts?view=reports#owner-capital-returns-heading">capital returns</a>, and <a href="/settings/accounts?view=reports#owner-funding-edits-heading">funding corrections</a>, and <a href="/settings/accounts?view=reports#owner-return-reversals-heading">return corrections</a>.</p>
    <p className="field-help">Keep this tab open until the outcome is verified. Leaving or hiding the page clears private review details.</p>
    </details>
   </aside>

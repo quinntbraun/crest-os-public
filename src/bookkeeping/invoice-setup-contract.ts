@@ -36,7 +36,7 @@ function period(value:unknown,detail:'receipt'|'opening'|'current') {
   const status=detail==='current'?value.state:undefined;
   check(detail!=='current'||(status==='open'||status==='locked')&&customerVersion(value.generation,true));
   return {id:value.id,startsOn:value.startsOn,throughOn:value.throughOn,timeZone:value.timeZone,openingBoundary:value.openingBoundary,
-    state:status,operationId:value.operationId};
+    state:status,generation:detail==='current'?value.generation as string:undefined,operationId:value.operationId};
 }
 
 export function parseInvoiceSetupRead(value:unknown,businessId:string,requestedOn:string|null) {
@@ -62,3 +62,5 @@ export function parseInvoiceSetupResult(value:unknown,businessId:string,write:Re
   }else check(period(receipt.record,'receipt').startsOn===request.startsOn);
   return {state:'committed',receipt} as const;
 }
+
+export {period as parseInvoiceSetupPeriod};

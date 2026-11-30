@@ -1,3 +1,39 @@
+import {ownerWorkspace167SourceProfile} from '../tooling/owner-workspace167-catalog.ts';
+import {captureOwnerWorkspaceFinanceSource167} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerCustodyHistory166SourceProfile} from '../tooling/owner-custody-history166-catalog.ts';
+import {captureCustodyHistoryFinanceSource166} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerCustodyInterval165SourceProfile} from '../tooling/owner-custody-interval165-catalog.ts';
+import {captureCustodyIntervalReviewFinanceSource165} from '../bookkeeping/opening-posted-finance-source.ts';
+import {custodyFeeReport164SourceProfile} from '../tooling/custody-fee-report164-catalog.ts';
+import {captureCustodyFeeReportFinanceSource164} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerReference163SourceProfile} from '../tooling/owner-reference163-catalog.ts';
+import {captureOwnerReferenceFinanceSource163} from '../bookkeeping/opening-posted-finance-source.ts';
+import {feeOriginal162SourceProfile} from '../tooling/fee-original162-catalog.ts';
+import {captureFeeOriginalFinanceSource162} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerFee161SourceProfile} from '../tooling/owner-fee161-catalog.ts';
+import {captureOwnerFeeFinanceSource161} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerExternalMatch160SourceProfile} from '../tooling/owner-external-match160-catalog.ts';
+import {captureOwnerExternalMatchFinanceSource160} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerExternalMatch159SourceProfile} from '../tooling/owner-external-match159-catalog.ts';
+import {captureOwnerExternalMatchFinanceSource159} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerExternalEvidence158SourceProfile} from '../tooling/owner-external-evidence158-catalog.ts';
+import {captureOwnerExternalEvidenceFinanceSource158} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerActualReturn157SourceProfile} from '../tooling/owner-actual-return157-catalog.ts';
+import {captureOwnerActualReturnFinanceSource157} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerMoney156SourceProfile} from '../tooling/owner-money156-catalog.ts';
+import {captureOwnerMoneyFinanceSource156} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerMoney155SourceProfile} from '../tooling/owner-money155-catalog.ts';
+import {captureOwnerMoneyFinanceSource155} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerMoney154SourceProfile} from '../tooling/owner-money154-catalog.ts';
+import {captureOwnerMoneyFinanceSource154} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerMoney153SourceProfile} from '../tooling/owner-money153-catalog.ts';
+import {captureOwnerMoneyFinanceSource153} from '../bookkeeping/opening-posted-finance-source.ts';
+import {ownerMoney152SourceProfile} from '../tooling/owner-money152-catalog.ts';
+import {captureOwnerMoneyFinanceSource152} from '../bookkeeping/opening-posted-finance-source.ts';
+import {fee150SourceProfile} from '../tooling/fee150-catalog.ts';
+import {transit149SourceProfile} from '../tooling/transit149-catalog.ts';
+import {openingTransfer148SourceProfile} from '../tooling/opening-transfer148-catalog.ts';
+import {businessTransfer147SourceProfile} from '../tooling/business-transfer147-catalog.ts';
 import 'server-only';
 import {createHash,randomUUID} from 'node:crypto';
 import {Socket} from 'node:net';
@@ -17,9 +53,10 @@ import {parseHistoryJson,historyJsonEqual} from './history-evidence-json.ts';
 import {collectJournalSources,journalCollectionContext} from './source-export-journal-collection.ts';
 import {collectServiceCatalogSources,catalogCollectionContext} from './service-catalog-collection.ts';
 import {captureFinanceSourceExport} from '../bookkeeping/finance-source-export.ts';
+import {captureOpeningPostedFinanceSource,captureOpeningJournalFinanceSource145,capturePeriodCloseFinanceSource146,captureBusinessTransferFinanceSource147,captureOpeningTransferFinanceSource148,captureTransitFinanceSource149,captureFeeFinanceSource150} from '../bookkeeping/opening-posted-finance-source.ts';
 import {verifyFinanceSourceExport} from '../tooling/verify-finance-source-export.ts';
 import {schemaMigrationLock} from './schema-migration-lock.ts';
-import {captureCurrentBusinessRows,captureCurrentBusinessRows140,captureCurrentBusinessRows141,captureCurrentBusinessRows142} from './current-business-source.ts';
+import {captureCurrentBusinessRows,captureCurrentBusinessRows140,captureCurrentBusinessRows141,captureCurrentBusinessRows142,captureCurrentBusinessRows143,captureCurrentBusinessRows144,capturePeriodCloseBusinessRows,captureBusinessTransferRows,captureOpeningTransferRows} from './current-business-source.ts';
 import type {CurrentBusinessRows} from './current-business-source.ts';
 import {captureCurrentIdentitySource} from './current-business-identity-source.ts';
 import type {CurrentBusinessIdentitySource} from './current-business-identity-source.ts';
@@ -28,7 +65,7 @@ import type {CurrentBusinessProviderSource} from './current-business-provider-so
 import {captureCurrentSessionSource} from './current-business-session-source.ts';
 import type {CurrentBusinessSessionSource} from './current-business-session-source.ts';
 
-type FinanceSourceVersion=5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23;
+type FinanceSourceVersion=5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36;
 type Configuration=Readonly<{connectionString:string;environment:'production'|'test';businessId:string;migrationIdentity?:readonly Readonly<{version:string;name:string}>[]}>;
 type Group='configuration'|'identity'|'history';
 type Context=Readonly<{schemaVersion:1;scope:string;businessId:string;snapshotToken:string;observedAt:string;recordCounts:Readonly<Record<string,string>>}>;
@@ -143,8 +180,29 @@ export function createServiceRefundSourceCollector(config:Configuration,includeE
  return createCollector(config,false,false,false,true,includeSupplierPayables?23:includeSupplierBillDrafts?22:includeStatementMatchDrafts?21:includeOpeningReceivables?20:includeStatementStaging?19:includeOpeningWorksheets?18:includeRestoredTips?17:includeCollectionFailureGroupedRecredits?16:includeCollectionFailureRecredits?15:includeRefundTransferFees?14:includeDirectReceiptTips?13:includeRefundTransferAdjustments?12:includeCollectionFailures?11:includeTipReturns?10:includeExcessReturns?9:includeExcessReceipts?8:7);
 }
 export function createCurrentBusinessSourceCollector(config:Configuration){
- if(!config.migrationIdentity||![133,134,135,136,137,138,140,141,142].includes(config.migrationIdentity.length))throw new BusinessFoundationCollectionError();
+ if(!config.migrationIdentity||!([133,134,135,136,137,138,140,141,142,143,144,145,146].includes(config.migrationIdentity.length)||config.migrationIdentity.length===147&&businessTransfer147SourceProfile.registered||config.migrationIdentity.length===148&&openingTransfer148SourceProfile.registered||config.migrationIdentity.length===149&&transit149SourceProfile.registered))throw new BusinessFoundationCollectionError();
  return createCollector(config,false,false,false,false,5,true);
+}
+// Candidate-only bridge; registered production collector keeps its fixed profiles.
+export function createPeriodCloseBusinessSourceCollector(config:Configuration){
+ if(config.environment!=='test'||config.migrationIdentity?.length!==146)throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,true);
+}
+// Exact held cohort only. Registration and normal production selection remain
+// separate from exercising the complete collector with a limited export login.
+export function createBusinessTransferBusinessSourceCollector(config:Configuration){
+ const last=config.migrationIdentity?.at(-1);
+ if(config.environment!=='test'||config.migrationIdentity?.length!==147||last?.version!=='20270419185000'||last.name!=='business_money_transfers')throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,true);
+}
+export function createBusinessTransferFinanceSourceCollector(config:Configuration){
+ const last=config.migrationIdentity?.at(-1);
+ if((config.environment!=='test'&&!businessTransfer147SourceProfile.registered)||config.migrationIdentity?.length!==147||last?.version!=='20270419185000'||last.name!=='business_money_transfers')throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,true,25);
+}
+export function createOpeningPostedFinanceSourceCollector(config:Configuration){
+ if(!config.migrationIdentity||![144,145,146].includes(config.migrationIdentity.length))throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,true,24);
 }
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:true):(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:true,financeProfile?:FinanceSourceVersion):(signal:AbortSignal)=>Promise<PostedFinanceSourceCapture>;
@@ -193,15 +251,15 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
       require(observed.rows.length===expected.length&&observed.rows.every((row,index)=>exact(row,['version','name'])&&row.version===expected[index]!.version&&row.name===expected[index]!.name));
     }
     if(includeCurrent){
-     const value=await (expected?.length===142?captureCurrentBusinessRows142:expected?.length===141?captureCurrentBusinessRows141:expected?.length===140?captureCurrentBusinessRows140:captureCurrentBusinessRows)(businessId,async(sql,args)=>(await query(sql,args)).rows,check);
+     const value=await ((expected?.length===148||expected?.length===149)?captureOpeningTransferRows:expected?.length===147?captureBusinessTransferRows:expected?.length===146?capturePeriodCloseBusinessRows:(expected?.length===144||expected?.length===145)?captureCurrentBusinessRows144:expected?.length===143?captureCurrentBusinessRows143:expected?.length===142?captureCurrentBusinessRows142:expected?.length===141?captureCurrentBusinessRows141:expected?.length===140?captureCurrentBusinessRows140:captureCurrentBusinessRows)(businessId,async(sql,args)=>(await query(sql,args)).rows,check);
      const identity=await captureCurrentIdentitySource(value,async(sql,args)=>(await query(sql,args)).rows,check);
      const sessions=await captureCurrentSessionSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check);
-     const provider=expected&&(expected.length===135||expected.length===136||expected.length===137||expected.length===138||expected.length===140||expected.length===141||expected.length===142)?await captureCurrentProviderSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check):undefined;
+     const provider=expected&&(expected.length===135||expected.length===136||expected.length===137||expected.length===138||expected.length===140||expected.length===141||expected.length===142||expected.length===143||expected.length===144||expected.length===145||expected.length===146||expected.length===147||expected.length===148||expected.length===149)?await captureCurrentProviderSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check):undefined;
      require((await query('COMMIT')).command==='COMMIT');check();
      return Object.freeze({forCurrentBusinessProviderServer:()=>provider,forCurrentBusinessServer:()=>value,forCurrentBusinessIdentityServer:()=>identity,forCurrentBusinessSessionServer:()=>sessions,toJSON():never{throw new Error('BUSINESS_FOUNDATION_CAPTURE_PRIVATE');}});
     }
     if(includeFinance){
-     const capture=(await captureFinanceSourceExport(businessId,async(sql,args)=>(await query(sql,args)).rows,{
+     const capture=(financeProfile===36?await captureOwnerWorkspaceFinanceSource167(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===35?await (expected?.length===166?captureCustodyHistoryFinanceSource166:captureCustodyIntervalReviewFinanceSource165)(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===34?await (expected?.length===164?captureCustodyFeeReportFinanceSource164:captureOwnerReferenceFinanceSource163)(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===33?await (expected?.length===162?captureFeeOriginalFinanceSource162:captureOwnerFeeFinanceSource161)(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===32?await captureOwnerExternalMatchFinanceSource160(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===31?await captureOwnerExternalMatchFinanceSource159(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===30?await captureOwnerExternalEvidenceFinanceSource158(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===29?await captureOwnerActualReturnFinanceSource157(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===28?await (expected?.length===156?captureOwnerMoneyFinanceSource156:expected?.length===155?captureOwnerMoneyFinanceSource155:expected?.length===154?captureOwnerMoneyFinanceSource154:expected?.length===153?captureOwnerMoneyFinanceSource153:captureOwnerMoneyFinanceSource152)(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===27?await captureFeeFinanceSource150(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===26?await (expected?.length===149?captureTransitFinanceSource149:captureOpeningTransferFinanceSource148)(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===25?await captureBusinessTransferFinanceSource147(businessId,async(sql,args)=>(await query(sql,args)).rows):financeProfile===24?await (expected?.length===146?capturePeriodCloseFinanceSource146:expected?.length===145?captureOpeningJournalFinanceSource145:captureOpeningPostedFinanceSource)(businessId,async(sql,args)=>(await query(sql,args)).rows):await captureFinanceSourceExport(businessId,async(sql,args)=>(await query(sql,args)).rows,{
       includeCorrections:true,includeFundApplications:true,includeTips:true,includeCredits:true,includePairedCredits:financeProfile>=6,
       includeServiceRefunds:financeProfile>=7,includeExcessReceipts:financeProfile>=8,includeExcessReturns:financeProfile>=9,
       includeTipReturns:financeProfile>=10,includeCollectionFailures:financeProfile>=11,includeRefundTransferAdjustments:financeProfile>=12,includeDirectReceiptTips:financeProfile>=13,includeRefundTransferFees:financeProfile>=14,includeCollectionFailureRecredits:financeProfile>=15,includeCollectionFailureGroupedRecredits:financeProfile>=16,includeRestoredTips:financeProfile>=17,includeOpeningWorksheets:financeProfile>=18,includeStatementStaging:financeProfile>=19,includeOpeningReceivables:financeProfile>=20,includeStatementMatchDrafts:financeProfile>=21,includeSupplierBillDrafts:financeProfile>=22,includeSupplierPayables:financeProfile>=23,
@@ -300,3 +358,42 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
   finally{clearTimeout(timer);combined.removeEventListener('abort',interrupted);stop();active=false;}
  };
 }
+
+// Held148 application bridge only. Production remains closed before adoption.
+export function createOpeningTransferBusinessSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(config.environment!=='test'||config.migrationIdentity?.length!==148||last?.version!=='20270429185000'||last.name!=='opening_transfer_settlements')throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,false,5,true);}
+export function createOpeningTransferFinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if((config.environment!=='test'&&!openingTransfer148SourceProfile.registered)||config.migrationIdentity?.length!==148||last?.version!=='20270429185000'||last.name!=='opening_transfer_settlements')throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,26);}
+
+export function createTransit149BusinessSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if((config.environment!=='test'&&!transit149SourceProfile.registered)||config.migrationIdentity?.length!==149||last?.version!=='20270502185000'||last.name!=='transfer_report_transit_controls')throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,false,5,true);}
+export function createTransit149FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if((config.environment!=='test'&&!transit149SourceProfile.registered)||config.migrationIdentity?.length!==149||last?.version!=='20270502185000'||last.name!=='transfer_report_transit_controls')throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,26);}
+
+export function createFee150FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if((config.environment!=='test'&&!fee150SourceProfile.registered)||config.migrationIdentity?.length!==150||last?.version!=='20270503185000'||last.name!=='money_account_fees')throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,27);}
+
+export function createOwnerMoney152FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerMoney152SourceProfile.registered||config.migrationIdentity?.length!==152||last?.version!==ownerMoney152SourceProfile.migrationVersion||last.name!==ownerMoney152SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,28);}
+
+export function createOwnerMoney153FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerMoney153SourceProfile.registered||config.migrationIdentity?.length!==153||last?.version!==ownerMoney153SourceProfile.migrationVersion||last.name!==ownerMoney153SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,28);}
+
+export function createOwnerMoney154FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerMoney154SourceProfile.registered||config.migrationIdentity?.length!==154||last?.version!==ownerMoney154SourceProfile.migrationVersion||last.name!==ownerMoney154SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,28);}
+
+export function createOwnerMoney155FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerMoney155SourceProfile.registered||config.migrationIdentity?.length!==155||last?.version!==ownerMoney155SourceProfile.migrationVersion||last.name!==ownerMoney155SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,28);}
+
+export function createOwnerActualReturn157FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerActualReturn157SourceProfile.registered||config.migrationIdentity?.length!==157||last?.version!==ownerActualReturn157SourceProfile.migrationVersion||last.name!==ownerActualReturn157SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,29);}
+
+export function createOwnerMoney156FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerMoney156SourceProfile.registered||config.migrationIdentity?.length!==156||last?.version!==ownerMoney156SourceProfile.migrationVersion||last.name!==ownerMoney156SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,28);}
+
+export function createOwnerExternalEvidence158FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerExternalEvidence158SourceProfile.registered||config.migrationIdentity?.length!==158||last?.version!==ownerExternalEvidence158SourceProfile.migrationVersion||last.name!==ownerExternalEvidence158SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,30);}
+
+export function createOwnerExternalMatch159FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerExternalMatch159SourceProfile.registered||config.migrationIdentity?.length!==159||last?.version!==ownerExternalMatch159SourceProfile.migrationVersion||last.name!==ownerExternalMatch159SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,31);}
+
+export function createOwnerExternalMatch160FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerExternalMatch160SourceProfile.registered||config.migrationIdentity?.length!==160||last?.version!==ownerExternalMatch160SourceProfile.migrationVersion||last.name!==ownerExternalMatch160SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,32);}
+export function createOwnerFee161FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerFee161SourceProfile.registered||config.migrationIdentity?.length!==161||last?.version!==ownerFee161SourceProfile.migrationVersion||last.name!==ownerFee161SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,33);}
+export function createFeeOriginal162FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!feeOriginal162SourceProfile.registered||config.migrationIdentity?.length!==162||last?.version!==feeOriginal162SourceProfile.migrationVersion||last.name!==feeOriginal162SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,33);}
+
+export function createOwnerReference163FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerReference163SourceProfile.registered||config.migrationIdentity?.length!==163||last?.version!==ownerReference163SourceProfile.migrationVersion||last.name!==ownerReference163SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,34);}
+
+export function createCustodyFeeReport164FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!custodyFeeReport164SourceProfile.registered||config.migrationIdentity?.length!==164||last?.version!==custodyFeeReport164SourceProfile.migrationVersion||last.name!==custodyFeeReport164SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,34);}
+
+export function createCustodyInterval165FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerCustodyInterval165SourceProfile.registered||config.migrationIdentity?.length!==165||last?.version!==ownerCustodyInterval165SourceProfile.migrationVersion||last.name!==ownerCustodyInterval165SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,35);}
+
+export function createCustodyHistory166FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if(!ownerCustodyHistory166SourceProfile.registered||config.migrationIdentity?.length!==166||last?.version!==ownerCustodyHistory166SourceProfile.migrationVersion||last.name!==ownerCustodyHistory166SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,35);}
+
+export function createOwnerWorkspace167FinanceSourceCollector(config:Configuration){const last=config.migrationIdentity?.at(-1);if((config.environment!=='test'&&!ownerWorkspace167SourceProfile.registered)||config.migrationIdentity?.length!==167||last?.version!==ownerWorkspace167SourceProfile.migrationVersion||last.name!==ownerWorkspace167SourceProfile.migrationName)throw new BusinessFoundationCollectionError();return createCollector(config,false,false,false,true,36);}

@@ -2,6 +2,7 @@ import 'server-only';
 import {createServer,request} from 'node:https';
 import type {IncomingMessage,ServerResponse} from 'node:http';
 import {checkServerIdentity,createSecureContext,TLSSocket} from 'node:tls';
+import {validateOwnTlsCertificate} from './tls-certificate.ts';
 import {parseEvidenceJson} from '../security/provider-evidence-json.ts';
 import type {ReceiptDispatch} from '../bookkeeping/expenses/receipt-http.ts';
 import type {DropoffPhotoScope} from '../operations/dropoff-photo-workflow.ts';
@@ -21,10 +22,10 @@ export class ReceiptWorkerTransportError extends Error{
 function require(value:unknown):asserts value{if(!value)throw new ReceiptWorkerTransportError();}
 type TlsMaterial=Readonly<{key:Buffer;cert:Buffer;ca:Buffer}>;
 type WorkerJob=Readonly<{credential:string;businessId:string;firstId:string;secondId:string}>;
-function material(input:TlsMaterial){
+function material(input:TlsMaterial,hostname?:string){
  const value={key:Buffer.from(input.key),cert:Buffer.from(input.cert),ca:Buffer.from(input.ca)};
  require(Object.values(value).every(bytes=>bytes.length>0&&bytes.length<=65536));
- createSecureContext({...value,minVersion:'TLSv1.2'});return value;
+ validateOwnTlsCertificate({key:value.key,cert:value.cert,...hostname===undefined?{}:{hostname}});createSecureContext({...value,minVersion:'TLSv1.2'});return value;
 }
 function job(value:unknown,businessId:string,storageBinding:string,kind:WorkerKind):WorkerJob{
  require(value!==null&&typeof value==='object'&&!Array.isArray(value));
@@ -104,7 +105,7 @@ function createFileWorkerServer(config:WorkerServerConfiguration,dispatch:Receip
  try{
   require(uuid.test(config.businessId)&&fingerprint.test(config.clientFingerprint)&&fingerprint.test(config.storageBinding)&&typeof dispatch==='function');
   const host=new URL('https://'+config.host);require(host.host===config.host&&host.pathname==='/'&&!host.username&&!host.password&&!host.search&&!host.hash);
-  const tls=material(config.tls),businessId=config.businessId,pin=config.clientFingerprint,expectedHost=config.host,storageBinding=config.storageBinding,route=routes[kind];
+  const tls=material(config.tls,host.hostname),businessId=config.businessId,pin=config.clientFingerprint,expectedHost=config.host,storageBinding=config.storageBinding,route=routes[kind];
   const shutdown=new AbortController();let active=false;
   const pending=new Set<Promise<void>>();
   const server=createServer({...tls,minVersion:'TLSv1.2',requestCert:true,rejectUnauthorized:true,maxHeaderSize:4096,handshakeTimeout:5000,connectionsCheckingInterval:1000},(incoming,outgoing)=>{

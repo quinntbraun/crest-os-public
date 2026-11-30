@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-resolution-retirement-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "source": {
+    "path": "planning/proposals/unclassified_resolution_retirement.sql",
+    "byteSize": 17289,
+    "sha256": "f1ae7b5c4222281a59c9e350e765861afae41ae443f12347e42fb77398547277"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "testSha256": "78b8bc396b105926e664c2fad1c5a7429eced27a139775fd166569ac5441efc4",
+    "passed": 1,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "caseMilliseconds": 65480.4256,
+    "totalMilliseconds": 65861.0608,
+    "implementedFamilies": [
+      "distribution",
+      "expense",
+      "capital",
+      "bank_return",
+      "payable"
+    ],
+    "retirementOperations": 7,
+    "matchingRetirementAudits": 7,
+    "exactOriginalRequestAndFamilyRetained": true,
+    "allFiveExistingTypedLookupsReturnRetired": true,
+    "postedOriginalsPreservedForAllFiveFamilies": true,
+    "delayedSaveRefusedForAllFiveFamilies": true,
+    "separateConnectionSameSessionPendingRetirementRaceVerified": true,
+    "oldEpochReferenceExplicitlyRetired": true,
+    "actualEpochRotationPerformed": false,
+    "financialCountsUnchanged": true,
+    "installationAndPostLateAbortRollback": true,
+    "pinnedPredecessorLookups": true,
+    "normalRuntimeExecutionUngrantedBeforeFixtureGrant": true,
+    "authenticationScope": "Disposable seeded authority, not genuine provider MFA/browser/device acceptance."
+  },
+  "focusedUnits": {
+    "passed": 34,
+    "failed": 0,
+    "files": 6
+  },
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "whitespacePassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "3f982dd9a9846a67b4757c9f03cc9eb95a888284148cdd73f874ee8047e42682",
+  "builtIdentityMatches": true,
+  "futureUnimplementedFamiliesCovered": false,
+  "compoundReplacementImplemented": false,
+  "allP34BranchesImplemented": false,
+  "p35PostingImplemented": false,
+  "completeSourceReportExportRecoveryAccepted": false,
+  "ownerUiConnected": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

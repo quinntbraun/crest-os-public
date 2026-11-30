@@ -1,3 +1,19 @@
+import {ownerWorkspace167InstanceSourceInventory} from './owner-workspace167-source-inventory.ts';
+import {ownerCustodyInterval165InstanceSourceInventory} from './owner-custody-interval165-source-inventory.ts';
+import {ownerReference163InstanceSourceInventory} from './owner-reference163-source-inventory.ts';
+import {ownerMixedFeeInstanceSourceInventory} from './owner-mixed-fee-source-inventory.ts';
+import {ownerExternalMatchInstanceSourceInventory} from './owner-external-match-source-inventory.ts';
+import {ownerExternalEvidenceInstanceSourceInventory} from './owner-external-evidence-source-inventory.ts';
+import {ownerActualReturnInstanceSourceInventory} from './owner-actual-return-source-inventory.ts';
+import {ownerOpeningInstanceSourceInventory} from './owner-opening-source-inventory.ts';
+import {ownerFundingInstanceSourceInventory} from './owner-funding-source-inventory.ts';
+import {fee150SourceInventory} from './fee150-source-inventory.ts';
+import {ownerCustodyInstanceSourceInventory} from './owner-custody-source-inventory.ts';
+import {openingTransfer148SourceInventory} from './opening-transfer148-source-inventory.ts';
+import {businessTransfer147SourceInventory} from './business-transfer147-source-inventory.ts';
+import {periodClose146SourceInventory} from './period-close146-source-inventory.ts';
+import {openingPosted144SourceInventory} from './opening-posted144-source-inventory.ts';
+import {openingBalanceDetails143SourceInventory} from './opening-balance-details143-source-inventory.ts';
 // Declared FK metadata and source-snapshot orphan checks, not every logical or
 // polymorphic business reference. Credentials and external parents are not read.
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
@@ -7,10 +23,10 @@ import {openingFunds139SourceInventory} from './opening-funds139-source-profile.
 import {openingSupplier141SourceInventory} from './opening-supplier141-source-inventory.ts';
 import {openingDocument142SourceInventory} from './opening-document142-source-inventory.ts';
 export type InstanceSourceForeignKey=Readonly<{source:string;name:string;columns:readonly string[];target:string;targetColumns:readonly string[];match:'simple'|'full';constraintValidated:boolean;verification:'snapshot_no_orphans'|'excluded_column'|'external_source'}>;
-export async function captureInstanceSourceReferences(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate:boolean|'supplier141'|'document142'=false){
+export async function captureInstanceSourceReferences(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate:boolean|'supplier141'|'document142'|'balance143'|'posted144'|'counts146'|'transfers147'|'opening148'|'fees150'|'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerExternalEvidence'|'ownerExternalMatch'|'ownerMixedFees'|'ownerAliases'|'intervalReviews165'|'workspace167'=false){
  function require(value:unknown):asserts value{if(!value)throw Error('INSTANCE_SOURCE_REFERENCES_REVIEW_REQUIRED');}
  require(isLiveRecoveryBackupSnapshot(snapshot)&&snapshot.databaseRole==='crest_backup_reader');signal.throwIfAborted();
- const inventory=new Map((candidate==='document142'?openingDocument142SourceInventory:candidate==='supplier141'?openingSupplier141SourceInventory:candidate?openingFunds139SourceInventory:instanceSourceInventory138).map(source=>[source.source,source])),quote=(value:string)=>'"'+value.replaceAll('"','""')+'"',relation=(value:string)=>value.split('.').map(quote).join('.');
+ const inventory=new Map((candidate==='workspace167'?ownerWorkspace167InstanceSourceInventory:candidate==='intervalReviews165'?ownerCustodyInterval165InstanceSourceInventory:candidate==='ownerAliases'?ownerReference163InstanceSourceInventory:candidate==='ownerMixedFees'?ownerMixedFeeInstanceSourceInventory:candidate==='ownerExternalMatch'?ownerExternalMatchInstanceSourceInventory:candidate==='ownerExternalEvidence'?ownerExternalEvidenceInstanceSourceInventory:candidate==='ownerActualReturn'?ownerActualReturnInstanceSourceInventory:candidate==='ownerOpening'?ownerOpeningInstanceSourceInventory:candidate==='ownerFunding'?ownerFundingInstanceSourceInventory:candidate==='ownerCustody'?ownerCustodyInstanceSourceInventory:candidate==='fees150'?fee150SourceInventory:candidate==='opening148'?openingTransfer148SourceInventory:candidate==='transfers147'?businessTransfer147SourceInventory:candidate==='counts146'?periodClose146SourceInventory:candidate==='posted144'?openingPosted144SourceInventory:candidate==='balance143'?openingBalanceDetails143SourceInventory:candidate==='document142'?openingDocument142SourceInventory:candidate==='supplier141'?openingSupplier141SourceInventory:candidate?openingFunds139SourceInventory:instanceSourceInventory138).map(source=>[source.source,source])),quote=(value:string)=>'"'+value.replaceAll('"','""')+'"',relation=(value:string)=>value.split('.').map(quote).join('.');
  const definitions=(await snapshot.query(`SELECT n.nspname||'.'||c.relname AS source,f.conname AS name,
   ARRAY(SELECT a.attname::text FROM unnest(f.conkey) WITH ORDINALITY k(num,pos) JOIN pg_catalog.pg_attribute a ON a.attrelid=f.conrelid AND a.attnum=k.num ORDER BY k.pos) AS local_columns,
   pn.nspname||'.'||p.relname AS target,

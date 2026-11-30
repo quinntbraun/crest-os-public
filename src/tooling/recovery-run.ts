@@ -8,6 +8,7 @@ import {unlink} from 'node:fs/promises';
 import {createRecoveryDataArchive,createPinnedRecoveryDataArchive} from './recovery-data-archive.ts';
 import type {RecoveryDataArchiveInput,RecoveryDataArchivePorts} from './recovery-data-archive.ts';
 import {createRecoveryReleaseDistribution,createPinnedRecoveryReleaseDistribution,readRecoveryReleaseManifest} from './recovery-release-distribution.ts';
+import {readRecoveryFileWorkerManifest} from './recovery-file-worker-distribution.ts';
 import {createRecoveryConfigurationArchive,createPinnedRecoveryConfigurationArchive,readRecoveryConfiguration} from './recovery-configuration.ts';
 import {createRecoveryFileEncryption,createPinnedRecoveryFileEncryption} from './recovery-database-capture.ts';
 import type {RecoveryCaptureLauncher} from './recovery-database-capture.ts';
@@ -15,7 +16,7 @@ import {recoveryVaultArtifactKey} from './recovery-vault.ts';
 
 type ConfigurationInput=Parameters<ReturnType<typeof createRecoveryConfigurationArchive>>[0];
 type DistributionInput=Parameters<ReturnType<typeof createRecoveryReleaseDistribution>>[0];
-type Input=RecoveryDataArchiveInput&Readonly<{distribution:Pick<DistributionInput,'manifest'|'sourcePath'|'imagePath'|'partByteSize'>;configuration:Pick<ConfigurationInput,'source'|'expected'>}>;
+type Input=RecoveryDataArchiveInput&Readonly<{distribution:Pick<DistributionInput,'manifest'|'sourcePath'|'imagePath'|'partByteSize'|'fileWorker'>;configuration:Pick<ConfigurationInput,'source'|'expected'>}>;
 type Ports=Omit<RecoveryDataArchivePorts,'afterData'>;
 export class RecoveryRunError extends Error{constructor(){super('RECOVERY_RUN_REVIEW_REQUIRED');this.name='RecoveryRunError';}}
 function require(value:unknown):asserts value{if(!value)throw new RecoveryRunError();}
@@ -23,9 +24,10 @@ function compose(data:ReturnType<typeof createRecoveryDataArchive>,distribution:
  return async(input:Input,ports:Ports,signal:AbortSignal)=>{
   try{
    signal.throwIfAborted();const manifest=readRecoveryReleaseManifest(input.distribution.manifest),recipe=readRecoveryConfiguration(input.configuration.source,input.configuration.expected),expected=recipe.binding;
+   const workerFiles=input.distribution.fileWorker?Object.freeze({...input.distribution.fileWorker}):undefined,worker=workerFiles?readRecoveryFileWorkerManifest(workerFiles.manifest,manifest):undefined;
    require(expected.businessId===input.businessId&&expected.appReleaseId===input.expectedAppReleaseId&&expected.migrationRegistrySha256===input.migrationRegistrySha256&&recoverySourceProfileMatches(expected.sourceSchemaVersion,expected.migrationRegistrySha256)&&manifest.release.sourceSchemaVersion===expected.sourceSchemaVersion&&manifest.release.appReleaseId===expected.appReleaseId&&manifest.release.migrationRegistrySha256===expected.migrationRegistrySha256);
    const {release:_release,...buildManifest}=manifest;void _release;
-   const request=Object.freeze({...input,database:Object.freeze({...input.database}),migrations:Object.freeze(input.migrations.map(item=>Object.freeze({...item}))),distribution:Object.freeze({...input.distribution,manifest:buildManifest}),configuration:Object.freeze({source:JSON.stringify(recipe),expected})});
+   const request=Object.freeze({...input,database:Object.freeze({...input.database}),migrations:Object.freeze(input.migrations.map(item=>Object.freeze({...item}))),distribution:Object.freeze({...input.distribution,manifest:buildManifest,...(worker&&workerFiles?{fileWorker:Object.freeze({...workerFiles,manifest:Object.fromEntries(Object.entries(worker).filter(([key])=>key!=='release'))})}:{})}),configuration:Object.freeze({source:JSON.stringify(recipe),expected})});
    let completed:Readonly<{profile:'crest.verified-recovery-run-candidate.v1';pointId:string;snapshotId:string;manifest:Awaited<ReturnType<Ports['attempt']['publish']>>;manifestPlaintext:Readonly<{byteSize:number;sha256:string}>;completeBackup:false}>|undefined;
    await data(request,{...ports,async afterData(data,lease){
     await lease.assertHeld();const common={workspace:request.database.workspace,recipient:request.database.recipient,retainUntil:data.retention.data};

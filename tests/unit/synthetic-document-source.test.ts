@@ -1,0 +1,11 @@
+import {afterEach,expect,it,vi} from 'vitest';
+import {readFileSync} from 'node:fs';
+import {readFile} from 'node:fs/promises';
+import {syntheticDocumentSourceSupported} from '../../scripts/synthetic-document-source.mjs';
+vi.mock('node:fs/promises',async original=>({...await original<typeof import('node:fs/promises')>(),readFile:vi.fn()}));
+const root=readFileSync('supabase/migration-checksums.json'),prior=readFileSync('tests/support/registered166-migration-checksums.json');
+afterEach(()=>vi.resetAllMocks());
+it('admits the exact registered current source for both receipt and supplier launchers',async()=>{vi.mocked(readFile).mockResolvedValue(root);expect(await syntheticDocumentSourceSupported(167,49)).toBe(true);expect(await syntheticDocumentSourceSupported(167,109)).toBe(true);});
+it('refuses older roots, altered registries and unavailable source evidence',async()=>{for(const bytes of [prior,Buffer.concat([root,Buffer.from(' ')]),Buffer.from('{')]){vi.mocked(readFile).mockResolvedValue(bytes);expect(await syntheticDocumentSourceSupported(167,109)).toBe(false);}vi.mocked(readFile).mockRejectedValue(Error('unavailable'));expect(await syntheticDocumentSourceSupported(167,109)).toBe(false);});
+it('does not infer support for noncurrent or unknown release numbers',async()=>{for(const version of [143,157,166,168,999,NaN])expect(await syntheticDocumentSourceSupported(version,109)).toBe(false);for(const minimum of [0,48,122,NaN])expect(await syntheticDocumentSourceSupported(167,minimum)).toBe(false);expect(readFile).not.toHaveBeenCalled();});
+it('preserves the original explicitly supported preview ranges',async()=>{expect(await syntheticDocumentSourceSupported(109,109)).toBe(true);expect(await syntheticDocumentSourceSupported(49,49)).toBe(true);expect(await syntheticDocumentSourceSupported(108,109)).toBe(false);expect(readFile).not.toHaveBeenCalled();});

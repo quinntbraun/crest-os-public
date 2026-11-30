@@ -1,4 +1,6 @@
 'use client';
+import {BusinessTransfers} from './business-transfers';
+import {OwnerMoney} from './owner-money';
 import {SignInLink} from "../../sign-in-link";
 
 import {useFinancialNotice} from './use-financial-notice';
@@ -11,7 +13,10 @@ import type {AccountingNavigation} from '../../../client/accounting-navigation';
 import type {FormEvent} from 'react';
 import {InvoiceSetup} from './invoice-setup';
 import {StatementStaging} from './statement-staging';
+import {ReconciliationWorkspace} from './reconciliation-workspace';
 import {OpeningWorksheet} from './opening-worksheet';
+import {OpeningJournalReview} from './opening-journal-review';
+import {PeriodCloseCounts} from './period-close-counts';
 import {AccountingReports} from './accounting-reports';
 import styles from './screen.module.css';
 import {AuthenticationError} from '../../../client/authentication';
@@ -54,7 +59,7 @@ function downloadHistory(rows:readonly AccountHistoryRow[]){
  ]);
 }
 const initialMessage='Checking accounting access…';
-type Area='reports'|'setup'|'accounts';
+type Area='reports'|'setup'|'accounts'|'transfers';
 
 export function FinanceAccountsScreen(){
  const navigation=useSearchParams();
@@ -289,7 +294,7 @@ export function FinanceAccountsScreen(){
  const hasSetupLinks=context&&(context.fixedMappings||context.moneyChannels||context.categoryMappings||context.taxProfiles);
  const hasSetup=!!(hasSetupLinks||context?.invoiceIssue||context?.openingWorksheet||context?.statementStaging);
  const currentArea=area??entryArea;
- const activeArea=currentArea==='setup'&&hasSetup?'setup':currentArea==='accounts'||!context?.trialBalance?'accounts':'reports';
+ const activeArea=currentArea==='transfers'&&context?.businessTransfers?'transfers':currentArea==='setup'&&hasSetup?'setup':currentArea==='accounts'||!context?.trialBalance?'accounts':'reports';
  function selectArea(next:Area){
   setArea(next);
   updateReportNavigation({view:next});
@@ -316,13 +321,17 @@ export function FinanceAccountsScreen(){
   </nav>}
   {workspace&&!editor&&(context?.trialBalance||hasSetup)&&<nav className={styles.sectionLinks} aria-label="Accounting sections">
    {context?.trialBalance&&<button type="button" className="secondary" aria-current={activeArea==='reports'?'true':undefined} onClick={()=>selectArea('reports')}>Reports</button>}
+   {context?.businessTransfers&&<button type="button" className="secondary" aria-current={activeArea==='transfers'?'true':undefined} onClick={()=>selectArea('transfers')}>{context.moneyAccountFees?'Transfers & fees':'Transfers'}</button>}
    <button type="button" className="secondary" aria-current={activeArea==='accounts'?'true':undefined} onClick={()=>selectArea('accounts')}>Accounts</button>
    {hasSetup&&<button type="button" className="secondary" aria-current={activeArea==='setup'?'true':undefined} onClick={()=>selectArea('setup')}>Setup</button>}
   </nav>}
+  {context?.businessTransfers&&!editor&&activeArea==='transfers'&&<BusinessTransfers key={context.businessId+context.binding} context={context} onAccessDenied={reportAccessDenied}/>}
   {context?.trialBalance&&!editor&&<section className={styles.reportSection} aria-labelledby="finance-reports-heading" hidden={activeArea!=='reports'}>
    <h2 id="finance-reports-heading" tabIndex={-1}>Reports</h2>
    <AccountingReports key={context.businessId} context={context} navigation={reportNavigation} onNavigate={updateReportNavigation}
     onAccessDenied={reportAccessDenied}/>
+   {context.periodCloseControls&&activeArea==='reports'&&<PeriodCloseCounts key={context.businessId+context.binding} context={context}/>}
+   {context.ownerMoney&&activeArea==='reports'&&<OwnerMoney key={context.businessId+context.binding} context={context} onAccessDenied={reportAccessDenied}/>}
   </section>}
   {context&&hasSetup&&!editor&&<section className={styles.section} aria-labelledby="finance-setup-heading" hidden={activeArea!=='setup'}>
    <h2 id="finance-setup-heading" tabIndex={-1}>Finance setup</h2>
@@ -333,8 +342,10 @@ export function FinanceAccountsScreen(){
     {context.taxProfiles&&<li><a href="/settings/accounts/tax">Tax profiles</a></li>}
    </ul>}
    {context.invoiceIssue&&<InvoiceSetup businessId={context.businessId}/>}
+   {context.openingPostedReports&&context.statementMatchReview&&context.statementMatchDrafts&&<ReconciliationWorkspace key={'reconciliation:'+context.businessId+':'+context.binding} context={context}/>}
    {context.statementStaging&&<StatementStaging key={context.businessId} context={context}/>}
-   {context.openingWorksheet&&<OpeningWorksheet businessId={context.businessId} arPreview={context.openingArPreview===true} funds={context.openingFunds===true} payables={context.openingPayables===true}/>}
+   {context.openingWorksheet&&<OpeningWorksheet businessId={context.businessId} arPreview={context.openingArPreview===true} funds={context.openingFunds===true} payables={context.openingPayables===true} balanceDetails={context.openingBalanceDetails===true}/>}
+   {context.openingPostedReports&&context.openingWorksheet&&context.openingArPreview&&context.openingFunds&&context.openingPayables&&context.openingBalanceDetails&&<OpeningJournalReview key={`${context.businessId}:${context.binding}:${context.recoveryEpoch}`} context={context}/>}
   </section>}
   {pending&&workspace&&<section className={styles.section} aria-label="Interrupted account save">
    <button type="button" disabled={busy} onClick={()=>void checkPending()}>Check save status</button>

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-outflow-history-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "requiresExactHeldClosing168": true,
+  "historySource": {
+    "path": "planning/proposals/unclassified_outflow_history.sql",
+    "byteSize": 8393,
+    "sha256": "db2d22d339a77ac0eb57ae77c3eb06ba0d823aedae503be1be652ee63f8f71da"
+  },
+  "identitySource": {
+    "path": "planning/proposals/unclassified_outflow_identity_history.sql",
+    "byteSize": 4430,
+    "sha256": "e9d37483b9be2651d8083adb395ca3f3fdd216666bce29c66714c1742855c269"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "caseMilliseconds": 22866.5836,
+    "totalMilliseconds": 23108.2171,
+    "historyAndIdentityDdlLateFailureCatalogRollbackVerified": true,
+    "genuineZeroNetProviderReceiptRecorded": true,
+    "zeroNetReceiptHasNoMoneyMovement": true,
+    "subsequentOutflowItemsVerified": 2,
+    "laterMappingRemovalChannelDeactivationAndAccountArchivesUseRetainedCommands": true,
+    "historicalDispatcherVerificationAfterArchive": true,
+    "originalReplayAfterArchiveVerified": true,
+    "newPostingOnInactiveChannelRefused": true,
+    "archivedUnresolvedCents": "62",
+    "archivedSuspenseStillRequiresReview": true,
+    "nonIdentityCommitGuardsPreserved": true,
+    "authenticationScope": "Disposable seeded authority fixture, not genuine provider MFA or browser login."
+  },
+  "currentCommitProofBodySha256": "02e86978858524e0265ff3436d80fd7b97c02645407274e0e216a09ce7c1c646",
+  "appSourceContentSha256": "5c6922f6effb91cae75d126aa1a226f38e49431953781c2ca130d7b002faa5ea",
+  "builtIdentityMatches": true,
+  "closedPeriodNativeAcceptance": false,
+  "completeSourceClosureAndRecoveryAccepted": false,
+  "inflowPostingImplemented": false,
+  "resolutionImplemented": false,
+  "ownerUiConnected": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

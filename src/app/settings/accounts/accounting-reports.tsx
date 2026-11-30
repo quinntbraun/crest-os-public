@@ -6,6 +6,7 @@ import {CustomerFundsReport} from './customer-funds-report';
 import {ReceivableAging} from './receivable-aging';
 import {RecordedIncomeStatement} from './recorded-income-statement';
 import {TrialBalance} from './trial-balance';
+import {OpeningLedger} from './opening-ledger';
 import styles from './screen.module.css';
 
 export function AccountingReports({context,navigation,onNavigate,onAccessDenied}:{context:FinanceAccountContext;
@@ -34,8 +35,9 @@ export function AccountingReports({context,navigation,onNavigate,onAccessDenied}
    <p className={styles.reportPickerHelp}>Load a report's dates to see checked figures and its recorded coverage.</p>
   </nav>}
   <div className={styles.reports} id="accounting-report-view">
-   {current.id==='ledger'&&<TrialBalance businessId={businessId} onAccessDenied={onAccessDenied} initialThrough={navigation.ledgerThrough}
-    onThroughChange={ledgerThrough=>onNavigate({ledgerThrough})}/>}
+   {current.id==='ledger'&&(context.openingPostedReports?<OpeningLedger key={businessId} businessId={businessId} onAccessDenied={onAccessDenied} initialThrough={navigation.ledgerThrough}
+    onThroughChange={ledgerThrough=>onNavigate({ledgerThrough})}/>:<TrialBalance businessId={businessId} onAccessDenied={onAccessDenied} initialThrough={navigation.ledgerThrough}
+    onThroughChange={ledgerThrough=>onNavigate({ledgerThrough})}/>)}
    {current.id==='income'&&<RecordedIncomeStatement businessId={businessId} onAccessDenied={onAccessDenied} initialFrom={navigation.incomeFrom}
     initialThrough={navigation.incomeThrough} onFromChange={incomeFrom=>onNavigate({incomeFrom})}
     onThroughChange={incomeThrough=>onNavigate({incomeThrough})}/>}

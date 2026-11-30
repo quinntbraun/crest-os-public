@@ -1,12 +1,19 @@
+import {hasBusinessTransferRecoverySources,verifyRecoveryBusinessTransfers} from './recovery-business-transfers.ts';
+import {hasPostedOpeningRecoverySources} from './recovery-opening-source-mode.ts';
 // The sixteen issued/posted source roots required by the registered schema138
 // contracts. Drafts are deliberately absent. Restored tips belong to their
 // settlement event through components, checked by recovery-funding-ranges.
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 export class RecoveryFinancialSourcesError extends Error{constructor(){super('RECOVERY_FINANCIAL_SOURCES_REVIEW_REQUIRED');this.name='RecoveryFinancialSourcesError';}}
-export async function verifyRecoveryFinancialSources(snapshot:RecoveryBackupSnapshot,signal:AbortSignal){
+export async function verifyRecoveryFinancialSources(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate?:'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerExternalEvidence'|'ownerExternalMatch'|'ownerExternalMatchCorrections'|'ownerCustodyFees'|'ownerMixedFees'|'ownerAliases'|'intervalReviews165'|'workspace167'){
  try{
   if(!isLiveRecoveryBackupSnapshot(snapshot))throw new RecoveryFinancialSourcesError();signal.throwIfAborted();
+  const posted=await hasPostedOpeningRecoverySources(snapshot,signal),transfers=await hasBusinessTransferRecoverySources(snapshot,signal);
+  const openingTransfers=(await snapshot.query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count;const hasFees=(openingTransfers===165||openingTransfers===166||openingTransfers===167)||openingTransfers===150||openingTransfers===151||openingTransfers===152||openingTransfers===153||openingTransfers===154||openingTransfers===155||openingTransfers===156||openingTransfers===157||openingTransfers===158||openingTransfers===159||openingTransfers===160||(openingTransfers===163||openingTransfers===164)||(openingTransfers===161||openingTransfers===162),hasOpeningTransfers=openingTransfers===148||openingTransfers===149||hasFees;
+  const workspace=candidate==='workspace167'||candidate===undefined&&openingTransfers===167;if(workspace&&openingTransfers!==167)throw new RecoveryFinancialSourcesError();
+  const interval=workspace||candidate==='intervalReviews165'||candidate===undefined&&(openingTransfers===165||openingTransfers===166),aliases=interval||candidate==='ownerAliases'||candidate===undefined&&(openingTransfers===163||openingTransfers===164),mixedFees=candidate==='ownerMixedFees'||candidate===undefined&&(openingTransfers===161||openingTransfers===162),custodyFees=candidate==='ownerCustodyFees',corrections=aliases||mixedFees||custodyFees||candidate==='ownerExternalMatchCorrections'||candidate===undefined&&openingTransfers===160,matching=corrections||candidate==='ownerExternalMatch'||candidate===undefined&&openingTransfers===159,externalEvidence=matching||candidate==='ownerExternalEvidence'||candidate===undefined&&openingTransfers===158;if(externalEvidence)candidate='ownerActualReturn';
+  if(candidate!==undefined&&(!['ownerCustody','ownerFunding','ownerOpening','ownerActualReturn'].includes(candidate)||!hasFees))throw new RecoveryFinancialSourcesError();
   const mode=(await snapshot.query("SELECT current_setting('transaction_read_only') AS read_only,current_setting('transaction_isolation') AS isolation")).rows[0];
   if(mode?.read_only!=='on'||mode.isolation!=='repeatable read')throw new RecoveryFinancialSourcesError();
   const result=(await snapshot.query(`WITH sources AS (
@@ -24,8 +31,16 @@ export async function verifyRecoveryFinancialSources(snapshot:RecoveryBackupSnap
    UNION ALL SELECT business_id,id,'refund_transfer_adjustment_id' FROM crest.refund_transfer_adjustments
    UNION ALL SELECT business_id,id,'collection_failure_recredit_id' FROM crest.collection_failure_recredits
    UNION ALL SELECT business_id,id,'collection_failure_settlement_id' FROM crest.collection_failure_settlements
-   UNION ALL SELECT business_id,id,'supplier_payable_id' FROM crest.supplier_payables
+   UNION ALL SELECT business_id,id,'supplier_payable_id' FROM crest.supplier_payables${posted?' WHERE opening_cutover_id IS NULL':''}
    UNION ALL SELECT business_id,id,'supplier_payable_settlement_id' FROM crest.supplier_payable_settlements
+   ${posted?"UNION ALL SELECT business_id,id,'opening_cutover_id' FROM crest.opening_cutovers":''}
+   ${transfers?"UNION ALL SELECT business_id,id,'business_transfer_leg_id' FROM crest.business_transfer_legs":''}
+   ${hasOpeningTransfers?"UNION ALL SELECT business_id,id,'opening_transfer_settlement_id' FROM crest.opening_transfer_settlements":''}
+   ${hasFees?"UNION ALL SELECT business_id,id,'money_account_fee_id' FROM crest.money_account_fees":''}
+   ${candidate!==undefined?"UNION ALL SELECT business_id,id,'owner_settlement_id' FROM crest.owner_settlements":''}
+   ${(candidate==='ownerFunding'||candidate==='ownerOpening'||candidate==='ownerActualReturn')?"UNION ALL SELECT business_id,id,'owner_funding_correction_id' FROM crest.owner_funding_corrections":''}
+   ${(candidate==='ownerOpening'||candidate==='ownerActualReturn')?"UNION ALL SELECT business_id,id,'owner_capital_return_reversal_id' FROM crest.owner_capital_return_reversals":''}
+   ${candidate==='ownerActualReturn'?"UNION ALL SELECT business_id,id,'owner_actual_capital_return_id' FROM crest.owner_actual_capital_returns":''}
   ), event_sources AS (
    SELECT e.business_id,e.id AS event_id,r.kind,r.source_id FROM crest.financial_events e
    CROSS JOIN LATERAL (VALUES
@@ -34,7 +49,14 @@ export async function verifyRecoveryFinancialSources(snapshot:RecoveryBackupSnap
     ('invoice_credit_id',e.invoice_credit_id),('service_refund_id',e.service_refund_id),('excess_return_id',e.excess_return_id),
     ('tip_return_id',e.tip_return_id),('collection_failure_id',e.collection_failure_id),('refund_transfer_adjustment_id',e.refund_transfer_adjustment_id),
     ('collection_failure_recredit_id',e.collection_failure_recredit_id),('collection_failure_settlement_id',e.collection_failure_settlement_id),
-    ('supplier_payable_id',e.supplier_payable_id),('supplier_payable_settlement_id',e.supplier_payable_settlement_id)
+    ('supplier_payable_id',e.supplier_payable_id),('supplier_payable_settlement_id',e.supplier_payable_settlement_id)${posted?",('opening_cutover_id',e.opening_cutover_id)":''}
+    ${transfers?",('business_transfer_leg_id',e.business_transfer_leg_id)":''}
+    ${hasOpeningTransfers?",('opening_transfer_settlement_id',e.opening_transfer_settlement_id)":''}
+    ${hasFees?",('money_account_fee_id',e.money_account_fee_id)":''}
+    ${candidate!==undefined?",('owner_settlement_id',e.owner_settlement_id)":''}
+    ${(candidate==='ownerFunding'||candidate==='ownerOpening'||candidate==='ownerActualReturn')?",('owner_funding_correction_id',e.owner_funding_correction_id)":''}
+    ${(candidate==='ownerOpening'||candidate==='ownerActualReturn')?",('owner_capital_return_reversal_id',e.owner_capital_return_reversal_id)":''}
+    ${candidate==='ownerActualReturn'?",('owner_actual_capital_return_id',e.owner_actual_capital_return_id)":''}
    ) r(kind,source_id) WHERE r.source_id IS NOT NULL
   ) SELECT
    NOT EXISTS(SELECT 1 FROM sources s LEFT JOIN event_sources r ON (r.business_id,r.kind,r.source_id)=(s.business_id,s.kind,s.id)
@@ -43,5 +65,6 @@ export async function verifyRecoveryFinancialSources(snapshot:RecoveryBackupSnap
    AND NOT EXISTS(SELECT 1 FROM crest.financial_events e WHERE NOT EXISTS(SELECT 1 FROM event_sources r WHERE (r.business_id,r.event_id)=(e.business_id,e.id)))
    AS valid`)).rows[0];
   signal.throwIfAborted();if(!isLiveRecoveryBackupSnapshot(snapshot)||result?.valid!==true)throw new RecoveryFinancialSourcesError();
+  if(transfers)return await verifyRecoveryBusinessTransfers(snapshot,signal,workspace?'workspace167':interval?'intervalReviews165':aliases?'ownerAliases':mixedFees?'ownerMixedFees':custodyFees?'ownerCustodyFees':corrections?'ownerExternalMatchCorrections':matching?'ownerExternalMatch':externalEvidence?'ownerExternalEvidence':candidate);
  }catch{throw new RecoveryFinancialSourcesError();}
 }

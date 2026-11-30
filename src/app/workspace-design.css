@@ -2318,6 +2318,12 @@ li[data-severity="rejected"] .legacy-row-state { color:#802830; background:#f7e7
 @media (max-width:767px) { .directory-loading:not([data-record='true']) .directory-loading-detail,.directory-loading[data-record='true'] .directory-loading-list { display:none; } }
 
 /* Retain the actual directory controls so Back restores their identity and focus. */
+.workspace-connection { display:flex; align-items:center; gap:1rem; margin:1rem 1.5rem 0; padding:1rem; border:1px solid #c9ad73; border-inline-start:3px solid var(--gold-ink); border-radius:var(--radius); background:#fff8e9; color:var(--ink); }
+.workspace-connection > div { min-width:0; }
+.workspace-connection strong { font-size:.9375rem; }
+.workspace-connection p { margin:.25rem 0 0; font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+.workspace-connection button { width:auto; flex-shrink:0; margin:0; }
+@media (max-width:767px) { .workspace-connection { align-items:flex-start; flex-direction:column; margin-inline:1rem; gap:.75rem; } }
 .customer-directory-layout[hidden],.vehicle-layout[hidden] { display:none!important; }
 
 @media (min-width:768px) { .customer-directory > button,.vehicle-workspace > button { display:block; width:fit-content; max-width:100%; min-width:min(12rem,100%); } }

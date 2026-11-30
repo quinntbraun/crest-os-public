@@ -12,6 +12,7 @@ import {DollarField,EvidenceFields,Note,amount,dollars,readEvidence,value} from 
 import {OpeningReceivables} from './opening-receivables';
 import {OpeningPayables} from './opening-payables';
 import {OpeningFunds} from './opening-funds';
+import {OpeningBalanceDetails} from './opening-balance-details';
 
 type ControlKey=keyof typeof openingControls;
 const pendingKey=(businessId:string)=>'crest.opening-worksheet.original.v1.'+businessId;
@@ -72,7 +73,7 @@ function readDraft(form:FormData,projection:OpeningProjection):OpeningDraft{
   equityBasis:value(form,'opening-equity'),banks:projection.banks.map(option=>readBank(form,option)),controls:Object.fromEntries(controls)});
 }
 
-export function OpeningWorksheet({businessId,arPreview,funds=false,payables=false}:{businessId:string;arPreview:boolean;funds?:boolean;payables?:boolean}){
+export function OpeningWorksheet({businessId,arPreview,funds=false,payables=false,balanceDetails=false}:{businessId:string;arPreview:boolean;funds?:boolean;payables?:boolean;balanceDetails?:boolean}){
  const [projection,setProjection]=useState<OpeningProjection|null>(null),[date,setDate]=useState('');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[pending,setPending]=useState<OpeningReference|null>(null);
  const [mayClose,setMayClose]=useState(false),[reason,setReason]=useState('');
@@ -205,6 +206,7 @@ export function OpeningWorksheet({businessId,arPreview,funds=false,payables=fals
      {arPreview&&!pending&&<OpeningReceivables key={latest.revision} worksheet={latest}/>}
      {funds&&!pending&&<OpeningFunds key={'funds-'+latest.revision} worksheet={latest}/>}
      {payables&&!pending&&<OpeningPayables key={'payables-'+latest.revision} worksheet={latest}/>}
+     {balanceDetails&&!pending&&<OpeningBalanceDetails key={'details-'+latest.revision} worksheet={latest}/>}
     </div>}
     <form onSubmit={event=>{event.preventDefault();load(date);}}>
      <label htmlFor="opening-cutover">Proposed local cutover date ({projection.timeZone})</label>

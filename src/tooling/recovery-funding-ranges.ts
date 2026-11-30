@@ -1,15 +1,19 @@
+import {hasPostedOpeningRecoverySources} from './recovery-opening-source-mode.ts';
 // Original-offset checks from registered fund-lot posting contracts. These
 // fixed reads never invoke a privileged helper, repair records or post money.
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
-export class RecoveryFundingRangeError extends Error{constructor(){super('RECOVERY_FUNDING_RANGE_REVIEW_REQUIRED');this.name='RecoveryFundingRangeError';}}
+type Stage='input'|'ranges'|'consumption_closure'|'restored_tips';
+export class RecoveryFundingRangeError extends Error{readonly stage:Stage|undefined;constructor(stage?:Stage){super('RECOVERY_FUNDING_RANGE_REVIEW_REQUIRED');this.name='RecoveryFundingRangeError';this.stage=stage;}}
 function require(value:unknown):asserts value{if(!value)throw new RecoveryFundingRangeError();}
 export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapshot,signal:AbortSignal){
+ let stage:Stage='input';
  try{
   require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();
   const query:RecoveryBackupSnapshot['query']=async(sql,values)=>{require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();const result=await snapshot.query(sql,values);signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));return result;};
+  const posted=await hasPostedOpeningRecoverySources(snapshot,signal);
   const mode=(await query("SELECT current_setting('transaction_read_only') AS read_only,current_setting('transaction_isolation') AS isolation")).rows[0];require(mode?.read_only==='on'&&mode.isolation==='repeatable read');
-  const ranges=(await query(`WITH sources AS (
+  stage='ranges';const ranges=(await query(`WITH sources AS (
    SELECT l.business_id,l.id,s.first_cent::numeric,s.last_cent::numeric
    FROM crest.customer_fund_lots l CROSS JOIN LATERAL (
     SELECT u.first_cent,u.last_cent FROM crest.allocation_unapplications u
@@ -34,6 +38,12 @@ export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapsho
     JOIN crest.collection_failures f ON (f.business_id,f.id)=(s.business_id,s.failure_id)
     JOIN crest.funding_origins o ON (o.business_id,o.id,o.payment_id,o.customer_id)=(f.business_id,l.origin_id,f.payment_id,l.customer_id)
     WHERE (c.business_id,c.id,c.parent_partition_id)=(l.business_id,l.collection_failure_settlement_component_id,l.parent_partition_id) AND c.receivable_id IS NULL
+    ${posted?`UNION ALL
+    SELECT p.first_cent,p.last_cent FROM crest.funding_partitions p
+    JOIN crest.funding_origins o ON o.business_id=p.business_id AND o.id=p.origin_id AND o.payment_id IS NULL
+    JOIN crest.opening_posted_components c ON c.business_id=l.business_id AND c.fund_lot_id=l.id AND c.cutover_id=l.opening_cutover_id AND c.source_kind='customer_funds' AND (c.basis->'source'->'root'->>'rootId')=o.opening_root_id::text AND c.source_item_id=l.opening_item_id AND c.customer_id=l.customer_id AND c.credit_cents=l.original_cents AND c.debit_cents=0
+    JOIN crest.financial_events e ON e.business_id=c.business_id AND e.opening_cutover_id=c.cutover_id AND e.template='P27' AND e.template_version=1
+    WHERE p.business_id=l.business_id AND p.id=l.parent_partition_id AND o.id=l.origin_id AND o.opening_cutover_id=l.opening_cutover_id`:''}
    ) s
   ), origins AS (
    SELECT business_id,id,count(*) AS n,min(first_cent) AS first_cent,max(last_cent) AS last_cent FROM sources GROUP BY business_id,id
@@ -45,7 +55,7 @@ export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapsho
     LEFT JOIN origins s ON s.business_id=l.business_id AND s.id=l.id
     LEFT JOIN crest.funding_partitions p ON p.business_id=l.business_id AND p.id=l.parent_partition_id
     WHERE s.n IS DISTINCT FROM 1::bigint OR p.id IS NULL
-     OR num_nonnulls(l.unapplication_id,l.receipt_event_id,l.receipt_tip_event_id,l.collection_failure_recredit_event_id,l.collection_failure_settlement_component_id)<>1
+     OR num_nonnulls(l.unapplication_id,l.receipt_event_id,l.receipt_tip_event_id,l.collection_failure_recredit_event_id,l.collection_failure_settlement_component_id${posted?',l.opening_item_id':''})<>1
      OR s.first_cent<p.first_cent::numeric OR s.last_cent>p.last_cent::numeric OR s.last_cent<s.first_cent
      OR s.last_cent-s.first_cent+1 IS DISTINCT FROM l.original_cents::numeric)
    AND NOT EXISTS(SELECT 1 FROM spent c LEFT JOIN origins s ON s.business_id=c.business_id AND s.id=c.fund_lot_id
@@ -53,7 +63,7 @@ export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapsho
      OR c.first_cent::numeric<=c.prior_last
      OR num_nonnulls(c.fund_application_id,c.tip_realization_id,c.service_refund_id,c.excess_return_id,c.collection_failure_component_id)<>1)
    AS valid`)).rows[0];require(ranges?.valid===true);
-  const closure=(await query(`WITH targets AS (
+  stage='consumption_closure';const closure=(await query(`WITH targets AS (
    SELECT business_id,id,fund_lot_id,first_cent,last_cent,'application' AS kind FROM crest.customer_fund_applications
    UNION ALL SELECT business_id,id,fund_lot_id,first_cent,last_cent,'tip' FROM crest.tip_realizations WHERE restored_settlement_component_id IS NULL
    UNION ALL SELECT business_id,id,fund_lot_id,first_cent,last_cent,'refund' FROM crest.service_credit_refunds
@@ -68,7 +78,7 @@ export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapsho
    AND (SELECT count(*) FROM spent)=(SELECT count(*) FROM targets) AS valid`)).rows[0];require(closure?.valid===true);
   // Restored tips retain the first consumption; they must not consume the fund
   // lot again. Validate their ancestry rather than expecting a second record.
-  const generations=(await query(`WITH RECURSIVE chain AS (
+  stage='restored_tips';const generations=(await query(`WITH RECURSIVE chain AS (
    SELECT t.business_id,t.id AS tip_id,t.id AS current_id,ARRAY[t.id] AS path,0 AS depth FROM crest.tip_realizations t WHERE t.restored_settlement_component_id IS NOT NULL
    UNION ALL
    SELECT g.business_id,g.tip_id,p.id,g.path||p.id,g.depth+1 FROM chain g
@@ -94,5 +104,5 @@ export async function verifyRecoveryFundingRanges(snapshot:RecoveryBackupSnapsho
    AND NOT EXISTS(SELECT 1 FROM crest.collection_failure_settlement_components c LEFT JOIN crest.tip_realizations t ON t.business_id=c.business_id AND t.restored_settlement_component_id=c.id
     WHERE c.original_tip_realization_id IS NOT NULL AND t.id IS NULL) AS valid`)).rows[0];require(generations?.valid===true);
   return Object.freeze({profile:'crest.funding-range-integrity.v1' as const,originalOffsetBoundsVerified:true as const,withinLotDisjointnessVerified:true as const,typedConsumptionClosureVerified:true as const,restoredTipAncestryVerified:true as const,fullBusinessReconciliationVerified:false as const,completeBackup:false as const});
- }catch{throw new RecoveryFundingRangeError();}
+ }catch{throw new RecoveryFundingRangeError(stage);}
 }

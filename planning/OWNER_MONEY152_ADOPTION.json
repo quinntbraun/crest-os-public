@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "registeredSourceOnly": true,
+  "productionActivation": "blocked",
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "normalRecoveryAdoptionPending": true,
+  "completeBackup": false,
+  "completePortableExport": false,
+  "previousRegistrySha256": "c1dfea6105fc4d323bff6aded087472c97f1f907d0c08c217283d258a1e46351",
+  "migration": {
+    "file": "supabase/migrations/20270512185000_existing_owner_custody_openings.sql",
+    "sha256": "53c976921051583386377f64dd743d51598d8f76e0111cc8632fd0c8e4763cbb"
+  },
+  "proposal": "planning/proposals/20270512185000_existing_owner_custody_openings.sql",
+  "profile": {
+    "sourceSchemaVersion": 152,
+    "migrationRegistrySha256": "5ff2dc0ccc35711131e84aa370a50bcfa36bdf13984cec349c057d2cd556e2b2",
+    "migrationSha256": "53c976921051583386377f64dd743d51598d8f76e0111cc8632fd0c8e4763cbb",
+    "migrationVersion": "20270512185000",
+    "migrationName": "existing_owner_custody_openings",
+    "sourceCount": 232,
+    "registered": true,
+    "routineCount": 1643,
+    "routineSha256": "1fcb65460b8c1ec75ab803041331623c91802c5ade8046f4b5e4d01055052ff2",
+    "schemaObjectCount": 18879,
+    "schemaSha256": "b0077e0c1162569fdbfb7a7e550ea3472c0783863e8c56789774a35b4adb780c"
+  },
+  "evidence": {
+    "registeredPopulatedAcceptancePending": false,
+    "sourceCommit": "62838437",
+    "directory": ".local/owner-money152-catalog-63ad4efd-5fa2-4e75-806f-fd0d1a1acaea",
+    "registeredPopulatedUpgradePassed": true,
+    "independentEncryptedDatabaseRestorePassed": true,
+    "normalSourceAndControlEqualityPassed": true,
+    "normalRecoveryRunAdmitted": false,
+    "externalObjectsRestored": true,
+    "normalCoordinatedRecoveryPathVerified": true,
+    "normalCoordinatedRecoverySourceCommit": "f6babb95",
+    "normalCoordinatedRecoveryDirectory": ".local/owner-money152-catalog-78c3f097-6a6b-4cf5-b364-99acecd7afe1",
+    "normalRestoredLocalSessionFenceVerified": true,
+    "liveProviderAndCredentialFencingVerified": false,
+    "actualRunnableImageRestored": false,
+    "productionBuildPassed": true,
+    "installed": false
+  }
+}

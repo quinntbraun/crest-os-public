@@ -25,3 +25,9 @@
 !release/compatibility.json
 !release/third-party/
 !release/third-party/**
+!Dockerfile.file-worker
+!scripts/install-file-worker-cli.mjs
+!scripts/start-file-worker.mjs
+!scripts/seal-file-worker-runtime.mjs
+!release/file-worker/
+!release/file-worker/runtime.json

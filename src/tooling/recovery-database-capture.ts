@@ -6,7 +6,7 @@ import {createReadStream} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import type {ChildProcessWithoutNullStreams} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
-import {open,lstat,mkdtemp,rm,unlink} from 'node:fs/promises';
+import {open,lstat,mkdtemp,rm,unlink,realpath} from 'node:fs/promises';
 import {isAbsolute,join,resolve,dirname,basename} from 'node:path';
 import {Readable,Transform,Writable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
@@ -168,7 +168,7 @@ export function createRecoveryReleaseArchiveRestore(launch:RecoveryCaptureLaunch
 export async function createPinnedRecoveryReleaseArchiveRestore(tools:Readonly<{pgDump:string;age:string}>){return createRecoveryReleaseArchiveRestore(await pinnedRecoveryLauncher(tools));}
 
 export class RecoveryArtifactRestoreError extends Error{constructor(){super('RECOVERY_ARTIFACT_RESTORE_REVIEW_REQUIRED');this.name='RecoveryArtifactRestoreError';}}
-type ArtifactKind='database'|'metadata'|'original'|'quarantine';
+type ArtifactKind='database'|'metadata'|'original'|'quarantine'|'file_index';
 // Runs only on the separate restore host. No SQL, extraction, rendering,
 // provider write or application start follows authenticated byte recovery.
 export function createRecoveryArtifactRestore(launch:RecoveryCaptureLauncher){
@@ -177,12 +177,12 @@ export function createRecoveryArtifactRestore(launch:RecoveryCaptureLauncher){
   const controller=new AbortController(),signal=AbortSignal.any([external,controller.signal,AbortSignal.timeout(900000)]);
   try{
    signal.throwIfAborted();const request=Object.freeze({...input,artifact:Object.freeze({...input.artifact}),plaintext:Object.freeze({...input.plaintext})}),maximum=request.kind==='database'?limit:request.kind==='metadata'?8388608:26214400;
-   require(['database','metadata','original','quarantine'].includes(request.kind)&&Number.isSafeInteger(request.plaintext.byteSize)&&request.plaintext.byteSize>=(request.kind==='quarantine'?0:1)&&request.plaintext.byteSize<=maximum&&/^[a-f0-9]{64}$/.test(request.plaintext.sha256)&&isAbsolute(request.workspace)&&isAbsolute(request.identityFile));
+   require(['database','metadata','original','quarantine','file_index'].includes(request.kind)&&Number.isSafeInteger(request.plaintext.byteSize)&&request.plaintext.byteSize>=(request.kind==='quarantine'?0:1)&&request.plaintext.byteSize<=maximum&&/^[a-f0-9]{64}$/.test(request.plaintext.sha256)&&isAbsolute(request.workspace)&&isAbsolute(request.identityFile));
    workspace=request.workspace;const root=await lstat(request.workspace),identity=await lstat(request.identityFile);require(root.isDirectory()&&identity.isFile()&&identity.size>0&&identity.size<=65536&&(process.platform!=='linux'||((root.mode&0o077)===0&&root.uid===process.getuid!()&&(identity.mode&0o077)===0&&(identity.uid===0||identity.uid===process.getuid!()))));
    home=await mkdtemp(join(request.workspace,'.restore-artifact-home-'));const environment=childEnvironment(home);require(['1.3.2','v1.3.2'].includes(await version(launch,'age',environment,AbortSignal.any([signal,AbortSignal.timeout(10000)]))));
    const destination=join(request.workspace,'restore-artifact-cipher-'+randomUUID()+'.age'),receipt=await vault.retrieveEncryptedFile(request.artifact,destination,signal);cipherPath=destination;require(isDeepStrictEqual(receipt,request.artifact));
    path=join(request.workspace,'recovered-artifact-'+randomUUID()+'.bin');output=await open(path,'wx',0o600);created=true;tool=tracked(launch('age',['--decrypt','--identity',request.identityFile],environment),signal);
-   const cipher=meter(ageHeader),plain=meter(request.kind==='database'?dumpHeader:request.kind==='metadata'?Buffer.from('{'):Buffer.alloc(0)),file=output;let written=0;
+   const cipher=meter(ageHeader),plain=meter(request.kind==='database'?dumpHeader:(request.kind==='metadata'||request.kind==='file_index')?Buffer.from('{'):Buffer.alloc(0)),file=output;let written=0;
    const sink=new Writable({write(chunk:Buffer,_encoding,done){void(async()=>{require(written+chunk.length<=request.plaintext.byteSize);let offset=0;while(offset<chunk.length){signal.throwIfAborted();const result=await file.write(chunk,offset,chunk.length-offset);require(result.bytesWritten>0);offset+=result.bytesWritten;}written+=chunk.length;})().then(()=>done(),()=>done(new RecoveryArtifactRestoreError()));}});
    jobs=[pipeline(createReadStream(cipherPath),cipher.stream,tool.child.stdin,{signal}),pipeline(tool.child.stdout,plain.stream,sink,{signal}),tool.closed];for(const job of jobs)void job.catch(()=>controller.abort());await Promise.all(jobs);const actualCipher=cipher.finish(),actualPlain=plain.finish();require(actualCipher.byteSize===request.artifact.byteSize&&actualCipher.sha256===request.artifact.sha256&&actualPlain.byteSize===request.plaintext.byteSize&&actualPlain.sha256===request.plaintext.sha256);signal.throwIfAborted();
    await output.sync();require((await output.stat()).size===request.plaintext.byteSize);await output.close();output=undefined;await unlink(cipherPath);cipherPath=undefined;
@@ -212,4 +212,31 @@ export function createRecoveryDatabaseBundle(launch:RecoveryCaptureLauncher){con
 export async function createPinnedRecoveryDatabaseBundle(tools:Readonly<{pgDump:string;age:string}>){
  const bundle=createRecoveryDatabaseBundle(await pinnedRecoveryLauncher(tools));
  return(input:Omit<RecoveryDatabaseCaptureInput,'environment'>,signal:AbortSignal)=>bundle({...input,environment:'production'},signal);
+}
+
+// Authenticate a bounded export ZIP completely before exposing plaintext.
+// Existing database/original/release restore profiles and limits are unchanged.
+export function createRecoveryExportDecryption(launch:RecoveryCaptureLauncher){
+ return async(input:Readonly<{workspace:string;identityFile:string;ciphertext:Uint8Array;expectedCiphertext:Readonly<{byteSize:number;sha256:string}>;expectedPlaintext:Readonly<{byteSize:number;sha256:string}>}>,external:AbortSignal)=>{
+  const workspacePath=input.workspace;
+  const controller=new AbortController(),signal=AbortSignal.any([external,controller.signal,AbortSignal.timeout(900000)]),chunks:Buffer[]=[];let home:string|undefined,tool:ReturnType<typeof tracked>|undefined,jobs:Promise<unknown>[]=[],cipher:Buffer|undefined;
+  try{
+   signal.throwIfAborted();const request={...input,expectedCiphertext:{...input.expectedCiphertext},expectedPlaintext:{...input.expectedPlaintext}};
+   require(process.platform==='linux'&&isAbsolute(request.workspace)&&isAbsolute(request.identityFile)&&await realpath(request.workspace)===resolve(request.workspace)&&await realpath(request.identityFile)===resolve(request.identityFile));
+   const workspace=await lstat(request.workspace),identity=await lstat(request.identityFile);require(workspace.isDirectory()&&!workspace.isSymbolicLink()&&workspace.uid===process.getuid!()&&(workspace.mode&0o077)===0&&identity.isFile()&&!identity.isSymbolicLink()&&identity.nlink===1&&identity.size>0&&identity.size<=65536&&(identity.uid===0||identity.uid===process.getuid!())&&(identity.mode&0o077)===0);
+   for(const [descriptor,maximum] of [[request.expectedCiphertext,135266304],[request.expectedPlaintext,134217728]] as const)require(Number.isSafeInteger(descriptor.byteSize)&&descriptor.byteSize>0&&descriptor.byteSize<=maximum&&/^[a-f0-9]{64}$/.test(descriptor.sha256));
+   require(request.ciphertext instanceof Uint8Array&&request.ciphertext.byteLength===request.expectedCiphertext.byteSize);cipher=Buffer.from(request.ciphertext);require(createHash('sha256').update(cipher).digest('hex')===request.expectedCiphertext.sha256&&cipher.subarray(0,ageHeader.length).equals(ageHeader));
+   home=await mkdtemp(join(request.workspace,'.restore-export-home-'));const environment=childEnvironment(home);require(['1.3.2','v1.3.2'].includes(await version(launch,'age',environment,AbortSignal.any([signal,AbortSignal.timeout(10000)]))));
+   tool=tracked(launch('age',['--decrypt','--identity',request.identityFile],environment),signal);const digest=createHash('sha256');let written=0;
+   const sink=new Writable({write(chunk:Buffer,_encoding,done){try{signal.throwIfAborted();require(written+chunk.length<=request.expectedPlaintext.byteSize);written+=chunk.length;digest.update(chunk);chunks.push(Buffer.from(chunk));done();}catch{done(new RecoveryArtifactRestoreError());}}});
+   jobs=[pipeline(Readable.from([cipher]),tool.child.stdin,{signal}),pipeline(tool.child.stdout,sink,{signal}),tool.closed];for(const job of jobs)void job.catch(()=>controller.abort());await Promise.all(jobs);signal.throwIfAborted();require(written===request.expectedPlaintext.byteSize&&digest.digest('hex')===request.expectedPlaintext.sha256);
+   const after=await lstat(request.identityFile);require(identity.dev===after.dev&&identity.ino===after.ino&&identity.size===after.size&&identity.mode===after.mode&&identity.uid===after.uid&&identity.mtimeMs===after.mtimeMs&&identity.ctimeMs===after.ctimeMs);
+   const bytes=Buffer.concat(chunks,written);return Object.freeze({forRecoveryTools:()=>Object.freeze({bytes,authenticated:true as const,completeBackup:false as const}),toJSON():never{throw new RecoveryArtifactRestoreError();}});
+  }catch{throw new RecoveryArtifactRestoreError();}
+  finally{controller.abort();await Promise.allSettled([...jobs,...(tool?[tool.closed]:[])]);for(const bytes of chunks)bytes.fill(0);cipher?.fill(0);if(home&&dirname(resolve(home))===resolve(workspacePath)&&basename(home).startsWith('.restore-export-home-'))await rm(home,{recursive:true,force:true}).catch(()=>{});}
+ };
+}
+export async function createPinnedRecoveryExportDecryption(tools:Readonly<{age:string}>){
+ require(process.platform==='linux'&&Object.keys(tools).join(',')==='age');const age=tools.age;require(isAbsolute(age));const file=await lstat(age);require(file.isFile()&&(file.mode&0o111)!==0&&(file.mode&0o022)===0&&(file.uid===0||file.uid===process.getuid!()));
+ return createRecoveryExportDecryption((command,args,env)=>{require(command==='age');return spawn(age,args,{env:{...env,NODE_ENV:'production'},stdio:['pipe','pipe','pipe'],windowsHide:true});});
 }

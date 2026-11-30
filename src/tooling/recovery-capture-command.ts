@@ -9,6 +9,7 @@ import {parseRecoveryJson} from './recovery-json.ts';
 import {readPrivateToolText} from './private-tool-files.ts';
 import {readRecoveryCaptureProfile} from './recovery-capture-profile.ts';
 import {readRecoveryReleaseManifest} from './recovery-release-distribution.ts';
+import {readRecoveryFileWorkerManifest} from './recovery-file-worker-distribution.ts';
 import {readRecoveryConfiguration} from './recovery-configuration.ts';
 import {createPinnedRecoveryRun} from './recovery-run.ts';
 import {createRecoveryAttempt} from './recovery-attempt.ts';
@@ -42,6 +43,9 @@ export function createRecoveryCaptureCommand(dependencies:Dependencies){
    monitor=dependencies.makeMonitor(profile.monitorPingUrl,{runId:pointId,startedAt});
    stage='files';const rootCertificate=await readPrivateToolText(profile.rootCertificateFile,1048576,signal);require(rootCertificate.includes('-----BEGIN CERTIFICATE-----'));
    const distribution=readRecoveryReleaseManifest(parseRecoveryJson(await readPrivateToolText(profile.distribution.manifestFile,1048576,signal,false),1048576)),{release,...manifest}=distribution;
+   const workerFiles=profile.distribution.fileWorker;
+   const workerManifest=workerFiles?parseRecoveryJson(await readPrivateToolText(workerFiles.manifestFile,1048576,signal,false),1048576):undefined;
+   if(workerFiles)readRecoveryFileWorkerManifest(workerManifest,distribution);
    const {sourceSchemaVersion,registrySha256,migrations}=readRecoveryCaptureRegistry(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url)));require(release.migrationRegistrySha256===registrySha256&&release.sourceSchemaVersion===sourceSchemaVersion);
    const expected={businessId:profile.businessId,appReleaseId:release.appReleaseId,migrationRegistrySha256:release.migrationRegistrySha256,sourceSchemaVersion,referenceDirectoryId:profile.referenceDirectoryId},recipeSource=await readPrivateToolText(profile.recipeFile,262144,signal);readRecoveryConfiguration(recipeSource,expected);
    stage='tools';const run=await dependencies.makeRun(profile.tools);signal.throwIfAborted();
@@ -53,7 +57,7 @@ export function createRecoveryCaptureCommand(dependencies:Dependencies){
    // Connection failures occur inside the durable controller's capture phase,
    // so they receive its terminal record and independent bounded failure signal.
    const ownedClient=client,connected:Parameters<typeof createRecoveryCaptureController>[0]=async(input,ports,active)=>{active.throwIfAborted();await ownedClient.connect();active.throwIfAborted();return run(input,ports,active);};
-   stage='capture';controllerOwnsClient=true;const controlled=(await createRecoveryCaptureController(connected)({request:{client,businessId:profile.businessId,expectedAppReleaseId:release.appReleaseId,migrationRegistrySha256:release.migrationRegistrySha256,migrations,database:{environment:'production',connectionString:profile.databaseUrl,rootCertificate:profile.rootCertificateFile,workspace:profile.workspaceDirectory,recipient:profile.recipient},retainUntil:new Date(Date.parse(startedAt)+profile.retentionDays*86400000).toISOString(),distribution:{manifest,sourcePath:profile.distribution.sourceFile,imagePath:profile.distribution.imageFile,partByteSize:profile.distribution.partByteSize},configuration:{source:recipeSource,expected}},ports:{sources,attempt,vault:vault.vault},recordDirectory:profile.stateDirectory,monitor},signal)).forRecoveryTools();
+   stage='capture';controllerOwnsClient=true;const controlled=(await createRecoveryCaptureController(connected)({request:{client,businessId:profile.businessId,expectedAppReleaseId:release.appReleaseId,migrationRegistrySha256:release.migrationRegistrySha256,migrations,database:{environment:'production',connectionString:profile.databaseUrl,rootCertificate:profile.rootCertificateFile,workspace:profile.workspaceDirectory,recipient:profile.recipient},retainUntil:new Date(Date.parse(startedAt)+profile.retentionDays*86400000).toISOString(),distribution:{manifest,sourcePath:profile.distribution.sourceFile,imagePath:profile.distribution.imageFile,partByteSize:profile.distribution.partByteSize,...(workerFiles?{fileWorker:{manifest:workerManifest,sourcePath:workerFiles.sourceFile,imagePath:workerFiles.imageFile}}:{})},configuration:{source:recipeSource,expected}},ports:{sources,attempt,vault:vault.vault},recordDirectory:profile.stateDirectory,monitor},signal)).forRecoveryTools();
    require(controlled.pointId===pointId&&controlled.state==='candidate_review_required'&&controlled.completeBackup===false);result=Object.freeze({profile:'crest.recovery-capture-command.v1',pointId,state:'candidate_review_required',completeBackup:false});
   }catch{failure=stage;}
   finally{

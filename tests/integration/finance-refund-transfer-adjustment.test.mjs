@@ -16,6 +16,7 @@ import {parseFictionalJournalV10,parseFictionalTrialBalanceV10} from '../../src/
 import {parseRefundTransferOptions} from '../../src/bookkeeping/refund-transfer-adjustment-contract.ts';
 import {createServiceRefundSourceCollector} from '../../src/security/business-foundation-collector.ts';
 import {postedFinanceProfileForSchema} from '../../src/security/posted-finance-owner-export-contract.ts';
+import {verifyPeriodClosingRefundHistory} from '../../src/bookkeeping/period-closing-refund-history.ts';
 async function command(connection,name,values){
  const args=values.map((_,index)=>'$'+(index+1)).join(',');
  return (await connection.query('SELECT crest_commands.'+name+'('+args+') AS value',values)).rows[0].value;
@@ -253,6 +254,24 @@ test('returned refunds restore the same customer obligation and verified retries
     assert.equal(balance.rows.find(row=>row.accountId===funds).balanceCents,'-221');
     assert.equal(balance.refundDue.totalCents,'31');
     assert.equal(balance.refundDue.count,'4');
+    // Actual committed service/excess/tip returns and partial retries, not a
+    // supplied arithmetic vector. Read only the retained business basis.
+    await admin.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    try{
+      const utc=column=>"to_char("+column+" AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')";
+      const selections=[
+        ['crest.refund_transfer_adjustments','id::text,kind,original_event_id::text,fund_lot_id::text,prior_event_id::text,cents::text,operation_id::text'],
+        ['crest.customer_fund_lots','id::text,account_id::text,customer_id::text'],
+        ['crest.financial_events',"id::text,refund_transfer_adjustment_id::text,template,effective_on::text,"+utc('posted_at')+' AS posted_at'],
+        ['crest_private.audit_events','entity_kind,entity_id::text,entity_version::text,operation_id::text,delta::text'],
+        ['crest_private.operations','operation_id::text,business_id::text,state,'+utc('committed_at')+' AS committed_at'],
+      ];
+      const sources=[];for(const [source,columns] of selections)sources.push({source,rows:(await admin.query('SELECT '+columns+' FROM '+source+' WHERE business_id=$1',[owner.business])).rows});
+      const operations=new Map(sources.find(s=>s.source==='crest_private.operations').rows.map(r=>[r.operation_id,r]));
+      const proof=verifyPeriodClosingRefundHistory({businessId:owner.business,sources},{businessId:owner.business,throughOn:today,trialBalance:{refundDue:rawBalance.refundDue}},rawBalance.observedAt,operations);
+      assert.equal(proof.refundDueCount,4);console.log(JSON.stringify({...proof,actualCommittedRefundWorkflowCompared:true}));
+    }finally{await admin.query('ROLLBACK');}
+
     assert.deepEqual(Object.fromEntries(balance.refundDue.rows.map(row=>[row.recreditEventId,row.remainingCents])),{
       [tipCredit.eventId]:'1',[secondRecredit.eventId]:'1',[excessCredit.eventId]:'10',[serviceCredit.eventId]:'19',
     });

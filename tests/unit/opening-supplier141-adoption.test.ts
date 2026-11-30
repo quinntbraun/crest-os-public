@@ -20,6 +20,6 @@ it('covers all196 fixed source tables and retains the frozen140 prefix and relea
  expect(json('tests/support/registered141-compatibility.json')).toEqual({...json(adoption.previousCompatibility.file),schemaMaximum:141});expect(adoption.businessSourceCount).toBe(174);
 });
 it('keeps schema109 financial semantics and does not equate registration with production approval',()=>{
- expect(recoveryCanonicalSourceProfile(141,profile.migrationRegistrySha256)).toMatchObject({registered:true,routines:{routineCount:1323},schema:{objectCount:15859}});expect(financePostingSchema(141)).toBe(109);expect(financePostingSchema(142)).toBe(109);expect(financePostingSchema(143)).toBe(143);
+ expect(recoveryCanonicalSourceProfile(141,profile.migrationRegistrySha256)).toMatchObject({registered:true,routines:{routineCount:1323},schema:{objectCount:15859}});expect(financePostingSchema(141)).toBe(109);expect(financePostingSchema(142)).toBe(109);expect(financePostingSchema(143)).toBe(109);expect(financePostingSchema(144)).toBe(144);
  expect(adoption).toMatchObject({registeredSourceOnly:true,ownerDatabaseApplied:false,productionDatabaseApplied:false,productionActivation:'blocked',openingBalancesApproved:false,openingJournalPosted:false,completePortableExport:false,completeBackup:false});
 });

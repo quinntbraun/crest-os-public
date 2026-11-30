@@ -1,6 +1,24 @@
+import {ownerWorkspace167BusinessSourceInventory} from '../bookkeeping/owner-workspace167-source-columns.ts';
+import {verifyOwnerWorkspace167Source} from '../bookkeeping/owner-workspace167-source.ts';
+import {ownerCustodyIntervalReviewBusinessSourceInventory} from '../bookkeeping/owner-custody-interval-review-source-columns.ts';
+import {verifyCustodyIntervalReviewCandidateSource} from '../bookkeeping/owner-custody-interval-review-source.ts';
+import {ownerExternalAliasBusinessSourceInventory} from '../bookkeeping/owner-external-alias-source-columns.ts';
+import {verifyOwnerExternalAliasSource} from '../bookkeeping/owner-external-alias-source.ts';
+import {ownerMixedFeeBusinessSourceInventory} from '../bookkeeping/owner-mixed-fee-source-columns.ts';
+import {verifyOwnerMixedFeeSource} from '../bookkeeping/owner-mixed-fee-source.ts';
+import {verifyOwnerExternalMatchCorrectionIntegrity} from '../bookkeeping/owner-external-match-correction-integrity.ts';
+import {ownerExternalMatchBusinessSourceInventory} from '../bookkeeping/owner-external-match-source-columns.ts';
+import {verifyOwnerExternalMatchRecoveryConsistency} from '../bookkeeping/owner-external-match-recovery-consistency.ts';
+import {ownerExternalEvidenceBusinessSourceInventory} from '../bookkeeping/owner-external-evidence-source-columns.ts';
+import {verifyOwnerExternalEvidenceRecoveryConsistency} from '../bookkeeping/owner-external-evidence-recovery-consistency.ts';
+import {ownerActualReturnBusinessSourceInventory} from '../bookkeeping/owner-actual-return-source-columns.ts';
+import {verifyOwnerActualReturnRecoveryConsistency} from '../bookkeeping/owner-actual-return-recovery-consistency.ts';
+import {verifyFeeSourceIntegrity} from '../bookkeeping/fee-source-integrity.ts';
+import {verifyBusinessTransferSourceIntegrity} from '../bookkeeping/business-transfer-source-integrity.ts';
+import {verifyPeriodCloseSourceIntegrity} from '../bookkeeping/period-close-source-integrity.ts';
 import 'server-only';
 import {zipSync,strToU8} from 'fflate';
-import type {CurrentBusinessRows,CurrentBusinessSourceBinding} from './current-business-source.ts';
+import type {CurrentBusinessRows,CurrentBusinessFormatBinding} from './current-business-source.ts';
 import {currentBusinessInventoryForProfile,currentBusinessBindingMatches} from './current-business-source-inventory.ts';
 import {isDeepStrictEqual} from 'node:util';
 
@@ -18,10 +36,23 @@ function require(value:unknown):asserts value{if(!value)throw Error('CURRENT_BUS
 export function workbookColumn(index:number){
  require(Number.isSafeInteger(index)&&index>=0&&index<16384);let value=index+1,result='';while(value){value--;result=String.fromCharCode(65+value%26)+result;value=Math.floor(value/26);}return result;
 }
-export function formatCurrentBusinessWorkbook(capture:CurrentBusinessRows,binding:CurrentBusinessSourceBinding){
- const inventory=currentBusinessInventoryForProfile(capture.profile);require(inventory);
+export function formatCurrentBusinessWorkbook(capture:CurrentBusinessRows,binding:CurrentBusinessFormatBinding){
+ const inventory=capture.profile==='crest.current-business-rows.v25'?ownerWorkspace167BusinessSourceInventory:capture.profile==='crest.current-business-rows.v21'?ownerCustodyIntervalReviewBusinessSourceInventory:capture.profile==='crest.current-business-rows.v20'?ownerExternalAliasBusinessSourceInventory:capture.profile==='crest.current-business-rows.v19'?ownerMixedFeeBusinessSourceInventory:capture.profile==='crest.current-business-rows.v18'?ownerExternalMatchBusinessSourceInventory:capture.profile==='crest.current-business-rows.v17'?ownerExternalMatchBusinessSourceInventory:capture.profile==='crest.current-business-rows.v16'?ownerExternalEvidenceBusinessSourceInventory:capture.profile==='crest.current-business-rows.v15'?ownerActualReturnBusinessSourceInventory:currentBusinessInventoryForProfile(capture.profile);require(inventory);
  require(binding&&typeof binding.appReleaseId==='string'&&/^[a-f0-9]{40}$/.test(binding.appReleaseId)&&currentBusinessBindingMatches(capture.profile,binding.sourceSchemaVersion));
- require(capture.schemaVersion===1&&(capture.profile==='crest.current-business-rows.v1'||capture.profile==='crest.current-business-rows.v2'||capture.profile==='crest.current-business-rows.v3'||capture.profile==='crest.current-business-rows.v4')&&capture.sources.length===inventory.length);
+ require(capture.schemaVersion===1&&(capture.profile==='crest.current-business-rows.v25'||capture.profile==='crest.current-business-rows.v21'||capture.profile==='crest.current-business-rows.v20'||capture.profile==='crest.current-business-rows.v19'||capture.profile==='crest.current-business-rows.v18'||capture.profile==='crest.current-business-rows.v17'||capture.profile==='crest.current-business-rows.v16'||capture.profile==='crest.current-business-rows.v15'||capture.profile==='crest.current-business-rows.v1'||capture.profile==='crest.current-business-rows.v2'||capture.profile==='crest.current-business-rows.v3'||capture.profile==='crest.current-business-rows.v4'||capture.profile==='crest.current-business-rows.v5'||capture.profile==='crest.current-business-rows.v6'||capture.profile==='crest.current-business-rows.v7'||capture.profile==='crest.current-business-rows.v10'||(capture.profile==='crest.current-business-rows.v8'||capture.profile==='crest.current-business-rows.v9'))&&capture.sources.length===inventory.length);
+ if(capture.profile==='crest.current-business-rows.v25')verifyOwnerWorkspace167Source(capture);if(capture.profile==='crest.current-business-rows.v21')verifyCustodyIntervalReviewCandidateSource(capture);if(capture.profile==='crest.current-business-rows.v20')verifyOwnerExternalAliasSource(capture);if(capture.profile==='crest.current-business-rows.v19')verifyOwnerMixedFeeSource(capture);if(capture.profile==='crest.current-business-rows.v18')verifyOwnerExternalMatchCorrectionIntegrity(capture);if(capture.profile==='crest.current-business-rows.v17')verifyOwnerExternalMatchRecoveryConsistency(capture);if(capture.profile==='crest.current-business-rows.v16')verifyOwnerExternalEvidenceRecoveryConsistency(capture);if(capture.profile==='crest.current-business-rows.v15')verifyOwnerActualReturnRecoveryConsistency(capture);if(capture.profile==='crest.current-business-rows.v10')verifyFeeSourceIntegrity(capture);if(capture.profile==='crest.current-business-rows.v7')verifyPeriodCloseSourceIntegrity(capture);if((capture.profile==='crest.current-business-rows.v8'||capture.profile==='crest.current-business-rows.v9'))verifyBusinessTransferSourceIntegrity(capture);
+ return formatDeclaredSourceWorkbook(capture,inventory,binding);
+}
+
+// Text-only renderer. Public format entry points retain their own source proofs;
+// operator candidates must supply an explicit inventory and truthful source label.
+type WorkbookCapture=Pick<CurrentBusinessRows,'businessId'|'snapshotToken'|'observedAt'|'recordCount'|'sources'>;
+type WorkbookInventory=readonly Readonly<{source:string;columns:readonly string[]}>[];
+type WorkbookBinding=Readonly<{appReleaseId:string;sourceSchemaVersion:number|string}>;
+export function formatDeclaredSourceWorkbook(capture:WorkbookCapture,inventory:WorkbookInventory,binding:WorkbookBinding){return formatSourceWorkbook(capture,inventory,binding,false);}
+export function formatClosingBaseSourceWorkbook(capture:WorkbookCapture,inventory:WorkbookInventory,binding:WorkbookBinding){return formatSourceWorkbook(capture,inventory,binding,true);}
+function formatSourceWorkbook(capture:WorkbookCapture,inventory:WorkbookInventory,binding:WorkbookBinding,largeJsonSidecars:boolean){
+ require(capture.sources.length===inventory.length);
  const sidecars:Sidecar[]=[],schemaRows:string[][]=[['Source','Column','PostgreSQL type','Primary key','CSV file']],coverageRows:string[][]=[['Source','Data rows','Workbook sheet','Coverage']];
  const dataSheets:Sheet[]=capture.sources.map((source,index)=>{
   const expected=inventory[index]!;require(source.source===expected.source&&isDeepStrictEqual(source.columns,expected.columns));
@@ -31,13 +62,13 @@ export function formatCurrentBusinessWorkbook(capture:CurrentBusinessRows,bindin
   const rows:(readonly (string|null)[])[]=[source.columns];
   for(const [rowIndex,row]of source.rows.entries())rows.push(source.columns.map((column,columnIndex)=>{
    const value=row[column];require(value===null||typeof value==='string');if(value===null)return null;
-   if(value.length<=32767)return value;
+   if(value.length<=32767&&!(largeJsonSidecars&&source.types[column]==='jsonb'&&value.length>1024))return value;
    sidecars.push({sheet:name,cell:workbookColumn(columnIndex)+(rowIndex+2),csv,csvDataRow:rowIndex+1,column,characters:value.length});
    return 'Full value in '+csv+'; data row '+(rowIndex+1)+', column '+column+'. See workbook_coverage.json.';
   }));
   return {name,rows};
  });
- const sheets:Sheet[]=[{name:'Read Me',rows:[['Crest OS — business source records',''],['Business',capture.businessId],['App release',binding.appReleaseId],['Source schema',String(binding.sourceSchemaVersion)],['Captured at (UTC)',capture.observedAt],['Snapshot',capture.snapshotToken],['Records',String(capture.recordCount)],['How to use','Use Coverage to locate a source sheet. Headers are frozen and filters are enabled.'],['Exact values','All cells are text. IDs, decimal values and cents retain exact precision.'],['Null and empty','Absent cells are null. An explicit empty text cell is an empty string.'],['Large text','Values exceeding Excel’s cell limit are linked to the matching CSV instead of truncated.'],['Scope','Business-scoped required columns only. See source manifest for remaining components.'],['Recovery','This workbook is an inspection/migration component. It is not a system backup.']]},{name:'Coverage',rows:coverageRows},{name:'Schema',rows:schemaRows},...dataSheets];
+ const sheets:Sheet[]=[{name:'Read Me',rows:[['Crest OS — business source records',''],['Business',capture.businessId],['App release',binding.appReleaseId],['Source schema',String(binding.sourceSchemaVersion)],['Captured at (UTC)',capture.observedAt],['Snapshot',capture.snapshotToken],['Records',String(capture.recordCount)],['How to use','Use Coverage to locate a source sheet. Headers are frozen and filters are enabled.'],['Exact values','All cells are text. IDs, decimal values and cents retain exact precision.'],['Null and empty','Absent cells are null. An explicit empty text cell is an empty string.'],['Large text',largeJsonSidecars?'JSON evidence over 1,024 characters and values exceeding Excel’s cell limit have explicit references to their complete matching CSV values.':'Values exceeding Excel’s cell limit are linked to the matching CSV instead of truncated.'],['Scope','Business-scoped required columns only. See source manifest for remaining components.'],['Recovery','This workbook is an inspection/migration component. It is not a system backup.']]},{name:'Coverage',rows:coverageRows},{name:'Schema',rows:schemaRows},...dataSheets];
  require(new Set(sheets.map(sheet=>sheet.name.toLowerCase())).size===sheets.length);
  const parts:Record<string,Uint8Array>={};let uncompressed=0;
  function add(name:string,body:string){const bytes=strToU8(declaration+body);uncompressed+=bytes.length;require(uncompressed<=134217728);parts[name]=bytes;}

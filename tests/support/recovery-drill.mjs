@@ -432,6 +432,10 @@ export async function keyPair(directory){
 export async function postgresTool(name,url,args=[],input){
   assert(['pg_dump','pg_restore'].includes(name));const u=target(url);
   const env={...process.env,PGPASSWORD:decodeURIComponent(u.password)};
+  if(process.env.CREST_TEST_NATIVE_RESTORE_TOOLS!==undefined){
+    assert.equal(process.env.CREST_ENV,'test');assert.equal(process.platform,'linux');assert.equal(process.env.CREST_TEST_NATIVE_RESTORE_TOOLS,'1');
+    return run('/opt/crest-postgres/bin/'+name,['--host',u.hostname.replace(/^\[|\]$/g,''),'--port',u.port||'5432','--username',decodeURIComponent(u.username),'--no-password',...args,'--dbname',u.pathname.slice(1)],{input,env});
+  }
   return run('docker',['run','--rm','--interactive',...(process.platform==='win32'?[]:['--network','host']),'--env','PGPASSWORD',pins.testDatabaseImage,name,
     '--host',process.platform==='win32'?'host.docker.internal':u.hostname.replace(/^\[|\]$/g,''),'--port',u.port||'5432','--username',decodeURIComponent(u.username),'--no-password',
     ...args,'--dbname',u.pathname.slice(1)],{input,env});
@@ -1545,11 +1549,12 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
     return manifest;
   }catch{throw new Error('SYNTHETIC_RECOVERY_RESTORE_FAILED:'+stage);}finally{await client.end();}
 }
-export async function recoveryCluster(){
-  assert.equal(process.env.CREST_ENV,'test');const password=randomBytes(32).toString('hex');
+export async function recoveryCluster(options={}){
+  assert.equal(process.env.CREST_ENV,'test');assert(options&&typeof options==='object'&&!Array.isArray(options)&&Object.keys(options).every(key=>key==='maxPreparedTransactions'));assert(options.maxPreparedTransactions===undefined||Number.isSafeInteger(options.maxPreparedTransactions)&&options.maxPreparedTransactions>=1&&options.maxPreparedTransactions<=16);const maxPreparedTransactions=options.maxPreparedTransactions,password=randomBytes(32).toString('hex');
   const name=`crest-recovery-${randomBytes(8).toString('hex')}`;let owned=false;const clients=[];
   try{
-    const id=(await run('docker',['create','--name',name,'--publish','127.0.0.1::5432','--env','POSTGRES_USER=supabase_admin','--env','POSTGRES_DB=crest_test','--env','POSTGRES_PASSWORD',pins.testDatabaseImage],{env:{...process.env,POSTGRES_PASSWORD:password}})).toString().trim();
+    let preparedArgs=[];if(maxPreparedTransactions!==undefined){const command=JSON.parse((await run('docker',['image','inspect','--format','{{json .Config.Cmd}}',pins.testDatabaseImage])).toString());assert(Array.isArray(command)&&command.length>0&&command[0]==='postgres'&&command.every(value=>typeof value==='string'&&value.length>0&&value.length<=1024));preparedArgs=[...command,'-c','max_prepared_transactions='+maxPreparedTransactions];}
+    const id=(await run('docker',['create','--name',name,'--publish','127.0.0.1::5432','--env','POSTGRES_USER=supabase_admin','--env','POSTGRES_DB=crest_test','--env','POSTGRES_PASSWORD',pins.testDatabaseImage,...preparedArgs],{env:{...process.env,POSTGRES_PASSWORD:password}})).toString().trim();
     assert.match(id,/^[a-f0-9]{64}$/);owned=true;await run('docker',['start',name]);
     const binding=JSON.parse((await run('docker',['inspect','--format','{{json (index .NetworkSettings.Ports "5432/tcp")}}',name])).toString());
     assert.equal(binding.length,1);assert.equal(binding[0].HostIp,'127.0.0.1');assert.match(binding[0].HostPort,/^\d+$/);

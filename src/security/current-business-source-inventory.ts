@@ -1,3 +1,9 @@
+import {feeSourceAdditions,feeSourceExtensions} from '../bookkeeping/fee-source-columns.ts';
+import {openingTransferSourceAdditions,openingTransferSourceExtensions} from '../bookkeeping/opening-transfer-source-columns.ts';
+import {businessTransferSourceAdditions,businessTransferSourceExtensions} from '../bookkeeping/business-transfer-source-columns.ts';
+import {periodCloseSourceAdditions} from '../bookkeeping/period-close-source-columns.ts';
+import {openingBalanceDetailsSourceCoverage} from '../bookkeeping/opening-balance-details-source-columns.ts';
+import {openingPostedSourceAdditions,openingPostedSourceExtensions} from '../bookkeeping/opening-posted-source-columns.ts';
 import {openingFundsSourceCoverage} from '../bookkeeping/opening-funds-source-columns.ts';
 import {openingPayablesSourceCoverage} from '../bookkeeping/opening-payables-source-columns.ts';
 import {openingAllocationsSourceCoverage} from '../bookkeeping/opening-allocations-source-columns.ts';
@@ -178,13 +184,56 @@ export const currentBusinessSourceInventory=Object.freeze([
 export const currentBusinessSourceInventory140:readonly Readonly<{source:string;columns:readonly string[]}>[]=Object.freeze([...currentBusinessSourceInventory,...openingFundsSourceCoverage.map(row=>Object.freeze({source:row.table,columns:row.required}))]);
 export const currentBusinessSourceInventory141:readonly Readonly<{source:string;columns:readonly string[]}>[]=Object.freeze([...currentBusinessSourceInventory140,...[...openingPayablesSourceCoverage,...openingAllocationsSourceCoverage].map(row=>Object.freeze({source:row.table,columns:row.required}))]);
 export const currentBusinessSourceInventory142:readonly Readonly<{source:string;columns:readonly string[]}>[]=Object.freeze([...currentBusinessSourceInventory141,...openingDocumentSourceCoverage.map(row=>Object.freeze({source:row.table,columns:row.required}))]);
+export const currentBusinessSourceInventory143:readonly Readonly<{source:string;columns:readonly string[]}>[]=Object.freeze([...currentBusinessSourceInventory142,...openingBalanceDetailsSourceCoverage.map(row=>Object.freeze({source:row.table,columns:row.required}))]);
+// Held candidate144: legacy projections stay byte-for-byte unchanged.
+export const currentBusinessSourceInventory144=Object.freeze([
+ ...currentBusinessSourceInventory143.map(row=>{
+  const extension=openingPostedSourceExtensions.find(item=>item.source===row.source);
+  return extension?Object.freeze({source:row.source,columns:Object.freeze([...row.columns,...extension.columns])}):row;
+ }),...openingPostedSourceAdditions,
+]);
 export function currentBusinessInventoryForProfile(profile:unknown){
+ if(profile==='crest.current-business-rows.v10')return currentBusinessSourceInventoryFees;
+ if(profile==='crest.current-business-rows.v9')return currentBusinessSourceInventoryOpeningTransfers;
+ if(profile==='crest.current-business-rows.v8')return currentBusinessSourceInventoryTransfers;
+ if(profile==='crest.current-business-rows.v7')return currentBusinessSourceInventoryPeriodClose;
+ if(profile==='crest.current-business-rows.v6')return currentBusinessSourceInventory144;
  if(profile==='crest.current-business-rows.v1')return currentBusinessSourceInventory;
  if(profile==='crest.current-business-rows.v2')return currentBusinessSourceInventory140;
  if(profile==='crest.current-business-rows.v3')return currentBusinessSourceInventory141;
  if(profile==='crest.current-business-rows.v4')return currentBusinessSourceInventory142;
+ if(profile==='crest.current-business-rows.v5')return currentBusinessSourceInventory143;
  return undefined;
 }
 export function currentBusinessBindingMatches(profile:unknown,version:unknown){
- return profile==='crest.current-business-rows.v1'&&[133,134,135,136,137,138].includes(version as number)||profile==='crest.current-business-rows.v2'&&version===140||profile==='crest.current-business-rows.v3'&&version===141||profile==='crest.current-business-rows.v4'&&version===142;
+ // Compatibility of staged file formats; not source registration/activation.
+ if(profile==='crest.current-business-rows.v25')return version===167;
+ if(profile==='crest.current-business-rows.v21')return version===165||version===166;
+ if(profile==='crest.current-business-rows.v20')return version===163||version===164;
+ if(profile==='crest.current-business-rows.v19')return version===161||version===162;
+ if(profile==='crest.current-business-rows.v18')return version===160;
+ if(profile==='crest.current-business-rows.v17')return version===159;
+ if(profile==='crest.current-business-rows.v16')return version===158;
+ if(profile==='crest.current-business-rows.v15')return version===157;
+ if(profile==='crest.current-business-rows.v10')return version===150;
+ if(profile==='crest.current-business-rows.v9')return version===148||version===149;
+ if(profile==='crest.current-business-rows.v8')return version===147;
+ if(profile==='crest.current-business-rows.v7')return version===146;
+ if(profile==='crest.current-business-rows.v6')return (version===144||version===145);
+ return profile==='crest.current-business-rows.v1'&&[133,134,135,136,137,138].includes(version as number)||profile==='crest.current-business-rows.v2'&&version===140||profile==='crest.current-business-rows.v3'&&version===141||profile==='crest.current-business-rows.v4'&&version===142||profile==='crest.current-business-rows.v5'&&version===143;
 }
+
+// Explicit held projection only. No schema/profile binding or production adoption.
+export const currentBusinessSourceInventoryPeriodClose=Object.freeze([...currentBusinessSourceInventory144,...periodCloseSourceAdditions]);
+
+// Held147 exact projection; normal registered146 composition stays v7.
+export const currentBusinessSourceInventoryTransfers=Object.freeze([...currentBusinessSourceInventoryPeriodClose.map(row=>{
+ const extension=businessTransferSourceExtensions.find(entry=>entry.source===row.source);
+ return extension?Object.freeze({source:row.source,columns:Object.freeze([...row.columns,...extension.columns])}):row;
+}),...businessTransferSourceAdditions]);
+
+// Held148 projection. Format compatibility does not register or activate148.
+export const currentBusinessSourceInventoryOpeningTransfers=Object.freeze([...currentBusinessSourceInventoryTransfers.map(row=>{const extension=openingTransferSourceExtensions.find(entry=>entry.source===row.source);return extension?Object.freeze({...row,columns:Object.freeze([...row.columns,...extension.columns])}):row;}),...openingTransferSourceAdditions]);
+
+// Held150 exact projection; format use requires the composed independent fee proof.
+export const currentBusinessSourceInventoryFees=Object.freeze([...currentBusinessSourceInventoryOpeningTransfers.map(row=>{const extension=feeSourceExtensions.find(entry=>entry.source===row.source);return extension?Object.freeze({...row,columns:Object.freeze([...row.columns,...extension.columns])}):row;}),...feeSourceAdditions]);

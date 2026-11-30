@@ -1,3 +1,4 @@
+import {workerSeccompArgument} from '../support/worker-seccomp-profile.mjs';
 // Actual same-release image, native decoder and kernel isolation. No provider,
 // production credentials, mounted workspace, network or real customer files.
 import assert from 'node:assert/strict';
@@ -10,9 +11,8 @@ const maximum=25*1024*1024,hash=b=>createHash('sha256').update(b).digest('hex');
 const docker=(args,options={})=>execFileSync('docker',args,{encoding:'utf8',timeout:30000,maxBuffer:12*1024*1024,...options});
 let fixtures,image;
 before(async()=>{
-  // Retain the Linux-host negative gate: Docker Desktop may inherit an outer
-  // seccomp filter even for seccomp=unconfined. Its Seccomp:2 is insufficient
-  // evidence that the requested worker filter was installed.
+  // Keep the genuine Linux operator requirement. The worker also requires
+  // its own profile marker; an inherited outer Seccomp:2 is insufficient.
   assert.equal(process.platform,'linux');
   assert.equal(docker(['info','--format','{{.OSType}}']).trim(),'linux');
   const reference=process.env.CREST_IMAGE_ID??'crest-os:ci';
@@ -22,7 +22,7 @@ before(async()=>{
   fixtures=await imageFixtures();
 });
 function create(overrides={},type='image/png'){
-  const profile={network:['--network','none'],readonly:['--read-only'],capabilities:['--cap-drop','ALL'],privileges:['--security-opt','no-new-privileges'],
+  const profile={network:['--network','none'],readonly:['--read-only'],capabilities:['--cap-drop','ALL'],privileges:['--security-opt','no-new-privileges'],seccomp:['--security-opt',workerSeccompArgument],
     memory:['--memory','512m','--memory-swap','512m'],cpu:['--cpus','1'],pids:['--pids-limit','32'],user:['--user','node'],...overrides};
   const id=docker(['create','--interactive','--tmpfs','/tmp:rw,noexec,nosuid,nodev,size=16m',...Object.values(profile).flat(),image,
     'node','--max-old-space-size=128','server/image-worker.mjs',type]).trim();
@@ -71,7 +71,7 @@ test('isolated input byte limit includes exact25 MiB and rejects a larger stream
 test('worker refuses weakened network/memory/CPU/PID/privilege/read-only/user isolation before reading bytes',async t=>{
   const profiles={network:{network:['--network','bridge']},memory:{memory:[]},swap:{memory:['--memory','512m','--memory-swap','1g']},
     cpu:{cpu:[]},pids:{pids:[]},capabilities:{capabilities:[]},privileges:{privileges:[]},writable:{readonly:[]},root:{user:['--user','root']},
-    seccomp:{privileges:['--security-opt','no-new-privileges','--security-opt','seccomp=unconfined']}};
+    seccomp:{seccomp:['--security-opt','seccomp=unconfined']},missingWorkerProfile:{seccomp:[]}};
   for(const [name,profile] of Object.entries(profiles))await t.test(name,()=>{
     const {result,exit}=run(fixtures.png,'image/png',profile);assert.equal(exit,1);assert.deepEqual(result,{status:'Quarantined',code:'IMAGE_SANDBOX_REQUIRED'});
   });

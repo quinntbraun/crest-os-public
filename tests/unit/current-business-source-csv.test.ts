@@ -1,8 +1,13 @@
 import {it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
-import {formatCurrentBusinessCsv,readCurrentBusinessCsv} from '../../src/security/current-business-source-csv';
+import {formatCurrentBusinessCsv,readCurrentBusinessCsv,formatSourceCsvRows} from '../../src/security/current-business-source-csv';
 import {currentBusinessSourceInventory} from '../../src/security/current-business-source-inventory';
 import type {CurrentBusinessRows} from '../../src/security/current-business-source';
+it('encodes null, literal null markers, formulas, quotes and Unicode without changing their values',()=>{
+ const rows=[{value:null},{value:''},{value:'\\N'},{value:"=1+1 O'Brien café 🚗"},{value:'line\r\n"two"\\'}];
+ const result=formatSourceCsvRows(['value'],rows);expect(result.escapes).toEqual([{row:4,column:'value'}]);
+ expect(readCurrentBusinessCsv(result.bytes.toString('utf8'),['value'],result.escapes)).toEqual(rows);
+});
 it('keeps composite source columns, exact cents, null, quoted newlines and formula text reversible',()=>{
  const sources=currentBusinessSourceInventory.map(source=>({...source,primaryKey:['id'],types:Object.fromEntries(source.columns.map(column=>[column,'text'])),rows:[]}));
  const capture={schemaVersion:1,profile:'crest.current-business-rows.v1',businessId:'11111111-1111-4111-8111-111111111111',snapshotToken:'a'.repeat(64),observedAt:'2026-11-22T20:00:00.000000Z',sources,recordCount:0,completePortableExport:false,completeBackup:false} as CurrentBusinessRows;

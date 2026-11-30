@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from '../../src/security/session-availability-error';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {IncomingMessage,ServerResponse} from 'node:http';
 import {Socket} from 'node:net';
@@ -115,3 +116,5 @@ describe('authentication HTTP dispatcher',()=>{
     controller.abort();await expect(pending).rejects.toThrow();expect(cancelled).toBe(true);
   });
 });
+
+it('reports temporary session admission contention privately as unavailable without clearing cookies',async()=>{flow.session.mockRejectedValue(new SessionAvailabilityError());await failure(await dispatch(request('session',{}, {cookie}),transportFixture()),503);expect(flow.discardUnexposedLogin).not.toHaveBeenCalled();expect(flow.session).toHaveBeenCalledOnce();});

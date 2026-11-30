@@ -4,3 +4,129 @@ docs/CANONICAL_MANIFEST.json -text
 *.png binary
 *.jpg binary
 *.zip binary
+# Preserve the exact tested SQL bytes, including embedded CRLF literals.
+supabase/migrations/20270503185000_money_account_fees.sql -text
+supabase/migrations/20270511185000_owner_money_workspace.sql -text
+
+supabase/migrations/20270512185000_existing_owner_custody_openings.sql -text
+
+supabase/migrations/20270513185000_owner_finance_export_handoff.sql -text
+
+supabase/migrations/20270514185000_owner_money_runtime_permissions.sql -text
+
+supabase/migrations/20270515185000_finance_runtime_permissions.sql -text
+
+supabase/migrations/20270516185000_owner_money_report_coverage.sql -text
+
+supabase/migrations/20270517185000_owner_actual_capital_return.sql -text
+
+supabase/migrations/20270518185000_owner_external_evidence.sql -text
+tests/support/registered157-migration-checksums.json -text
+tests/support/registered157-security-export-coverage.json -text
+tests/support/registered157-compatibility.json -text
+planning/proposals/owner_external_match159.sql -text
+planning/proposals/owner_external_match159_core.sql -text
+planning/proposals/owner_external_match159_workspace.sql -text
+planning/proposals/owner_external_match159_source.sql -text
+planning/proposals/owner_external_match159_runtime.sql -text
+
+tests/support/registered158-migration-checksums.json -text
+tests/support/registered158-security-export-coverage.json -text
+tests/support/registered158-compatibility.json -text
+
+supabase/migrations/20270519185000_owner_external_matching.sql -text
+
+# Preserve exact native-tested history SQL bytes.
+planning/proposals/owner_custody_interval_history166.sql -text whitespace=cr-at-eol
+
+supabase/migrations/20270526185000_owner_custody_interval_history.sql -text whitespace=cr-at-eol
+
+# Preserve exact native-tested cutover prerequisite SQL bytes.
+planning/proposals/owner_custody_cutover167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_custody_initial_interval167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_custody_initial_interval167_v2.sql -text whitespace=cr-at-eol
+
+# Preserve exact native-tested initial review/retirement SQL bytes.
+planning/proposals/owner_custody_initial_reviews167.sql -text whitespace=cr-at-eol
+planning/proposals/owner_custody_initial_retirement167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_custody_initial_sources167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_cost_inventory167.sql -text whitespace=cr-at-eol
+
+# Preserve the exact native-tested reopening and compatibility proposals.
+planning/proposals/period_reopening167.sql -text whitespace=cr-at-eol
+planning/proposals/statement_report_context167.sql -text whitespace=cr-at-eol
+planning/proposals/owner_custody_initial_save_fence167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_reopening_retirement167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_reopening_sources167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_cost_reviews167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_cost_cutover167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_suspense167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_cost_duplicates167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_duplicate_groups167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_duplicate_reviews167.sql -text whitespace=cr-at-eol
+
+planning/proposals/supplier_draft_cancellation167.sql -text whitespace=cr-at-eol
+
+planning/proposals/supplier_duplicate_parameter_binding167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_cancelled_costs167.sql -text whitespace=cr-at-eol
+
+planning/proposals/supplier_original_source_fence167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_supplier_cancellation_controls167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_document_duplicates167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_document_reviews167.sql -text whitespace=cr-at-eol
+
+planning/proposals/supplier_expense_cancellation167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_owner_ownership167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_custody_reviews167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_owner_balances167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_custody_initial_history167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_owner_matching167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_tax_classifications167.sql -text whitespace=cr-at-eol
+
+planning/proposals/session_metadata_locking167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_external_evidence_order167.sql -text whitespace=cr-at-eol
+
+planning/proposals/custody_review_evidence_order167.sql -text whitespace=cr-at-eol
+
+planning/proposals/ordered_reopening_sources167.sql -text whitespace=cr-at-eol
+
+planning/proposals/period_close_ordered_custody167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_workspace167.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_workspace167_normal_handoff.sql -text whitespace=cr-at-eol
+planning/proposals/owner_workspace167_release.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_workspace167_finance_handoff.sql -text whitespace=cr-at-eol
+planning/proposals/owner_workspace167_complete.sql -text whitespace=cr-at-eol
+
+planning/proposals/owner_workspace167_runtime_handoff.sql -text whitespace=cr-at-eol
+planning/proposals/owner_workspace167_ready.sql -text whitespace=cr-at-eol
+
+supabase/migrations/20270527185000_owner_workspace.sql -text whitespace=cr-at-eol
+planning/proposals/period_close_sources168.sql -text
+planning/proposals/period_close_sources168_v2.sql -text
+planning/proposals/period_close_evidence168.sql -text

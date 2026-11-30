@@ -28,7 +28,7 @@ export function sourceExportFailureResponse(status:400|404|405|503=503){return f
 // route, adopt schema43, dispatch a worker or authorize file downloads.
 export function createSourceExportHttp(config:Configuration,provider:Parameters<typeof createSourceExportOwnerAccess>[1],tokens:Parameters<typeof createSourceExportOwnerAccess>[2],enabled=false,runtime?:ProductionSourceExportRuntime){
  if(!uuid(config.businessId)||typeof config.appReleaseId!=='string'||!/^[a-f0-9]{40}$/.test(config.appReleaseId)||typeof enabled!=='boolean')throw new Error('SOURCE_EXPORT_HTTP_CONFIGURATION_REQUIRED');
- if(runtime!==undefined&&(config.environment!=='production'||!enabled||!productionCapability(config,'businessExports')||!sourceExportRuntimeBelongsTo(runtime,config.businessId,config.appReleaseId)))throw Error('SOURCE_EXPORT_HTTP_CONFIGURATION_REQUIRED');
+ if(runtime!==undefined&&(!enabled||(config.environment==='production'&&!productionCapability(config,'businessExports'))||!sourceExportRuntimeBelongsTo(runtime,config.businessId,config.appReleaseId,config.environment)))throw Error('SOURCE_EXPORT_HTTP_CONFIGURATION_REQUIRED');
  const businessId=config.businessId,appReleaseId=config.appReleaseId,resolve=createTrustedTransport(config),protect=createRequestProtection(config),csrf=createSessionCsrfVerifier(config),admit=createSessionRequestAdmission(config);
  const access=enabled?createSourceExportOwnerAccess(config,provider,tokens,businessId,appReleaseId,runtime!==undefined,runtime?.sourceSchemaVersion??138):undefined;
  return async(request:Request,peer:ReturnType<typeof transportFromIncomingMessage>):Promise<Response>=>{

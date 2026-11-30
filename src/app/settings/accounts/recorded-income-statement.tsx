@@ -22,6 +22,9 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
  const [from,setFrom]=useState(initialFrom);
  const [through,setThrough]=useState(initialThrough);
  const [report,setReport]=useState<Report|null>(null);
+ const reportCoverage=(report?.schemaVersion===3||report?.schemaVersion===4)
+  ?(report.openingBalancesIncluded?'Opening balances are covered but do not count as income. ':'No effective opening entry through this date. ')+'Recorded income and expenses; reconciliation remains unverified.'
+  :coverage;
  const [message,setMessage]=useState('');
  const [busy,setBusy]=useState(false);
  const active=useRef<AbortController|null>(null);
@@ -65,10 +68,10 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
  });
  function download(){
   if(!report)return;
-  downloadFinanceHistory('crest-fictional-income-'+report.fromOn+'-to-'+report.throughOn+'.csv',[
+  downloadFinanceHistory((report.schemaVersion===3?'crest-income-':'crest-fictional-income-')+report.fromOn+'-to-'+report.throughOn+'.csv',[
    ['From','Through','Currency','Timezone','Observed UTC','Report version','Coverage start','Basis','Coverage'],
    [report.fromOn,report.throughOn,report.currency,report.timeZone,report.observedAt,String(report.schemaVersion),
-    report.coverageStart??'',report.schemaVersion===2?supplierBasis:basis,coverage],
+    report.coverageStart??'',report.schemaVersion>=2?supplierBasis:basis,reportCoverage],
    [],
    ['Section','Account code','Account','Status','Posted debit cents','Posted credit cents','Net income contribution cents'],
    ...sections.flatMap(({label,rows,total})=>[
@@ -81,11 +84,11 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
  return <details className="review-card" open onToggle={event=>{if(event.target===event.currentTarget&&!event.currentTarget.open)clear();}}>
   <summary>Income statement</summary>
   <section aria-label="Recorded income statement" aria-busy={busy} className="trial-balance">
-   {!report&&<p>{basis}. {coverage}</p>}
+   {!report&&<p>Load recorded income and expenses for the selected dates. The report shows its source coverage.</p>}
    <ReportReadingSummary snapshot={report} loading={busy&&!report}>{report&&<FinancialReportHeader period={<>Income statement · <time dateTime={report.fromOn}>{displayDate(report.fromOn)}</time>
       {report.fromOn!==report.throughOn&&<> to <time dateTime={report.throughOn}>{displayDate(report.throughOn)}</time></>}</>}
       timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel="Coverage incomplete"
-      coverage={coverage} basis={report.schemaVersion===2?supplierBasis:basis}
+      coverage={reportCoverage} basis={report.schemaVersion>=2?supplierBasis:basis}
       details={<>{report.coverageStart&&<p className="field-help">First recorded posting {report.coverageStart}.</p>}<p className={styles.reportAmount}><span>Recorded-book net income</span> <strong>{usd(BigInt(report.netIncomeCents))}</strong></p></>}
       action={<button type="button" className="secondary" onClick={download}>Download income statement CSV</button>}/>}</ReportReadingSummary>
       <form className={styles.incomeForm} onSubmit={event=>{event.preventDefault();void load();}}>

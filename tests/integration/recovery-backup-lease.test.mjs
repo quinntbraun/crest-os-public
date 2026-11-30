@@ -42,6 +42,34 @@ test('schema coordinator lock prevents snapshot capture without waiting or runni
 test('one lease cannot mix a second source snapshot into the same attempt',async()=>{
  await withRecoveryBackupLease(await client(),business,signal(),async lease=>{await lease.capture(async()=>null);let ran=false;await assert.rejects(lease.capture(async()=>{ran=true;}));assert.equal(ran,false);await lease.assertHeld();});
 });
+
+test('committed capture confirms actual COMMIT and expires its read capability before completion',async()=>{
+ let saved;const commands=[];const owned=await client(),query=owned.query.bind(owned);owned.query=async(...args)=>{const result=await query(...args);if(args[0]==='COMMIT'||args[0]==='ROLLBACK')commands.push(result.command);return result;};
+ await withRecoveryBackupLease(owned,business,signal(),async lease=>{
+  assert.equal(lease.businessId,business);const result=await lease.captureCommitted(async snapshot=>{saved=snapshot;assert.equal((await snapshot.query("SELECT current_setting('transaction_read_only') AS value")).rows[0].value,'on');return 'synthetic-read';});
+  assert.equal(result.transactionCommitted,true);assert.equal(result.value,'synthetic-read');assert.deepEqual(commands,['COMMIT']);await assert.rejects(saved.query('SELECT 1'));await lease.assertHeld();
+ });
+});
+
+test('a swallowed SQL error prevents committed capture',async()=>{
+ let completed=false;await assert.rejects(withRecoveryBackupLease(await client(),business,signal(),async lease=>{
+  await lease.captureCommitted(async snapshot=>{await assert.rejects(snapshot.query('SELECT 1/0'));return 'not-committed';});completed=true;
+ }),{message:'RECOVERY_BACKUP_LEASE_REVIEW_REQUIRED'});assert.equal(completed,false);
+});
+
+test('COMMIT returning ROLLBACK cannot authorize completion',async()=>{
+ const owned=await client(),query=owned.query.bind(owned);let outcome,completed=false;
+ owned.query=async(...args)=>{if(args[0]==='COMMIT')await assert.rejects(query('SELECT 1/0'));const result=await query(...args);if(args[0]==='COMMIT')outcome=result.command;return result;};
+ await assert.rejects(withRecoveryBackupLease(owned,business,signal(),async lease=>{await lease.captureCommitted(async()=>null);completed=true;}));
+ assert.equal(outcome,'ROLLBACK');assert.equal(completed,false);
+});
+
+test('failure before commit and cancellation never return a committed result',async()=>{
+ for(const cancel of [false,true]){const controller=new AbortController();let completed=false;
+  await assert.rejects(withRecoveryBackupLease(await client(),business,controller.signal,async lease=>{await lease.captureCommitted(async()=>{if(cancel)controller.abort();else throw Error('SYNTHETIC_CAPTURE_FAILED');});completed=true;}));assert.equal(completed,false);
+ }
+ await withRecoveryBackupLease(await client(),business,signal(),lease=>lease.assertHeld());
+});
 test('cancellation ends the owned connection and releases the business lock',async()=>{
  const controller=new AbortController();await assert.rejects(withRecoveryBackupLease(await client(),business,controller.signal,async lease=>{await lease.assertHeld();controller.abort();return'not-success';}),{message:'RECOVERY_BACKUP_LEASE_REVIEW_REQUIRED'});await withRecoveryBackupLease(await client(),business,signal(),lease=>lease.assertHeld());
 });

@@ -710,6 +710,131 @@
       "version": "20270218185000",
       "file": "20270218185000_opening_document_workspace.sql",
       "sha256": "dd77400ae479eee8777c4d0a8dfdb3eb15f6d458c9e171e32822c4581e143a7f"
+    },
+    {
+      "version": "20270227185000",
+      "file": "20270227185000_opening_balance_details_workspace.sql",
+      "sha256": "bcbc0f885ba11480eb1450d55e0e6d00e30edad1897e54165330cb34f36a8db6"
+    },
+    {
+      "version": "20270401185000",
+      "file": "20270401185000_opening_posted_workspace.sql",
+      "sha256": "5dc8c2ed6877419ccce331bb62e1239459a9a181384d9cb97bd2a12bba77fe79"
+    },
+    {
+      "version": "20270405185000",
+      "file": "20270405185000_opening_journal_commands.sql",
+      "sha256": "20e78918fe554216222aa01eebca584ac4e8611037ecdc80981386a0bd5eaced"
+    },
+    {
+      "version": "20270413185000",
+      "file": "20270413185000_period_close_count_workspace.sql",
+      "sha256": "deb32235731f33cc4ebab5e660bdb6081a781f0e72f375b14fad301e1e260cd5"
+    },
+    {
+      "version": "20270419185000",
+      "file": "20270419185000_business_money_transfers.sql",
+      "sha256": "f0892a8c54af77efd687ca93badef2dbd0eae3c0ccbb5daa4e63ec40802a449e"
+    },
+    {
+      "version": "20270429185000",
+      "file": "20270429185000_opening_transfer_settlements.sql",
+      "sha256": "99af2b2ef23e322b57e471e305f9e4787cf1c0a668c0a97cd568b17a6cc07537"
+    },
+    {
+      "version": "20270502185000",
+      "file": "20270502185000_transfer_report_transit_controls.sql",
+      "sha256": "aa5d8526639ea217231e7a8d07455bdd9f18babdd15aa1e4fa59c012d93254f2"
+    },
+    {
+      "version": "20270503185000",
+      "file": "20270503185000_money_account_fees.sql",
+      "sha256": "1cfc3bca9c7fe919eb89ad4cd41aedaf8ca4b2b5170c80816f9aabcc9fa44a87"
+    },
+    {
+      "version": "20270511185000",
+      "file": "20270511185000_owner_money_workspace.sql",
+      "sha256": "73f3fbc04050c36b7f7042d2b66b18981ae1c0266c624dd8a3feb3453c5d2e44"
+    },
+    {
+      "version": "20270512185000",
+      "file": "20270512185000_existing_owner_custody_openings.sql",
+      "sha256": "53c976921051583386377f64dd743d51598d8f76e0111cc8632fd0c8e4763cbb"
+    },
+    {
+      "version": "20270513185000",
+      "file": "20270513185000_owner_finance_export_handoff.sql",
+      "sha256": "8e38439161b9ea9492a42e836fe027bdea1d6e6b9855c56becde90861d030e9a"
+    },
+    {
+      "version": "20270514185000",
+      "file": "20270514185000_owner_money_runtime_permissions.sql",
+      "sha256": "610e9eb26f5ff599ec5abf8d8b040891e631899217061f0ef9d29d8803aa5fc7"
+    },
+    {
+      "version": "20270515185000",
+      "file": "20270515185000_finance_runtime_permissions.sql",
+      "sha256": "a4b101f6281fbeb5ffe7947e3cd064d71367b805d28274d4f247d09182320102"
+    },
+    {
+      "version": "20270516185000",
+      "file": "20270516185000_owner_money_report_coverage.sql",
+      "sha256": "f502d82d07664fcfc03b51e1fc6944858bbc958cf31b5954f0f4a25fcaf212c3"
+    },
+    {
+      "version": "20270517185000",
+      "file": "20270517185000_owner_actual_capital_return.sql",
+      "sha256": "78849e9f489e0b021150cab8b3f76bcadcdf75bb54d7a01c53de9b66ce142f6f"
+    },
+    {
+      "version": "20270518185000",
+      "file": "20270518185000_owner_external_evidence.sql",
+      "sha256": "007614decb0eac0588cac2fe8a7fa2a5fc6f7c5ee6000cdd2d2451f58f90b4c5"
+    },
+    {
+      "version": "20270519185000",
+      "file": "20270519185000_owner_external_matching.sql",
+      "sha256": "5f70c27fe8c6f5c5821b3d71ba3239f6b9062c4c24f09beaddd74870d30d4107"
+    },
+    {
+      "version": "20270520185000",
+      "file": "20270520185000_owner_external_matching_corrections.sql",
+      "sha256": "faf21e4fe30f6f4f8e634880b3933fde0eb6e8a5c0f6188702022199916a0f3f"
+    },
+    {
+      "version": "20270521185000",
+      "file": "20270521185000_owner_funded_fees.sql",
+      "sha256": "8a739e56017c7ae1d50fa38bc4f3805f113b0676771134d025bedaf03e0f09ec"
+    },
+    {
+      "version": "20270522185000",
+      "file": "20270522185000_fee_original_current.sql",
+      "sha256": "ca0b907d71f241d4ff308d95905c10f4da47ddc4e994d969b530fc2effa0ab09"
+    },
+    {
+      "version": "20270523185000",
+      "file": "20270523185000_owner_reference_custody.sql",
+      "sha256": "6570e513bd500cd9bc6b10b24fc78cddac665f929c6ceaaee53a4da75e88db43"
+    },
+    {
+      "version": "20270524185000",
+      "file": "20270524185000_owner_custody_fee_report.sql",
+      "sha256": "72ac2506361ece751f2ec3cbd0d93bdaec7527609ad1a85e078930e1b9399ea8"
+    },
+    {
+      "version": "20270525185000",
+      "file": "20270525185000_owner_custody_interval_reviews.sql",
+      "sha256": "bc2ff9fdcb12056af39764ecb2385777fae8da2d2d03e835239456163a697a88"
+    },
+    {
+      "version": "20270526185000",
+      "file": "20270526185000_owner_custody_interval_history.sql",
+      "sha256": "d0f653ad813451e21154a4ab5397c5d4d0a2fb2cc8957f032001ca2f0134a44a"
+    },
+    {
+      "version": "20270527185000",
+      "file": "20270527185000_owner_workspace.sql",
+      "sha256": "96191f24dc2bb9ffd3d71c21300c98b6d9b1c057b79c9179df1ea4706e16c120"
     }
   ]
 }

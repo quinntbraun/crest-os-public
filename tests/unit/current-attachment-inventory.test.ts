@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
 import {currentAttachmentInventory,formatCurrentAttachmentInventory} from '../../src/security/current-attachment-inventory';
-import {currentBusinessSourceInventory} from '../../src/security/current-business-source-inventory';
+import {currentBusinessSourceInventory,currentBusinessSourceInventory143,currentBusinessSourceInventoryTransfers} from '../../src/security/current-business-source-inventory';
 import {imageValidationVersion} from '../../src/files/validation-contract';
 import {createExportOriginalIndex} from '../../src/security/source-export-original-index';
 import {parseOriginalExportInventory,originalExportHash} from '../../src/client/source-export-originals';
@@ -27,6 +27,19 @@ function fixture(){
  function get(){return{schemaVersion:1,profile:'crest.current-business-rows.v1',businessId,snapshotToken:'c'.repeat(64),observedAt:stamp,sources,recordCount:sources.reduce((sum,source)=>sum+source.rows.length,0),completePortableExport:false,completeBackup:false} satisfies CurrentBusinessRows;}
  return{get,sources,add,receipt,attempt,photo,intent,supplier,businessId,receiptId,photoId,photoDispatch,supplierId,expenseId};
 }
+it.each([{profile:'crest.current-business-rows.v5' as const,inventory:currentBusinessSourceInventory143},{profile:'crest.current-business-rows.v8' as const,inventory:currentBusinessSourceInventoryTransfers}])('$profile retains opening originals with their real source identity and rejects mismatched evidence',({profile,inventory})=>{
+ const f=fixture(),id=randomUUID(),candidate=JSON.parse(f.supplier.candidate!);
+ candidate.original.key=`originals/${f.businessId}/${id}`;candidate.preview.key=`previews/${f.businessId}/${id}`;
+ const sources=inventory.map(d=>({source:d.source,columns:d.columns,types:Object.fromEntries(d.columns.map(c=>[c,'text'])),primaryKey:['id'],rows:(f.sources.find(s=>s.source===d.source)?.rows??[]).map(row=>Object.fromEntries(d.columns.map(column=>[column,row[column]??null])))}));
+ const intents=sources.find(s=>s.source==='crest.opening_document_intents')!,originals=sources.find(s=>s.source==='crest.opening_document_originals')!,stamp=f.get().observedAt;
+ intents.rows.push({id,business_id:f.businessId,reference:'Retained opening document',expected_sha256:'a'.repeat(64),recovery_epoch:randomUUID(),media_type:'image/png',byte_size:'24',dispatch_id:randomUUID(),operation_id:randomUUID(),audit_event_id:randomUUID(),created_by:randomUUID(),recorded_at:stamp});
+ originals.rows.push({id,business_id:f.businessId,candidate:JSON.stringify(candidate),operation_id:randomUUID(),audit_event_id:randomUUID(),created_by:randomUUID(),recorded_at:stamp});
+ const capture={...f.get(),profile,sources,recordCount:sources.reduce((n,s)=>n+s.rows.length,0)};
+ const opening=currentAttachmentInventory(capture).attachments.find(a=>a.attachmentId===id)!;
+ expect(opening.sourceTable).toBe('crest.opening_document_intents');expect(opening.original!.objectId).toBe(id);expect(opening.references).toEqual({billId:null,billRevision:null,documentReference:'Retained opening document'});
+ expect(currentAttachmentInventory(capture).availableCount).toBe(4);
+ intents.rows[0]!.expected_sha256='b'.repeat(64);expect(()=>currentAttachmentInventory(capture)).toThrow('RECEIPT_OPERATION_UNCONFIRMED');
+});
 it('retains all three original kinds, exact references and the distinct photo dispatch object identity',async()=>{
  const f=fixture(),inventory=currentAttachmentInventory(f.get());expect(inventory.availableCount).toBe(3);expect(inventory.pendingCount).toBe(0);
  const photo=inventory.attachments.find(item=>item.kind==='condition_photo')!;expect(photo.original!.path).toBe(`attachments/${f.photoId}/${f.photoDispatch}.png`);expect(photo.original!.objectId).not.toBe(f.photoId);

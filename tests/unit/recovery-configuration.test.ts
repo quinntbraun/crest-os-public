@@ -3,7 +3,15 @@ import {it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
 import {prepareRecoveryConfiguration,readRecoveryConfiguration,reconstructRecoveryConfiguration,requiredRecoveryConfigurationReferences,createRecoveryConfigurationArchive} from '../../src/tooling/recovery-configuration.ts';
 import {recoveryConfigurationFixture} from '../support/recovery-configuration-fixture.ts';
+import {openingJournal145SourceProfile} from '../../src/tooling/opening-journal145-catalog';
 const signal=()=>new AbortController().signal;
+it('reconstructs registered145 opening commands and their dependencies without starting the application',async()=>{
+ const fixture=recoveryConfigurationFixture({businessId:randomUUID(),appReleaseId:'a'.repeat(40),migrationRegistrySha256:openingJournal145SourceProfile.migrationRegistrySha256,sourceSchemaVersion:145,referenceDirectoryId:randomUUID()});
+ if(!('finance' in fixture.profile))throw Error('FINANCE_FIXTURE_REQUIRED');
+ expect(fixture.profile.finance.features).toContain('openingJournalCommands');expect(fixture.profile.finance.features).toContain('openingPostedReports');
+ const result=await reconstructRecoveryConfiguration({source:fixture.source,expected:fixture.target},async reference=>fixture.material.get(reference.referenceId)!,signal());
+ expect(JSON.parse(result.forRecoveryTools().profileSource)).toEqual(fixture.profile);expect(result.forRecoveryTools().applicationStarted).toBe(false);expect(result.forRecoveryTools().completeBackup).toBe(false);
+});
 it('covers every current private profile section and retained keys without carrying their values',()=>{
  const fixture=recoveryConfigurationFixture(),recipe=readRecoveryConfiguration(fixture.source,fixture.target);expect(recipe.references.length).toBe(36);expect(recipe.externalMaterialAvailabilityVerified).toBe(false);for(const reference of fixture.references.filter(item=>item.kind==='secret'))expect(fixture.source).not.toContain(fixture.material.get(reference.referenceId));
  for(const path of ['/authentication/tokenKeys/1/key','/exports/keys/1/key','/calendar/calendarKeyMaterial','/supplierOriginals/worker/keyFile','/receipts/storage/secretAccessKey','/photos/storage/accessKeyId','/financeExports/connectionString'])expect(recipe.references.some(item=>item.path===path)).toBe(true);

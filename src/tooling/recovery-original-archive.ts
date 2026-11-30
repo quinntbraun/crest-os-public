@@ -5,6 +5,7 @@ import type {captureRecoveryOriginalInventory,RecoveryOriginalObject} from './re
 import type {createRecoveryFileEncryption} from './recovery-database-capture.ts';
 import type {createRecoveryAttempt} from './recovery-attempt.ts';
 import type {createRecoveryVault} from './recovery-vault.ts';
+import {verifiedHeldOwnerOriginalContext} from './held-owner-original-context.ts';
 
 type Inventory=ReturnType<Awaited<ReturnType<typeof captureRecoveryOriginalInventory>>['forRecoveryTools']>;
 type Encrypt=ReturnType<typeof createRecoveryFileEncryption>;
@@ -16,11 +17,13 @@ const domains=['expense_receipt','supplier_document','condition_photo'],uuid='[a
 // Production supplies the held recovery attempt journal, fixed source stores,
 // pinned age factory and independent vault. No reads, retries or keys originate
 // in browser input. This copies published objects, not unresolved staging bytes.
-export async function captureRecoveryOriginalArchive(input:Readonly<{inventory:Inventory;workspace:string;recipient:string;retainUntil:string}>,ports:Readonly<{readSource:(object:RecoveryOriginalObject,signal:AbortSignal)=>Promise<Uint8Array>;encrypt:Encrypt;attempt:Pick<Attempt,'publish'|'view'>;vault:Pick<ReturnType<typeof createRecoveryVault>,'publishEncryptedFile'>}>,signal:AbortSignal){
+export async function captureRecoveryOriginalArchive(input:Readonly<{inventory:Inventory;workspace:string;recipient:string;retainUntil:string;candidateCapture?:unknown}>,ports:Readonly<{readSource:(object:RecoveryOriginalObject,signal:AbortSignal)=>Promise<Uint8Array>;encrypt:Encrypt;attempt:Pick<Attempt,'publish'|'view'>;vault:Pick<ReturnType<typeof createRecoveryVault>,'publishEncryptedFile'>}>,signal:AbortSignal){
  try{
   signal.throwIfAborted();const inventory=input.inventory,state=ports.attempt.view();
   const until=Date.parse(input.retainUntil);require(Number.isFinite(until)&&new Date(until).toISOString()===input.retainUntil&&until>=Date.now()+7*86400000&&until<=Date.now()+500*86400000);
-  require(inventory?.profile==='crest.private-original-inventory.v1'&&Array.isArray(inventory.objects)&&inventory.objects.length<=100000&&!state.reviewRequired&&recoverySourceProfileMatches(state.header.sourceSchemaVersion,state.header.migrationRegistrySha256));
+  const candidate=input.candidateCapture!==undefined;
+  const held=candidate?verifiedHeldOwnerOriginalContext(input.candidateCapture,inventory,state.header):undefined;
+  require(inventory?.profile==='crest.private-original-inventory.v1'&&Array.isArray(inventory.objects)&&inventory.objects.length<=100000&&!state.reviewRequired&&(candidate||(!inventory.heldCandidate&&recoverySourceProfileMatches(state.header.sourceSchemaVersion,state.header.migrationRegistrySha256))));
   // Copy and check the entire descriptor list before the first storage dispatch.
   const seen=new Set<string>(),objects=inventory.objects.map(value=>{
    const object=Object.freeze({...value}),identity=object.domain+':'+object.key;
@@ -39,7 +42,7 @@ export async function captureRecoveryOriginalArchive(input:Readonly<{inventory:I
     await unlink(encrypted.path);entries.push(Object.freeze({object,artifact}));
    }finally{bytes?.fill(0);}
   }
-  const evidence=Object.freeze({profile:'crest.private-published-original-archive.v1' as const,pointId:state.header.pointId,snapshotId:inventory.snapshotId,entries:Object.freeze(entries),publishedObjectCount:entries.length,stagingBytesIncluded:false as const,retainedUnpublishedCandidatesIncluded:false as const,completeBackup:false as const});
+  const evidence=Object.freeze({profile:'crest.private-published-original-archive.v1' as const,...(candidate?{heldCandidate:held!.kind,normalRecoveryAdmitted:false as const}:{}),pointId:state.header.pointId,snapshotId:inventory.snapshotId,entries:Object.freeze(entries),publishedObjectCount:entries.length,stagingBytesIncluded:false as const,retainedUnpublishedCandidatesIncluded:false as const,completeBackup:false as const});
   return Object.freeze({forRecoveryTools:()=>evidence,toJSON():never{throw new RecoveryOriginalArchiveError();}});
  }catch{throw new RecoveryOriginalArchiveError();}
 }

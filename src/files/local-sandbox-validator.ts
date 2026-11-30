@@ -1,10 +1,11 @@
 import 'server-only';
 import {spawn} from 'node:child_process';
-import {mkdtemp,rmdir} from 'node:fs/promises';
+import {mkdtemp,rmdir,writeFile,unlink} from 'node:fs/promises';
 import {platform,tmpdir} from 'node:os';
 import {join,win32} from 'node:path';
 import {fail,fileHash,validInput,readValidationReply,SandboxValidationError} from './validation-reply.ts';
 import type {FileType} from './validation-contract.ts';
+import {workerSeccompProfileText,workerSecurityOptionsMatch} from './worker-seccomp-profile.ts';
 
 type DockerHost=Readonly<{platform:'linux'|'win32';executable:string;endpoint:string;environment:NodeJS.ProcessEnv}>;
 const linuxHost:DockerHost=Object.freeze({
@@ -40,7 +41,7 @@ function createContainerValidator(imageId:string,host:DockerHost){
     // Seal before any await. The image ID and all execution options are fixed.
     const bytes=Buffer.from(input),expected={type,byteSize:bytes.length,sha256:fileHash(bytes)};
     busy=true;const nonce=dispatchId,ends=performance.now()+60000;
-    let directory:string|undefined,id:string|undefined,owned=false,cleanupFailed=false;
+    let directory:string|undefined,profilePath:string|undefined,id:string|undefined,owned=false,cleanupFailed=false;
     async function command(args:string[],ms:number,limit:number,body?:Buffer,abort?:AbortSignal){
       if(abort?.aborted)fail('SANDBOX_ABORTED');
       return new Promise<{stdout:Buffer;exit:number}>((resolve,reject)=>{
@@ -62,10 +63,11 @@ function createContainerValidator(imageId:string,host:DockerHost){
     }
     try{
       directory=await mkdtemp(join(tmpdir(),'crest-file-dispatch-'));if(signal?.aborted)fail('SANDBOX_ABORTED');
+      profilePath=join(directory,'seccomp.json');await writeFile(profilePath,workerSeccompProfileText,{flag:'wx',mode:0o600});
       const heic=type==='image/heic',pdf=type==='application/pdf',memory=heic?'1g':'512m';
       let created;try{
         created=await command(['create','--pull','never','--no-healthcheck','--log-driver','none','--entrypoint','/usr/local/bin/node','--interactive','--name',`crest-file-${nonce}`,'--label',`crest.file.dispatch=${nonce}`,
-          '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges',
+          '--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--security-opt','seccomp='+profilePath,
           '--memory',memory,'--memory-swap',memory,'--cpus','1','--pids-limit','32','--user','node',
           '--tmpfs',`/tmp:rw,noexec,nosuid,nodev,size=${heic?'320m':'64m'}`,imageId,'--max-old-space-size=128',
           `server/${pdf?'pdf':heic?'heic':'image'}-worker.mjs`,...(pdf?['1']:[type])],10000,65536);
@@ -80,7 +82,7 @@ function createContainerValidator(imageId:string,host:DockerHost){
       // when this worker was created with seccomp=unconfined. Confirm the exact
       // requested profile before starting; the worker also checks kernel limits.
       const security=state.HostConfig?.SecurityOpt;
-      if(!Array.isArray(security)||security.length!==1||security[0]!=='no-new-privileges')fail('SANDBOX_PROTOCOL_INVALID');
+      if(!workerSecurityOptionsMatch(security))fail('SANDBOX_PROTOCOL_INVALID');
       // Reserve cleanup time inside the 60-second total. Never start after cancel.
       if(signal?.aborted)fail('SANDBOX_ABORTED');const remaining=ends-performance.now()-10000;if(remaining<1)fail('SANDBOX_TIMEOUT');
       const response=await command(['start','--attach','--interactive',id],Math.min(48000,remaining),12*1024*1024,bytes,signal);
@@ -95,6 +97,7 @@ function createContainerValidator(imageId:string,host:DockerHost){
     finally{
       if(owned&&id){try{const removed=await command(['rm','--force',id],Math.min(10000,Math.max(1,ends-performance.now())),65536);if(removed.exit!==0)cleanupFailed=true;}catch{cleanupFailed=true;}}
       else if(id)cleanupFailed=true;
+      if(profilePath)try{await unlink(profilePath);}catch(error){if(!(error instanceof Error&&'code' in error&&error.code==='ENOENT'))cleanupFailed=true;}
       if(directory)try{await rmdir(directory);}catch{cleanupFailed=true;}
       busy=false;
       // A successful decode is withheld unless owned-container removal is confirmed.

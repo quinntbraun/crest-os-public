@@ -4,24 +4,24 @@ import {FinancialAccessRecovery} from '../../financial-access-recovery';
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {financeAccountReviewReason} from '../../../bookkeeping/finance-account-contract';
-import {parseExcessReturnInput} from '../../../bookkeeping/excess-return-contract';
+import {parseExcessReturnInput,parseOpeningExcessReturnInput} from '../../../bookkeeping/excess-return-contract';
 import {quoteDollarsInput, quoteMoney} from '../../../commercial/quote-pricing';
 import {clearPendingExcessReturn, downloadFinanceHistory, financeAccounts, readPendingExcessReturn, retainPendingExcessReturn}
   from '../../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../../client/finance-accounts';
 
-type Options = Awaited<ReturnType<typeof financeAccounts.excessReturnOptions>>;
+type Options = Awaited<ReturnType<typeof financeAccounts.excessReturnOptions>> | Awaited<ReturnType<typeof financeAccounts.openingExcessReturnOptions>>;
 type Receipt = Extract<Awaited<ReturnType<typeof financeAccounts.lookupExcessReturn>>, {state: 'committed'}>['receipt'];
 type Range = Options['lots'][number]['availableRanges'][number];
 const empty = {lotId: '', channelId: '', amount: '', part: '', referenceType: '', transactionId: '', statementReference: '', verification: '', reason: ''};
-const title = 'Record a return of unused payment funds';
 const rangeSize = (range: Range) => BigInt(range.lastCent) - BigInt(range.firstCent) + 1n;
 
 function centsFromInput(amount: string) {
   try { return BigInt(quoteDollarsInput(amount)); } catch { return 0n; }
 }
 
-export function ExcessReturn({businessId, customerId}: {businessId: string; customerId: string}) {
+export function ExcessReturn({businessId, customerId, opening = false}: {businessId: string; customerId: string; opening?: boolean}) {
+  const title = opening ? 'Record a return of an opening deposit' : 'Record a return of unused payment funds';
   const [date, setDate] = useState('');
   const [form, setForm] = useState(empty);
   const [options, setOptions] = useState<Options | null>(null);
@@ -37,7 +37,8 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
   const cents = centsFromInput(form.amount);
   const lot = options?.lots.find(item => item.fundLotId === form.lotId);
   const channel = options?.channels.find(item => item.channelId === form.channelId);
-  const ranges = lot?.availableRanges.filter(range => cents > 0n && rangeSize(range) >= cents) ?? [];
+  const ranges = lot?.availableRanges.filter(range => cents > 0n && rangeSize(range) >= cents
+    && (!('refundableRemainingCents' in lot) || cents <= BigInt(lot.refundableRemainingCents))) ?? [];
   const range = ranges.length === 1 ? ranges[0] : ranges.find(item => item.firstCent === form.part);
 
   const showOriginal = useCallback(() => {
@@ -73,7 +74,7 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
       try {
         const context = await financeAccounts.context(signal);
         if (signal.aborted) return;
-        if (!context.excessReturns || context.businessId !== businessId) {clearPrivate();
+        if (!context.excessReturns || opening && !context.openingFunds || context.businessId !== businessId) {clearPrivate();
           setMessage('Return recording is unavailable for this workspace.');
           return;
         }
@@ -99,7 +100,12 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
       setClosable(false);
       if (!original) { setPending(false); setMessage('There is no interrupted return to check.'); return; }
       if (original.businessId !== businessId || original.binding !== context.binding || original.customerId !== customerId) {
-        setMessage('Open the original customer’s invoice in the same sign-in to check this return.');
+        setMessage('Open the original customer in the same sign-in to check this return.');
+        return;
+      }
+      if ((original.source === 'opening') !== opening) {
+        setMessage(original.source === 'opening' ? 'Use this customer’s opening-deposit return action to check the original attempt.'
+          : 'Use the original unused-payment return action to check this attempt.');
         return;
       }
       const result = reason
@@ -107,7 +113,7 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
         : await financeAccounts.lookupExcessReturn(context, original.reference, signal);
       if (signal.aborted) return;
       if (result.state === 'committed' || result.state === 'retired') {
-        if (result.state === 'committed' && result.receipt.customerId !== customerId) throw Error();
+        if (result.state === 'committed' && (result.receipt.customerId !== customerId || (result.receipt.schemaVersion === 2) !== opening)) throw Error();
         clearPendingExcessReturn(original);
         setPending(false); setCloseReason('');
         setReceipt(result.state === 'committed' ? result.receipt : null);
@@ -124,14 +130,16 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
     setOptions(null); setForm(empty); setReceipt(null);
     run(async (context, signal) => {
       if (readPendingExcessReturn()) { setPending(true); setMessage('Check the original return first.'); return; }
-      const saved = await financeAccounts.excessReturnOptions(context, customerId, date, signal);
+      const saved = await (opening ? financeAccounts.openingExcessReturnOptions : financeAccounts.excessReturnOptions)(context, customerId, date, signal);
       if (signal.aborted) return;
       if (context.writeState !== 'ready') { setMessage('Posting is paused.'); return; }
       if (!saved.openPeriod) { setMessage('The settlement date must be in an open accounting period.'); return; }
-      if (!saved.lots.length) { setMessage('This customer has no unused original payment funds for that date.'); return; }
+      if (!saved.lots.length) { setMessage(opening ? 'This customer has no documented refundable opening deposits available for that date.'
+        : 'This customer has no unused original payment funds for that date.'); return; }
       if (!saved.channels.length) { setMessage('No verified bank or wallet is available for that date.'); return; }
       setOptions(saved);
-      setMessage('Choose the original payment and match the settled amount to your account record.');
+      setMessage(opening ? 'Choose the opening deposit and match the settled return to your account record. The documented refund limit also applies.'
+        : 'Choose the original payment and match the settled amount to your account record.');
     }, 'Checking eligible payments and accounts…', 'Crest could not verify payments for this settlement date. Check the date and try again.');
   }
 
@@ -141,22 +149,28 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
       if (!context.recoveryEpoch || context.writeState !== 'ready') { setMessage('Posting is paused.'); return; }
       if (readPendingExcessReturn()) { setPending(true); setMessage('Check the original return first.'); return; }
       const reference = {operationId: crypto.randomUUID(), recoveryEpoch: context.recoveryEpoch, excessReturnId: crypto.randomUUID()};
-      let input: ReturnType<typeof parseExcessReturnInput>;
+      let input: ReturnType<typeof parseExcessReturnInput> | ReturnType<typeof parseOpeningExcessReturnInput>;
       try {
-        input = parseExcessReturnInput({reference, originalPaymentId: lot.originalPaymentId, fundLotId: lot.fundLotId, customerId,
+        if (opening !== ('openingCutoverId' in lot)) throw Error();
+        const fields = {reference, fundLotId: lot.fundLotId, customerId,
           channelId: channel.channelId, channelVersion: channel.version, actualOn: options.actualOn,
           firstCent: range.firstCent, lastCent: String(BigInt(range.firstCent) + cents - 1n), verifiedCents: String(cents),
           confirmation: form.verification.trim(), reason: form.reason.trim(),
-          externalIdentity: {namespace: form.referenceType.trim(), id: form.transactionId.trim(), rawReference: form.statementReference.trim()}});
+          externalIdentity: {namespace: form.referenceType.trim(), id: form.transactionId.trim(), rawReference: form.statementReference.trim()}};
+        input = 'openingCutoverId' in lot
+          ? parseOpeningExcessReturnInput({...fields, openingCutoverId: lot.openingCutoverId, openingItemId: lot.openingItemId})
+          : parseExcessReturnInput({...fields, originalPaymentId: lot.originalPaymentId});
       } catch { setMessage('Check the settled amount and complete the transaction evidence.'); return; }
-      const original = retainPendingExcessReturn(context, customerId, reference);
+      const original = retainPendingExcessReturn(context, customerId, reference, opening);
       setPending(true); setForm(empty); setOptions(null);
-      const result = await financeAccounts.recordExcessReturn(context, input, signal);
+      const result = 'openingCutoverId' in input ? await financeAccounts.recordOpeningExcessReturn(context, input, signal)
+        : await financeAccounts.recordExcessReturn(context, input, signal);
       if (signal.aborted) return;
       if (result.state === 'conflict') { setMessage('Check the original return before starting another.'); return; }
       clearPendingExcessReturn(original); setPending(false);
       if (result.state === 'refused') {
-        setMessage(result.reason === 'external_return_already_recorded' ? 'This transaction reference is already recorded.'
+        setMessage(result.reason === 'refund_limit_changed' ? 'The documented refund limit has changed. Reload the deposits and review the amount.'
+          : result.reason === 'external_return_already_recorded' ? 'This transaction reference is already recorded.'
           : 'Crest refused the return. Reload available payments and review the settlement evidence.');
         return;
       }
@@ -170,12 +184,13 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
   }}>
     <summary>{title}</summary>
     <section aria-label={title} aria-busy={busy}>
-      <p className="field-help">Use this after unused funds from an original payment have been returned through a bank or wallet. Crest records the settled transaction.</p>
+      <p className="field-help">{opening ? 'Use this after an opening customer deposit has actually been returned through a bank or wallet. Crest records the settled return against the original deposit and its documented refund limit.'
+        : 'Use this after unused funds from an original payment have been returned through a bank or wallet. Crest records the settled transaction.'}</p>
       {!pending && <form onSubmit={event => { event.preventDefault(); load(); }}>
         <label>Settlement date<input type="date" required value={date} disabled={busy} onChange={event => {
           setDate(event.target.value); setOptions(null); setForm(empty); setReceipt(null); setMessage('');
         }}/></label>
-        <button type="submit" className="secondary" disabled={busy}>Load eligible payments</button>
+        <button type="submit" className="secondary" disabled={busy}>{opening ? 'Load refundable opening deposits' : 'Load eligible payments'}</button>
       </form>}
       {pending && <button type="button" disabled={busy} onClick={() => recover()}>Check original return</button>}
       <p ref={status} role="status" tabIndex={-1}>{message}</p>
@@ -188,19 +203,21 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
       {!pending && options && <form onSubmit={event => { event.preventDefault(); save(); }}>
         <fieldset disabled={busy}>
           <legend>Settled return</legend>
-          <label>Original payment<select required value={form.lotId} onChange={event => update('lotId', event.target.value)}>
-            <option value="">Choose the original payment</option>
+          <label>{opening ? 'Opening deposit' : 'Original payment'}<select required value={form.lotId} onChange={event => update('lotId', event.target.value)}>
+            <option value="">{opening ? 'Choose the opening deposit' : 'Choose the original payment'}</option>
             {options.lots.map(item => <option key={item.fundLotId} value={item.fundLotId}>
-              {item.receivedOn} · {quoteMoney(String(item.availableRanges.reduce((sum, part) => sum + rangeSize(part), 0n)))} available · Ref {item.originalPaymentId.slice(-8)}
+              {'openedOn' in item ? item.openedOn : item.receivedOn} · {quoteMoney(String(item.availableRanges.reduce((sum, part) => sum + rangeSize(part), 0n)))} available · Ref {'reference' in item ? item.reference : item.originalPaymentId.slice(-8)}
             </option>)}
           </select></label>
+          {lot && 'refundableRemainingCents' in lot && <p className="field-help">Documented refund limit remaining: <strong>{quoteMoney(lot.refundableRemainingCents)}</strong>.</p>}
           <label>Returned from<select required value={form.channelId} onChange={event => update('channelId', event.target.value)}>
             <option value="">Choose the bank or wallet</option>
             {options.channels.map(item => <option key={item.channelId} value={item.channelId}>{item.label}</option>)}
           </select></label>
           <label>Settled amount (USD)<input required inputMode="decimal" maxLength={22} placeholder="0.00" value={form.amount}
             onChange={event => update('amount', event.target.value)}/></label>
-          {lot && cents > 0n && !ranges.length && <p className="field-help">No available portion of this payment covers the settled amount.</p>}
+          {lot && cents > 0n && !ranges.length && <p className="field-help">{opening ? 'The settled amount must fit an available portion and the documented refund limit.'
+            : 'No available portion of this payment covers the settled amount.'}</p>}
           {ranges.length > 1 && <label>Available portion<select required value={form.part} onChange={event => update('part', event.target.value)}>
             <option value="">Choose a portion</option>
             {ranges.map((part, index) => <option key={part.firstCent} value={part.firstCent}>Portion {index + 1} · {quoteMoney(String(rangeSize(part)))} available</option>)}
@@ -220,9 +237,11 @@ export function ExcessReturn({businessId, customerId}: {businessId: string; cust
       {receipt && <>
         <p><strong>{quoteMoney(receipt.cents)}</strong> recorded for <time dateTime={receipt.actualOn}>{receipt.actualOn}</time>.</p>
         <button type="button" className="secondary" onClick={() => downloadFinanceHistory('crest-unused-payment-return.csv', [
-          ['Return ID', 'Original payment ID', 'Original payment event ID', 'Customer funds lot ID', 'Settlement date', 'Return cents', 'Confirmation', 'Reason'],
-          [receipt.excessReturnId, receipt.originalPaymentId, receipt.originalReceiptEventId, receipt.fundLotId,
-            receipt.actualOn, receipt.cents, receipt.confirmation, receipt.reason],
+          ['Return ID', 'Original payment ID', 'Original funding event ID', 'Customer funds lot ID', 'Settlement date', 'Return cents', 'Confirmation', 'Reason',
+            ...(receipt.schemaVersion === 2 ? ['Opening cutover ID', 'Opening item ID'] : [])],
+          [receipt.excessReturnId, receipt.originalPaymentId ?? '', receipt.originalReceiptEventId, receipt.fundLotId,
+            receipt.actualOn, receipt.cents, receipt.confirmation, receipt.reason,
+            ...(receipt.schemaVersion === 2 ? [receipt.openingOrigin.cutoverId, receipt.openingOrigin.itemId] : [])],
         ])}>Download return record (CSV)</button>
       </>}
     </section>

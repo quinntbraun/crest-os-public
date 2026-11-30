@@ -4,7 +4,7 @@ import {customerUuid} from '../customer/customer-contract';
 // Read-only choices and an opaque history pointer. No balances, account names,
 // editable account payloads, commands or credentials.
 export function readAccountingNavigation(input:Readonly<Record<string,unknown>>){
- const view=input.view==='reports'||input.view==='accounts'||input.view==='setup'?input.view:null;
+ const view=input.view==='reports'||input.view==='accounts'||input.view==='setup'||input.view==='transfers'?input.view:null;
  const knownView=input.view==null||view!==null;
  const report=knownView&&(input.report==='income'||input.report==='funds'||input.report==='receivables')?input.report:'ledger';
  const date=(name:string)=>knownView&&expenseDate(input[name])?input[name]:'';

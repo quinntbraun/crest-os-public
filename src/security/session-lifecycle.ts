@@ -75,29 +75,29 @@ export function createSessionLifecycle(config:SessionDatabaseConfiguration,
     }
   }
   async function verify(credential:string,signal:AbortSignal,interaction:'foreground'|'background',recent:boolean,allowRefresh=true):Promise<Verified>{
-    const hash=sessionCredentialHash(credential);
+    const hash=sessionCredentialHash(credential);let stage='first-snapshot';
     try{
       let first=await read(hash,signal),material=await tokens.decrypt({keyId:first.keyId,ciphertext:Buffer.from(first.ciphertext,'base64')},first.binding);
       // Decoded expiry is only a scheduling hint, never authentication evidence.
       // Both the historical reference and replacement are signature verified.
-      const expiry=decodeJwt(material.tokensForProvider().accessToken).exp;
+      stage='expiry-hint';const expiry=decodeJwt(material.tokensForProvider().accessToken).exp;
       if(typeof expiry!=='number'||!Number.isSafeInteger(expiry*1000))throw new SessionLifecycleError();
       if(allowRefresh&&expiry*1000<=Math.max(first.now,Date.now())+60000){
-        await rotate(credential,hash,first,signal);first=await read(hash,signal);
+        stage='token-rotation';await rotate(credential,hash,first,signal);first=await read(hash,signal);
         material=await tokens.decrypt({keyId:first.keyId,ciphertext:Buffer.from(first.ciphertext,'base64')},first.binding);
       }
-      const identity=await provider.verifyAccess(material.tokensForProvider().accessToken,{subject:first.binding.subject,sessionId:first.binding.providerSessionId},signal);
+      stage='provider-verification';const identity=await provider.verifyAccess(material.tokensForProvider().accessToken,{subject:first.binding.subject,sessionId:first.binding.providerSessionId},signal);
       if(identity.issuer!==first.binding.issuer)throw new SessionLifecycleError();
       // No cross-request cache. Reread after provider I/O so concurrent local
       // revoke/epoch/disable/rotation cannot produce evidence from the old row.
-      const last=await read(hash,signal);
+      stage='last-snapshot';const last=await read(hash,signal);stage='stable-session-binding';
       if(last.id!==first.id||last.version!==first.version||JSON.stringify(last.binding)!==JSON.stringify(first.binding)
         ||identity.expiresAt<=Math.max(last.now,Date.now()))throw new SessionLifecycleError();
-      const eligible=localSessionEligibility(last.session,last.actor,last.now,interaction,recent);
+      stage='local-eligibility';const eligible=localSessionEligibility(last.session,last.actor,last.now,interaction,recent);
       if(eligible.state!=='locally_eligible'||signal.aborted)throw new SessionLifecycleError();
       return Object.freeze({state:'session_verified',sessionId:last.id,actorId:last.actor.id,expiresAt:last.session.expiresAt,provider:identity,
         tenantAndRequestVerificationRequired:true,foregroundActivityAt:eligible.foregroundActivityAt});
-    }finally{hash.fill(0);}
+    }catch(error){if(config.environment==='test')try{config.testDiagnostic?.(Object.freeze({component:'session-lifecycle',stage,code:'REFUSED',aborted:signal.aborted}));}catch{/* Diagnostics never change session verification. */}throw error;}finally{hash.fill(0);}
   }
   return Object.freeze({
     async logout(credential:string,external:AbortSignal):Promise<Readonly<{localRevoked:true;providerSignedOut:boolean}>>{

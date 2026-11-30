@@ -25,9 +25,43 @@ vi.mock('../../src/operations/appointment-hold-http.ts',async importOriginal=>({
 vi.mock('../../src/commercial/quote-commercial-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/commercial/quote-commercial-http.ts')>(),createQuoteCommercialHttp:()=>flow.quoteCommercial}));
 import {createBoundedNodeServer,bindApplicationHandler,requestTarget} from '../../src/server/node-server.ts';
 import type {NodeConfiguration} from '../../src/server/node-server.ts';
+import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration.ts';
 
 const origin='https://crest.example.com';
-it.each([117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143])('requires a reviewed supplier finance source when launching schema %i',sourceSchemaVersion=>{
+it.each([
+ {schema:144,opening:true,trial:true,accepted:true},
+ {schema:144,opening:false,trial:true,accepted:false},
+ {schema:143,opening:true,trial:true,accepted:false},
+ {schema:145,opening:true,trial:true,accepted:true},
+ {schema:145,opening:false,trial:true,accepted:false},
+ {schema:145,opening:true,trial:false,accepted:false},
+ {schema:146,opening:true,trial:true,accepted:true},
+ {schema:146,opening:false,trial:true,accepted:false},
+ {schema:146,opening:true,trial:false,accepted:false},
+ {schema:147,opening:true,trial:true,accepted:true},
+ {schema:147,opening:false,trial:true,accepted:false},
+ {schema:147,opening:true,trial:false,accepted:false},
+ {schema:148,opening:true,trial:true,accepted:true},
+ {schema:148,opening:false,trial:true,accepted:false},
+ {schema:148,opening:true,trial:false,accepted:false},
+ {schema:149,opening:true,trial:true,accepted:true},
+ {schema:149,opening:false,trial:true,accepted:false},
+ {schema:149,opening:true,trial:false,accepted:false},
+ {schema:150,opening:true,trial:true,accepted:true},
+ {schema:150,opening:true,trial:true,feeReports:false,accepted:false},
+ {schema:151,opening:true,trial:true,accepted:false},
+ {schema:144,opening:true,trial:false,accepted:false},
+])('selects explicit posted opening runtime only with its complete contract: %j',(row)=>{
+ const {schema,opening,trial,accepted}=row,fees='feeReports' in row?row.feeReports:schema===150;
+ const server=createBoundedNodeServer();
+ const config:NodeConfiguration={origin,environment:'test',business:{businessId:'11111111-1111-4111-8111-111111111111'},
+  authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never},
+  customers:true,vehicles:true,associations:true,operationResolution:true,syntheticCatalog:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,syntheticQuoteAmendments:true,syntheticQuoteAmendmentAcceptance:true,syntheticScheduling:true,syntheticFieldSessions:true,syntheticJobCompletion:true,syntheticExpenses:true,
+  syntheticFinanceAccounts:{connectionString:'postgres://crest_finance@127.0.0.1/crest_fixture',...Object.fromEntries(financeRuntimeFeatureNames.filter(name=>name!=='ownerMoneyReports'&&name!=='ownerActualReturns').map(name=>[name,true])),openingPostedReports:opening,trialBalance:trial,feeReports:fees,moneyAccountFees:fees,embeddedTransferFees:fees,embeddedReceiptFees:fees,feeAttribution:fees},
+  syntheticPostedFinanceExport:{connectionString:'postgres://crest_export@127.0.0.1/crest_fixture',appReleaseId:'a'.repeat(40),sourceSchemaVersion:schema}};
+ try{const bind=()=>bindApplicationHandler(server,config,async()=>{});if(accepted)expect(bind).not.toThrow();else expect(bind).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(accepted?1:0);}finally{server.close();}
+});
+it.each([117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144])('requires a reviewed supplier finance source when launching schema %i',sourceSchemaVersion=>{
  const server=createBoundedNodeServer();
  const config:NodeConfiguration={origin,environment:'test',business:{businessId:'11111111-1111-4111-8111-111111111111'},
   authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never},
@@ -35,7 +69,7 @@ it.each([117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134
   syntheticPostedFinanceExport:{connectionString:'postgres://crest_export@127.0.0.1/crest_fixture',appReleaseId:'a'.repeat(40),sourceSchemaVersion}};
  try{
   const bind=()=>bindApplicationHandler(server,config,async()=>{});
-  if(sourceSchemaVersion===143){
+  if(sourceSchemaVersion===144){
    expect(bind).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');
    expect(server.listenerCount('request')).toBe(0);
   }else{

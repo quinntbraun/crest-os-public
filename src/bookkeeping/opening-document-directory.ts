@@ -4,6 +4,8 @@ import {productionCapability} from '../security/production-capabilities.ts';
 import type {ProductionCapabilityConfiguration} from '../security/production-capabilities.ts';
 import {validateFinanceRuntimeConnection} from './finance-runtime-configuration.ts';
 import {getServerBuildIdentity,getServerMigrationIdentity} from '../server/build-identity.ts';
+import {registeredPostedOpeningBuild} from './opening-runtime-build.ts';
+import {openingBalanceDetails143SourceProfile} from '../tooling/opening-balance-details143-catalog.ts';
 import {openingDocument142SourceProfile} from '../tooling/opening-document142-catalog.ts';
 import type {SessionDatabaseConfiguration} from '../security/session-database.ts';
 import {createSessionLifecycle} from '../security/session-lifecycle.ts';
@@ -22,7 +24,7 @@ function authority(config:Config){
  require(uuid(config.businessId));
  if(config.environment==='production'){
   const identity=getServerBuildIdentity(),migrations=getServerMigrationIdentity();
-  require(productionCapability(config,'openingDocuments')&&identity?.sourceSchemaVersion===142&&identity.migrationRegistrySha256===openingDocument142SourceProfile.migrationRegistrySha256&&migrations?.length===142);
+  require(productionCapability(config,'openingDocuments')&&identity&&((identity.sourceSchemaVersion===142&&identity.migrationRegistrySha256===openingDocument142SourceProfile.migrationRegistrySha256)||(identity.sourceSchemaVersion===143&&identity.migrationRegistrySha256===openingBalanceDetails143SourceProfile.migrationRegistrySha256)||registeredPostedOpeningBuild(identity))&&migrations?.length===identity.sourceSchemaVersion);
  }
 }
 function authorized(config:Config,provider:Provider,tokens:Tokens,database:ReturnType<typeof financePreviewDatabase>){

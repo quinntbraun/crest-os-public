@@ -1,5 +1,11 @@
 # Opening source resolution — held database migration
 
+Current November25 status: v1–v4 context SQL is now registered through143. The
+new held v5 stored-source closure, server-derived preview and immutable fictional
+approval are described in [the current implementation checkpoint](OPENING_JOURNAL_SOURCE_CLOSURE.md).
+Atomic P27 posting/subledgers/corrections remain unfinished. The following notes
+retain the original v1 implementation scope and its historical registration state.
+
 The held20270201180000_opening_journal_context.sql migration adds a bounded
 private source reader after registered138. It is not registered/adopted139 and
 no application route invokes it. No canonical registry/hash, financial source,

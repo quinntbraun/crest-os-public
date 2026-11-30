@@ -12,6 +12,7 @@ import {browserTestTls} from '../support/browser-test-tls.mjs';
 import {pdf} from '../support/pdf-fixtures.mjs';
 import {createLocalSandboxValidator,createSyntheticWindowsSandboxValidator} from '../../src/files/local-sandbox-validator.ts';
 import {createOpeningDocumentWorkerClient,createOpeningDocumentWorkerServer} from '../../src/server/receipt-worker-transport.ts';
+import {serverBuildIdentity} from '../../scripts/server-build-identity.mjs';
 
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const docker=(args)=>execFileSync('docker',args,{timeout:30000,maxBuffer:8*1024*1024,windowsHide:true});
@@ -28,7 +29,7 @@ before(async()=>{
  assert.match(imageId,/^sha256:[a-f0-9]{64}$/);
  const containerArgs=['run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','node','--no-healthcheck'];
  const identity=JSON.parse(docker([...containerArgs,'--entrypoint','node',imageId,'--conditions=react-server','--input-type=module','-e',"const app=await import('/app/server/application.mjs');console.log(JSON.stringify(app.getServerBuildIdentity()));"]).toString());
- const expected=JSON.parse(await readFile(new URL('../../.local/server/build-identity.json',import.meta.url),'utf8'));
+ const expected=await serverBuildIdentity();
  assert.deepEqual(identity,expected,'same release image required');
  const {heic}=JSON.parse(await readFile(new URL('../../release/toolchain.json',import.meta.url),'utf8'));
  const archive='/app/.local/tools/heic/sources/libheif-'+heic.libheif+'.tar.gz';

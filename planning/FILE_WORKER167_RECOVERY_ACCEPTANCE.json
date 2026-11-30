@@ -1,0 +1,51 @@
+{
+  "profile": "crest.file-worker-recovery-integration.v1",
+  "sourceParent": "82c856ea03aa8ed8681ea2233ad3344cc646a80c",
+  "sourceSchemaVersion": 167,
+  "sourceContentSha256": "356aaa87bf21407e1f18f239e6da889715b76d98b804c43e6299699205bec709",
+  "workerPackageVersion": 2,
+  "captureProfileVersion": 2,
+  "privateDistributionIndexVersion": 2,
+  "units": {
+    "cases": 23,
+    "passed": 23,
+    "files": 3
+  },
+  "native": {
+    "session": 39885,
+    "cases": 13,
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "totalMs": 15742.7365,
+    "ageAndSdkLoopback": true,
+    "workerArchiveFixtureBytes": "synthetic-only"
+  },
+  "priorFailedAttempt": {
+    "session": 80152,
+    "cases": 13,
+    "passed": 10,
+    "failed": 3,
+    "cause": "Windows private-artifact ownership assertions under restricted execution",
+    "workerRoundtripPassed": true,
+    "checksWeakened": false
+  },
+  "implementation": {
+    "captureCommandPreflight": true,
+    "liveLeaseInherited": true,
+    "sourceAndImageCustody": true,
+    "version1CompatibilityRetained": true,
+    "globalRestoreArtifactClosure": true,
+    "opaquePreparedWorkerCapability": true
+  },
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "currentProductionBuildVerified": false,
+  "currentWorkerPackageBuilt": false,
+  "fullCoordinatedWorkerRestoreVerified": false,
+  "actualWorkerImageRestored": false,
+  "operatorProviderAcceptance": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "spend": 0
+}

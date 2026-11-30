@@ -1,13 +1,13 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {authentication,AuthenticationError} from '../../client/authentication';
-import {postedFinanceExportLimit,postedFinanceExportName,postedFinanceExportPath,postedFinanceExportProfile,excessReceiptExportProfile,excessReturnExportProfile,tipReturnExportProfile,collectionFailureExportProfile,refundTransferExportProfile,directReceiptTipExportProfile,refundTransferFeeExportProfile,collectionFailureRecreditExportProfile,collectionFailureGroupedRecreditExportProfile,restoredTipExportProfile,openingWorksheetExportProfile,statementStagingExportProfile,openingReceivablesExportProfile,statementMatchDraftsExportProfile,supplierBillDraftsExportProfile,supplierPayablesExportProfile} from '../../security/posted-finance-owner-export-contract';
+import {postedFinanceExportLimit,postedFinanceExportName,postedFinanceExportPath,supplierPayablesExportProfile,openingPostedFinanceExportProfile,postedFinanceIncludesWorkbook,isPostedFinanceExportProfile} from '../../security/posted-finance-owner-export-contract';
 
 type Phase='initial'|'ready'|'preparing'|'prepared'|'requested'|'failed';
 const messages:Record<Phase,string>={
  initial:'',
  ready:'',
- preparing:'Preparing and checking the CSV package…',
+ preparing:'Preparing and checking your financial records…',
  prepared:'The package is ready. Save it within one minute.',
  requested:'Save requested. Check your browser’s downloads for the ZIP.',
  failed:'Crest could not prepare this export. Check your sign-in and recovery status, then try again.',
@@ -66,9 +66,7 @@ export function PostedFinanceExport({onAccessDenied}:{onAccessDenied?:()=>void}=
     const response=await privateRequest(postedFinanceExportPath+'/context',AbortSignal.any([current.signal,AbortSignal.timeout(20000)]));
     const result:unknown=await response.json();
     if(mounted&&!current.signal.aborted&&result&&typeof result==='object'&&'profile' in result
-      &&(result.profile===postedFinanceExportProfile||result.profile===excessReceiptExportProfile
-       ||result.profile===excessReturnExportProfile||result.profile===tipReturnExportProfile||result.profile===collectionFailureExportProfile
-       ||result.profile===refundTransferExportProfile||result.profile===directReceiptTipExportProfile||result.profile===refundTransferFeeExportProfile||result.profile===collectionFailureRecreditExportProfile||result.profile===collectionFailureGroupedRecreditExportProfile||result.profile===restoredTipExportProfile||result.profile===openingWorksheetExportProfile||result.profile===statementStagingExportProfile||result.profile===openingReceivablesExportProfile||result.profile===statementMatchDraftsExportProfile||result.profile===supplierBillDraftsExportProfile||result.profile===supplierPayablesExportProfile)){
+      &&isPostedFinanceExportProfile(result.profile)){
      setProfile(result.profile);
      setPhase('ready');
     }
@@ -136,21 +134,22 @@ export function PostedFinanceExport({onAccessDenied}:{onAccessDenied?:()=>void}=
   finally{anchor.remove();}
  }
  if(!profile)return null;
+ const withWorkbook=postedFinanceIncludesWorkbook(profile);
  return <section className="export-files export-collection export-finance" aria-label="Posted finance export" aria-busy={phase==='preparing'}>
   <header className="export-collection-header">
-   <h2>Posted finance CSV</h2>
-   <p>{profile===supplierPayablesExportProfile
+   <h2>{withWorkbook?'Finance records':profile===openingPostedFinanceExportProfile?'Finance audit CSV':'Posted finance CSV'}</h2>
+   <p>{withWorkbook?'Your transactions, owner-money records and opening balances, with CSV records, an Excel workbook and their audit history.':profile===openingPostedFinanceExportProfile?'Posted finance, opening balances and statement approvals with their customer and job context. The package includes exact CSV records and audit history.':profile===supplierPayablesExportProfile
     ?'Invoices, payments, refunds, expenses and supplier payables with journal entries and audit history. Supplier file checksums are included.'
     :'Posted invoices, payments, refunds and expenses with journal entries and source history.'}</p>
   </header>
-  <dl className="export-attributes"><div><dt>Format</dt><dd>CSV files in one ZIP</dd></div><div><dt>Scope</dt><dd>Available posted records</dd></div><div><dt>Date scope</dt><dd>Records included by this package; no date filter</dd></div></dl><p className="export-assurance">A financial record package is separate from a complete business export and a recoverable database backup.</p>
+  <dl className="export-attributes"><div><dt>Format</dt><dd>{withWorkbook?'CSV + Excel in one ZIP':'CSV files in one ZIP'}</dd></div><div><dt>Scope</dt><dd>{withWorkbook||profile===openingPostedFinanceExportProfile?'Financial records and business context':'Available posted records'}</dd></div><div><dt>Date scope</dt><dd>Records included by this package; no date filter</dd></div></dl><p className="export-assurance">A financial record package is separate from a complete business export and a recoverable database backup.</p>
   <div className="export-save-row" data-prepared={phase==='prepared'}>
    <div>
     {phase==='prepared'&&<strong>{postedFinanceExportName}</strong>}
     <p className="export-status" role="status" aria-live="polite">{messages[phase]}</p>
    </div>
    {phase==='prepared'?<button type="button" onClick={save}>Save ZIP</button>:
-    <button type="button" disabled={phase==='preparing'} onClick={()=>void prepare()}>Prepare posted finance CSV</button>}
+    <button type="button" disabled={phase==='preparing'} onClick={()=>void prepare()}>{withWorkbook?'Prepare finance records':'Prepare posted finance CSV'}</button>}
    {phase==='preparing'&&<button className="secondary" type="button" onClick={()=>{discard();setPhase('ready');}}>Cancel preparation</button>}
   </div>
  </section>;

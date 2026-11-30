@@ -1,7 +1,20 @@
 import {it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
-import {readFlatJsonBody,readNestedJsonBody,readPrivateBytes,readOpeningEvidenceJsonBody} from '../../src/security/private-http.ts';
+import {readFlatJsonBody,readNestedJsonBody,readPrivateBytes,readOpeningEvidenceJsonBody,readOpeningBalanceDetailsJsonBody,readOwnerExternalEvidenceJsonBody} from '../../src/security/private-http.ts';
 const request=(text:string,headers:Record<string,string>={})=>new Request('https://crest.example.com/private',{method:'POST',headers,body:text});
+it('bounds the evidence content wrapper independently without weakening ordinary bodies or decoded-key refusal',async()=>{
+ const text=JSON.stringify({save:{content:'x'.repeat(131072)},reviewEpoch:'opaque'});
+ expect(await readOwnerExternalEvidenceJsonBody(request(text),['save','reviewEpoch'])).toEqual(JSON.parse(text));
+ await expect(readNestedJsonBody(request(text),['save','reviewEpoch'])).rejects.toThrow();
+ await expect(readOwnerExternalEvidenceJsonBody(request(JSON.stringify({save:'x'.repeat(147456),reviewEpoch:'opaque'})),['save','reviewEpoch'])).rejects.toThrow();
+ await expect(readOwnerExternalEvidenceJsonBody(request('{"save":{"id":"a","i\\u0064":"b"},"reviewEpoch":"opaque"}'),['save','reviewEpoch'])).rejects.toThrow();
+});
+it('balance evidence keeps its own bounded envelope and rejects decoded duplicate keys',async()=>{
+ const body=JSON.stringify({draft:'x'.repeat(1200000)});expect(await readOpeningBalanceDetailsJsonBody(request(body),['draft'])).toEqual(JSON.parse(body));
+ await expect(readOpeningEvidenceJsonBody(request(body),['draft'])).rejects.toThrow('PRIVATE_HTTP_FAILED');
+ await expect(readOpeningBalanceDetailsJsonBody(request(JSON.stringify({draft:'x'.repeat(2162688)})),['draft'])).rejects.toThrow('PRIVATE_HTTP_FAILED');
+ await expect(readOpeningBalanceDetailsJsonBody(request('{"draft":{"reference":"a","refe\\u0072ence":"b"}}'),['draft'])).rejects.toThrow('PRIVATE_HTTP_FAILED');
+});
 it('default8KiB and explicitly bounded larger bodies count exact UTF8 bytes',async()=>{
  const text=JSON.stringify({notes:'😀'.repeat(4000)}),bytes=Buffer.byteLength(text);
  await expect(readFlatJsonBody(request(text),['notes'])).rejects.toThrow('PRIVATE_HTTP_FAILED');

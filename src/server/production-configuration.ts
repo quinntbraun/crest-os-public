@@ -1,7 +1,10 @@
 import 'server-only';
-import {open} from 'node:fs/promises';
+import {constants} from 'node:fs';
+import type {Stats} from 'node:fs';
+import {lstat,open} from 'node:fs/promises';
 import {isAbsolute} from 'node:path';
 import {createSecureContext} from 'node:tls';
+import {validateOwnTlsCertificate} from './tls-certificate.ts';
 import {parseEvidenceJson} from '../security/provider-evidence-json.ts';
 import {createAuthenticationRuntime} from './authentication-runtime.ts';
 import type {NodeConfiguration} from './node-server.ts';
@@ -125,17 +128,37 @@ class ProductionProfile{
  #value:Profile;
  constructor(value:Profile){this.#value=value;Object.freeze(this);}
  toJSON():never{throw new ProductionConfigurationError();}
+ // Operator preparation only: no database, provider, storage or listener is
+ // opened, and passing this check never grants production/startup authority.
+ async checkLocalFiles(){
+  const material:Buffer[]=[];
+  const read=async(path:string,privateFile:boolean)=>{const bytes=await readConfigurationFile(path,65536,privateFile);material.push(bytes);return bytes;};
+  try{
+   const value=this.#value;let certificatePairsChecked=0,workerTrustFilesRead=0;
+   if(value.tls){const key=await read(value.tls.keyFile,true),cert=await read(value.tls.certFile,false);validateOwnTlsCertificate({key,cert,hostname:new URL(value.origin).hostname});createSecureContext({key,cert,minVersion:'TLSv1.2'});certificatePairsChecked++;}
+   for(const section of [value.receipts,value.photos,value.supplierOriginals,value.openingDocuments])if(section){const target=section.worker,key=await read(target.keyFile,true),cert=await read(target.certFile,false),ca=await read(target.caFile,false);validateOwnTlsCertificate({key,cert});createSecureContext({key,cert,ca,minVersion:'TLSv1.2'});certificatePairsChecked++;workerTrustFilesRead++;}
+   return Object.freeze({profile:'crest.production-profile-local-check.v1' as const,profileSyntaxChecked:true as const,certificatePairsChecked,workerTrustFilesRead,externalIngressTlsRequired:Boolean(value.ingress),peerConnectivityVerified:false as const,providerAccessVerified:false as const,storageAccessVerified:false as const,productionReleaseAccepted:productionReleaseAccepted(compatibility),productionReady:false as const});
+  }catch{throw new ProductionConfigurationError();}
+  finally{for(const bytes of material)bytes.fill(0);}
+ }
  async forReceiptWorker(){return this.forIsolatedFileWorker('receipt');}
  async forPhotoWorker(){return this.forIsolatedFileWorker('custody-photo');}
  async forSupplierWorker(){return this.forIsolatedFileWorker('supplier-original');}
  async forOpeningDocumentWorker(){return this.forIsolatedFileWorker('opening-document');}
+ private isolatedWorkerValue(kind:'receipt'|'custody-photo'|'supplier-original'|'opening-document'){
+  require(['receipt','custody-photo','supplier-original','opening-document'].includes(kind));const value=this.#value;
+  const required=kind==='receipt'?['customers','operationResolution','expenses']:kind==='custody-photo'?productionPhotoWorkerBaseCapabilities:['operationResolution'];
+  require(!value.ingress&&!value.finance&&!value.financeExports&&!value.exports&&!value.receipts&&!value.photos&&!value.supplierOriginals&&!value.openingDocuments&&!value.calendar&&value.tls&&value.capabilities.length===required.length&&required.every(name=>value.capabilities.some(capability=>capability===name)));
+  return value;
+ }
+ async checkWorkerLocalFiles(kind:'receipt'|'custody-photo'|'supplier-original'|'opening-document'){
+  try{this.isolatedWorkerValue(kind);return await this.checkLocalFiles();}catch{throw new ProductionConfigurationError();}
+ }
  private async forIsolatedFileWorker(kind:'receipt'|'custody-photo'|'supplier-original'|'opening-document'){
   try{
-   require(productionReleaseAccepted(compatibility));const value=this.#value;
-   const required=kind==='receipt'?['customers','operationResolution','expenses']:kind==='custody-photo'?productionPhotoWorkerBaseCapabilities:['operationResolution'];
-   require(!value.ingress&&!value.finance&&!value.financeExports&&!value.exports&&!value.receipts&&!value.photos&&!value.supplierOriginals&&!value.openingDocuments&&!value.calendar&&value.tls&&value.capabilities.length===required.length&&required.every(name=>value.capabilities.some(capability=>capability===name)));
+   require(productionReleaseAccepted(compatibility));const value=this.isolatedWorkerValue(kind);require(value.tls);
    const [key,cert]=await Promise.all([readConfigurationFile(value.tls.keyFile,65536,true),readConfigurationFile(value.tls.certFile,65536,false)]);
-   createSecureContext({key,cert,minVersion:'TLSv1.2'});
+   validateOwnTlsCertificate({key,cert,hostname:new URL(value.origin).hostname});createSecureContext({key,cert,minVersion:'TLSv1.2'});
    const auth=(await createAuthenticationRuntime({database:{environment:'production',connectionString:value.databaseUrl},provider:{environment:'production',issuer:value.issuer,publicKey:value.publicKey},
     owner:value.owner,loginKey:value.loginKey,activeKeyId:value.activeKeyId,keys:value.keys,ingress:{kind:'direct'}})).forServer();
    const workerCapabilities=[...value.capabilities,...kind==='receipt'?['expenseReceipts']:kind==='custody-photo'?['dropoffPhotos']:kind==='opening-document'?['finance','openingDocuments']:['finance','supplierOriginals']];
@@ -159,7 +182,7 @@ class ProductionProfile{
    }else{
     require(value.tls);
     const [key,cert]=await Promise.all([readConfigurationFile(value.tls.keyFile,65536,true),readConfigurationFile(value.tls.certFile,65536,false)]);
-    createSecureContext({key,cert,minVersion:'TLSv1.2'});tls={key,cert};
+    validateOwnTlsCertificate({key,cert,hostname:new URL(value.origin).hostname});createSecureContext({key,cert,minVersion:'TLSv1.2'});tls={key,cert};
    }
    const authentication=await createAuthenticationRuntime({database:{environment:'production',connectionString:value.databaseUrl},provider:{environment:'production',issuer:value.issuer,publicKey:value.publicKey},
     owner:value.owner,loginKey:value.loginKey,activeKeyId:value.activeKeyId,keys:value.keys,ingress});
@@ -179,14 +202,21 @@ class ProductionProfile{
  }
 }
 export async function readConfigurationFile(path:string,limit:number,privateFile:boolean){
- file(path);const handle=await open(path,'r');
+ let handle:Awaited<ReturnType<typeof open>>|undefined,bytes:Buffer|undefined;
  try{
-  const stat=await handle.stat();require(stat.isFile()&&stat.size>0&&stat.size<=limit);
-  if(privateFile&&process.platform!=='win32')require((stat.mode&0o077)===0);
-  const bytes=Buffer.alloc(limit+1);let length=0;
-  for(;;){const result=await handle.read(bytes,length,bytes.length-length,null);length+=result.bytesRead;if(result.bytesRead===0)break;require(length<=limit);}
-  require(length>0&&length<=limit);return bytes.subarray(0,length);
- }finally{await handle.close();}
+  file(path);require(Number.isSafeInteger(limit)&&limit>0&&limit<=65536&&typeof privateFile==='boolean');
+  const allowed=(info:Stats)=>info.isFile()&&!info.isSymbolicLink()&&info.size>0&&info.size<=limit&&(!privateFile||process.platform==='win32'||(info.mode&0o077)===0);
+  const same=(a:Stats,b:Stats)=>a.dev===b.dev&&a.ino===b.ino&&a.size===b.size&&a.mtimeMs===b.mtimeMs&&a.ctimeMs===b.ctimeMs;
+  const before=await lstat(path);require(allowed(before));
+  // Refuse link substitution and avoid blocking on a FIFO swapped in after
+  // lstat. Windows additionally checks the opened file identity against lstat.
+  handle=await open(path,constants.O_RDONLY|(process.platform==='win32'?0:constants.O_NOFOLLOW|constants.O_NONBLOCK));
+  const opened=await handle.stat();require(allowed(opened)&&same(before,opened));bytes=Buffer.alloc(opened.size);let length=0;
+  while(length<bytes.length){const result=await handle.read(bytes,length,bytes.length-length,length);require(result.bytesRead>0);length+=result.bytesRead;}
+  require((await handle.read(Buffer.alloc(1),0,1,length)).bytesRead===0);
+  const after=await handle.stat(),named=await lstat(path);require(allowed(after)&&allowed(named)&&same(opened,after)&&same(opened,named));return bytes;
+ }catch{bytes?.fill(0);throw new ProductionConfigurationError();}
+ finally{await handle?.close().catch(()=>{bytes?.fill(0);throw new ProductionConfigurationError();});}
 }
 export async function readProductionProfile(path:string){
  try{

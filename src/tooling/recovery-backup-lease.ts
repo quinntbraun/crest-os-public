@@ -16,7 +16,8 @@ const liveSnapshots=new WeakMap<object,()=>boolean>();
 export function isLiveRecoveryBackupSnapshot(snapshot:unknown):snapshot is RecoveryBackupSnapshot{return !!snapshot&&typeof snapshot==='object'&&liveSnapshots.get(snapshot)?.()===true;}
 const targetHash=(target:DatabaseTarget)=>createHash('sha256').update(JSON.stringify([target.host,target.port,target.database,target.user,target.password,target.secure])).digest('hex');
 export function recoveryBackupSnapshotMatches(snapshot:unknown,target:DatabaseTarget){return !!snapshot&&typeof snapshot==='object'&&sourceBindings.get(snapshot)?.(target)===true;}
-export type RecoveryBackupLease=Readonly<{signal:AbortSignal;assertHeld:()=>Promise<void>;capture:<T>(work:(snapshot:Snapshot,signal:AbortSignal)=>Promise<T>)=>Promise<Readonly<{value:T;snapshot:Omit<Snapshot,'query'>}>>}>;
+type SnapshotResult<T>=Readonly<{value:T;snapshot:Omit<Snapshot,'query'>}>;
+export type RecoveryBackupLease=Readonly<{businessId:string;signal:AbortSignal;assertHeld:()=>Promise<void>;capture:<T>(work:(snapshot:Snapshot,signal:AbortSignal)=>Promise<T>)=>Promise<SnapshotResult<T>>;captureCommitted:<T>(work:(snapshot:Snapshot,signal:AbortSignal)=>Promise<T>)=>Promise<SnapshotResult<T>&Readonly<{transactionCommitted:true}>>}>;
 type Lease=RecoveryBackupLease;
 
 export async function withRecoveryBackupLease<T>(client:pg.Client,businessId:string,external:AbortSignal,work:(lease:Lease)=>Promise<T>):Promise<T>{
@@ -36,7 +37,7 @@ export async function withRecoveryBackupLease<T>(client:pg.Client,businessId:str
  try{
   signal.throwIfAborted();await query("SET statement_timeout='5s'");await query("SET lock_timeout='2s'");
   require((await query('SELECT pg_try_advisory_lock($1::bigint) AS acquired',[key])).rows[0]?.acquired===true);
-  const lease:Lease=Object.freeze({signal,assertHeld,async capture<C>(captureWork:(snapshot:Snapshot,signal:AbortSignal)=>Promise<C>){
+  async function capture<C>(captureWork:(snapshot:Snapshot,signal:AbortSignal)=>Promise<C>,commit:boolean){
    require(!closing&&!capturing&&!captured&&typeof captureWork==='function');capturing=true;captured=true;
    const task=(async()=>{
     let shared=false,transaction=false,live=false;const timer=setTimeout(()=>controller.abort(),900000);timer.unref();
@@ -49,14 +50,15 @@ export async function withRecoveryBackupLease<T>(client:pg.Client,businessId:str
      const snapshot:Snapshot=Object.freeze({...metadata,query:async(sql:string,values:unknown[]=[])=>{require(live&&!closing);return query(sql,values);}});
      sourceBindings.set(snapshot,target=>live&&!closing&&!signal.aborted&&source!==null&&targetHash(target)===source);liveSnapshots.set(snapshot,()=>live&&!closing&&!signal.aborted);
      try{
-     const value=await captureWork(snapshot,signal);live=false;sourceBindings.delete(snapshot);liveSnapshots.delete(snapshot);await assertHeld();await query('ROLLBACK');transaction=false;
+     const value=await captureWork(snapshot,signal);live=false;sourceBindings.delete(snapshot);liveSnapshots.delete(snapshot);await assertHeld();const completion=await query(commit?'COMMIT':'ROLLBACK');transaction=false;if(commit)require(completion.command==='COMMIT');
      require((await query('SELECT pg_advisory_unlock_shared($1::integer,$2::integer) AS released',[...schemaMigrationLock])).rows[0]?.released===true);shared=false;
-     return Object.freeze({value,snapshot:metadata});
+     return Object.freeze({value,snapshot:metadata,transactionCommitted:commit});
      }finally{liveSnapshots.delete(snapshot);sourceBindings.delete(snapshot);}
     }catch{controller.abort();throw new RecoveryBackupLeaseError();}
     finally{live=false;clearTimeout(timer);capturing=false;if(transaction)await client.query('ROLLBACK').catch(()=>{});if(shared&&!signal.aborted)await client.query('SELECT pg_advisory_unlock_shared($1::integer,$2::integer)',[...schemaMigrationLock]).catch(()=>{});}
    })();activeCapture=task;void task.catch(()=>{});return await task;
-  }});
+  }
+  const lease:Lease=Object.freeze({businessId,signal,assertHeld,async capture<C>(work:(snapshot:Snapshot,signal:AbortSignal)=>Promise<C>){const result=await capture(work,false);return Object.freeze({value:result.value,snapshot:result.snapshot});},async captureCommitted<C>(work:(snapshot:Snapshot,signal:AbortSignal)=>Promise<C>){const result=await capture(work,true);require(result.transactionCommitted);return Object.freeze({...result,transactionCommitted:true as const});}});
   const value=await work(lease);require(!capturing);await assertHeld();return value;
  }catch{throw new RecoveryBackupLeaseError();}
  finally{

@@ -17,5 +17,5 @@ it('keeps all three fixed recovery identities and rejects relabelled or future c
  expect(recoverySourceProfileMatches(140,adoption.previousRegistry.sha256)).toBe(false);expect(()=>recoveryCanonicalSourceProfile(140,adoption.previousRegistry.sha256)).toThrow();expect(recoverySourceProfileMatches(141,adoption.migration.registrySha256)).toBe(false);
 });
 it('does not turn source registration into installation, posting or completed backups',()=>{
- expect(adoption).toMatchObject({registeredSourceOnly:true,ownerDatabaseApplied:false,productionDatabaseApplied:false,productionActivation:'blocked',openingBalancesApproved:false,openingJournalPosted:false,completePortableExport:false,completeBackup:false});expect(financePostingSchema(140)).toBe(109);expect(financePostingSchema(142)).toBe(109);expect(financePostingSchema(143)).toBe(143);
+ expect(adoption).toMatchObject({registeredSourceOnly:true,ownerDatabaseApplied:false,productionDatabaseApplied:false,productionActivation:'blocked',openingBalancesApproved:false,openingJournalPosted:false,completePortableExport:false,completeBackup:false});expect(financePostingSchema(140)).toBe(109);expect(financePostingSchema(142)).toBe(109);expect(financePostingSchema(143)).toBe(109);expect(financePostingSchema(144)).toBe(144);
 });

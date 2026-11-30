@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-money-context-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "requiresExactHeldClosing168": true,
+  "contextSource": {
+    "path": "planning/proposals/unclassified_money_context.sql",
+    "byteSize": 6926,
+    "sha256": "0b710939640880cf94cc58e9f6ef306d1e37230c85fef99154ee0d91da8f45e1"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "caseMilliseconds": 19488.3776,
+    "totalMilliseconds": 19741.0608,
+    "authorizedContextPlans": 2,
+    "wrongEpochDenied": true,
+    "crossFamilyEvidenceFixture": "empty",
+    "normalRuntimeFunctionAccessDeniedBeforeTestOnlyGrant": true,
+    "newItemsInserted": 0,
+    "authenticationScope": "Disposable seeded authority fixture, not genuine provider MFA or browser login."
+  },
+  "unitTests": {"passed": 11, "failed": 0, "files": 2},
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "6d89026c54a59bbbfee9e3fe9089e4270ba48bf8ac881d067a809f04d55c1fe3",
+  "builtIdentityMatches": true,
+  "postingImplemented": false,
+  "resolutionImplemented": false,
+  "normalExportRecoveryAdmission": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

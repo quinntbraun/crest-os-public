@@ -1,6 +1,11 @@
 import {it,expect} from 'vitest';
 import {readRecoveryCaptureProfile} from '../../src/tooling/recovery-capture-profile.ts';
 import {recoveryCaptureProfileFixture} from '../support/recovery-capture-profile-fixture.mjs';
+it('requires all three distinct worker artifact paths in the explicit version2 capture profile',()=>{
+ const base=recoveryCaptureProfileFixture(),worker={manifestFile:base.recipeFile+'-worker',sourceFile:base.recipeFile+'-worker-source',imageFile:base.recipeFile+'-worker-image'};
+ const profile={...base,schemaVersion:2,distribution:{...base.distribution,fileWorker:worker}},read=readRecoveryCaptureProfile(profile).forRecoveryTools();expect(read.schemaVersion).toBe(2);expect(read.distribution.fileWorker).toEqual(worker);expect(Object.isFrozen(read.distribution.fileWorker)).toBe(true);
+ for(const value of [{...base,schemaVersion:2},{...profile,schemaVersion:1},{...profile,distribution:{...profile.distribution,fileWorker:{...worker,imageFile:base.distribution.imageFile}}},{...profile,distribution:{...profile.distribution,fileWorker:{...worker,sourceFile:'relative.tar'}}}])expect(()=>readRecoveryCaptureProfile(value)).toThrow('RECOVERY_CAPTURE_PROFILE_REVIEW_REQUIRED');
+});
 it('retains only the explicit immutable private capture configuration',()=>{
  const original=recoveryCaptureProfileFixture(),capture=readRecoveryCaptureProfile(original),value=capture.forRecoveryTools();expect(()=>JSON.stringify(capture)).toThrow('RECOVERY_CAPTURE_PROFILE_REVIEW_REQUIRED');expect(value.vault.endpoint).toBe(original.vault.endpoint);expect(Object.isFrozen(value.sources.expense_receipt)).toBe(true);const before=value.vault.secretAccessKey;original.vault.secretAccessKey='changed';expect(value.vault.secretAccessKey).toBe(before);
 });

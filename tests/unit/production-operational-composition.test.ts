@@ -160,7 +160,10 @@ it('constructs explicit production finance/expense adapters without a session or
  const {auth,base,grant}=await configuration(),config={...base,productionCapabilities:grant};
  const connection='postgresql://crest_finance_runtime:fixture-only@database.example.com/crest';
  expect(()=>createFinanceAccountHttp(config,connection,auth.provider,auth.tokens,financeRuntimeFeatures(financeRuntimeFeatureNames))).toThrow('FINANCE_ACCOUNT_REVIEW_REQUIRED');
- const productionFeatures=financeRuntimeFeatures(financeRuntimeFeatureNames.filter(name=>name!=='openingPayables'));
+ // This constructor case predates registered opening/transfer/fee/owner reports.
+ // Keep that legacy feature cohort explicit as the current release grows.
+ const laterFeatures=new Set(['ownerExternalMatching','ownerExternalEvidence','ownerActualReturns','ownerMoney','openingPayables','openingBalanceDetails','openingPostedReports','openingJournalCommands','businessTransfers','periodCloseControls','openingTransferSettlements','feeReports','feeAttribution','moneyAccountFees','embeddedTransferFees','embeddedReceiptFees','embeddedRefundFees','closeWorkReviews','ownerMoneyReports']);
+ const productionFeatures=financeRuntimeFeatures(financeRuntimeFeatureNames.filter(name=>!laterFeatures.has(name)));
  expect(createFinanceAccountHttp(config,connection,auth.provider,auth.tokens,productionFeatures)).toBeTypeOf('function');
  expect(createExpenseHttp(config,auth.provider,auth.tokens,true)).toBeTypeOf('function');
  for(const denied of [base,{...base,businessId:randomUUID(),productionCapabilities:grant}]){

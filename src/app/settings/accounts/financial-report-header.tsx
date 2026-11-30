@@ -6,13 +6,13 @@ function snapshotTime(observedAt:string,timeZone:string){
  catch{return observedAt;}
 }
 
-export function FinancialReportHeader({period,timeZone,observedAt,scopeLabel,coverage,basis,details,action}:{
+export function FinancialReportHeader({period,timeZone,observedAt,scopeLabel,coverage,basis,details,action,sticky=true}:{
  period:ReactNode;timeZone:string;observedAt:string;
- scopeLabel:'Coverage incomplete'|'Posted customer funds'|'Posted invoices';
- coverage:string;basis?:ReactNode;details?:ReactNode;action?:ReactNode;
+ scopeLabel:'Coverage incomplete'|'Posted customer funds'|'Posted invoices'|'Invoices and opening balances';
+ coverage:string;basis?:ReactNode;details?:ReactNode;action?:ReactNode;sticky?:boolean;
 }){
  return <>
-  <header className={styles.reportHeaderTitle} tabIndex={-1}>
+  <header className={styles.reportHeaderTitle} style={sticky?undefined:{position:'static'}} tabIndex={-1}>
    <p className={styles.reportPeriod}>{period}</p>
    <span className={styles.reportScopeLabel} data-incomplete={scopeLabel==='Coverage incomplete'}>{scopeLabel}</span>
   </header>

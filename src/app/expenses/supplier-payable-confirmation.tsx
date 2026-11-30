@@ -15,6 +15,7 @@ import type {MoneyChannel} from '../../bookkeeping/finance-money-channel-contrac
 
 type Review=Extract<Awaited<ReturnType<typeof financeAccounts.previewSupplierPayable>>,{state:'ready'}>;
 type Payable=Awaited<ReturnType<typeof financeAccounts.supplierPayableRegister>>['rows'][number];
+type SettlementChannel=Pick<MoneyChannel,'channelId'|'version'|'label'> & {maskedSuffix?:string|null};
 type WriteResult=Awaited<ReturnType<typeof financeAccounts.postSupplierAccrual>>;
 const refusals={
  SUPPLIER_PAYABLE_VERIFIED_ORIGINAL_REQUIRED:'Verify the original bill before posting.',
@@ -138,7 +139,7 @@ export function SupplierSettlementConfirmation({context,row,throughOn,onPosted,o
  const [day,setDay]=useState(''),[amount,setAmount]=useState(''),[referenceId,setReferenceId]=useState('');
  const [evidence,setEvidence]=useState(''),[reason,setReason]=useState(''),[source,setSource]=useState('');
  const [confirmed,setConfirmed]=useState(false),[stale,setStale]=useState(false);
- const [channels,setChannels]=useState<MoneyChannel[]|null>(null),[loading,setLoading]=useState(false);
+ const [channels,setChannels]=useState<SettlementChannel[]|null>(null),[loading,setLoading]=useState(false);
  const abortChannels=useRef<AbortController|null>(null);
  const operation=useSupplierConfirmation<ReturnType<typeof parseSupplierSettlementRequest>>(context,{kind:'settlement',id:row.payableId},financeAccounts.postSupplierSettlement,onPosted,()=>{setStale(true);lockRegister(false);});
  useEffect(()=>()=>abortChannels.current?.abort(),[]);
@@ -146,6 +147,15 @@ export function SupplierSettlementConfirmation({context,row,throughOn,onPosted,o
   if(abortChannels.current||!day)return;
   const request=new AbortController();abortChannels.current=request;setLoading(true);operation.setStatus('');
   try{
+   if(row.opening){
+    const review=await financeAccounts.supplierSettlementOptions(context,row.payableId,day,request.signal);
+    if(request.signal.aborted)return;
+    if(review.state!=='review'||review.remainingCents!==row.remainingCents){setChannels(null);operation.setStatus('The outstanding amount changed. Reload the register before recording payment.');return;}
+    if(!review.openPeriod){setChannels(null);operation.setStatus('Choose an actual payment date in an open accounting period.');return;}
+    setSource('');setChannels(review.channels);
+    if(!review.channels.length)operation.setStatus('No verified bank account or wallet is available for that payment date.');
+    return;
+   }
    const available:MoneyChannel[]=[];
    let after:string|null=null;
    do{
@@ -194,14 +204,14 @@ export function SupplierSettlementConfirmation({context,row,throughOn,onPosted,o
    <fieldset className="expense-form" disabled={operation.blocked||operation.busy||!!operation.pending||stale||context.writeState!=='ready'}>
     <legend>Confirm an already completed payment</legend>
     <p>{'$'+expenseDollars(row.remainingCents)} outstanding through {throughOn}.</p>
-    <label>Actual payment date <input type="date" min={row.incurredOn} max={throughOn} value={day} required onChange={event=>{
+    <label>Actual payment date <input type="date" min={row.opening?.openedOn??row.incurredOn} max={throughOn} value={day} required onChange={event=>{
      abortChannels.current?.abort();abortChannels.current=null;setLoading(false);
      setDay(event.target.value);setChannels(null);setSource('');
     }}/></label>
     <button type="button" className="secondary" disabled={loading||!day} onClick={()=>void loadChannels()}>Load payment accounts</button>
     <label htmlFor={accountLabel}>Payment account</label><select id={accountLabel} required value={source} onChange={event=>setSource(event.target.value)}>
      <option value="">Choose the account used</option>
-     {channels?.map(channel=><option key={channel.channelId} value={channel.channelId}>{channel.label} · {channel.maskedSuffix}</option>)}
+     {channels?.map(channel=><option key={channel.channelId} value={channel.channelId}>{channel.label}{channel.maskedSuffix&&' · '+channel.maskedSuffix}</option>)}
     </select>
     <label>Paid amount (USD) <input required value={amount} inputMode="decimal" onChange={event=>setAmount(event.target.value)}/></label>
     <label>Statement transaction ID <input required value={referenceId} maxLength={200} onChange={event=>setReferenceId(event.target.value)}/></label>

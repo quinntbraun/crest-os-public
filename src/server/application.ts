@@ -7,6 +7,7 @@ import {prepareSyntheticGoogleCalendarRunner} from '../operations/google-calenda
 import {createLegacyContactImportDispatcher} from '../security/session-database.ts';
 import {startLegacyContactImportRunner} from '../customer/legacy-contact-import-runner.ts';
 export {openSyntheticSupplierStore,readSupplierProfile} from './synthetic-supplier-store.ts';
+export {createSyntheticCurrentFinancePreview} from './synthetic-current-finance.ts';
 export {createAuthenticationRuntime} from './authentication-runtime.ts';
 export {getServerBuildIdentity} from './build-identity.ts';
 export {createTenantContextReader} from '../security/tenant-read.ts';

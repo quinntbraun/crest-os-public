@@ -1,5 +1,11 @@
 # Opening journal preparation — not cutover posting
 
+Current November25 status: the new held SQL derives this exact plan and hash from
+the registered saved sources and can retain fictional D02/D12 approval. See
+[source closure and approval](OPENING_JOURNAL_SOURCE_CLOSURE.md). Posting, typed
+subledgers and corrections remain unfinished. The notes below explain the original
+pure planner's boundary; it remains arithmetic rather than posting authority.
+
 prepareOpeningJournalPlan implements P27 journal arithmetic over a supplied
 resolved balance-sheet account inventory, explicit account reviews and typed
 opening source descriptors. This is the preparation component of the remaining

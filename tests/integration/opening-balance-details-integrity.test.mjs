@@ -60,7 +60,7 @@ test('held opening detail history requires exact audit, source coverage, account
    });
   }
   const before=(await admin.query('SELECT count(*)::integer AS count FROM crest.financial_events')).rows[0].count;
-  const first=await seed(body(),1);assert.equal(first.revision,'1');assert.equal(first.evidence.items[0].amountCents,'10000');
+  const first=await seed(body(),1);assert.equal(first.revision,'1');assert.equal((await admin.query('SELECT evidence FROM crest.opening_balance_details_schedule_revisions WHERE id=$1',[first.scheduleRevisionId])).rows[0].evidence.items[0].amountCents,'10000');
   const counts=async()=>(await admin.query('SELECT (SELECT count(*)::integer FROM crest.opening_balance_details_schedule_revisions) AS schedules,(SELECT count(*)::integer FROM crest.opening_balance_details_item_revisions) AS items')).rows[0];
   await assert.rejects(seed(body(),2,{missingItem:true}),/OPENING_BALANCE_DETAILS_ITEM_COVERAGE_REQUIRED/);
   await assert.rejects(seed(body(),2,{badAudit:true}),/OPENING_BALANCE_DETAILS_AUDIT_REQUIRED/);
@@ -77,6 +77,58 @@ test('held opening detail history requires exact audit, source coverage, account
   assert.deepEqual(await counts(),{schedules:2,items:2});assert.equal((await admin.query('SELECT count(*)::integer AS count FROM crest.financial_events')).rows[0].count,before);
   assert.equal((await admin.query("SELECT has_table_privilege('crest_finance_account_owner','crest.opening_balance_details_schedule_revisions','INSERT') AS allowed")).rows[0].allowed,false);
   assert.equal((await admin.query("SELECT has_function_privilege('crest_finance_preview','crest_private.opening_balance_details_receipt(crest.opening_balance_details_schedule_revisions)','EXECUTE') AS allowed")).rows[0].allowed,false);
+  await sandbox.applyHeldSql(admin,await readFile(new URL('../../planning/proposals/20270221180000_opening_balance_details_validation.sql',import.meta.url),'utf8'));
+  const future=structuredClone(body('2'));future.items[0].detail.countedAt='2026-06-01T00:00:00.000001Z';
+  await assert.rejects(seed(future,3),/OPENING_BALANCE_DETAILS_REVIEW_REQUIRED/);
+  const omittedReview=structuredClone(body('2'));omittedReview.reviews.pop();
+  await assert.rejects(seed(omittedReview,3),/OPENING_BALANCE_DETAILS_REVIEW_REQUIRED/);
+  await sandbox.applyHeldSql(admin,await readFile(new URL('../../planning/proposals/20270222180000_opening_balance_details_context.sql',import.meta.url),'utf8'));
+  const third=await seed(body('2'),3);assert.equal(third.revision,'3');
+  assert.deepEqual(await receipt(second.scheduleRevisionId),second);
+  assert.deepEqual(await counts(),{schedules:3,items:3});
+  assert.equal((await admin.query('SELECT count(*)::integer AS count FROM crest.financial_events')).rows[0].count,before);
+  const inventory=[];
+  async function addAccount(code,controlKind,accountType='asset',reportRole='money'){
+   const id=randomUUID(),identity={code,controlKind,accountType,normalSide:accountType==='asset'?'debit':'credit',reportRole};
+   await transaction(finance,()=>command(finance,'save_finance_account',[...auth(),randomUUID(),1,id,'0',{identity,name:'Fictional '+code,active:true,reason:null}]));
+   inventory.push({schemaVersion:1,id,currency:'USD',version:'1',name:'Fictional '+code,active:true,...identity});return id;
+  }
+  const wallet=await addAccount('1030','wallet'),custody=await addAccount('1070','owner_custody','asset','owner_custody');
+  const tax=await addAccount('2200','tax_payable','liability','balance_sheet'),due=await addAccount('2300','due_owner','liability','balance_sheet');
+  const transit=await addAccount('1060','transfer_transit'),bank=await addAccount('1000','bank'),destination=await addAccount('1001','bank');
+  async function addChannel(accountId,kind,scope){
+   const id=randomUUID();
+   await transaction(finance,()=>command(finance,'save_money_channel',[...auth(),randomUUID(),id,'0',{
+    identity:{accountId,kind,ownershipScope:scope,providerNamespace:'fictional',maskedSuffix:'1234'},
+    label:'Fictional retained channel',effectiveFrom:'2026-01-01',ownershipEvidence:'Fictional ownership evidence',
+    openingState:'unknown',openingOn:null,openingCents:null,openingEvidence:null,active:true,reason:'Retain source identity',
+   }]));return id;
+  }
+  const walletChannel=await addChannel(wallet,'wallet','dedicated_business'),custodyChannel=await addChannel(custody,'bank','mixed_personal');
+  await transaction(finance,()=>command(finance,'approve_finance_tax_profile',[...auth(),randomUUID(),'Fictional jurisdiction','tip',null,'0','2026-01-01','non_taxable',null,'Fictional classification evidence','Retain existing tax profile']));
+  const profile=(await admin.query('SELECT id,version::text FROM crest.tax_profiles WHERE business_id=$1',[owner.business])).rows[0];
+  function one(kind,accountId,detail){
+   const item={itemId:randomUUID(),kind,sourceNamespace:'fixture.'+kind,externalId:randomUUID(),accountId,accountVersion:'1',amountCents:'100',evidence:document,detail};
+   return normalizeOpeningBalanceDetails({schemaVersion:1,reason:'Retain fictional detail references',items:[item],reviews:openingBalanceDetailKinds.map(k=>({kind:k,state:k===kind?'source_recorded':'unknown',evidence:k===kind?document:null,note:'Not approval'}))},{cutoverOn:'2026-06-01',cutoverAt:'2026-06-01T00:00:00.000000Z'},inventory);
+  }
+  const resolve=evidence=>transaction(admin,async()=>{
+   await admin.query('SET LOCAL ROLE crest_finance_integrity_owner');
+   return admin.query('SELECT crest_private.resolve_opening_balance_details($1,$2,$3::jsonb)',[owner.business,parent,JSON.stringify(evidence)]);
+  });
+  const walletEvidence=one('wallet',wallet,{channelId:walletChannel,channelVersion:'1',scope:'dedicated_business'});
+  const custodyEvidence=one('owner_custody',custody,{ownerId:owner.actor,channelId:custodyChannel,channelVersion:'1',scope:'business_only',basisEvidence:document});
+  const dueEvidence=one('due_owner',due,{ownerId:owner.actor,obligationReference:'Retained obligation',basisEvidence:document});
+  const taxEvidence=one('tax_liability',tax,{profileId:profile.id,profileVersion:profile.version,jurisdiction:'Fictional jurisdiction',periodFrom:'2026-01-01',periodThrough:'2026-05-31',classificationEvidence:document});
+  const transitEvidence=one('transfer_transit',transit,{originAccountId:bank,destinationAccountId:destination,departedAt:'2026-05-31T23:59:59.999999Z',transferReference:'Retained transfer',originalCents:'100',creditedBeforeCutoverCents:'0',returnedBeforeCutoverCents:'0',feesBeforeCutover:[]});
+  for(const evidence of [walletEvidence,custodyEvidence,dueEvidence,taxEvidence,transitEvidence])await resolve(evidence);
+  for(const [original,field,value,message]of [
+   [walletEvidence,'channelId',randomUUID(),'CHANNEL'],[walletEvidence,'channelVersion','2','CHANNEL'],
+   [custodyEvidence,'ownerId',randomUUID(),'CHANNEL'],[dueEvidence,'ownerId',randomUUID(),'OWNER'],
+   [taxEvidence,'profileId',randomUUID(),'TAX_PROFILE'],[taxEvidence,'profileVersion','2','TAX_PROFILE'],
+   [taxEvidence,'jurisdiction','Different jurisdiction','TAX_PROFILE'],[transitEvidence,'destinationAccountId',randomUUID(),'TRANSFER_ACCOUNT'],
+  ]){const changed=structuredClone(original);changed.items[0].detail[field]=value;await assert.rejects(resolve(changed),new RegExp('OPENING_BALANCE_DETAILS_'+message+'_REQUIRED'));}
+  const stale=structuredClone(walletEvidence);stale.items[0].accountVersion='2';await assert.rejects(resolve(stale),/OPENING_BALANCE_DETAILS_ACCOUNT_REQUIRED/);
+  assert.equal((await admin.query("SELECT has_function_privilege('crest_finance_preview','crest_private.resolve_opening_balance_details(uuid,uuid,jsonb)','EXECUTE') AS allowed")).rows[0].allowed,false);
   console.log('Held integrity SHA256='+createHash('sha256').update(await readFile(new URL('../../planning/proposals/20270220180000_opening_balance_details_integrity.sql',import.meta.url))).digest('hex')+'; fixture revisions and refusal rollback retained; no app writer granted.');
  }finally{await sandbox.close();}
 });

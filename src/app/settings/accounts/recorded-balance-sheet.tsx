@@ -1,28 +1,34 @@
 import { expenseDollars } from '../../../bookkeeping/expenses/expense-contract';
 import { recordedBalanceSheet } from '../../../bookkeeping/recorded-balance-sheet';
 import type { parseFictionalTrialBalance } from '../../../bookkeeping/trial-balance-contract';
+import type {parseFictionalTrialBalanceV12} from '../../../bookkeeping/opening-posted-report-contract';
+import type {parseFictionalTrialBalanceV11} from '../../../bookkeeping/supplier-payable-report-contract';
 import { downloadFinanceHistory } from '../../../client/finance-accounts';
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 
 const usd = (cents: bigint) => cents < 0n ? '-$' + expenseDollars(String(-cents)) : '$' + expenseDollars(String(cents));
-const coverage = 'Fictional posted records only. Opening balances, reconciliation and some costs are incomplete.';
+const legacyCoverage = 'Fictional posted records only. Opening balances, reconciliation and some costs are incomplete.';
 const basis = 'Operational books · invoice-issued recognition';
 const supplierBasis = 'Operational books · revenue at invoice issue and supplier costs when incurred';
 const labels = { assets: 'Assets', liabilities: 'Liabilities', equity: 'Posted equity' } as const;
 
-export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccount }: {
-  balance: ReturnType<typeof parseFictionalTrialBalance>;
+export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccount,stickyHeader=true }: {
+  balance: ReturnType<typeof parseFictionalTrialBalance>|ReturnType<typeof parseFictionalTrialBalanceV11>|ReturnType<typeof parseFictionalTrialBalanceV12>;
   journalBusy: boolean;
   selectJournalAccount: (id: string) => void;
+  stickyHeader?:boolean;
 }) {
   const sheet = recordedBalanceSheet(balance);
-  const reportBasis = 'schemaVersion' in balance && balance.schemaVersion === 11 ? supplierBasis : basis;
+  const openingAware='schemaVersion' in balance&&balance.schemaVersion===12;
+  const openingIncluded='coverage' in balance&&balance.coverage.openingBalancesIncluded;
+  const coverage=openingAware?(openingIncluded?'Includes opening balances and later recorded transactions. Recorded earnings are added to posted equity once. Reconciliation remains unverified.':'Recorded accounts through this date; no effective opening entry. Reconciliation remains unverified.'):legacyCoverage;
+  const reportBasis = 'schemaVersion' in balance && (balance.schemaVersion === 11||balance.schemaVersion===12) ? supplierBasis : basis;
   const sections = (Object.keys(labels) as (keyof typeof labels)[]).map(key => ({
     label: labels[key], ...sheet.sections[key],
   }));
   function download() {
-    downloadFinanceHistory('crest-fictional-balance-sheet-' + balance.throughOn + '.csv', [
+    downloadFinanceHistory((openingAware?'crest-balance-sheet-':'crest-fictional-balance-sheet-') + balance.throughOn + '.csv', [
       ['Through date', 'Timezone', 'Currency', 'Observed UTC', 'Report version', 'First posting', 'Posted events', 'Basis', 'Coverage'],
       [balance.throughOn, balance.timeZone, balance.currency, balance.observedAt, String(sheet.schemaVersion),
         balance.coverageStart ?? '', balance.postedEventCount, reportBasis, coverage],
@@ -41,7 +47,7 @@ export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccoun
     <summary>Balance sheet</summary>
     <section aria-label="Recorded balance sheet">
       <h3>Recorded balance sheet</h3>
-      <FinancialReportHeader period={<>Balance sheet · Through <time dateTime={balance.throughOn}>{balance.throughOn}</time></>}
+      <FinancialReportHeader sticky={stickyHeader} period={<>Balance sheet · Through <time dateTime={balance.throughOn}>{balance.throughOn}</time></>}
         timeZone={balance.timeZone} observedAt={balance.observedAt} scopeLabel="Coverage incomplete"
         coverage={coverage} basis={reportBasis}
         details={balance.coverageStart&&<p className="field-help">First included posting {balance.coverageStart}.</p>}

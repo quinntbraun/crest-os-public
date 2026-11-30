@@ -151,10 +151,11 @@ export function SupplierPayableRegister({context,initialReport=null,initialNotic
     {report.rows.map(row=><article key={row.payableId} className="supplier-payable-row">
      <div className="supplier-payable-record">
       <h4>{row.vendor}</h4>
-      <p className="supplier-payable-dates">Incurred <time dateTime={row.incurredOn}>{row.incurredOn}</time> · due <time dateTime={row.dueOn}>{row.dueOn}</time></p>
-      {row.overdueDays>0&&<p className="supplier-payable-overdue">{row.overdueDays} days overdue through {report.throughOn}</p>}
+      <p className="supplier-payable-dates">Incurred <time dateTime={row.incurredOn}>{row.incurredOn}</time> · {row.dueOn===null?'Due date unknown':<>due <time dateTime={row.dueOn}>{row.dueOn}</time></>}</p>
+      {row.opening&&<p className="field-help">Opening balance · {row.opening.reference} · recorded from <time dateTime={row.opening.openedOn}>{row.opening.openedOn}</time>{row.opening.unknownDueReason&&<>. {row.opening.unknownDueReason}</>}</p>}
+      {row.overdueDays!==null&&row.overdueDays>0&&<p className="supplier-payable-overdue">{row.overdueDays} days overdue through {report.throughOn}</p>}
       <p className="supplier-payable-scope">Balances through {report.throughOn} · USD</p>
-      <dl className="supplier-payable-amounts"><div><dt>Bill total</dt><dd>{dollars(row.grossCents)}</dd></div>
+      <dl className="supplier-payable-amounts"><div><dt>{row.opening?'Starting liability':'Bill total'}</dt><dd>{dollars(row.grossCents)}</dd></div>
        <div><dt>Paid</dt><dd>{dollars(row.paidCents)}</dd></div><div><dt>Outstanding</dt><dd>{dollars(row.remainingCents)}</dd></div></dl>
      </div>
      {context.supplierPayablePosting&&row.remainingCents!=='0'&&(!lockedPayable||lockedPayable===row.payableId)&&

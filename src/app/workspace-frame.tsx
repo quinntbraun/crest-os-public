@@ -1,5 +1,6 @@
 'use client';
 import {WorkspaceIcon} from './workspace-icon';
+import {WorkspaceConnection} from './workspace-connection';
 import {usePathname} from 'next/navigation';
 import {createContext,useCallback,useContext,useEffect,useImperativeHandle,useRef,useState} from 'react';
 import type {FocusEvent,ReactNode,Ref} from 'react';
@@ -208,6 +209,7 @@ export function WorkspaceFrame({children,workspaceMode='test'}:{children:ReactNo
       </div>
     </nav>}
     <div id="workspace-content" className="workspace-content" tabIndex={-1} onFocus={keepFocusAboveNavigation}>
+      <WorkspaceConnection/>
       <WorkspaceToolSearchContext value={openSearch}>{children}</WorkspaceToolSearchContext>
     </div>
   </div>;

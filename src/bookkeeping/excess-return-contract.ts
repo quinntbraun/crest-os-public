@@ -43,10 +43,10 @@ export function parseExcessReturnOptions(value: unknown, businessId: string, cus
   return {actualOn, openPeriod: value.openPeriod, lots, channels};
 }
 
-export function parseExcessReturnInput(value: unknown) {
-  check(exact(value, ['reference', 'originalPaymentId', 'fundLotId', 'customerId', 'channelId', 'channelVersion',
+function parseExcessReturnFields(value: unknown, sourceFields: string[]) {
+  check(exact(value, ['reference', ...sourceFields, 'fundLotId', 'customerId', 'channelId', 'channelVersion',
     'actualOn', 'firstCent', 'lastCent', 'verifiedCents', 'confirmation', 'reason', 'externalIdentity'])
-    && customerUuid(value.originalPaymentId) && customerUuid(value.fundLotId) && customerUuid(value.customerId)
+    && customerUuid(value.fundLotId) && customerUuid(value.customerId)
     && customerUuid(value.channelId) && customerVersion(value.channelVersion)
     && customerDate(value.actualOn) && value.actualOn >= '1900-01-01'
     && positive(value.firstCent) && positive(value.lastCent) && positive(value.verifiedCents)
@@ -59,12 +59,50 @@ export function parseExcessReturnInput(value: unknown) {
     && financeAccountReviewReason(identity.rawReference));
   return {
     reference: parseExcessReturnReference(value.reference),
-    originalPaymentId: value.originalPaymentId, fundLotId: value.fundLotId, customerId: value.customerId,
+    source: value, fundLotId: value.fundLotId, customerId: value.customerId,
     channelId: value.channelId, channelVersion: value.channelVersion, actualOn: value.actualOn,
     firstCent: value.firstCent, lastCent: value.lastCent, verifiedCents: value.verifiedCents,
     confirmation: value.confirmation, reason: value.reason,
     externalIdentity: {namespace: identity.namespace, id: identity.id, rawReference: identity.rawReference},
   };
+}
+
+export function parseExcessReturnInput(value: unknown) {
+  const {source, ...fields} = parseExcessReturnFields(value, ['originalPaymentId']);
+  check(customerUuid(source.originalPaymentId));
+  return {...fields, originalPaymentId: source.originalPaymentId};
+}
+
+export function parseOpeningExcessReturnInput(value: unknown) {
+  const {source, ...fields} = parseExcessReturnFields(value, ['openingCutoverId', 'openingItemId']);
+  check(customerUuid(source.openingCutoverId) && customerUuid(source.openingItemId));
+  return {...fields, openingCutoverId: source.openingCutoverId, openingItemId: source.openingItemId};
+}
+
+export function parseOpeningExcessReturnOptions(value: unknown, businessId: string, customerId: string, actualOn: string) {
+  check(exact(value, ['schemaVersion', 'businessId', 'customerId', 'actualOn', 'openPeriod', 'lots', 'channels'])
+    && value.schemaVersion === 2 && Array.isArray(value.lots) && value.lots.length <= 180);
+  // Reuse the existing business/date/period/channel boundary without fabricating
+  // receipt identities for the separately typed opening lots.
+  const common = parseExcessReturnOptions({...value, schemaVersion: 1, lots: []}, businessId, customerId, actualOn);
+  const lots = value.lots.map((lot: unknown) => {
+    check(exact(lot, ['fundLotId', 'openingCutoverId', 'openingItemId', 'reference', 'openedOn', 'refundableRemainingCents', 'availableRanges'])
+      && customerUuid(lot.fundLotId) && customerUuid(lot.openingCutoverId) && customerUuid(lot.openingItemId)
+      && financeAccountReviewReason(lot.reference) && [...lot.reference].length <= 200
+      && customerDate(lot.openedOn) && lot.openedOn <= actualOn && positive(lot.refundableRemainingCents)
+      && Array.isArray(lot.availableRanges) && lot.availableRanges.length > 0 && lot.availableRanges.length <= 180);
+    const availableRanges = lot.availableRanges.map((range: unknown) => {
+      check(exact(range, ['firstCent', 'lastCent']) && positive(range.firstCent) && positive(range.lastCent)
+        && BigInt(range.firstCent) <= BigInt(range.lastCent));
+      return {firstCent: range.firstCent, lastCent: range.lastCent};
+    });
+    check(availableRanges.every((range, index) => index === 0 || BigInt(availableRanges[index - 1]!.lastCent) + 1n < BigInt(range.firstCent)));
+    return {fundLotId: lot.fundLotId, openingCutoverId: lot.openingCutoverId, openingItemId: lot.openingItemId,
+      reference: lot.reference, openedOn: lot.openedOn, refundableRemainingCents: lot.refundableRemainingCents, availableRanges};
+  });
+  check(new Set(lots.map(lot => lot.fundLotId)).size === lots.length
+    && new Set(lots.map(lot => lot.openingItemId)).size === lots.length);
+  return {...common, lots};
 }
 
 export function parseExcessReturnResult(value: unknown, businessId: string, reference: ReturnType<typeof parseExcessReturnReference>) {
@@ -82,13 +120,15 @@ export function parseExcessReturnResult(value: unknown, businessId: string, refe
   }
   check(exact(value, ['state', 'receipt']) && value.state === 'committed');
   const {receipt} = value;
+  const opening = typeof receipt === 'object' && receipt !== null && 'schemaVersion' in receipt && receipt.schemaVersion === 2;
   check(exact(receipt, ['schemaVersion', 'businessId', 'excessReturnId', 'operationId', 'eventId', 'originalPaymentId',
     'originalReceiptEventId', 'fundLotId', 'fundingOriginId', 'parentPartitionId', 'customerId', 'fundsAccountId',
     'fundsMappingId', 'moneyAccountId', 'moneyMovementId', 'moneyChannelId', 'moneyChannelVersion', 'evidenceId',
-    'actualOn', 'firstCent', 'lastCent', 'cents', 'confirmation', 'reason'])
-    && receipt.schemaVersion === 1 && receipt.businessId === businessId
+    'actualOn', 'firstCent', 'lastCent', 'cents', 'confirmation', 'reason', ...(opening ? ['openingOrigin'] : [])])
+    && (receipt.schemaVersion === 1 || receipt.schemaVersion === 2) && receipt.businessId === businessId
     && receipt.excessReturnId === reference.excessReturnId && receipt.operationId === reference.operationId
-    && customerUuid(receipt.eventId) && customerUuid(receipt.originalPaymentId) && customerUuid(receipt.originalReceiptEventId)
+    && customerUuid(receipt.eventId) && (opening ? receipt.originalPaymentId === null : customerUuid(receipt.originalPaymentId))
+    && customerUuid(receipt.originalReceiptEventId)
     && receipt.originalReceiptEventId !== receipt.eventId && customerUuid(receipt.fundLotId)
     && customerUuid(receipt.fundingOriginId) && customerUuid(receipt.parentPartitionId) && customerUuid(receipt.customerId)
     && customerUuid(receipt.fundsAccountId) && customerUuid(receipt.fundsMappingId) && customerUuid(receipt.moneyAccountId)
@@ -98,15 +138,23 @@ export function parseExcessReturnResult(value: unknown, businessId: string, refe
     && positive(receipt.firstCent) && positive(receipt.lastCent) && positive(receipt.cents)
     && validRange(receipt.firstCent, receipt.lastCent, receipt.cents)
     && financeAccountReviewReason(receipt.confirmation) && financeAccountReviewReason(receipt.reason));
-  return {state: 'committed', receipt: {
-    schemaVersion: 1, businessId, excessReturnId: reference.excessReturnId, operationId: reference.operationId,
+  const normalized = {
+    businessId, excessReturnId: reference.excessReturnId, operationId: reference.operationId,
     eventId: receipt.eventId, originalPaymentId: receipt.originalPaymentId, originalReceiptEventId: receipt.originalReceiptEventId,
     fundLotId: receipt.fundLotId, fundingOriginId: receipt.fundingOriginId, parentPartitionId: receipt.parentPartitionId,
     customerId: receipt.customerId, fundsAccountId: receipt.fundsAccountId, fundsMappingId: receipt.fundsMappingId,
     moneyAccountId: receipt.moneyAccountId, moneyMovementId: receipt.moneyMovementId, moneyChannelId: receipt.moneyChannelId,
     moneyChannelVersion: receipt.moneyChannelVersion, evidenceId: receipt.evidenceId, actualOn: receipt.actualOn,
     firstCent: receipt.firstCent, lastCent: receipt.lastCent, cents: receipt.cents, confirmation: receipt.confirmation, reason: receipt.reason,
-  }} as const;
+  };
+  if (opening) {
+    const origin = receipt.openingOrigin;
+    check(exact(origin, ['cutoverId', 'itemId']) && customerUuid(origin.cutoverId) && customerUuid(origin.itemId));
+    return {state: 'committed', receipt: {...normalized, schemaVersion: 2, originalPaymentId: null,
+      openingOrigin: {cutoverId: origin.cutoverId, itemId: origin.itemId}}} as const;
+  }
+  check(customerUuid(receipt.originalPaymentId));
+  return {state: 'committed', receipt: {...normalized, schemaVersion: 1, originalPaymentId: receipt.originalPaymentId}} as const;
 }
 
 export function excessReturnMatchesInput(
@@ -120,7 +168,20 @@ export function excessReturnMatchesInput(
     && receipt.confirmation === input.confirmation && receipt.reason === input.reason;
 }
 
+export function openingExcessReturnMatchesInput(
+  receipt: Extract<ReturnType<typeof parseExcessReturnResult>, {state: 'committed'}>['receipt'],
+  input: ReturnType<typeof parseOpeningExcessReturnInput>,
+) {
+  return receipt.schemaVersion === 2 && receipt.openingOrigin.cutoverId === input.openingCutoverId
+    && receipt.openingOrigin.itemId === input.openingItemId && receipt.fundLotId === input.fundLotId
+    && receipt.customerId === input.customerId && receipt.moneyChannelId === input.channelId
+    && receipt.moneyChannelVersion === input.channelVersion && receipt.actualOn === input.actualOn
+    && receipt.firstCent === input.firstCent && receipt.lastCent === input.lastCent && receipt.cents === input.verifiedCents
+    && receipt.confirmation === input.confirmation && receipt.reason === input.reason;
+}
+
 const refusals = {
+  OPENING_REFUND_CEILING_EXCEEDED: 'refund_limit_changed',
   EXCESS_RETURN_DATE_REQUIRED: 'invalid_date',
   EXCESS_RETURN_ORIGINAL_PAYMENT_REQUIRED: 'source_unavailable',
   EXCESS_RETURN_LOT_REQUIRED: 'source_unavailable',

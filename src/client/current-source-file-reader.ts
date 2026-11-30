@@ -1,10 +1,10 @@
 import type {Proof} from './authentication';
 import type {createSourceExportDownloadClient} from './source-export-downloads';
 import type {SourceExportDownloadInventory} from './source-export-download-inventory';
-import {describeCurrentSourceLogicalFiles,readCurrentSourceLogicalSelection} from './current-source-logical-files';
+import {describeCurrentSourceLogicalFiles,readCurrentSourceLogicalSelection} from './current-source-logical-files.ts';
 export type CurrentSourceBrowserFile=Readonly<{header:SourceExportDownloadInventory['header'];logicalFile:Readonly<{fileName:string;contentType:string;bytes:number;sha256:string}>;bytes:Uint8Array<ArrayBuffer>}>;
 export function createCurrentSourceFileReader(inventory:SourceExportDownloadInventory,api:ReturnType<typeof createSourceExportDownloadClient>){
- const header=inventory.header;if(header.profile!=='crest.current-business-source-bundle.v1'||(header.sourceSchemaVersion!==134&&header.sourceSchemaVersion!==135&&header.sourceSchemaVersion!==136&&header.sourceSchemaVersion!==137&&header.sourceSchemaVersion!==138&&header.sourceSchemaVersion!==140&&(header.sourceSchemaVersion!==141&&header.sourceSchemaVersion!==142)))throw Error('CURRENT_SOURCE_FILE_REVIEW_REQUIRED');
+ const header=inventory.header;if(header.profile!=='crest.current-business-source-bundle.v1'||(header.sourceSchemaVersion!==134&&header.sourceSchemaVersion!==135&&header.sourceSchemaVersion!==136&&header.sourceSchemaVersion!==137&&header.sourceSchemaVersion!==138&&header.sourceSchemaVersion!==140&&(header.sourceSchemaVersion!==141&&header.sourceSchemaVersion!==142&&header.sourceSchemaVersion!==143&&(header.sourceSchemaVersion!==144&&header.sourceSchemaVersion!==145&&(header.sourceSchemaVersion!==146&&header.sourceSchemaVersion!==147&&header.sourceSchemaVersion!==148&&header.sourceSchemaVersion!==149)))))throw Error('CURRENT_SOURCE_FILE_REVIEW_REQUIRED');
  const binding={businessId:header.businessId,generationId:header.generationId,appReleaseId:header.appReleaseId,sourceSchemaVersion:header.sourceSchemaVersion};
  let disposed=false,manifest:string|undefined,index:Awaited<ReturnType<typeof describeCurrentSourceLogicalFiles>>|undefined;
  function check(signal:AbortSignal){if(disposed||signal.aborted)throw Error('CURRENT_SOURCE_FILE_REVIEW_REQUIRED');}

@@ -4,6 +4,11 @@ it('requires explicit worksheet prerequisites for opening deposit evidence',()=>
  expect(()=>financeRuntimeFeatures(['openingFunds'])).toThrow('PRODUCTION_FINANCE_CONFIGURATION_REQUIRED');
  expect(validateFinanceRuntimeFeatures({})).not.toHaveProperty('openingFunds');
 });
+it('requires worksheet and channel prerequisites for registered opening details',()=>{
+ expect(financeRuntimeFeatures(['moneyChannels','openingWorksheet','openingBalanceDetails'])).toMatchObject({openingBalanceDetails:true});
+ expect(()=>financeRuntimeFeatures(['openingBalanceDetails'])).toThrow('PRODUCTION_FINANCE_CONFIGURATION_REQUIRED');
+ expect(validateFinanceRuntimeFeatures({})).not.toHaveProperty('openingBalanceDetails');
+});
 vi.mock('server-only',()=>({}));
 import {financeRuntimeFeatureNames,financeRuntimeFeatures,validateFinanceRuntimeFeatures,validateFinanceRuntimeConnection,validateFinanceRuntimeDependencies} from '../../src/bookkeeping/finance-runtime-configuration';
 import {productionFinanceDatabase,financePreviewDatabase} from '../../src/security/session-database';

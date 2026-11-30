@@ -1,5 +1,7 @@
 # Design-audit coverage — November 22, 2026
 
+November 30 follow-through: shared device-offline and connection-return notices now preserve drafts/focus and avoid automatic retries, reloads or requests. Four-width actual-component browser proof and inspected phone/desktop captures are recorded in [WORKSPACE_CONNECTION_STATES.md](WORKSPACE_CONNECTION_STATES.md). S06 remains partial; group counts and final sign-offs are unchanged.
+
 This inventory reconciles all 70 original groups: 14 shared findings, 36 destinations and 20 deeper workflows. It preserves every original group and its full requirement text in [DESIGN_AUDIT_COVERAGE.json](DESIGN_AUDIT_COVERAGE.json). The original audit SHA-256 and current assessment source are recorded there.
 
 ## Counted progress

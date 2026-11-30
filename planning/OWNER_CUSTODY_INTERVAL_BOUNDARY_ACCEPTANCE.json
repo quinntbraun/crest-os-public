@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 89590,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 72477.4325,
+  "artifactDirectory": ".local/owner-fee161-runtime-cac0857a-219e-4576-a8cf-c7a8d106399a",
+  "rawProofSha256": "b40230c34b46be3f53e2ff2af85bdaa9181909bd35c7c6ff6cd40a0d5c01706e",
+  "sourceSchemaVersion": 162,
+  "registered": false,
+  "proposalFiles": [
+    {
+      "file": "planning/proposals/owner_custody_interval163_inventory.sql",
+      "sha256": "66b034d91842dbb2c28a95d41384a1f1ebcf96caeddb245be091811ee8e31ac3"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_boundaries.sql",
+      "sha256": "bd2d06e6945082fe9ffc61d04d61f11b3124b110c99c109953c170148bc6e4ee"
+    }
+  ],
+  "selectedDateBookLotAndJournalControlsVerified": true,
+  "actualTypedConsumerReplayVerified": true,
+  "start": {
+    "on": "2026-06-30",
+    "bookCents": "100",
+    "remainingLotCents": "100",
+    "controlBalanceCents": "100",
+    "lotCount": 1,
+    "rangeCount": 0,
+    "lotSourceSha256": "128fdafbceced1500563d12b81f3bdee3268dce6407dd09821055c86211042c5",
+    "journalSourceSha256": "9d9a336ce1300d8075d6fdd14d92834db49b781e8f1139ce01403f41af778a4e",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "end": {
+    "on": "2026-07-31",
+    "bookCents": "98",
+    "remainingLotCents": "98",
+    "controlBalanceCents": "98",
+    "lotCount": 1,
+    "rangeCount": 4,
+    "lotSourceSha256": "b2f31f63d383aeac9afddf1df5afbe7f4cbb94eb524400ced84d68ddc065e550",
+    "journalSourceSha256": "83ec13f5d2db9ad362487f145ae25138a33edf4e411c87026feaca2ae468def8",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "currentRangeHistoryVerified": true,
+  "newEvidenceAndRevisionInvalidationVerified": true,
+  "pausedReadVerified": true,
+  "foreignExpiredAndInvalidWindowRefused": true,
+  "financialEventsUnchanged": true,
+  "fixtureGrantRevoked": true,
+  "populatedRestoreRangeBranchVerified": false,
+  "populatedEmbeddedReceiptBranchVerified": false,
+  "fullSourceFlowAndAliasCoverageVerified": false,
+  "openingCompletenessVerified": false,
+  "sourceCompletenessVerified": false,
+  "externalCoverageVerified": false,
+  "closeAuthorized": false,
+  "normalApplicationRoute": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false
+}
