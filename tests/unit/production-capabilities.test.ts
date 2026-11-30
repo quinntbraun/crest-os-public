@@ -6,7 +6,7 @@ import {productionCapabilityNames,validateProductionCapabilities,createProductio
 
 // Prospective metadata exercises composition only. The actual bundled release
 // stays blocked; none of these fixtures authenticates a user or opens a runtime.
-const prospective={productionActivation:'ready'};
+const prospective={productionActivation:'ready',productionScope:'complete'};
 it('refuses composition authority from the actual unaccepted release',()=>{
  expect(()=>createProductionCapabilities(compatibility,randomUUID(),productionCapabilityNames)).toThrow('PRODUCTION_CAPABILITIES_REQUIRED');
 });

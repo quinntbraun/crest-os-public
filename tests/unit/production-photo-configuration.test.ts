@@ -18,7 +18,7 @@ it('binds photo configuration independently of receipt processing, including bus
  expect(()=>parseProductionPhotoConfiguration({storage,worker:{...worker,origin:'http://unsafe.example.com'}})).toThrow('PRODUCTION_PHOTO_CONFIGURATION_REQUIRED');
 });
 it('keeps the worker capability dependency closure explicit and limited to custody photo preparation',()=>{
- const businessId=randomUUID(),grant=createProductionCapabilities({productionActivation:'ready'},businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos']);
+ const businessId=randomUUID(),grant=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos']);
  expect(productionCapability({environment:'production',businessId,productionCapabilities:grant},'dropoffPhotos')).toBe(true);
  for(const capability of ['finance','expenseReceipts','jobCompletion'] as const)expect(productionCapability({environment:'production',businessId,productionCapabilities:grant},capability)).toBe(false);
 });

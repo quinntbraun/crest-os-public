@@ -12,7 +12,7 @@ import {createOpeningDocumentDirectory} from '../../src/bookkeeping/opening-docu
 
 it.each(['registered','changed registry','future schema','missing permission'])('binds production opening document access to the registered144 build: %s',mode=>{
  build.version=mode==='future schema'?145:144;build.registry=mode==='changed registry'?'b'.repeat(64):openingPosted144SourceProfile.migrationRegistrySha256;
- const businessId=randomUUID(),grants=createProductionCapabilities({productionActivation:'ready'},businessId,mode==='missing permission'?['operationResolution','finance']:['operationResolution','finance','openingDocuments']);
+ const businessId=randomUUID(),grants=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,mode==='missing permission'?['operationResolution','finance']:['operationResolution','finance','openingDocuments']);
  const config={environment:'production' as const,businessId,connectionString:'postgresql://web:fixture-only@database.example.com/crest',productionCapabilities:grants};
  const construct=()=>createOpeningDocumentDirectory(config,{} as never,{} as never,'postgresql://finance:fixture-only@database.example.com/crest');
  if(mode==='registered')expect(construct).not.toThrow();else expect(construct).toThrow('OPENING_DOCUMENT_AUTHORITY_REQUIRED');

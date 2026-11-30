@@ -1,4 +1,5 @@
 import 'server-only';
+import {productionReleaseScope,productionScopeAllows} from './production-release-policy.ts';
 
 export const productionPickupCapabilities=['pickupTrips','pickupCollection','pickupPolicy','pickupPhotos','pickupWork','pickupRelease','pickupReturnFailure'] as const;
 export const productionFieldCapabilities=['fieldSessions','jobCompletion','jobMileage','supportTrips','unfulfilledCancellation','workTime','workBoundary','workStart','workEnd','mobileDeparture','reviewOutcome','reviewHistory','maintenanceFollowUp','dropoffCustody','dropoffPolicyRevision','dropoffPhotos',...productionPickupCapabilities] as const;
@@ -25,7 +26,7 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 function require(value:unknown):asserts value{if(!value)throw new Error('PRODUCTION_CAPABILITIES_REQUIRED');}
 export function productionReleaseAccepted(release:unknown):boolean{
  return release!==null&&typeof release==='object'&&!Array.isArray(release)&&Object.hasOwn(release,'productionActivation')&&
-  (release as Record<string,unknown>).productionActivation==='ready';
+  (release as Record<string,unknown>).productionActivation==='ready'&&productionReleaseScope(release)!==null;
 }
 export function validateProductionCapabilities(value:unknown):readonly ProductionCapability[]{
  require(Array.isArray(value)&&value.length>0&&new Set(value).size===value.length&&value.every(item=>productionCapabilityNames.includes(item)));
@@ -46,7 +47,10 @@ export type ProductionCapabilities=GrantedProductionCapabilities;
 // financial approval, database provisioning or recovery evidence.
 export function createProductionCapabilities(release:unknown,businessId:string,requested:unknown):ProductionCapabilities{
  require(productionReleaseAccepted(release)&&typeof businessId==='string'&&uuid.test(businessId));
- return new GrantedProductionCapabilities(businessId,validateProductionCapabilities(requested));
+ const scope=productionReleaseScope(release);require(scope);
+ const enabled=validateProductionCapabilities(requested);
+ require(enabled.every(capability=>productionScopeAllows(scope,capability)));
+ return new GrantedProductionCapabilities(businessId,enabled);
 }
 export function productionCapabilitiesBelongTo(value:unknown,businessId:string){
  return value instanceof GrantedProductionCapabilities&&value.belongsTo(businessId);

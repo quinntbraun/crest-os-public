@@ -97,8 +97,8 @@ it('requires finance credentials and capability together, with a separate restri
 });
 it('keeps the actual release closed regardless of any private profile',()=>{
  expect(productionReleaseAccepted(compatibility)).toBe(false);
- for(const value of [null,{},true,{productionActivation:true},{productionActivation:'test'},{productionActivation:'blocked'},Object.create({productionActivation:'ready'})])expect(productionReleaseAccepted(value)).toBe(false);
- expect(productionReleaseAccepted({productionActivation:'ready'})).toBe(true);
+ for(const value of [null,{},true,{productionActivation:true},{productionActivation:'test'},{productionActivation:'blocked'},Object.create({productionActivation:'ready',productionScope:'complete'})])expect(productionReleaseAccepted(value)).toBe(false);
+ expect(productionReleaseAccepted({productionActivation:'ready',productionScope:'complete'})).toBe(true);
 });
 it('also refuses direct profile composition while the actual bundled release is blocked',async()=>{
  const input=profile();input.capabilities=['customers'];
@@ -124,6 +124,7 @@ it('rejects an insecure origin, provider, key ring, path and malformed listen se
 });
 it('rejects duplicate decoded fields, extra fields, oversize and malformed JSON without echoing configuration',()=>{
  const source=JSON.stringify(profile());
+ for(const productionScope of ['complete','scheduling'])expect(()=>parseProductionProfile(JSON.stringify({...profile(),productionScope}))).toThrow('PRODUCTION_CONFIGURATION_REQUIRED');
  for(const input of [source.replace('"schemaVersion":1','"schemaVersion":1,"schemaVersion":1'),source.replace('"schemaVersion":1','"schemaVersion":1,"schema\\u0056ersion":1'),source.replace('"schemaVersion":1','"schemaVersion":1,"productionActivation":"ready"'),source+'x',' '.repeat(65537)]){
   expect(()=>parseProductionProfile(input)).toThrow('PRODUCTION_CONFIGURATION_REQUIRED');
  }

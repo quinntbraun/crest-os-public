@@ -39,7 +39,8 @@ export async function recoveryDistributionFixture(workspace,candidate,registered
   if(candidate){
    await copyFile(join(candidate.directory,'supabase/migration-checksums.json'),join(directory,'supabase/migration-checksums.json'));await copyFile(join(candidate.directory,'supabase/migrations',candidate.file),join(directory,'supabase/migrations',candidate.file));const compatibility=JSON.parse(await readFile(join(directory,'release/compatibility.json'),'utf8'));compatibility.schemaMaximum=candidate.registry.migrations.length;await writeFile(join(directory,'release/compatibility.json'),JSON.stringify(compatibility,null,2)+'\n');await writeFile(join(directory,'planning/SECURITY_EXPORT_COVERAGE.json'),JSON.stringify(candidate.coverage,null,2)+'\n');
   }else{
-   if(!historicalRegistered&&![139,140,141,142,143,144,145,146].includes(installedRegistry.migrations.length))throw Error('FROZEN138_DISTRIBUTION_REQUIRED');
+   const reviewedCurrent167=installedRegistry.migrations.length===167&&await digest('supabase/migration-checksums.json')==='5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34';
+   if(!historicalRegistered&&![139,140,141,142,143,144,145,146].includes(installedRegistry.migrations.length)&&!reviewedCurrent167)throw Error('FROZEN138_DISTRIBUTION_REQUIRED');
    const frozenVersion=historicalRegistered?selectedVersion:138;
    await copyFile(join(directory,'tests/support/registered'+frozenVersion+'-migration-checksums.json'),join(directory,'supabase/migration-checksums.json'));
    await copyFile(join(directory,'tests/support/registered'+frozenVersion+'-compatibility.json'),join(directory,'release/compatibility.json'));

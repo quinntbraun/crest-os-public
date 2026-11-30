@@ -12,7 +12,7 @@ import {createProductionCapabilities} from '../../src/security/production-capabi
 
 it('seals the supplier business and command values across fresh session verification',async()=>{
  const businessId=randomUUID(),epoch=randomUUID(),foreign=randomUUID(),values=[epoch,randomUUID(),randomUUID(),randomUUID(),'1','image/png',4];
- const config={environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',businessId,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},businessId,['operationResolution','finance','supplierOriginals'])};
+ const config={environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',businessId,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,['operationResolution','finance','supplierOriginals'])};
  let enter!:()=>void,release!:()=>void;const started=new Promise<void>(resolve=>{enter=resolve;}),barrier=new Promise<void>(resolve=>{release=resolve;});
  boundary.verify.mockImplementationOnce(async()=>{enter();await barrier;return {sessionId:randomUUID(),actorId:randomUUID(),provider:{issuer:'https://identity.example.com/auth/v1',subject:randomUUID(),sessionId:randomUUID(),expiresAt:Date.now()+60000}};});boundary.query.mockResolvedValueOnce(null);
  const directory=createSupplierOriginalDirectory(config,{} as Parameters<typeof createSupplierOriginalDirectory>[1],{} as Parameters<typeof createSupplierOriginalDirectory>[2],'postgresql://crest_finance_runtime:fixture-only@database.example.com/crest');

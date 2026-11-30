@@ -878,8 +878,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
          await page.setViewportSize({width:390,height:900});
          await page.goto(fixture.origin+'/settings/accounts');
          await page.getByRole('group',{name:'Choose a report',exact:true}).getByRole('button',{name:'Receivables',exact:true}).press('Enter');
-         const aging=page.getByRole('region',{name:'Outstanding invoices by due date',exact:true});
-         const {status:agingStatus,body:agingMetadata}=await captureDuringAction(page,'/api/business/finance-accounts/receivable-aging',()=>aging.getByRole('button',{name:'Load outstanding invoices',exact:true}).press('Enter'),{timeoutMs:20000});
+         const aging=page.getByRole('region',{name:'Outstanding customer balances by due date',exact:true});
+         const {status:agingStatus,body:agingMetadata}=await captureDuringAction(page,'/api/business/finance-accounts/receivable-aging',()=>aging.getByRole('button',{name:'Load outstanding balances',exact:true}).press('Enter'),{timeoutMs:20000});
          assert.equal(agingStatus,200);
          await expect(aging.getByRole('status')).toHaveText('Outstanding invoices loaded.');
          await reviewAccountingReportWorkspace(page,aging,{label:'receivables-'+name,values:[['Total outstanding','$149.00']]});
@@ -902,7 +902,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
           assert.equal(bucketTops.length,5);const bucketRows=new Set(bucketTops).size;
           assert(bucketRows<=(width>=1100?1:3),'Age buckets stay in one wide row or at most three compact phone rows.');
           if(width>=1100){
-           const input=await aging.getByLabel('Through date (optional)',{exact:true}).boundingBox(),loadButton=aging.getByRole('button',{name:'Load outstanding invoices',exact:true}),load=await loadButton.boundingBox();
+           const input=await aging.getByLabel('Through date (optional)',{exact:true}).boundingBox(),loadButton=aging.getByRole('button',{name:'Load outstanding balances',exact:true}),load=await loadButton.boundingBox();
            assert(input&&load&&Math.abs(input.y+input.height-load.y-load.height)<=2,'Date and load action align in the wide report.');
            const lines=await loadButton.evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);return new Set([...range.getClientRects()].map(rect=>Math.round(rect.top))).size;});
            assert.equal(lines,1,'The wide report load label stays on one readable line.');
@@ -1057,8 +1057,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
        if(receivableAging){
         await allowInvoiceReadWindow();
         await page.getByRole('group',{name:'Choose a report',exact:true}).getByRole('button',{name:'Receivables',exact:true}).press('Enter');
-        const aging=page.getByRole('region',{name:'Outstanding invoices by due date',exact:true});
-        const load=aging.getByRole('button',{name:'Load outstanding invoices',exact:true});
+        const aging=page.getByRole('region',{name:'Outstanding customer balances by due date',exact:true});
+        const load=aging.getByRole('button',{name:'Load outstanding balances',exact:true});
         await page.route('**/api/business/finance-accounts/receivable-aging',route=>route.abort(),{times:1});
         await load.press('Enter');
         await expect(aging.getByRole('status')).toContainText('could not verify the report');
@@ -1074,8 +1074,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
          assert.deepEqual((await new AxeBuilder({page}).include('.review-card').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations,[]);
          await page.screenshot({path:'.local/review/finance-receivable-aging-'+name+'-'+width+'.png'});
         }
-        await page.getByText('Outstanding invoices by due date',{exact:true}).press('Enter');
-        await page.getByText('Outstanding invoices by due date',{exact:true}).press('Enter');
+        await page.getByText('Outstanding customer balances by due date',{exact:true}).press('Enter');
+        await page.getByText('Outstanding customer balances by due date',{exact:true}).press('Enter');
         await expect(aging).not.toContainText('Total outstanding');
        }
        if(postedFinanceExport){

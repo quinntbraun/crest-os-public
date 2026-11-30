@@ -16,12 +16,12 @@ it.each([{origin:'http://crest.example.com'},{origin:'https://crest.example.com/
  expect(()=>parseProductionCalendarWorkerProfile(JSON.stringify({...profile(),...patch}))).toThrow('PRODUCTION_CALENDAR_WORKER_CONFIGURATION_REQUIRED');
 });
 it('constructs the actual production adapters without provider/session success and refuses foreign business before IO',async()=>{
- const input=profile(),config={...input,calendarKeyMaterial:Buffer.from(input.calendarKeyMaterial,'base64url'),environment:'production' as const,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},input.businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar'])};
+ const input=profile(),config={...input,calendarKeyMaterial:Buffer.from(input.calendarKeyMaterial,'base64url'),environment:'production' as const,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},input.businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar'])};
  const request=vi.fn();vi.stubGlobal('fetch',request);
  const worker=await createProductionGoogleCalendarWorker(config);
  expect(productionGoogleCalendarWorkerDatabase(config)).toBeTypeOf('function');
  await expect(worker({businessId:randomUUID(),destinationId:randomUUID(),jobId:randomUUID(),recoveryEpoch:randomUUID(),generation:'1'},new AbortController().signal)).resolves.toEqual({state:'unavailable'});expect(request).not.toHaveBeenCalled();
- const noGrant={...config,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},input.businessId,productionCalendarWorkerBaseCapabilities)};
+ const noGrant={...config,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},input.businessId,productionCalendarWorkerBaseCapabilities)};
  await expect(createProductionGoogleCalendarWorker(noGrant)).rejects.toThrow('GOOGLE_CALENDAR_PRODUCTION_WORKER_CONFIGURATION_REQUIRED');expect(()=>productionGoogleCalendarWorkerDatabase(noGrant)).toThrow('GOOGLE_CALENDAR_DATABASE_CONFIGURATION_REQUIRED');
 });
 it('retains synthetic provider identity protection rather than accepting a live request adapter there',async()=>{

@@ -36,7 +36,7 @@ async function configuration(){
   provider:{environment:'production',issuer:'https://identity.example.com/auth/v1',publicKey:'sb_publishable_'+'a'.repeat(32)},owner:{subject:randomUUID(),factorId:randomUUID()},
   loginKey:randomBytes(32),activeKeyId:'fixture',keys:[{id:'fixture',key:randomBytes(32)}],ingress:{kind:'direct'}});
  const auth=runtime.forServer();return {auth,base:{...auth.configuration,environment:'production' as const,origin:'https://crest.example.com',businessId},
-  grant:createProductionCapabilities({productionActivation:'ready'},businessId,productionCapabilityNames)};
+  grant:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,productionCapabilityNames)};
 }
 it('constructs the full production pickup/return handler while refusing undeclared pickup access',async()=>{
  const {auth,base,grant}=await configuration();
@@ -47,7 +47,7 @@ it('constructs the full production pickup/return handler while refusing undeclar
   true,true,true,true,true, // Review/history, maintenance, custody and policy.
   true,true,true,true,true,true,true); // Full pickup chain through failed return.
  expect(prepare({...base,productionCapabilities:grant})).toBeTypeOf('function');expect(()=>prepare(base)).toThrow('SCHEDULING_HTTP_CONFIGURATION_REQUIRED');
- const withoutPickup=createProductionCapabilities({productionActivation:'ready'},base.businessId,productionCapabilityNames.filter(name=>!productionPickupCapabilities.some(pickup=>pickup===name))),config={...base,productionCapabilities:withoutPickup};
+ const withoutPickup=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},base.businessId,productionCapabilityNames.filter(name=>!productionPickupCapabilities.some(pickup=>pickup===name))),config={...base,productionCapabilities:withoutPickup};
  expect(()=>prepare(config)).toThrow('SCHEDULING_HTTP_CONFIGURATION_REQUIRED');
  const directory=createFieldDirectory(config,auth.provider,auth.tokens),signal=new AbortController().signal,jobId=randomUUID(),jobVehicleId=randomUUID();
  await expect(directory.pickupPolicy('not-a-session',base.businessId,null,signal)).rejects.toThrow('FIELD_REQUEST_FAILED');
@@ -91,7 +91,7 @@ it('composes production custody photo access and restricted dispatch only for th
   for(const connectionString of [config.connectionString,config.connectionString.replace('crest_runtime','%63rest_runtime'),worker.connectionString.replace(/\/crest$/,'/other')])expect(()=>createDropoffPhotoDispatcherDirectory(config,auth.provider,auth.tokens,{...worker,connectionString})).toThrow();
   expect(()=>createDropoffPhotoHttp(config,auth.provider,auth.tokens,{...runtime,stagingOrigin:'https://other.example.com'})).toThrow();
   expect(createDropoffPhotoHttp(config,auth.provider,auth.tokens,runtime,true,true)).toBeTypeOf('function');
-  const photoOnly={...base,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},base.businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos'])};
+  const photoOnly={...base,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},base.businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos'])};
   expect(()=>createDropoffPhotoHttp(photoOnly,auth.provider,auth.tokens,runtime,true,true)).toThrow();
   const directory=createDropoffPhotoDirectory(config,auth.provider,auth.tokens);
   await expect(directory.read('not-a-session',{businessId:randomUUID(),jobVehicleId:randomUUID(),photoId:randomUUID()},new AbortController().signal)).rejects.toThrow('DROPOFF_PHOTO_UNCONFIRMED');
@@ -129,12 +129,12 @@ it('keeps production handlers closed without a capability or with a different bu
  }
 });
 it('separates amendment acceptance from quote/scheduling access and refuses undeclared field modes',async()=>{
- const {auth,base}=await configuration(),commercial=productionCapabilityNames.filter(value=>!productionFieldCapabilities.some(field=>field===value)),grant=createProductionCapabilities({productionActivation:'ready'},base.businessId,commercial.filter(value=>value!=='quoteAmendmentAcceptance'));
+ const {auth,base}=await configuration(),commercial=productionCapabilityNames.filter(value=>!productionFieldCapabilities.some(field=>field===value)),grant=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},base.businessId,commercial.filter(value=>value!=='quoteAmendmentAcceptance'));
  const config={...base,productionCapabilities:grant};
  expect(()=>createQuoteHttp(config,auth.provider,auth.tokens,true,true,true,true)).toThrow('QUOTE_HTTP_CONFIGURATION_REQUIRED');
  expect(()=>createQuoteAmendmentHttp(config,auth.provider,auth.tokens,true,true)).toThrow('QUOTE_AMENDMENT_HTTP_CONFIGURATION_REQUIRED');
  expect(()=>createSchedulingHttp(config,auth.provider,auth.tokens,true,true)).toThrow('SCHEDULING_HTTP_CONFIGURATION_REQUIRED');
- const all={...base,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},base.businessId,commercial)};
+ const all={...base,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},base.businessId,commercial)};
  expect(()=>createSchedulingHttp(all,auth.provider,auth.tokens,true,true,true)).toThrow('SCHEDULING_HTTP_CONFIGURATION_REQUIRED');
 });
 it('constructs declared field, completion, mileage, work-time and follow-up adapters without authorizing a session',async()=>{

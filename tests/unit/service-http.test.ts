@@ -12,7 +12,7 @@ import {ServiceDirectoryError} from '../../src/commercial/service-directory';
 import {serviceStorageFixture} from '../support/service-storage-fixture';
 import {transportFixture} from '../support/transport';
 // Prospective composition fixture, not actual release or authentication evidence.
-const f=serviceStorageFixture(),origin='https://crest.example.com',opaque=randomBytes(32).toString('base64url'),config={origin,businessId:f.business,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},f.business,['catalog']),environment:'production' as const,ingress:{kind:'direct' as const},connectionString:'unused'},binding=randomUUID();
+const f=serviceStorageFixture(),origin='https://crest.example.com',opaque=randomBytes(32).toString('base64url'),config={origin,businessId:f.business,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},f.business,['catalog']),environment:'production' as const,ingress:{kind:'direct' as const},connectionString:'unused'},binding=randomUUID();
 const projection=(v:unknown)=>({forServer:()=>v});
 const body=()=>{const {businessId,payload,...ref}=f.request;void businessId;return{...ref,code:payload.code,active:payload.active,...payload.definition};};
 function request(route='context',input:unknown={},patch:Record<string,string>={},method='POST',signal?:AbortSignal){return new Request(origin+'/api/business/services/'+route,{method,headers:{origin,'content-type':'application/json',cookie:'__Host-crest_session='+opaque,'x-crest-csrf':randomBytes(32).toString('base64url'),...patch},...(method==='POST'?{body:typeof input==='string'?input:JSON.stringify(input)}:{}),...(signal?{signal}:{})});}

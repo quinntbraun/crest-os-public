@@ -38,7 +38,7 @@ it('keeps the historical preview adapter test-only and production finance separa
  const businessId=randomUUID(),connectionString='postgresql://crest_finance_login:fixture-only@database.example.com/crest';
  expect(()=>financePreviewDatabase({environment:'production',connectionString})).toThrow('SESSION_DATABASE_CONFIGURATION_REQUIRED');
  expect(()=>productionFinanceDatabase({environment:'production',connectionString,businessId})).toThrow('SESSION_DATABASE_CONFIGURATION_REQUIRED');
- const grant=createProductionCapabilities({productionActivation:'ready'},businessId,['operationResolution','finance']);
+ const grant=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,['operationResolution','finance']);
  expect(productionFinanceDatabase({environment:'production',connectionString,businessId,productionCapabilities:grant})).toBeTypeOf('function');
  expect(()=>productionFinanceDatabase({environment:'production',connectionString,businessId:randomUUID(),productionCapabilities:grant})).toThrow('SESSION_DATABASE_CONFIGURATION_REQUIRED');
 });

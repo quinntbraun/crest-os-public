@@ -32,7 +32,7 @@ it('keeps every route closed until explicitly configured',async()=>{
  expect(calls.csrf).not.toHaveBeenCalled();expect(calls.query).not.toHaveBeenCalled();
 });
 it('requires the exact registered143 build and finance capability for production detail composition',()=>{
- const production={...config,connectionString:'postgresql://owner:fixture-only@127.0.0.1/fixture',environment:'production' as const,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},businessId,['operationResolution','finance'])};
+ const production={...config,connectionString:'postgresql://owner:fixture-only@127.0.0.1/fixture',environment:'production' as const,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,['operationResolution','finance'])};
  const open=(value=production)=>createFinanceAccountHttp(value,'postgresql://finance:fixture-only@127.0.0.1/fixture',{} as never,{} as never,{moneyChannels:true,openingWorksheet:true,openingBalanceDetails:true});
  const identity={schemaVersion:1,appReleaseId:'a'.repeat(40),sourceContentSha256:'a'.repeat(64),sourceSchemaVersion:143,migrationRegistrySha256:openingBalanceDetails143SourceProfile.migrationRegistrySha256};
  calls.build.mockReturnValue(identity);expect(()=>open()).not.toThrow();

@@ -562,7 +562,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
      ['ledger','Fictional trial balance','Load trial balance','ledgerThrough',priorDate],
      ['income','Recorded income statement','Load income statement','incomeThrough',date],
      ['funds','Customer funds held','Load customer funds','fundsThrough',date],
-     ['receivables','Outstanding invoices by due date','Load outstanding invoices','receivablesThrough',date],
+     ['receivables','Outstanding customer balances by due date','Load outstanding balances','receivablesThrough',date],
     ]){
      await context.addCookies(cookies);
      const destination=new URL(page.url());destination.searchParams.set('report',choice);

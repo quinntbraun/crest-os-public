@@ -53,7 +53,7 @@ export function WorkspaceToolSearchButton({className}:{className?:string}){
  return <button className={className} type="button" aria-haspopup="dialog" onClick={event=>open?.(event.currentTarget)}>Find a tool</button>;
 }
 
-function WorkspaceSearch({searchRef}:{searchRef:Ref<OpenToolSearch>}){
+function WorkspaceSearch({searchRef,schedulingOnly=false}:{searchRef:Ref<OpenToolSearch>;schedulingOnly?:boolean}){
   const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),input=useRef<HTMLInputElement>(null);
   const returnFocus=useRef<HTMLElement|null>(null);
   const [query,setQuery]=useState('');
@@ -92,7 +92,7 @@ function WorkspaceSearch({searchRef}:{searchRef:Ref<OpenToolSearch>}){
     if(terms.every(term=>label.includes(term)))return 2;
     return 3;
   }
-  const results=routes.filter(({href,name,group})=>terms.every(term=>
+  const results=routes.filter(({href,name,group})=>(!schedulingOnly||href!=='/expenses'&&href!=='/settings/accounts')&&terms.every(term=>
     (name+' '+group+' '+(searchTerms[href]??'')).toLowerCase().includes(term)))
     .sort((left,right)=>priority(left.name)-priority(right.name));
   return <>
@@ -118,7 +118,7 @@ function WorkspaceSearch({searchRef}:{searchRef:Ref<OpenToolSearch>}){
           <button type="button" className="secondary" aria-label="Close tool search" onClick={()=>dialog.current?.close()}>×</button>
         </div>
         <label htmlFor="workspace-tool-query" className="visually-hidden">Search workspace tools</label>
-        <input id="workspace-tool-query" ref={input} type="search" autoComplete="off" placeholder="Try receipts, quotes, or calendar" value={query} onChange={event=>setQuery(event.target.value)}
+        <input id="workspace-tool-query" ref={input} type="search" autoComplete="off" placeholder={schedulingOnly?'Try customers, quotes, or schedule':'Try receipts, quotes, or calendar'} value={query} onChange={event=>setQuery(event.target.value)}
           onKeyDown={event=>{
             if(event.nativeEvent.isComposing||event.key!=='ArrowDown'&&event.key!=='Enter')return;
             const first=dialog.current?.querySelector<HTMLAnchorElement>('li a');
@@ -137,8 +137,9 @@ function WorkspaceSearch({searchRef}:{searchRef:Ref<OpenToolSearch>}){
 }
 
 // Document navigation preserves the editors' native unsaved-change warning.
-export function WorkspaceFrame({children,workspaceMode='test'}:{children:ReactNode;workspaceMode?:'test'|'production'}){
+export function WorkspaceFrame({children,workspaceMode='test',releaseScope='complete'}:{children:ReactNode;workspaceMode?:'test'|'production';releaseScope?:'scheduling'|'complete'}){
   const path=usePathname(),signIn=path==='/sign-in';
+  const schedulingOnly=workspaceMode==='production'&&releaseScope==='scheduling';
   const navigation=useRef<HTMLElement>(null);
   const search=useRef<OpenToolSearch>(null);
   const openSearch=useCallback<OpenToolSearch>(opener=>search.current?.(opener),[]);
@@ -173,7 +174,7 @@ export function WorkspaceFrame({children,workspaceMode='test'}:{children:ReactNo
       <a className="crest-wordmark" href="/" aria-label="Crest OS home">
         <span>Crest OS</span>
       </a>
-      {!signIn&&<WorkspaceSearch searchRef={search}/>}
+      {!signIn&&<WorkspaceSearch searchRef={search} schedulingOnly={schedulingOnly}/>}
       <details className="workspace-menu" onKeyDown={event=>{
         if(event.key!=='Escape'||!event.currentTarget.open)return;
         event.preventDefault();
@@ -182,7 +183,7 @@ export function WorkspaceFrame({children,workspaceMode='test'}:{children:ReactNo
       }}>
         <summary>Workspace</summary>
         <nav aria-label="Workspace tools">
-          {tools.map(({label,links})=><div className="workspace-menu-group" key={label}>
+          {tools.filter(group=>!schedulingOnly||group.label!=='Money').map(({label,links})=><div className="workspace-menu-group" key={label}>
             <p>{label}</p>
             <ul>{links.map(([href,name])=><li key={href}>
               <a href={href} aria-current={navigationState(path,href)}>{name}</a>
@@ -201,11 +202,11 @@ export function WorkspaceFrame({children,workspaceMode='test'}:{children:ReactNo
           <a href="/vehicles" aria-current={navigationState(path,'/vehicles')}>Vehicles</a>
           <a href="/services" aria-current={navigationState(path,'/services')}>Services</a>
         </div>
-        <div className="workspace-sidebar-group">
+        {!schedulingOnly&&<div className="workspace-sidebar-group">
           <h2>Money</h2>
           <a href="/expenses" aria-current={navigationState(path,'/expenses')}>Expenses</a>
           <a href="/settings/accounts" aria-current={navigationState(path,'/settings/accounts')}>Accounting</a>
-        </div>
+        </div>}
       </div>
     </nav>}
     <div id="workspace-content" className="workspace-content" tabIndex={-1} onFocus={keepFocusAboveNavigation}>

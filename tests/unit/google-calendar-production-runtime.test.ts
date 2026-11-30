@@ -14,7 +14,7 @@ import {createProductionCapabilities,productionCalendarWorkerBaseCapabilities} f
 import {transportFixture} from '../support/transport';
 
 const origin='https://crest.example.com',businessId=randomUUID(),sessionId=randomUUID(),actorId=randomUUID(),epoch=randomUUID(),attemptId=randomUUID(),credential=randomBytes(32).toString('base64url');
-const config={origin,businessId,environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',ingress:{kind:'direct' as const},productionCapabilities:createProductionCapabilities({productionActivation:'ready'},businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar'])};
+const config={origin,businessId,environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',ingress:{kind:'direct' as const},productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar'])};
 const calendar={connectionString:'postgresql://crest_calendar_setup:fixture-only@database.example.com/crest',clientId:'crest-owner-client.apps.googleusercontent.com',clientSecret:'fixture-only-client-secret',verifierKeyId:'calendar-pkce',credentialKeyId:'calendar-grants',calendarKeyMaterial:randomBytes(32),googleOwner:'crest-owner@example.com'};
 const provider={issuer:'https://identity.example.com/auth/v1',subject:randomUUID(),sessionId:randomUUID(),expiresAt:Date.now()+3600000};
 const handler=()=>createProductionGoogleCalendarRuntime(config,{} as Parameters<typeof createProductionGoogleCalendarRuntime>[1],{} as Parameters<typeof createProductionGoogleCalendarRuntime>[2],calendar);

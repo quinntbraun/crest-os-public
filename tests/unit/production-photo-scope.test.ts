@@ -10,7 +10,7 @@ import {createProductionCapabilities,productionPhotoWorkerBaseCapabilities} from
 
 it('retains the original photo/business while verification waits and refuses a later mutable-config business substitution',async()=>{
  const businessId=randomUUID(),photoId=randomUUID(),foreign=randomUUID(),scope={businessId,jobVehicleId:randomUUID(),photoId};
- const config={environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',businessId,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos'])};
+ const config={environment:'production' as const,connectionString:'postgresql://crest_runtime:fixture-only@database.example.com/crest',businessId,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,[...productionPhotoWorkerBaseCapabilities,'dropoffPhotos'])};
  let enter!:()=>void,release!:()=>void;const started=new Promise<void>(resolve=>{enter=resolve;}),barrier=new Promise<void>(resolve=>{release=resolve;});
  boundary.verify.mockImplementationOnce(async()=>{enter();await barrier;return {sessionId:randomUUID(),actorId:randomUUID(),provider:{issuer:'https://identity.example.com/auth/v1',subject:randomUUID(),sessionId:randomUUID(),expiresAt:Date.now()+60000}};});
  boundary.query.mockResolvedValueOnce(null);

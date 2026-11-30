@@ -10,7 +10,7 @@ it('rejects ambiguous keys and user-selected storage endpoints, release identiti
  for(const bad of [{...value,sourceSchemaVersion:134},{...value,storage:{...value.storage,endpoint:'https://other.example.com'}},{...value,activeKeyId:'missing'},{...value,keys:[...value.keys,...value.keys]},{...value,keys:[{id:'current',key:'bad'}]}])expect(()=>parseProductionSourceExportConfiguration(bad)).toThrow('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');
 });
 it('requires an actual compiled identity before opening production source export resources',async()=>{
- const businessId=randomUUID(),capabilities=createProductionCapabilities({productionActivation:'ready'},businessId,['operationResolution','businessExports']);
+ const businessId=randomUUID(),capabilities=createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,['operationResolution','businessExports']);
  await expect(openProductionSourceExportRuntime(config(),businessId,{} as never,capabilities)).rejects.toThrow('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');
  expect(sourceExportRuntimeBelongsTo({belongsTo:()=>true,appReleaseId:'a'.repeat(40)},businessId,'a'.repeat(40))).toBe(false);
 });

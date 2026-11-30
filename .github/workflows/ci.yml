@@ -132,6 +132,7 @@ jobs:
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/lead-conversion.test.mjs
       - name: Encrypted isolated database recovery drill
         run: |
+          node --conditions=react-server --test tests/integration/recovery-distribution-version.test.mjs
           npm run test:recovery-db
           node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-controller.test.mjs
           node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-command.test.mjs
@@ -305,6 +306,10 @@ jobs:
           bash scripts/install-ci-browsers.sh
       - name: Build actual product source
         run: npm run build
+      - name: Check scheduling navigation and connection recovery
+        if: matrix.suite == 'crm'
+        timeout-minutes: 3
+        run: node --test tests/integration/scheduling-navigation-browser.test.mjs tests/integration/workspace-connection-browser.test.mjs
       - name: Run required browser group
         timeout-minutes: 35
         env:

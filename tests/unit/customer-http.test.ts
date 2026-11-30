@@ -26,13 +26,13 @@ async function failure(response:Response,status=400,error='CUSTOMER_REQUEST_FAIL
 }
 it('requires a canonical configured business',()=>expect(()=>createCustomerHttp({...config,businessId:'browser supplied'},{} as never,{} as never)).toThrow('CUSTOMER_HTTP_CONFIGURATION_REQUIRED'));
 it('adopts production customer profiles only through matching accepted composition and required history',async()=>{
- const enabled={...config,recordJobHistory:true,customerProfile:true,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},customerBusiness,productionCapabilityNames)};
+ const enabled={...config,recordJobHistory:true,customerProfile:true,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},customerBusiness,productionCapabilityNames)};
  const input={customerId:row.id,afterAssociationId:null,pageSize:10};calls.profile.mockResolvedValue(projection({scope:'private-profile-port'}));
  const run=createCustomerHttp(enabled,{} as never,{} as never),response=await run(request('profile',input),transportFixture());
  expect(response.status).toBe(200);expect(calls.profile).toHaveBeenCalledWith(opaque,customerBusiness,input,expect.any(AbortSignal));
  expect(calls.admit.mock.invocationCallOrder[0]).toBeLessThan(calls.profile.mock.invocationCallOrder[0]!);
  const context=await run(request(),transportFixture());expect(context.headers.get('X-Crest-Customer-Profile')).toBe('1');
- for(const refused of [{...config,recordJobHistory:true,customerProfile:true},{...enabled,recordJobHistory:false},{...enabled,productionCapabilities:createProductionCapabilities({productionActivation:'ready'},randomUUID(),productionCapabilityNames)}])expect(()=>createCustomerHttp(refused,{} as never,{} as never)).toThrow('CUSTOMER_HTTP_CONFIGURATION_REQUIRED');
+ for(const refused of [{...config,recordJobHistory:true,customerProfile:true},{...enabled,recordJobHistory:false},{...enabled,productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},randomUUID(),productionCapabilityNames)}])expect(()=>createCustomerHttp(refused,{} as never,{} as never)).toThrow('CUSTOMER_HTTP_CONFIGURATION_REQUIRED');
 });
 it('context checks crm read and current authority after committed admission, returning a session-bound advisory edit marker',async()=>{
  const session=randomUUID();calls.csrf.mockResolvedValue(session);const response=await dispatch()(request(),transportFixture());

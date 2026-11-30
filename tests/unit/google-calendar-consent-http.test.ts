@@ -17,7 +17,7 @@ const destinationId = randomUUID(), credentialId = randomUUID(), recoveryEpoch =
 const common = { destinationId, credentialId, recoveryEpoch }, disclosure = { clientName: false, serviceLabel: true, workAddress: false };
 const previewInput = { ...common, ...disclosure };
 const confirmInput = { ...previewInput, reviewId, payloadReviewed: true, sharingReviewed: true, notificationsReviewed: true };
-const config = { origin, businessId, environment: 'production' as const, ingress: { kind: 'direct' as const }, connectionString: 'unused',productionCapabilities:createProductionCapabilities({productionActivation:'ready'},businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar']) };
+const config = { origin, businessId, environment: 'production' as const, ingress: { kind: 'direct' as const }, connectionString: 'unused',productionCapabilities:createProductionCapabilities({productionActivation:'ready',productionScope:'complete'},businessId,[...productionCalendarWorkerBaseCapabilities,'googleCalendar']) };
 const connection = { prepareConsent: calls.prepare, confirmConsent: calls.confirm, lookupConsent: calls.lookup };
 const create = (enabled?: boolean) => createGoogleCalendarConsentHttp(config, {} as never, {} as never, connection, enabled);
 
