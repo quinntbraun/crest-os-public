@@ -13,7 +13,7 @@ test('connection changes preserve unsaved work and never dispatch or reload',{ti
  const directory=resolve('.local/workspace-connection-'+randomUUID());
  await mkdir(directory,{recursive:false});
  const path=value=>resolve(value).replaceAll('\\','/');
- await writeFile(join(directory,'entry.tsx'),`import React from 'react';import{createRoot}from'react-dom/client';import{WorkspaceConnection}from'${path('src/app/workspace-connection')}';import'${path('src/app/globals.css')}';import'${path('src/app/workspace-design.css')}';window.mount=()=>createRoot(document.getElementById('root')).render(<><WorkspaceConnection/><main><h1>Schedule</h1><label htmlFor="notes">Unsaved test notes</label><textarea id="notes"/></main></>);if(!location.search)window.mount();`);
+ await writeFile(join(directory,'entry.tsx'),`import React from 'react';import{createRoot}from'react-dom/client';import{WorkspaceConnection}from'${path('src/app/workspace-connection')}';import'${path('src/app/globals.css')}';import'${path('src/app/workspace-design.css')}';window.mount=()=>createRoot(document.getElementById('root')).render(<><WorkspaceConnection/><main><h1>Schedule</h1><p role="status">Schedule ready</p><label htmlFor="notes">Unsaved test notes</label><textarea id="notes"/></main></>);if(!location.search)window.mount();`);
  await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{outDir:join(directory,'bundle'),lib:{entry:join(directory,'entry.tsx'),formats:['iife'],name:'ConnectionBrowser',fileName:()=> 'app.js',cssFileName:'app'},minify:false}});
  let server,browser,requests=0;
  const errors=[];
@@ -34,6 +34,8 @@ test('connection changes preserve unsaved work and never dispatch or reload',{ti
   await page.goto(origin);
   const notes=page.getByLabel('Unsaved test notes'),notice=page.getByRole('complementary',{name:'Connection notice'});
   await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveCount(1);
+  await expect(page.getByRole('status')).toHaveText('Schedule ready');
   await notes.fill('Synthetic notes must survive connection changes');
   await notes.focus();
   await page.evaluate(()=>{window.reviewMarker=true;});

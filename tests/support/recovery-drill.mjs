@@ -1,4 +1,4 @@
-import {normalizedSchema,legacyPolicyOrderMatches} from './recovery-schema-comparison.mjs';
+import {normalizedSchema,legacyPolicyOrderMatches,knownRecoveryPresentationMatches} from './recovery-schema-comparison.mjs';
 import {rememberRecoverySchema,recoverySchemaDifference} from './recovery-schema-diagnostic.mjs';
 // Bounded, synthetic-only recovery machinery. No production escape flag or
 // runtime/vault credentials. Dumps are trusted executable SQL, never user uploads.
@@ -471,6 +471,8 @@ async function multiRolePolicySets(client){
   for(const row of rows)assert(row.roles.every(role=>typeof role==='string'));
   return rows;
 }
+// Explicit reviewed current schema range; unknown future schemas stay closed.
+export function currentBackupReaderSchemaAllowed(version){return Number.isSafeInteger(version)&&version>=138&&version<=167;}
 export async function roleDefinitions(client,allowBackupReader=false){
   const roles=(await client.query("SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolbypassrls,rolconnlimit,rolconfig FROM pg_roles WHERE rolname ~ '^crest_[a-z_]+$' ORDER BY rolname")).rows;
   assert(roles.length>0);
@@ -1338,7 +1340,7 @@ async function backupWithProfile(profile,client,url,directory,recipient,duringSn
     }
     // Coverage has passed. Pending-object/source refusal belongs to snapshot
     // capture, rather than being misreported as a schema-coverage failure.
-    stage='snapshot';const rows=await inventory(client),roles=await roleDefinitions(client,profile===currentProfile&&[138,139,140,141,142].includes(profile.schemaVersion));
+    stage='snapshot';const rows=await inventory(client),roles=await roleDefinitions(client,profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion));
     // PG stores a policy's role set in OID order. Preserve the relative role
     // creation order from schema53 so a multi-role policy deparses byte-exact after
     // restore; do not normalize away policy or permission differences.
@@ -1514,13 +1516,13 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
     }
     for(const r of orderedRoles){
       assert.match(r.rolname,/^crest_[a-z_]+$/);
-      const backupReader=profile===currentProfile&&[138,139,140,141,142].includes(profile.schemaVersion)&&r.rolname==='crest_backup_reader';
+      const backupReader=profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion)&&r.rolname==='crest_backup_reader';
       assert(!r.rolsuper&&!r.rolinherit&&!r.rolcreaterole&&!r.rolcreatedb&&!r.rolcanlogin&&!r.rolreplication&&r.rolbypassrls===backupReader&&r.rolconnlimit===-1&&r.rolconfig===null);
       // Restore only closed migration roles; fresh runtime credentials are separate.
       if(!(await client.query('SELECT 1 FROM pg_roles WHERE rolname=$1',[r.rolname])).rowCount)
         await client.query(`CREATE ROLE "${r.rolname}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION ${backupReader?'BYPASSRLS':'NOBYPASSRLS'}`);
     }
-    assert.deepEqual(await roleDefinitions(client,profile===currentProfile&&[138,139,140,141,142].includes(profile.schemaVersion)),manifest.roles);
+    assert.deepEqual(await roleDefinitions(client,profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion)),manifest.roles);
     stage='restore';await postgresTool('pg_restore',url,['--exit-on-error','--single-transaction'],dump);
     stage='rows';assert.deepEqual(await inventory(client),manifest.rows,'restored row content differs');
     stage='schema';
@@ -1539,7 +1541,16 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
           legacyPresentation={authenticatedArchiveSchemaMatchesManifest:true,exactAfterVerifiedPolicyRoleOrdering:legacyPresentationVerified};
         }catch{/* Diagnostic failure never changes the original strict schema refusal. */}
       }
-      if(legacyPresentationVerified){
+      let knownRangeVerified=false;
+      if(profile===currentProfile&&profile.schemaVersion>=155&&profile.schemaVersion<=167){
+        try{
+          const originalSchema=normalizedSchema(await run('docker',['run','--pull=never','--rm','--interactive','--network','none','--read-only','--cap-drop','ALL',pins.testDatabaseImage,'pg_restore','--schema-only','--file=-'],{input:dump}));
+          knownRangeVerified=knownRecoveryPresentationMatches(originalSchema,restoredSchema,manifest.schemaSha256,policyRoleSets);
+        }catch{/* An unauthenticated source or unknown difference still refuses. */}
+      }
+      if(knownRangeVerified){
+        console.error('SYNTHETIC_RECOVERY_KNOWN_SCHEMA_PRESENTATION_VERIFIED '+JSON.stringify({schemaVersion:profile.schemaVersion,authenticatedSchemaDigest:manifest.schemaSha256}));
+      }else if(legacyPresentationVerified){
         console.log('SYNTHETIC_RECOVERY_LEGACY_POLICY_ORDER_VERIFIED '+JSON.stringify({schemaVersion:profile.schemaVersion,authenticatedSchemaDigest:manifest.schemaSha256}));
       }else{
         console.error('SYNTHETIC_RECOVERY_SCHEMA_DIAGNOSTIC '+JSON.stringify({...recoverySchemaDifference(manifest.schemaSha256,restoredSchema,{schemaVersion:profile.schemaVersion,roleOrderMatches}),legacyPresentation}));

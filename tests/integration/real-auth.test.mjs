@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from '../../src/security/session-availability-error.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import { createHash,randomBytes,randomUUID } from 'node:crypto';
@@ -955,7 +956,7 @@ test('session admission cancellation, database locks and overprivileged connecti
   await assert.rejects(sessionAdmit(issued,'ordinary',undefined,controller.signal),SessionAdmissionError);
   await assert.rejects(sessionAdmit(issued,'ordinary',{connectionString:target,environment:'test'}),SessionAdmissionError);
   const locker=await sandbox.connect(target);await locker.query('BEGIN');await locker.query('SELECT id FROM crest_private.app_sessions WHERE id=$1 FOR UPDATE',[issued.evidence.sessionId]);
-  try{await assert.rejects(sessionAdmit(issued),error=>error instanceof SessionAdmissionError&&error.message==='SESSION_ADMISSION_FAILED'&&error.cause===undefined);}finally{await locker.query('ROLLBACK');}
+  try{await assert.rejects(sessionAdmit(issued),error=>error instanceof SessionAvailabilityError&&error.message==='SESSION_TEMPORARILY_UNAVAILABLE'&&error.cause===undefined);}finally{await locker.query('ROLLBACK');}
   assert.equal(await admissionCount(issued),0);assert.equal((await sessionRow(issued)).version,before.version);assert.equal(await sessionAdmit(issued),true);
 });
 

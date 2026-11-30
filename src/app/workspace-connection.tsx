@@ -22,7 +22,7 @@ export function WorkspaceConnection(){
    document.removeEventListener('visibilitychange',visible);
   };
  },[]);
- return <div role="status" aria-live="polite" aria-atomic="true">
+ return <div role={notice?'status':undefined} aria-live="polite" aria-atomic="true">
   {notice&&<aside className="workspace-connection" aria-label="Connection notice" data-state={notice}>
    <div><strong>{notice==='offline'?'Your device is offline':'Your device is back online'}</strong>
     <p>{notice==='offline'?'Keep this screen open. If a save was interrupted, check its result before trying again.':

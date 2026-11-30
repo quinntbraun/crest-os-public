@@ -4,6 +4,7 @@ import {leadVehicleColumns,parseLeadVehicle} from '../../src/customer/lead-vehic
 import {leadEventColumns,parseLeadEvent} from '../../src/customer/lead-state-contract.ts';
 import {parseLead,parseLeadSource,leadColumns,leadSourceColumns} from '../../src/customer/lead-contract.ts';
 import {verifyExportCoverage} from '../../src/tooling/export-coverage.ts';
+import {knownRecoveryPresentationMatches} from '../support/recovery-schema-comparison.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { chmod,copyFile,mkdir,readFile,readdir,unlink,writeFile } from 'node:fs/promises';
@@ -12,7 +13,7 @@ import { join } from 'node:path';
 import { after,before,test } from 'node:test';
 import { migrationSandbox } from '../support/migration-sandbox.mjs';
 import { installProviderSchema } from '../support/provider-schema.mjs';
-import { backupDatabase,connect,hash,inventory,keyPair,privateWorkspace,recoveryCluster,restoreDatabase,roleDefinitions,run,postgresTool,normalizedSchema } from '../support/recovery-drill.mjs';
+import { backupDatabase,connect,hash,inventory,keyPair,privateWorkspace,recoveryCluster,restoreDatabase,roleDefinitions,currentBackupReaderSchemaAllowed,run,postgresTool,normalizedSchema } from '../support/recovery-drill.mjs';
 import {captureObjectArchive,restoreObjectArchive} from '../../src/tooling/object-recovery.ts';
 import {objectDirectory,encryptor,decryptor} from '../support/object-recovery-drill.mjs';
 
@@ -142,6 +143,10 @@ before(async()=>{
     const policyRoleSets=backup.manifest.schemaPolicyRoles;
     const expected=normalizedSchema(await postgresTool('pg_dump',sourceUrl,['--schema-only']),policyRoleSets),actual=normalizedSchema(await postgresTool('pg_dump',restoredUrl,['--schema-only']),policyRoleSets);
     assert.equal(hash(expected),backup.manifest.schemaSha256,'source schema changed after capture');
+    // Keep synthetic DDL private for offline diagnosis; never echo its bodies.
+    const expectedPath=join(directory,'source-schema-analysis.sql'),actualPath=join(directory,'restored-schema-analysis.sql');
+    await writeFile(expectedPath,expected,{flag:'wx',mode:0o600});await writeFile(actualPath,actual,{flag:'wx',mode:0o600});
+    await writeFile(new URL('../../.local/current-recovery-schema-analysis.json',import.meta.url),JSON.stringify({expectedPath,actualPath,expectedDigest:backup.manifest.schemaSha256,policyRoles:policyRoleSets})+'\n',{mode:0o600});
     const left=expected.split('\n'),right=actual.split('\n'),at=left.findIndex((line,i)=>line!==right[i]);
     // Only fixed public Crest DDL headers/grants and exact lines already in the
     // published customer migration may cross diagnostics. No source data, SQL
@@ -158,7 +163,13 @@ before(async()=>{
     // Fixed pg_dump object metadata identifies that case without emitting its
     // SQL body, source records, credentials or arbitrary comments.
     const header=lines=>{for(let i=at;i>=0;i--){if(!lines[i].startsWith('-- Name: '))continue;const m=lines[i].match(/^-- Name: ([A-Za-z0-9_ .(),\u005B\u005D-]{1,300}); Type: (ACL|DEFAULT ACL|POLICY|CONSTRAINT|FK CONSTRAINT|TABLE|FUNCTION|TRIGGER|INDEX|ROW SECURITY); Schema: (crest|crest_private|crest_commands); Owner: (crest_[a-z_]+)$/);return m?{name:m[1],type:m[2],schema:m[3],owner:m[4]}:null;}return null;};
-    throw new Error('SYNTHETIC_SCHEMA_REVIEW_REQUIRED:'+JSON.stringify({line:at+1,expectedObject:object(left),actualObject:object(right),expectedHeader:header(left),actualHeader:header(right),expectedLineSha256:hash(Buffer.from(left[at]??'')),actualLineSha256:hash(Buffer.from(right[at]??'')),expected:left.slice(Math.max(0,at-1),at+8).map(safe),actual:right.slice(Math.max(0,at-1),at+8).map(safe),expectedCustomerDdl:table(left),actualCustomerDdl:table(right)}),{cause:error});
+    const publicDefinition=await readFile(new URL('../../supabase/migrations/20270517185000_owner_actual_capital_return.sql',import.meta.url),'utf8');
+    const publicIdentifiers=new Set(publicDefinition.match(/[A-Za-z_][A-Za-z0-9_]*/g));
+    let knownRangeMatchesSource=false,knownRangeFailure=null;
+    try{knownRangeMatchesSource=knownRecoveryPresentationMatches(expected,actual,backup.manifest.schemaSha256,policyRoleSets);}catch(error){knownRangeFailure=['authenticated original schema differs','duplicate known constraint table','known constraint table set differs','duplicate known range constraint'].find(marker=>error.message.includes(marker))??'REFUSED';}
+    const changedConstraints=left.flatMap((line,i)=>{if(line===right[i])return [];const name=line.match(/^\s+CONSTRAINT ([a-z_0-9]+) CHECK /)?.[1];return name?[{name,sourceSha256:hash(line),restoredSha256:hash(right[i]??''),sourceCharacters:line.length,restoredCharacters:right[i]?.length??0}]:[];}).slice(0,12);
+    const structural=line=>({constraint:line?.match(/^\s+CONSTRAINT ([a-z_0-9]+) /)?.[1]??null,identifiers:(line?.replace(/'(?:[^']|'')*'/g,"''").match(/[A-Za-z_][A-Za-z0-9_]*/g)??[]).map(token=>publicIdentifiers.has(token)?token:'[other]'),characters:line?.length??0});
+    throw new Error('SYNTHETIC_SCHEMA_REVIEW_REQUIRED:'+JSON.stringify({line:at+1,expectedObject:object(left),actualObject:object(right),expectedHeader:header(left),actualHeader:header(right),knownRangeMatchesSource,knownRangeFailure,changedConstraints,expectedStructure:structural(left[at]),actualStructure:structural(right[at]),sameIgnoringWhitespace:(left[at]??'').replace(/\s/g,'')===(right[at]??'').replace(/\s/g,''),expectedLineSha256:hash(Buffer.from(left[at]??'')),actualLineSha256:hash(Buffer.from(right[at]??'')),expected:left.slice(Math.max(0,at-1),at+8).map(safe),actual:right.slice(Math.max(0,at-1),at+8).map(safe),expectedCustomerDdl:table(left),actualCustomerDdl:table(right)}),{cause:error});
   }
   assert.match(output.toString(),/^Synthetic isolated database restore and verification completed\s*$/);
   restored=await connect(restoredUrl);
@@ -185,8 +196,8 @@ test('schema recovery tolerates only display reordering of the exact policy role
 test('actual encrypted database recovery works in a fresh process and separate cluster',async()=>{
   assert.notEqual(new URL(sourceUrl).port,new URL(restoredUrl).port);
   assert.deepEqual(await inventory(restored),backup.manifest.rows);
-  assert.deepEqual(await roleDefinitions(restored,[138,139,140,141,142].includes(appliedSchemaVersion)),backup.manifest.roles);
-  if([138,139,140,141,142].includes(appliedSchemaVersion))await assert.rejects(roleDefinitions(restored),/unexpected source role authority/,'historical default must refuse the new backup-reader exception');
+  assert.deepEqual(await roleDefinitions(restored,currentBackupReaderSchemaAllowed(appliedSchemaVersion)),backup.manifest.roles);
+  if(currentBackupReaderSchemaAllowed(appliedSchemaVersion))await assert.rejects(roleDefinitions(restored),/unexpected source role authority/,'historical default must refuse the new backup-reader exception');
   assert.equal((await restored.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,backup.manifest.schemaVersion);
   assert.equal((await restored.query('SELECT count(*)::int AS n FROM auth.schema_migrations')).rows[0].n,(await source.query('SELECT count(*)::int AS n FROM auth.schema_migrations')).rows[0].n);
   assert.equal(backup.manifest.completeBackup,false); // vault/files/config/full release remain unfinished

@@ -10,7 +10,7 @@ if(process.argv.length===3&&process.argv[2]==='--list'){
 }else{
  assert.equal(process.argv.length,3);if(process.env.CI==='true')assert.equal(Number(process.env.CREST_BROWSER_JOB_TOTAL),plan.length,'Every browser matrix entry is required');
  // TAP emits each failure with its details as soon as the test finishes.
- const selected=process.argv[2],files=browserGroupFiles(command,selected),args=['--test','--test-reporter=tap','--test-concurrency=1',...files];
+ const selected=process.argv[2],files=browserGroupFiles(command,selected),args=['--conditions=react-server','--test','--test-reporter=tap','--test-concurrency=1',...files];
  const scenario=browserScenario(selected),finance=recordBrowserGroupNames.includes(selected)||scenario!==undefined;
  console.log('REQUIRED_BROWSER_GROUP '+JSON.stringify({group:selected,files}));
  const env={...process.env,CREST_TEST_INVOICE_ACCESS_RECOVERY:selected==='records'?'1':'0',CREST_TEST_STATEMENT_MATCH_REVIEW:'0',CREST_TEST_STATEMENT_MATCH_DRAFTS:'0',CREST_TEST_SUPPLIER_BILL_DRAFTS:'0',CREST_TEST_RESTORED_TIP_EXPORT:'0',CREST_TEST_COLLECTION_FAILURE_GROUPED_RECREDIT_EXPORT:'0',CREST_TEST_COLLECTION_FAILURE_RECREDIT_EXPORT:'0',CREST_TEST_REFUND_TRANSFER_FEE_EXPORT:'0',CREST_TEST_DIRECT_RECEIPT_TIP_EXPORT:'0',CREST_TEST_REFUND_TRANSFER_EXPORT:'0',CREST_TEST_COLLECTION_FAILURE_EXPORT:'0',CREST_TEST_PAYMENT_CORRECTIONS:finance?'1':'0',
