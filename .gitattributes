@@ -130,3 +130,10 @@ supabase/migrations/20270527185000_owner_workspace.sql -text whitespace=cr-at-eo
 planning/proposals/period_close_sources168.sql -text
 planning/proposals/period_close_sources168_v2.sql -text
 planning/proposals/period_close_evidence168.sql -text
+
+# Preserve original proposal bytes already pinned in registered150/151 migrations.
+planning/proposals/20270507190000_period_close_outstanding_inventory.sql -text whitespace=cr-at-eol
+planning/proposals/20270507200000_period_close_balance_reviews.sql -text whitespace=cr-at-eol
+planning/proposals/20270508170000_owner_custody_source_storage.sql -text whitespace=cr-at-eol
+planning/proposals/20270508180000_owner_custody_receipts.sql -text whitespace=cr-at-eol
+planning/proposals/20270508190000_owner_custody_receipt_fees.sql -text whitespace=cr-at-eol

@@ -10,16 +10,18 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {serverBuildIdentity} from '../../scripts/server-build-identity.mjs';
 import {hashRecoveryReleaseFile} from '../../src/tooling/recovery-release-files.ts';
 
+import {reviewedManagedDistributionRoot} from './recovery-distribution-root.mjs';
 // Real tracked Git source; deliberately synthetic image bytes, never loaded or
 // identified as an accepted Crest image. No real credentials or provider IO.
 export async function recoveryDistributionFixture(workspace,candidate,registeredSource=false,registeredVersion){
  let root=new URL('../../',import.meta.url);const sourcePath=join(workspace,randomUUID()+'.source.tar'),imagePath=join(workspace,randomUUID()+'.synthetic-image.tar'),imageBytes=Buffer.from('Synthetic recovery-run image fixture; not an application image.\n'),hash=bytes=>createHash('sha256').update(bytes).digest('hex'),digest=async path=>hash(await readFile(new URL(path,root)));
- const currentVersion=JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8')).migrations.length,selectedVersion=registeredSource?(registeredVersion??currentVersion):138;
+ const rootRegistry=await readFile(new URL('supabase/migration-checksums.json',root)),currentVersion=JSON.parse(rootRegistry).migrations.length,selectedVersion=registeredSource?(registeredVersion??currentVersion):138;
+ if(currentVersion>=167&&!reviewedManagedDistributionRoot(rootRegistry))throw Error('REVIEWED_DISTRIBUTION_ROOT_REQUIRED');
  const actual=registeredSource&&selectedVersion===currentVersion?process.env.CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION:undefined;
  if(process.env.CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION)assert(actual,'ACTUAL_PARENT_DISTRIBUTION_REQUIRED_FOR_WORKER');
  if(registeredSource&&actual){
   assert.equal(process.env.CREST_ENV,'test');assert(isAbsolute(actual));assert(!candidate);
-  const text=await readFile(actual,'utf8');assert(Buffer.byteLength(text)<=1048576);const manifest=JSON.parse(text),parsed=readRecoveryReleaseManifest(manifest);assert([145,146,152,153,154,155,156,157,161,162,163,164,165,166,167].includes(parsed.release.sourceSchemaVersion));assert.equal(parsed.release.sourceSchemaVersion,JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8')).migrations.length);
+  const text=await readFile(actual,'utf8');assert(Buffer.byteLength(text)<=1048576);const manifest=JSON.parse(text),parsed=readRecoveryReleaseManifest(manifest);assert([145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169].includes(parsed.release.sourceSchemaVersion));assert.equal(parsed.release.sourceSchemaVersion,JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8')).migrations.length);
   assert.equal(manifest.sourceCommit,execFileSync('git',['rev-parse','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim());assert.deepEqual(manifest.buildIdentity,await serverBuildIdentity(root));
   for(const[kind,destination]of[['image',imagePath],['source',sourcePath]]){const artifact=manifest[kind+'Archive'],original=join(dirname(actual),artifact.file);assert.deepEqual(await hashRecoveryReleaseFile(original,new AbortController().signal),{byteSize:artifact.byteSize,sha256:artifact.sha256});await copyFile(original,destination,constants.COPYFILE_EXCL);}
   let fileWorker;
@@ -32,15 +34,15 @@ export async function recoveryDistributionFixture(workspace,candidate,registered
  }
  execFileSync('git',['archive','--format=tar','--output='+sourcePath,'HEAD'],{cwd:fileURLToPath(root),stdio:'pipe'});await writeFile(imagePath,imageBytes,{flag:'wx',mode:0o600});
  const installedRegistry=JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8'));
- if(registeredSource&&(candidate||![145,146,152,153,154,155,156,157,161,162,163,164,165,166,167].includes(selectedVersion)))throw Error('REGISTERED_DISTRIBUTION_REQUIRED');
+ if(registeredSource&&(candidate||![145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169].includes(selectedVersion)))throw Error('REGISTERED_DISTRIBUTION_REQUIRED');
  const historicalRegistered=registeredSource&&selectedVersion!==installedRegistry.migrations.length;
  if(historicalRegistered||!registeredSource&&(candidate||installedRegistry.migrations.length!==138)){
   if(candidate)assertCandidate(candidate);const directory=join(workspace,'candidate-source-'+randomUUID());await mkdir(directory);execFileSync('tar',['-xf',sourcePath,'-C',directory],{stdio:'pipe'});
   if(candidate){
    await copyFile(join(candidate.directory,'supabase/migration-checksums.json'),join(directory,'supabase/migration-checksums.json'));await copyFile(join(candidate.directory,'supabase/migrations',candidate.file),join(directory,'supabase/migrations',candidate.file));const compatibility=JSON.parse(await readFile(join(directory,'release/compatibility.json'),'utf8'));compatibility.schemaMaximum=candidate.registry.migrations.length;await writeFile(join(directory,'release/compatibility.json'),JSON.stringify(compatibility,null,2)+'\n');await writeFile(join(directory,'planning/SECURITY_EXPORT_COVERAGE.json'),JSON.stringify(candidate.coverage,null,2)+'\n');
   }else{
-   const reviewedCurrent167=installedRegistry.migrations.length===167&&await digest('supabase/migration-checksums.json')==='5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34';
-   if(!historicalRegistered&&![139,140,141,142,143,144,145,146].includes(installedRegistry.migrations.length)&&!reviewedCurrent167)throw Error('FROZEN138_DISTRIBUTION_REQUIRED');
+   const reviewedCurrentManaged=reviewedManagedDistributionRoot(rootRegistry);
+   if(!historicalRegistered&&![139,140,141,142,143,144,145,146].includes(installedRegistry.migrations.length)&&!reviewedCurrentManaged)throw Error('FROZEN138_DISTRIBUTION_REQUIRED');
    const frozenVersion=historicalRegistered?selectedVersion:138;
    await copyFile(join(directory,'tests/support/registered'+frozenVersion+'-migration-checksums.json'),join(directory,'supabase/migration-checksums.json'));
    await copyFile(join(directory,'tests/support/registered'+frozenVersion+'-compatibility.json'),join(directory,'release/compatibility.json'));
