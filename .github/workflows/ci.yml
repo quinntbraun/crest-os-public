@@ -106,6 +106,8 @@ jobs:
         run: |
           npm run test:db
           npm run test:migrations
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-compatibility.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-baseline.test.mjs
           npm run test:security-db
           npm run test:identity-db
           npm run test:sessions-db
