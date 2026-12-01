@@ -207,6 +207,21 @@ test('actual encrypted database recovery works in a fresh process and separate c
    assert.equal((await restored.query("SELECT has_function_privilege('crest_web',$1,'EXECUTE') AND NOT has_function_privilege('anon',$1,'EXECUTE') AS closed",[signature])).rows[0].closed,true);
   }
 });
+test('managed169 recovery restores only the exact predefined backup-read membership',async t=>{
+ assert.equal(appliedSchemaVersion,169);
+ const cases=[
+  ['admin','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN TRUE,INHERIT TRUE,SET FALSE'],
+  ['set','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET TRUE'],
+  ['non-inheriting','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT FALSE,SET FALSE'],
+  ['missing','REVOKE pg_read_all_data FROM crest_backup_reader'],
+  ['foreign','CREATE ROLE recovery_unreviewed_read NOLOGIN; GRANT recovery_unreviewed_read TO crest_backup_reader']
+ ];
+ for(const [name,sql]of cases)await t.test(name,async()=>{
+  await restored.query('BEGIN');try{await restored.query(sql);await assert.rejects(roleDefinitions(restored,true),{code:'ERR_ASSERTION'});}finally{await restored.query('ROLLBACK');}
+  assert.deepEqual(await roleDefinitions(restored,true),backup.manifest.roles);
+ });
+});
+
 test('one exported snapshot preserves prior operations and excludes concurrent committed changes',async()=>{
   assert.equal((await restored.query('SELECT legal_name FROM crest.businesses WHERE id=$1',[owner.business])).rows[0].legal_name,original.name);
   assert.equal((await source.query('SELECT legal_name FROM crest.businesses WHERE id=$1',[owner.business])).rows[0].legal_name,'Synthetic committed after snapshot');

@@ -13,6 +13,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
 import { migrationTestTarget } from '../../src/tooling/migration-coordinator.ts';
 import {verifyExportCoverage} from '../../src/tooling/export-coverage.ts';
+import {managedBackup169SourceProfile} from '../../src/tooling/managed-backup169-catalog.ts';
+import {managedBackup169Tip} from '../../src/tooling/managed-backup169-identity.ts';
 import {financeAccountSourceColumns} from '../../src/bookkeeping/finance-account-source.ts';
 import {expense79File,expense79Files,expense79Version} from './finance-expense79-candidate.mjs';
 import {unapplication81File,unapplication81Files,unapplication81Version} from './finance-unapplication81-candidate.mjs';
@@ -472,14 +474,25 @@ async function multiRolePolicySets(client){
   return rows;
 }
 // Explicit reviewed current schema range; unknown future schemas stay closed.
-export function currentBackupReaderSchemaAllowed(version){return Number.isSafeInteger(version)&&version>=138&&version<=167;}
-export async function roleDefinitions(client,allowBackupReader=false){
+export function currentBackupReaderSchemaAllowed(version){return Number.isSafeInteger(version)&&version>=138&&(version<=167||version===168||version===169);}
+export async function roleDefinitions(client,allowBackupReader=false,restoreProfile){
   const roles=(await client.query("SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolbypassrls,rolconnlimit,rolconfig FROM pg_roles WHERE rolname ~ '^crest_[a-z_]+$' ORDER BY rolname")).rows;
   assert(roles.length>0);
   assert.equal(typeof allowBackupReader,'boolean');if(allowBackupReader)assert.equal(roles.filter(r=>r.rolname==='crest_backup_reader').length,1);
   for(const r of roles)assert(!r.rolsuper&&!r.rolinherit&&!r.rolcreaterole&&!r.rolcreatedb&&!r.rolcanlogin&&!r.rolreplication&&r.rolbypassrls===(allowBackupReader&&r.rolname==='crest_backup_reader')&&r.rolconnlimit===-1&&r.rolconfig===null,'unexpected source role authority');
-  const links=(await client.query("SELECT 1 FROM pg_auth_members m JOIN pg_roles a ON a.oid=m.roleid JOIN pg_roles b ON b.oid=m.member WHERE a.rolname ~ '^crest_[a-z_]+$' AND b.rolname ~ '^crest_[a-z_]+$'")).rows;
-  assert.equal(links.length,0,'unreviewed internal role membership');return roles;
+  let actualManaged169=false;
+  if(allowBackupReader&&(await client.query("SELECT to_regclass('supabase_migrations.schema_migrations') AS relation")).rows[0].relation){
+    const identity=(await client.query("SELECT count(*)::integer AS count,max(version) AS version,(array_agg(name ORDER BY version DESC))[1] AS name FROM supabase_migrations.schema_migrations")).rows[0];actualManaged169=managedBackup169Tip(identity);
+  }
+  const plannedManaged169=restoreProfile===currentProfile&&currentProfile.schemaVersion===169&&currentProfile.registrySha256===managedBackup169SourceProfile.migrationRegistrySha256;
+  const managedRead=allowBackupReader&&(actualManaged169||plannedManaged169);
+  const links=(await client.query("SELECT a.rolname AS role,b.rolname AS member,m.admin_option,m.inherit_option,m.set_option FROM pg_auth_members m JOIN pg_roles a ON a.oid=m.roleid JOIN pg_roles b ON b.oid=m.member WHERE b.rolname ~ '^crest_[a-z_]+$'")).rows;
+  assert.equal(links.length,managedRead?1:0,'unreviewed outgoing role membership');
+  if(managedRead){
+    assert.deepEqual(links[0],{role:'pg_read_all_data',member:'crest_backup_reader',admin_option:false,inherit_option:true,set_option:false});
+    const readRole=(await client.query("SELECT NOT(rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls) AND rolconfig IS NULL AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member=pg_roles.oid) AS closed FROM pg_roles WHERE rolname='pg_read_all_data'")).rows[0];assert.equal(readRole.closed,true,'unreviewed predefined role authority');
+  }
+  return roles;
 }
 async function seal(path,bytes,recipient){
   const cipher=await run(tool('age'),['--encrypt','--recipient',recipient],{input:bytes});
@@ -1522,7 +1535,8 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
       if(!(await client.query('SELECT 1 FROM pg_roles WHERE rolname=$1',[r.rolname])).rowCount)
         await client.query(`CREATE ROLE "${r.rolname}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION ${backupReader?'BYPASSRLS':'NOBYPASSRLS'}`);
     }
-    assert.deepEqual(await roleDefinitions(client,profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion)),manifest.roles);
+    if(profile===currentProfile&&profile.schemaVersion===169&&profile.registrySha256===managedBackup169SourceProfile.migrationRegistrySha256)await client.query('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');
+    assert.deepEqual(await roleDefinitions(client,profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion),profile),manifest.roles);
     stage='restore';await postgresTool('pg_restore',url,['--exit-on-error','--single-transaction'],dump);
     stage='rows';assert.deepEqual(await inventory(client),manifest.rows,'restored row content differs');
     stage='schema';
@@ -1542,7 +1556,7 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
         }catch{/* Diagnostic failure never changes the original strict schema refusal. */}
       }
       let knownRangeVerified=false;
-      if(profile===currentProfile&&profile.schemaVersion>=155&&profile.schemaVersion<=167){
+      if(profile===currentProfile&&profile.schemaVersion>=155&&(profile.schemaVersion<=167||profile.schemaVersion===168||profile.schemaVersion===169)){
         try{
           const originalSchema=normalizedSchema(await run('docker',['run','--pull=never','--rm','--interactive','--network','none','--read-only','--cap-drop','ALL',pins.testDatabaseImage,'pg_restore','--schema-only','--file=-'],{input:dump}));
           knownRangeVerified=knownRecoveryPresentationMatches(originalSchema,restoredSchema,manifest.schemaSha256,policyRoleSets);
