@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {fictionalPeriodBoundary} from './fictional-period-boundary.mjs';
 import {randomUUID} from 'node:crypto';
 import {confirmedBookingRequest} from '../fixtures/confirmed-booking.ts';
 
@@ -42,6 +43,13 @@ export async function issue({admin,web,finance,owner,service,today,existingAccou
  const draft=randomUUID(),{lines}=await command(finance,'read_invoice_preparation',[...owner.auth(),booking.jobId]);
  await committed(finance,'save_invoice_draft',[...mutate(),draft,'0',booking.jobId,null,lines.map(line=>line.outcomeId),null]);
  const jurisdictions=Object.fromEntries(lines.map(line=>[line.outcomeId,district]));
- const {reviewDigest}=await command(finance,'prepare_reviewed_invoice_issue',[...owner.auth(),draft,'1',jurisdictions]);assert.equal(typeof reviewDigest,'string','The actual invoice review must be ready before issuance.');
- return committed(finance,'issue_reviewed_invoice',[...mutate(),draft,'1',jurisdictions,reviewDigest]);
+ const operation=mutate(),perform=async()=>{
+  const {reviewDigest}=await command(finance,'prepare_reviewed_invoice_issue',[...owner.auth(),draft,'1',jurisdictions]);assert.equal(typeof reviewDigest,'string','The actual invoice review must be ready before issuance.');
+  return committed(finance,'issue_reviewed_invoice',[...operation,draft,'1',jurisdictions,reviewDigest]);
+ };
+ if(existingAccounting)return perform();
+ return fictionalPeriodBoundary({perform,initialOn:today,
+  businessOn:async()=>(await admin.query('SELECT (statement_timestamp() AT TIME ZONE timezone)::date::text AS value FROM crest.businesses WHERE id=$1',[owner.business])).rows[0].value,
+  openMonth:async startsOn=>{await committed(finance,'configure_fictional_invoice_setup',[...mutate(),{kind:'accounting_period',startsOn,reason:'Fictional month-boundary continuation'}]);},
+ });
 }

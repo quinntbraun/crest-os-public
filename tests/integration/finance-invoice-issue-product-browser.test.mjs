@@ -883,11 +883,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
          assert.equal(agingStatus,200);
          await expect(aging.getByRole('status')).toHaveText('Outstanding invoices loaded.');
          await reviewAccountingReportWorkspace(page,aging,{label:'receivables-'+name,values:[['Total outstanding','$149.00']]});
-         const agingDownload=page.waitForEvent('download');await aging.getByRole('button',{name:'Download listed invoices (CSV)',exact:true}).press('Enter');const agingCsv=await readFile(await(await agingDownload).path(),'utf8');assert(agingCsv.includes(agingMetadata.observedAt)&&agingCsv.includes('opening receivables and legacy balances excluded')&&agingCsv.includes('14900'));
+         const [agingDownload]=await Promise.all([page.waitForEvent('download'),aging.getByRole('button',{name:'Download listed balances (CSV)',exact:true}).press('Enter')]);const agingCsv=await readFile(await agingDownload.path(),'utf8');assert(agingCsv.includes(agingMetadata.observedAt)&&agingCsv.includes('opening receivables and legacy balances excluded')&&agingCsv.includes('14900'));
          await expect(aging.locator('time[title]')).toHaveAttribute('datetime',agingMetadata.observedAt);
          await expect(aging).toContainText(agingMetadata.timeZone);
          await expect(aging.getByText('Posted invoices',{exact:true})).toBeVisible();
-         await aging.getByText('Invoice details (1 of 1)',{exact:true}).press('Enter');
+         await aging.getByText('Balance details (1 of 1)',{exact:true}).press('Enter');
          await expect(aging).toContainText('Invoice TEST-1');
          await expect(aging).toContainText('$149.00');
          const invoiceRow=aging.locator('ul > li').first();
@@ -979,7 +979,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
         await allowInvoiceReadWindow();
         await invoice.getByText('Record a fictional payment',{exact:true}).click();
         await payments.getByRole('button',{name:'Load saved balances',exact:true}).click();
-        await expect(payments.getByRole('status')).toHaveText('This customer has no outstanding invoices for that date.');
+        await expect(payments.getByRole('status')).toHaveText('This customer has no outstanding balances for that date.');
         await expect(payments).not.toContainText('TEST-1 ·');
         if(invoiceOutstanding){
          await checkOutstanding('0');await expect(outstanding).not.toContainText('Paid');
@@ -1172,10 +1172,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
           await invoice.getByText(returnTitle,{exact:true}).press('Enter');
          }
          await payments.getByRole('button',{name:'Load saved balances',exact:true}).press('Enter');
-         await expect(payments.getByRole('status')).toHaveText('This customer has no outstanding invoices for that date.');
+         await expect(payments.getByRole('status')).toHaveText('This customer has no outstanding balances for that date.');
          await expect(payments.getByRole('group',{name:'Apply the payment'})).toHaveCount(0);
          await payments.getByLabel('Total received',{exact:true}).fill('12.34');
-         await expect(payments).toContainText('$0.00 applied to invoices. $12.34 remaining.');
+         await expect(payments).toContainText('$0.00 applied to balances. $12.34 remaining.');
          const hold=payments.getByRole('combobox',{name:'Remaining amount',exact:true});
          await expect(hold).toHaveValue('');
          const confirmation='Fictional separately credited customer funds';
