@@ -207,7 +207,7 @@ export function currentBusinessInventoryForProfile(profile:unknown){
 }
 export function currentBusinessBindingMatches(profile:unknown,version:unknown){
  // Compatibility of staged file formats; not source registration/activation.
- if(profile==='crest.current-business-rows.v25')return version===167;
+ if(profile==='crest.current-business-rows.v25')return version===167||version===168||version===169;
  if(profile==='crest.current-business-rows.v21')return version===165||version===166;
  if(profile==='crest.current-business-rows.v20')return version===163||version===164;
  if(profile==='crest.current-business-rows.v19')return version===161||version===162;

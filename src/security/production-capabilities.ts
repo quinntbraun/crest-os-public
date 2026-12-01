@@ -5,11 +5,13 @@ export const productionPickupCapabilities=['pickupTrips','pickupCollection','pic
 export const productionFieldCapabilities=['fieldSessions','jobCompletion','jobMileage','supportTrips','unfulfilledCancellation','workTime','workBoundary','workStart','workEnd','mobileDeparture','reviewOutcome','reviewHistory','maintenanceFollowUp','dropoffCustody','dropoffPolicyRevision','dropoffPhotos',...productionPickupCapabilities] as const;
 export const productionPhotoWorkerBaseCapabilities=['customers','vehicles','associations','operationResolution','quotes','quoteReview','quoteCommercial','scheduling','quoteAmendments','quoteAmendmentAcceptance','fieldSessions','dropoffCustody'] as const;
 export const productionCalendarWorkerBaseCapabilities=['customers','vehicles','associations','operationResolution','quotes','quoteReview','quoteCommercial','scheduling'] as const;
-export const productionOperationCapabilities=['catalog','quotes','quoteReview','quoteCommercial','appointmentHolds','quoteAmendments','quoteAmendmentAcceptance','scheduling','recordJobHistory','customerProfiles','expenses','expenseReceipts','finance','financeExports','businessExports','supplierOriginals','openingDocuments','googleCalendar',...productionFieldCapabilities] as const;
+export const productionContactImportCapabilities=['customers','operationResolution','contactImports'] as const;
+export const productionOperationCapabilities=['contactImports','catalog','quotes','quoteReview','quoteCommercial','appointmentHolds','quoteAmendments','quoteAmendmentAcceptance','scheduling','recordJobHistory','customerProfiles','expenses','expenseReceipts','finance','financeExports','businessExports','supplierOriginals','openingDocuments','googleCalendar',...productionFieldCapabilities] as const;
 export const productionCapabilityNames=['customers','vehicles','associations','leads','leadFollowUps','leadMatchReview','leadConversions','operationResolution',...productionOperationCapabilities] as const;
 export type ProductionCapability=typeof productionCapabilityNames[number];
 export type ProductionOperationCapability=typeof productionOperationCapabilities[number];
 const dependencies:Partial<Record<ProductionCapability,readonly ProductionCapability[]>>={
+ contactImports:['customers','operationResolution'],
  associations:['customers','vehicles'],leadFollowUps:['leads'],leadMatchReview:['leads'],leadConversions:['leads','customers','vehicles','associations','operationResolution'],
  quoteReview:['quotes'],quoteCommercial:['quotes','quoteReview','operationResolution'],appointmentHolds:['customers','operationResolution'],
  scheduling:['customers','vehicles','associations','operationResolution','quoteCommercial'],quoteAmendments:['customers','vehicles','operationResolution','quoteCommercial'],

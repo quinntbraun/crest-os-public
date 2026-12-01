@@ -22,7 +22,7 @@ import {captureRecoveryOriginalInventory} from '../../src/tooling/recovery-origi
 import {captureRecoveryFinancialControls} from '../../src/tooling/recovery-financial-controls.ts';
 import {createOpeningPostedFinanceSourceCollector} from '../../src/security/business-foundation-collector.ts';
 import {exerciseOpeningJournal145OwnerExport} from './opening-journal145-owner-export.mjs';
-import {runOperatorSourceCommand} from '../../src/tooling/operator-source-command.ts';
+import {runHistoricalOperatorCommand} from './historical-operator-command.mjs';
 async function command(client,name,args){return(await client.query('SELECT crest_commands.'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') AS value',args.map(v=>Array.isArray(v)?JSON.stringify(v):v))).rows[0].value;}
 async function transaction(client,work,isolation='READ COMMITTED'){await client.query('BEGIN ISOLATION LEVEL '+isolation);try{const value=await work();await client.query('COMMIT');return value;}catch(error){await client.query('ROLLBACK');throw error;}}
 export async function exerciseOpeningJournalOriginalRecovery({sandbox,target,readerTarget,exportTarget,admin,finance,web,contender,owner,other,approved,posted,approvalArgs,postArgs}){
@@ -126,7 +126,7 @@ export async function exerciseOpeningJournalOriginalRecovery({sandbox,target,rea
  for(const [name,bytes]of Object.entries(instanceFiles).filter(([name])=>name.endsWith('.csv')))assert(Buffer.from(registeredFiles[name]).equals(Buffer.from(bytes)));
  assert.throws(()=>formatOpeningJournal145CandidateSourceExport(registered));assert.throws(()=>formatInstanceSourceExport145({forRecoveryTools:registered.forRecoveryTools}));
  const cliRequest=join(sandbox.workspace,'registered145-instance-request.json');await writeFile(cliRequest,JSON.stringify({schemaVersion:2,sourceSet:'instance_sources',leaseBusinessId:owner.business,databaseUrl:readerTarget,rootCertificateFile:null,outputParent:sandbox.workspace}),{flag:'wx',mode:0o600});
- const delivery=await runOperatorSourceCommand([cliRequest],new AbortController().signal);assert.equal(delivery.profile,'crest.private-instance145-export-delivery.v1');assert.equal(delivery.sourceSchemaVersion,145);assert.equal(delivery.catalogRegistered,true);assert.equal(delivery.fileCount,213);
+ const delivery=await runHistoricalOperatorCommand(sandbox,145,cliRequest,new AbortController().signal);assert.equal(delivery.profile,'crest.private-instance145-export-delivery.v1');assert.equal(delivery.sourceSchemaVersion,145);assert.equal(delivery.catalogRegistered,true);assert.equal(delivery.fileCount,213);
  for(const [name,bytes]of Object.entries(registeredFiles).filter(([name])=>name.endsWith('.csv')))assert((await readFile(join(delivery.directory,name))).equals(Buffer.from(bytes)));
  await assert.rejects(captureInstanceSources144(instanceInput(await backupClient()),new AbortController().signal));
  const escaped=JSON.parse(Buffer.from(instanceFiles['instance_escape_map.json']).toString());

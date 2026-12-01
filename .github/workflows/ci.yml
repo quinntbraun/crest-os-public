@@ -108,6 +108,11 @@ jobs:
           npm run test:migrations
           node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-compatibility.test.mjs
           node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-baseline.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider168-source.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-baseline.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-source.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install-custody.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-install-atomic.test.mjs
           npm run test:security-db
           npm run test:identity-db
           npm run test:sessions-db

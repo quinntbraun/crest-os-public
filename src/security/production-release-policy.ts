@@ -7,7 +7,7 @@ export type ProductionReleaseScope='scheduling'|'complete';
 // never an environment, browser or private-profile feature override.
 export const schedulingReleaseCapabilities=Object.freeze([
  'customers','vehicles','associations','leads','leadFollowUps','leadMatchReview','leadConversions','operationResolution',
- 'catalog','quotes','quoteReview','quoteCommercial','appointmentHolds','quoteAmendments','quoteAmendmentAcceptance',
+ 'contactImports','catalog','quotes','quoteReview','quoteCommercial','appointmentHolds','quoteAmendments','quoteAmendmentAcceptance',
  'scheduling','recordJobHistory','customerProfiles','businessExports'
 ] as const satisfies readonly ProductionCapability[]);
 

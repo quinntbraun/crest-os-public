@@ -445,7 +445,7 @@ export function bindApplicationHandler(server:Server,config:NodeConfiguration,pa
        if(activePhotoFiles>=2){await writeAuthenticationResponse(outgoing,(receiptRequest?receiptFailure:openingDocumentRequest?openingDocumentFailure:supplierOriginalRequest?supplierOriginalFailure:dropoffPhotoFailure)(429),controller.signal);return;}
        activePhotoFiles++;photoFileReserved=true;
       }
-      if(syntheticLegacyContactBatches&&customerRequest&&decoded==='/api/business/customers/legacy-batches/stage'){
+      if((syntheticLegacyContactBatches||production('contactImports'))&&customerRequest&&decoded==='/api/business/customers/legacy-batches/stage'){
        if(activeLegacyUploads>=2){await writeAuthenticationResponse(outgoing,customerFailureResponse(503),controller.signal);return;}
        activeLegacyUploads++;legacyUploadReserved=true;
       }

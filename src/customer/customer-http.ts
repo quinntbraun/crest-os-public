@@ -31,9 +31,17 @@ export function customerFailureResponse(status:400|404|405|503=400):Response{
 // Only trusted composition can select this business. All routes share the
 // existing committed ordinary admission budget with authentication/settings.
 export function createCustomerHttp(config:Configuration,provider:Parameters<typeof createCustomerDirectory>[1],tokens:Parameters<typeof createCustomerDirectory>[2],reviewHistoryEnabled=false,maintenanceEnabled=false,legacyBatchesEnabled=false,legacyEffectsEnabled=false,legacyTargetsEnabled=false,legacyDecisionsEnabled=false,legacyApprovalsEnabled=false,legacyApplicationsEnabled:boolean|'background'=false,legacyDownloadsEnabled=false){
+  const productionImports=productionCapability(config,'contactImports');
+  if(productionImports){
+    // Synthetic switches remain test-only. Production gets the complete reviewed
+    // workflow from trusted capability composition, always with queued apply.
+    if([legacyBatchesEnabled,legacyEffectsEnabled,legacyTargetsEnabled,legacyDecisionsEnabled,legacyApprovalsEnabled,legacyApplicationsEnabled,legacyDownloadsEnabled].some(Boolean))throw new Error('CUSTOMER_HTTP_CONFIGURATION_REQUIRED');
+    legacyBatchesEnabled=legacyEffectsEnabled=legacyTargetsEnabled=legacyDecisionsEnabled=legacyApprovalsEnabled=legacyDownloadsEnabled=true;
+    legacyApplicationsEnabled='background';
+  }
   if(!customerUuid(config.businessId)||typeof reviewHistoryEnabled!=='boolean'||typeof maintenanceEnabled!=='boolean'||typeof legacyBatchesEnabled!=='boolean'||typeof legacyEffectsEnabled!=='boolean'||legacyEffectsEnabled&&!legacyBatchesEnabled||typeof legacyTargetsEnabled!=='boolean'||legacyTargetsEnabled&&!legacyEffectsEnabled||typeof legacyDecisionsEnabled!=='boolean'||legacyDecisionsEnabled&&!legacyTargetsEnabled||typeof legacyApprovalsEnabled!=='boolean'||legacyApprovalsEnabled&&!legacyDecisionsEnabled||(typeof legacyApplicationsEnabled!=='boolean'&&legacyApplicationsEnabled!=='background')||legacyApplicationsEnabled&&!legacyApprovalsEnabled||
     typeof legacyDownloadsEnabled!=='boolean'||legacyDownloadsEnabled&&legacyApplicationsEnabled!=='background'||
-    legacyBatchesEnabled&&config.environment!=='test'||config.environment==='production'&&(config.customerProfile===true&&(!productionCapability(config,'customerProfiles')||config.recordJobHistory!==true)||reviewHistoryEnabled&&!productionCapability(config,'reviewHistory')||maintenanceEnabled&&!productionCapability(config,'maintenanceFollowUp')||config.recordJobHistory===true&&!productionCapability(config,'recordJobHistory')))throw new Error('CUSTOMER_HTTP_CONFIGURATION_REQUIRED');
+    legacyBatchesEnabled&&config.environment!=='test'&&!productionImports||config.environment==='production'&&(config.customerProfile===true&&(!productionCapability(config,'customerProfiles')||config.recordJobHistory!==true)||reviewHistoryEnabled&&!productionCapability(config,'reviewHistory')||maintenanceEnabled&&!productionCapability(config,'maintenanceFollowUp')||config.recordJobHistory===true&&!productionCapability(config,'recordJobHistory')))throw new Error('CUSTOMER_HTTP_CONFIGURATION_REQUIRED');
   const businessId=config.businessId,resolve=createTrustedTransport(config),protect=createRequestProtection(config),csrf=createSessionCsrfVerifier(config),admit=createSessionRequestAdmission(config);
   const csvCsrf=legacyBatchesEnabled?createLegacyCsvCsrfVerifier(config):undefined;
   const directory=createCustomerDirectory(config,provider,tokens),context=createBusinessSettingsContextReader(config,provider,tokens);

@@ -835,6 +835,16 @@
       "version": "20270527185000",
       "file": "20270527185000_owner_workspace.sql",
       "sha256": "96191f24dc2bb9ffd3d71c21300c98b6d9b1c057b79c9179df1ea4706e16c120"
+    },
+    {
+      "version": "20270528185100",
+      "file": "20270528185100_managed_provider_compatibility.sql",
+      "sha256": "973d7e455e8c1d63a13c6484b5b4061529bd47a4cf377f1967a5f9916534f051"
+    },
+    {
+      "version": "20270528185200",
+      "file": "20270528185200_managed_backup_read_access.sql",
+      "sha256": "4e89c4893ea1fc0140a1cc98b48a6fe5beb2a2d40e3340da7be044a604bc70a2"
     }
   ]
 }

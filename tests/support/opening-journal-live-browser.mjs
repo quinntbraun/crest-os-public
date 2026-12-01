@@ -28,7 +28,14 @@ export async function prepareOpeningJournalLiveBrowser(){
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'phone-prepared.png'),fullPage:true});
    await page.getByLabel('I verified the accounts',{exact:false}).check();await page.getByLabel('I approve the exact cutover',{exact:false}).check();
    const approval=page.getByRole('group',{name:'Owner approval',exact:true});await approval.getByText('Use an existing document fingerprint',{exact:true}).click();await approval.getByLabel('Document reference',{exact:true}).fill('Synthetic approved opening evidence');await approval.getByLabel('Document SHA-256 checksum').fill('a'.repeat(64));await approval.getByLabel('Approval note',{exact:true}).fill('Synthetic independently checked opening');
-   const approvalResponse=page.waitForResponse(response=>response.url().endsWith('/opening-journal-approve'));await page.getByRole('button',{name:'Approve this opening plan',exact:true}).click();const response=await approvalResponse;assert.equal(response.status(),200);const approved=await response.json();
+   // Capture the genuine response before releasing it to the page. Chromium can
+   // discard a response body as the UI advances, even after waitForResponse.
+   let approved;
+   await page.route('**/opening-journal-approve',async route=>{
+    const response=await route.fetch();assert.equal(response.status(),200);
+    approved=await response.json();await route.fulfill({response});
+   });
+   await page.getByRole('button',{name:'Approve this opening plan',exact:true}).click();
    await page.getByLabel('I reviewed this exact journal',{exact:false}).check();await page.getByLabel('Posting note',{exact:true}).fill('Record the synthetic reviewed opening');await page.getByRole('button',{name:'Record opening balances',exact:true}).click();
    await expect(page.getByText('Posting could not be confirmed.',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:'Record opening balances',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Start a fresh review',exact:true})).toHaveCount(0);
    const pending=await page.evaluate(()=>sessionStorage.getItem('crest.opening-journal.pending-reference.v1'));assert(pending);assert.equal(JSON.parse(pending).operation.kind,'posting');assert(!/50000|Synthetic|reason|planSha256/.test(pending));

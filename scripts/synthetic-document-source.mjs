@@ -1,3 +1,5 @@
+import {managedBackup169SourceProfile} from '../src/tooling/managed-backup169-catalog.ts';
+import {managedProvider168SourceProfile} from '../src/tooling/managed-provider168-catalog.ts';
 import {ownerWorkspace167SourceProfile} from '../src/tooling/owner-workspace167-catalog.ts';
 import {ownerMoney156SourceProfile} from '../src/tooling/owner-money156-catalog.ts';
 import {ownerMoney155SourceProfile} from '../src/tooling/owner-money155-catalog.ts';
@@ -10,7 +12,7 @@ import {ownerMoney154SourceProfile} from '../src/tooling/owner-money154-catalog.
 export async function syntheticDocumentSourceSupported(version,minimum){
  if(!Number.isSafeInteger(version)||!Number.isSafeInteger(minimum)||minimum<49||minimum>121)return false;
  if(version>=minimum&&version<=121)return true;
- const profile=version===167?ownerWorkspace167SourceProfile:version===156?ownerMoney156SourceProfile:version===155?ownerMoney155SourceProfile:version===154?ownerMoney154SourceProfile:null;
+ const profile=version===169?managedBackup169SourceProfile:version===168?managedProvider168SourceProfile:version===167?ownerWorkspace167SourceProfile:version===156?ownerMoney156SourceProfile:version===155?ownerMoney155SourceProfile:version===154?ownerMoney154SourceProfile:null;
  if(!profile?.registered)return false;
  try{
   const bytes=await readFile(new URL('../supabase/migration-checksums.json',import.meta.url));

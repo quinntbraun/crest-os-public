@@ -41,8 +41,8 @@ export function productionFinanceDatabase(config:SessionDatabaseConfiguration&Pr
   // grants, direct table access, fixture controls or business data are created.
   return databaseForRole(config,'crest_finance_preview');
 }
-export function createLegacyContactImportDispatcher(config:SessionDatabaseConfiguration){
-  if(config.environment!=='test')throw new Error('SESSION_DATABASE_CONFIGURATION_REQUIRED');
+export function createLegacyContactImportDispatcher(config:SessionDatabaseConfiguration&ProductionCapabilityConfiguration){
+  if(config.environment!=='test'&&!productionCapability(config,'contactImports'))throw new Error('SESSION_DATABASE_CONFIGURATION_REQUIRED');
   const database=databaseForRole(config,'crest_legacy_contact_dispatch');
   return async(signal:AbortSignal)=>{
     signal.throwIfAborted();

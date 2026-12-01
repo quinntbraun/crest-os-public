@@ -4,7 +4,7 @@ import pg from 'pg';
 import {migrationTestTarget} from '../../src/tooling/migration-coordinator.ts';
 import {createLiveProviderSessionLookup,ProviderSessionLookupError} from '../../src/security/provider-session-db.ts';
 
-export async function checkBoundProviderReader(admin,url){
+export async function checkBoundProviderReader(admin,url,grantAdministrator=admin){
  migrationTestTarget('test',url);assert.equal(process.env.CREST_ENV,'test');
  const subject=randomUUID(),other=randomUUID(),session=randomUUID(),login='provider_candidate_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');
  let ownedLogin=false,ownedUsers=false,ownedSession=false,raw;
@@ -23,10 +23,12 @@ export async function checkBoundProviderReader(admin,url){
   await admin.query("UPDATE auth.sessions SET aal='aal2',not_after=clock_timestamp()-interval '1 second' WHERE id=$1",[session]);assert.equal(await lookup(subject,session,signal()),false);
   await admin.query("UPDATE auth.sessions SET not_after='infinity' WHERE id=$1",[session]);assert.equal(await lookup(subject,session,signal()),false);
   await admin.query('UPDATE auth.sessions SET not_after=NULL WHERE id=$1',[session]);assert.equal(await lookup(subject,session,signal()),true);
-  await admin.query('REVOKE SELECT(id) ON auth.sessions FROM crest_auth_reader');
-  try{await assert.rejects(lookup(subject,session,signal()),error=>error instanceof ProviderSessionLookupError);}finally{await admin.query('GRANT SELECT(id) ON auth.sessions TO crest_auth_reader');}
-  await admin.query('DROP POLICY crest_auth_reader_sessions ON auth.sessions');
-  try{assert.equal(await lookup(subject,session,signal()),false);}finally{await admin.query('CREATE POLICY crest_auth_reader_sessions ON auth.sessions FOR SELECT TO crest_auth_reader USING(true)');}
+  // Column grants retain their actual grantor. A superuser's ordinary REVOKE
+  // can select a different grantor and leave the intended negative case intact.
+  await grantAdministrator.query('REVOKE SELECT(id) ON auth.sessions FROM crest_auth_reader');
+  try{assert.equal((await admin.query("SELECT has_column_privilege('crest_auth_reader','auth.sessions','id','SELECT') AS allowed")).rows[0].allowed,false);await assert.rejects(lookup(subject,session,signal()),error=>error instanceof ProviderSessionLookupError);}finally{await grantAdministrator.query('GRANT SELECT(id) ON auth.sessions TO crest_auth_reader');}
+  await grantAdministrator.query('DROP POLICY crest_auth_reader_sessions ON auth.sessions');
+  try{assert.equal(await lookup(subject,session,signal()),false);}finally{await grantAdministrator.query('CREATE POLICY crest_auth_reader_sessions ON auth.sessions FOR SELECT TO crest_auth_reader USING(true)');}
   raw=new pg.Client({connectionString:u.toString(),options:'-c role=crest_web'});await raw.connect();
   await assert.rejects(raw.query('SELECT * FROM auth.sessions'),{code:'42501'});
   await raw.query('BEGIN ISOLATION LEVEL REPEATABLE READ');await assert.rejects(raw.query('SELECT crest_commands.provider_session_is_live($1,$2)',[subject,session]),{code:'25001'});await raw.query('ROLLBACK');

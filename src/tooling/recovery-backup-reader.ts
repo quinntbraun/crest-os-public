@@ -1,6 +1,7 @@
 // Isolated backup preflight. Caller owns a dedicated direct/session TLS client;
 // no role, membership, credential, connection or release authority is created.
 import pg from 'pg';
+import {managedBackup169History} from './managed-backup169-identity.ts';
 
 export class RecoveryBackupReaderError extends Error{constructor(){super('RECOVERY_BACKUP_READER_REVIEW_REQUIRED');this.name='RecoveryBackupReaderError';}}
 function require(value:unknown):asserts value{if(!value)throw new RecoveryBackupReaderError();}
@@ -8,12 +9,17 @@ export async function verifyRecoveryBackupReader(client:pg.Client,migrations:rea
  try{
   require(client instanceof pg.Client&&Array.isArray(migrations)&&migrations.length>0&&migrations.length<=999);
   const expected=migrations.map((entry,index)=>{require(entry&&/^\d{14}$/.test(entry.version)&&/^[a-z0-9_]+$/.test(entry.name)&&(index===0||migrations[index-1]!.version<entry.version));return Object.freeze({...entry});});
+  const managedReadAccess=managedBackup169History(expected);
   const role=(await client.query(`SELECT current_user='crest_backup_reader' AND current_user<>session_user
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=current_user AND r.rolbypassrls AND NOT(r.rolcanlogin OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit) AND r.rolconfig IS NULL)
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=session_user AND r.rolcanlogin AND NOT(r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit))
    AND (SELECT count(*) FROM pg_catalog.pg_auth_members m WHERE m.member=(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=session_user))=1
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member=(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=session_user) AND m.roleid='crest_backup_reader'::regrole AND NOT m.admin_option AND NOT m.inherit_option AND m.set_option)
-   AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member='crest_backup_reader'::regrole)
+   AND ${managedReadAccess?`(SELECT count(*) FROM pg_catalog.pg_auth_members m WHERE m.member='crest_backup_reader'::regrole)=1
+    AND EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member='crest_backup_reader'::regrole AND m.roleid='pg_read_all_data'::regrole AND NOT m.admin_option AND m.inherit_option AND NOT m.set_option)
+    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname='pg_read_all_data' AND NOT(r.rolcanlogin OR r.rolsuper OR r.rolcreaterole OR r.rolcreatedb OR r.rolreplication OR r.rolbypassrls) AND r.rolconfig IS NULL)
+    AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member='pg_read_all_data'::regrole)`:
+    `NOT EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member='crest_backup_reader'::regrole)`}
    AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles r ON r.oid=m.member WHERE m.roleid='crest_backup_reader'::regrole AND (NOT r.rolcanlogin OR r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit OR m.admin_option OR m.inherit_option OR NOT m.set_option OR (SELECT count(*) FROM pg_catalog.pg_auth_members other WHERE other.member=r.oid)<>1))
    AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_namespace WHERE nspowner='crest_backup_reader'::regrole)
    AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_class WHERE relowner='crest_backup_reader'::regrole)
