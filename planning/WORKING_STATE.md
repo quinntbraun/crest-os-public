@@ -1,3 +1,7 @@
+## Managed169 historical rehearsal compatibility,2026-12-01
+
+Prepared againsta41ea754/publicd65d0d53. The hosted normal recovery suite passed282/283; the remaining140 reader refused its stale current-root allowlist. The correction shares exact managed-root admission across139/140 and replaces three obsolete root-version assertions with byte-identical registry preservation. All11,748 local units, eight late historical database workflows and the affected22-check140 reader pass; see MANAGED169_HISTORICAL_REHEARSALS.md for scope and Windows test configuration. Application/runtime bytes and169 accepted migrations remain unchanged. Exact public source records and fresh hosted acceptance must be checked separately. No production installation/import or live activation is claimed.
+
 ## Managed169 distribution correction,2026-12-01
 
 The explicitly approved8-file recovery correction is published as8d824ded. Its owner-expense and commercial workflows passed; main database foundation refused the stale historical distribution allowlist. The isolated follow-up fixes exact-root admission and preserves five original proposal byte sequences in Git without changing accepted migrations or application code. All11,745 local units, real archive138/146/169 regression, full types/lint and46 offline Linux command checks pass. See MANAGED169_DISTRIBUTION_FOLLOWUP.md. This new public package still requires exact owner approval and fresh hosted verification. No actual installation/import or live activation has occurred.

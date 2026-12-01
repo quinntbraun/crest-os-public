@@ -23,7 +23,7 @@ const document=reference=>({reference,sha256:'a'.repeat(64)});
 async function command(client,name,args){return(await client.query('SELECT crest_commands.'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') AS result',args.map(value=>Array.isArray(value)?JSON.stringify(value):value))).rows[0].result;}
 async function transaction(client,run){await client.query('BEGIN');try{const result=await run();await client.query('COMMIT');return result;}catch(error){await client.query('ROLLBACK');throw error;}}
 test('registered140 keeps deposit exports tenant-scoped, snapshot-consistent and reversible',{timeout:180000},async()=>{
- const sandbox=await migrationSandbox();let login,reader,custody,backupLogin;
+ const rootRegistry=await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url)),sandbox=await migrationSandbox();let login,reader,custody,backupLogin;
  try{
   const target=await sandbox.database(),admin=await sandbox.connect(target);await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);assert.equal((await sandbox.apply(target,await sandbox.prefix(139))).history.length,139);
   const candidate=await workspaceExport140Candidate(sandbox);assert.equal((await sandbox.apply(target,candidate.directory)).history.length,140);assert.equal((await sandbox.apply(target,await sandbox.prefix(140))).history.length,140);
@@ -89,6 +89,6 @@ test('registered140 keeps deposit exports tenant-scoped, snapshot-consistent and
   const packaged=await recoveryDistributionFixture(sandbox.workspace,candidate),{runOperatorSourceCommand}=await import(pathToFileURL(join(packaged.sourceRoot,'src/tooling/operator-source-command.ts')).href);
   const delivery=await runOperatorSourceCommand([requestPath],new AbortController().signal);assert.equal(delivery.profile,'crest.private-instance140-export-delivery.v1');assert.equal(delivery.sourceSchemaVersion,140);assert.equal(delivery.fileCount,196);assert.equal(delivery.catalogRegistered,true);assert.equal(delivery.completeBackup,false);
   assert.deepEqual(await financialCounts(),before);
-  assert.equal(JSON.parse(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url),'utf8')).migrations.length,141);
+  assert.deepEqual(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url)),rootRegistry);
  }finally{await custody?.close();if(reader)await reader.end();if(login)await sandbox.admin.query('DROP ROLE '+login);if(backupLogin)await sandbox.admin.query('DROP ROLE '+backupLogin);await sandbox.close();}
 });
