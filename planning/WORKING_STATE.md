@@ -1,3 +1,7 @@
+## Managed169 verification runtime correction,2026-12-01
+
+The approved historical-test source27baadc9 is published as96ac7e4a. The required database job reached its25-minute execution limit; GitHub annotations and complete logs confirm the cancellation. This correction increases only that job to45minutes and retains all checks. Exact workflow byte comparison, source privacy and canonical/migration checks apply; fresh exact-head hosted acceptance remains required. Local build/rehearsal continues while CI runs, with new independent artifact uploads deferred until CI accepts that source. Existing retained artifacts and the unverified capped upload remain preserved. See MANAGED169_VERIFICATION_RUNTIME.md. Actual database installation/import and production activation remain incomplete.
+
 ## Managed169 historical rehearsal compatibility,2026-12-01
 
 Prepared againsta41ea754/publicd65d0d53. The hosted normal recovery suite passed282/283; the remaining140 reader refused its stale current-root allowlist. The correction shares exact managed-root admission across139/140 and replaces three obsolete root-version assertions with byte-identical registry preservation. All11,748 local units, eight late historical database workflows and the affected22-check140 reader pass; see MANAGED169_HISTORICAL_REHEARSALS.md for scope and Windows test configuration. Application/runtime bytes and169 accepted migrations remain unchanged. Exact public source records and fresh hosted acceptance must be checked separately. No production installation/import or live activation is claimed.
