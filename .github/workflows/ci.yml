@@ -532,6 +532,7 @@ jobs:
         run: |
           npm run test:e2e
           npm run review:test
+          node --test review/review-css.test.mjs
           npm run review:test-browser
       - name: Build and smoke-test portable container
         timeout-minutes: 15
