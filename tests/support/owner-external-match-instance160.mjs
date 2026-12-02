@@ -10,7 +10,7 @@ import {readCurrentBusinessCsv} from '../../src/security/current-business-source
 import {compareSourceKeys} from '../../src/security/current-business-source.ts';
 import {captureExternalMatchCorrectionControls160} from './owner-external-match-correction-controls160.mjs';
 export async function captureExternalMatchInstance160({admin,target,business,expectedActions=8}){
- const registry=JSON.parse(await readFile('supabase/migration-checksums.json')),migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),login='crest_matching_instance_0'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');assert.equal(migrations.length,160);assert.equal(profile.registered,true);
+ const registry=JSON.parse(await readFile('tests/support/registered160-migration-checksums.json')),migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),login='crest_matching_instance_0'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');assert.equal(migrations.length,160);assert.equal(profile.registered,true);
  await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '+"'"+password+"'");await admin.query('GRANT crest_backup_reader TO "'+login+'" WITH INHERIT FALSE,SET TRUE');
  const url=new URL(target);url.username=login;url.password=password;let client;
  try{

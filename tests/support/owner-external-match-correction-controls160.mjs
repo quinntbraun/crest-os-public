@@ -15,7 +15,7 @@ export async function captureExternalMatchCorrectionControls160({admin,target,bu
   const owner=(await admin.query('SELECT r.rolname AS owner FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner WHERE p.oid=$1::regprocedure',[definition.signature])).rows[0];assert.equal(owner.owner,definition.owner);
   for(const role of['crest_finance_preview','crest_web','crest_export','crest_backup_reader'])assert.equal((await admin.query('SELECT has_function_privilege($1,$2,$3) AS allowed',[role,definition.signature,'EXECUTE'])).rows[0].allowed,permissions.grants.some(grant=>grant.signature===definition.signature&&grant.role===role));
  }
- const registry=JSON.parse(await readFile(registered?'supabase/migration-checksums.json':'tests/support/registered159-migration-checksums.json')),migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),login='crest_matching_backup_0'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');assert.equal(migrations.length,registered?160:159);
+ const registry=JSON.parse(await readFile(registered?'tests/support/registered160-migration-checksums.json':'tests/support/registered159-migration-checksums.json')),migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),login='crest_matching_backup_0'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');assert.equal(migrations.length,registered?160:159);
  await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '+"'"+password+"'");await admin.query('GRANT crest_backup_reader TO "'+login+'" WITH INHERIT FALSE,SET TRUE');
  const url=new URL(target);url.username=login;url.password=password;let client;
  try{

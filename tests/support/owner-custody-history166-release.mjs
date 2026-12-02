@@ -5,7 +5,7 @@ import {exerciseCustodyInterval165Formats} from './owner-custody-interval165-for
 import {exerciseRegisteredCustodyIntervalRecovery165} from './owner-custody-interval165-registered-recovery.mjs';
 import {exerciseRegisteredOwnerCoordinatedRecovery} from './owner-actual-return-coordinated-recovery.mjs';
 export async function exerciseRegisteredCustodyHistory166Release({sandbox,target,admin,owner,context,directory}){
- const registryBytes=await readFile('supabase/migration-checksums.json'),registry=JSON.parse(registryBytes);assert.equal(registry.migrations.length,166);const migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}));
+ const registryBytes=await readFile('tests/support/registered166-migration-checksums.json'),registry=JSON.parse(registryBytes);assert.equal(registry.migrations.length,166);const migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}));
  const client=await sandbox.connect(target);let rows;try{await client.query('SET ROLE crest_export');await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');rows=await captureCustodyIntervalReviewRows165(owner.business,async(sql,args)=>(await client.query(sql,args)).rows,()=>{});}finally{await client.query('ROLLBACK');await client.end();}
  const formats=await exerciseCustodyInterval165Formats(rows,{directory,sourceSchemaVersion:166,admin,connectNeutral:async()=>sandbox.connect(await sandbox.database()),downloadHttp:()=>context.downloadRegisteredFinance(166)});
  const databaseRecovery=await exerciseRegisteredCustodyIntervalRecovery165({sandbox,target,admin,owner,directory,migrations,sourceSchemaVersion:166});
