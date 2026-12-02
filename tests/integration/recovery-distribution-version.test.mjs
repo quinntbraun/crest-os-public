@@ -12,13 +12,14 @@ test('current source packages frozen recovery rehearsals at their explicit histo
  const workspace=await mkdtemp(join(tmpdir(),'crest-distribution-'));
  const parts=[];for(const file of ['planning/MONEY_ACCOUNT_FEE150_ADOPTION.json','planning/OWNER_MONEY151_ADOPTION.json'])parts.push(...JSON.parse(await readFile(file,'utf8')).parts);
  const originalParts=new Map(parts.map(part=>[part.path,part.sha256]));
- for(const version of [138,146,169]){
+ const currentRegistry=await readFile('supabase/migration-checksums.json'),currentVersion=JSON.parse(currentRegistry).migrations.length;
+ for(const version of new Set([138,146,169,currentVersion])){
   const distribution=await recoveryDistributionFixture(workspace,undefined,version!==138,version);
   assert.equal(distribution.imageKind,'synthetic');
   for(const [path,expected]of originalParts){const archived=execFileSync('tar',['-xOf',distribution.sourcePath,path],{stdio:'pipe',maxBuffer:16777216});assert.equal(createHash('sha256').update(archived).digest('hex'),expected,path);}
   assert.equal(distribution.manifest.compatibility.schemaMaximum,version);
   assert.equal(distribution.manifest.productionActivation,'blocked');
-  const frozen=await readFile(version===169?'supabase/migration-checksums.json':`tests/support/registered${version}-migration-checksums.json`);
+  const frozen=version===currentVersion?currentRegistry:await readFile(`tests/support/registered${version}-migration-checksums.json`);
   assert.deepEqual(await readFile(join(distribution.sourceRoot,'supabase/migration-checksums.json')),frozen);
   const migrations=JSON.parse(frozen).migrations;
   assert.equal(migrations.length,version);

@@ -207,8 +207,8 @@ test('actual encrypted database recovery works in a fresh process and separate c
    assert.equal((await restored.query("SELECT has_function_privilege('crest_web',$1,'EXECUTE') AND NOT has_function_privilege('anon',$1,'EXECUTE') AS closed",[signature])).rows[0].closed,true);
   }
 });
-test('managed169 recovery restores only the exact predefined backup-read membership',async t=>{
- assert.equal(appliedSchemaVersion,169);
+test('registered managed recovery restores only the exact predefined backup-read membership',async t=>{
+ assert([169,170].includes(appliedSchemaVersion));
  const cases=[
   ['admin','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN TRUE,INHERIT TRUE,SET FALSE'],
   ['set','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET TRUE'],
