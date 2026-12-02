@@ -25,7 +25,7 @@ if(process.argv.length===3&&process.argv[2]==='--list'){
  }
  let screenshots=[];
  try {
-  screenshots=(await readdir('.local/review')).filter(name=>/^(settings|workspace|home|quote|amendment|appointment|field|completion|mileage|travel|finance|task-entry)-.*\.png$/.test(name)).sort();
+  screenshots=(await readdir('.local/review')).filter(name=>/^(settings|workspace|home|quote|amendment|appointment|field|completion|mileage|travel|finance|task-entry|export-files|export-center|current-original-zip)-.*\.png$/.test(name)).sort();
  } catch(error) {
   if(error.code!=='ENOENT')throw error;
  }
