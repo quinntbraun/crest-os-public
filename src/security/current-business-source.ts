@@ -25,7 +25,7 @@ import {currentBusinessSourceInventory,currentBusinessSourceInventory140,current
 
 type Row=Readonly<Record<string,string|null>>;
 type Source=Readonly<{source:string;columns:readonly string[];types:Readonly<Record<string,string>>;primaryKey:readonly string[];rows:readonly Row[]}>;
-export type CurrentBusinessSourceBinding=Readonly<{appReleaseId:string;sourceSchemaVersion:133|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|150|152|153|154|155|156|157|158|159|160|161|162|163|164|165|166}>;
+export type CurrentBusinessSourceBinding=Readonly<{appReleaseId:string;sourceSchemaVersion:133|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|150|152|153|154|155|156|157|158|159|160|161|162|163|164|165|166|170}>;
 // Source registration and owner installation remain separate decisions.
 // Staged format compatibility only; normal runtime/source activation stays separately pinned.
 export type CurrentBusinessFormatBinding=Readonly<{appReleaseId:string;sourceSchemaVersion:CurrentBusinessSourceBinding['sourceSchemaVersion']|167|168|169}>;

@@ -1,4 +1,5 @@
 import {isAbsolute} from 'node:path';
+import {recoveryDatabaseLoginSupported} from './recovery-database-login.ts';
 import type {R2ObjectConfiguration} from '../files/private-object-store.ts';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 export class RecoveryCaptureProfileError extends Error{constructor(){super('RECOVERY_CAPTURE_PROFILE_REVIEW_REQUIRED');this.name='RecoveryCaptureProfileError';}}
@@ -12,7 +13,7 @@ export function readRecoveryCaptureProfile(value:unknown){
  try{
   exact(value,['schemaVersion','businessId','referenceDirectoryId','databaseUrl','rootCertificateFile','recipient','retentionDays','stateDirectory','workspaceDirectory','recipeFile','distribution','tools','sources','vault','monitorPingUrl']);
   require((value.schemaVersion===1||value.schemaVersion===2)&&typeof value.businessId==='string'&&uuid.test(value.businessId)&&typeof value.referenceDirectoryId==='string'&&uuid.test(value.referenceDirectoryId));
-  require(typeof value.databaseUrl==='string'&&value.databaseUrl.length<=8192);const database=new URL(value.databaseUrl);require(['postgres:','postgresql:'].includes(database.protocol)&&database.hostname&&database.username&&database.password&&!database.search&&!database.hash&&/^[a-zA-Z0-9_]{1,63}$/.test(decodeURIComponent(database.username))&&/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$/.test(decodeURIComponent(database.pathname.slice(1)))&&!decodeURIComponent(database.password).includes('\0'));
+  require(typeof value.databaseUrl==='string'&&value.databaseUrl.length<=8192);const database=new URL(value.databaseUrl);require(['postgres:','postgresql:'].includes(database.protocol)&&database.hostname&&database.username&&database.password&&!database.search&&!database.hash&&recoveryDatabaseLoginSupported(database)&&/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$/.test(decodeURIComponent(database.pathname.slice(1)))&&!decodeURIComponent(database.password).includes('\0'));
   for(const name of['rootCertificateFile','stateDirectory','workspaceDirectory','recipeFile'])path(value[name]);require(typeof value.recipient==='string'&&/^age1[a-z0-9]{58}$/.test(value.recipient)&&[7,35,400].includes(value.retentionDays as number));
   exact(value.distribution,['manifestFile','sourceFile','imageFile','partByteSize',...(value.schemaVersion===2?['fileWorker']:[])]);for(const name of['manifestFile','sourceFile','imageFile'])path(value.distribution[name]);require(value.distribution.sourceFile!==value.distribution.imageFile&&Number.isSafeInteger(value.distribution.partByteSize)&&Number(value.distribution.partByteSize)>=1048576&&Number(value.distribution.partByteSize)<=268435456);
   let fileWorker:Readonly<{manifestFile:string;sourceFile:string;imageFile:string}>|undefined;

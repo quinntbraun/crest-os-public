@@ -24,13 +24,18 @@ export function verifyOrderedCustodyReviewCandidateSource(capture:CurrentBusines
  const rows=(name:string)=>{const source=capture.sources.find(s=>s.source===name);require(source);return source.rows;};
  for(const [index,expectedTypes] of [['uuid','uuid','bigint','text','bigint','text'],['uuid','uuid','bigint','text','text','text']].entries()){const descriptor=ownerEvidenceOrderSources[index]!,source=capture.sources.find(s=>s.source===descriptor.source)!;require(isDeepStrictEqual(source.types,Object.fromEntries(descriptor.columns.map((c,i)=>[c,expectedTypes[i]])))&&isDeepStrictEqual(source.primaryKey,index===0?['business_id']:['business_id','revision_id']));}
  for(const name of ['crest.owner_custody_interval_reviews','crest.owner_custody_initial_reviews'])require(capture.sources.find(s=>s.source===name)!.types.evidence_order_binding==='jsonb');
- const head=rows(ownerEvidenceOrderSources[0]!.source);require(head.length===1);
+ const head=rows(ownerEvidenceOrderSources[0]!.source);require(head.length<=1);
  const revisions=rows('crest.owner_external_evidence_revisions').map(r=>Object.fromEntries(['business_id','id','envelope_id','sequence','previous_revision_id','channel_version_id','operation_id','created_by','content'].map(c=>[c,c==='content'?parseRecoveryJson(text(r,c)):r[c]])));
- const order=verifyOwnerExternalEvidenceOrder({profile:'crest.owner-evidence-order-source.v1',businessId:capture.businessId,head:head[0],entries:rows(ownerEvidenceOrderSources[1]!.source),revisions},capture.businessId);
+ // Registered SQL initializes a newly created business's head lazily on its
+ // first evidence revision or custody review. An entirely uninitialized source
+ // is valid, but missing order authority beside any retained fact still refuses.
+ if(head.length===0)require(revisions.length===0&&rows(ownerEvidenceOrderSources[1]!.source).length===0&&rows('crest.owner_external_envelopes').length===0&&rows('crest.owner_custody_interval_reviews').length===0&&rows('crest.owner_custody_initial_reviews').length===0);
+ const order=head.length===0?null:verifyOwnerExternalEvidenceOrder({profile:'crest.owner-evidence-order-source.v1',businessId:capture.businessId,head:head[0],entries:rows(ownerEvidenceOrderSources[1]!.source),revisions},capture.businessId);
  const roots=rows('crest.owner_external_envelopes').map(r=>({business_id:text(r,'business_id'),id:text(r,'id'),channel_id:text(r,'channel_id')}));
  const operations=new Map(rows('crest_private.operations').map(r=>[text(r,'operation_id'),r]));
  let ordered=0,legacyCount=0;const proofs=[];
  for(const kind of ['interval','initial'] as const)for(const r of rows('crest.owner_custody_'+kind+'_reviews')){
+  require(order);
   const op=operations.get(text(r,'operation_id'));require(op);
   const proof=verifyOrderedCustodyReview({profile:'crest.ordered-custody-review.v1',businessId:capture.businessId,reviewKind:kind,original:{state:'committed',receipt:parseRecoveryJson(text(op,'result'))},evidenceOrderBinding:r.evidence_order_binding===null?null:parseRecoveryJson(text(r,'evidence_order_binding')),sourceCompletenessVerified:false,closeAuthorized:false},capture.businessId,order,roots);
   if(proof.state==='ordered')ordered++;else legacyCount++;

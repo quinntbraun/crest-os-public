@@ -216,7 +216,7 @@ export function currentBusinessBindingMatches(profile:unknown,version:unknown){
  if(profile==='crest.current-business-rows.v16')return version===158;
  if(profile==='crest.current-business-rows.v15')return version===157;
  if(profile==='crest.current-business-rows.v10')return version===150;
- if(profile==='crest.current-business-rows.v9')return version===148||version===149;
+ if(profile==='crest.current-business-rows.v9')return version===148||version===149||version===170;
  if(profile==='crest.current-business-rows.v8')return version===147;
  if(profile==='crest.current-business-rows.v7')return version===146;
  if(profile==='crest.current-business-rows.v6')return (version===144||version===145);

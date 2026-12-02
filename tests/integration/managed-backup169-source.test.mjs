@@ -13,13 +13,13 @@ test('registered169 captures every reviewed source through an actual restricted 
  const sandbox=await migrationSandbox();let admin,reader,login,owned=false;
  try{
   const target=await sandbox.database();admin=await sandbox.connect(target);
-  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target);
+  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target,await sandbox.prefix(169));
   login='managed169_backup_'+randomBytes(8).toString('hex');const password=randomBytes(32).toString('hex');
   await admin.query(`CREATE ROLE "${login}" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${password}'`);owned=true;
   await admin.query(`GRANT crest_backup_reader TO "${login}" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE`);
   const url=new URL(target);url.username=login;url.password=password;
   reader=new pg.Client({connectionString:url.toString(),options:'-c role=crest_backup_reader',statement_timeout:30000});await reader.connect();
-  const registry=JSON.parse(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url),'utf8'));
+  const registry=JSON.parse(await readFile(new URL('../support/registered169-migration-checksums.json',import.meta.url),'utf8'));
   const migrations=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
   const captured=await captureInstanceSources169({client:reader,leaseBusinessId:randomUUID(),migrations},AbortSignal.timeout(120000));
   const data=captured.forRecoveryTools(),files=formatInstanceSourceExport169(captured),manifest=JSON.parse(Buffer.from(files['instance_manifest.json']).toString());

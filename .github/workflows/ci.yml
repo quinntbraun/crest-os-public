@@ -133,6 +133,8 @@ jobs:
           npm run test:lead-state-db
           npm run test:lead-vehicles-db
           npm run test:lead-addresses-db
+      - name: Verify held current export, exact sources and independent encrypted recovery
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170.test.mjs tests/integration/current-business-export170-http.test.mjs tests/integration/current-business-export170-catalog.test.mjs tests/integration/current-business-export170-instance.test.mjs tests/integration/current-business-export170-recovery.test.mjs tests/integration/current-business-export170-registered-source.test.mjs tests/integration/current-business-export170-managed-install.test.mjs
       - name: Prove registered original-operation retirement, complete source and independent encrypted recovery
         run: npm run test:operation-resolution-db
       - name: Prove registered atomic conversion, source export and encrypted recovery
@@ -543,11 +545,26 @@ jobs:
           grep -Fx '# pass 4' .local/release/recovery-image-identity.log
           grep -Fx '# fail 0' .local/release/recovery-image-identity.log
           grep -Fx '# skipped 0' .local/release/recovery-image-identity.log
-      - name: Recover the current application, owner accounting and private originals
+      - name: Preserve registered owner-fee recovery and private originals
         timeout-minutes: 15
         env:
           CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
         run: npm run test:owner-fee-registered
+      - name: Recover current170 application, trusted worker, owner accounting and originals
+        timeout-minutes: 15
+        env:
+          CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
+        run: |
+          set -o pipefail
+          CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
+          CREST_SOURCE_SHA="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/build-manifest.json','utf8')).buildIdentity.sourceContentSha256)")"
+          node scripts/build-file-worker-runtime.mjs "$CREST_IMAGE_ID" "$CREST_SOURCE_SHA" > .local/release/current170-worker-package.json
+          export CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; import {join} from 'node:path'; process.stdout.write(join(JSON.parse(readFileSync('.local/release/current170-worker-package.json','utf8')).directory,'manifest.json'))")"
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/current-business-export170-application-recovery.test.mjs | tee .local/release/current170-application-recovery.log
+          grep -Fx '# tests 1' .local/release/current170-application-recovery.log
+          grep -Fx '# pass 1' .local/release/current170-application-recovery.log
+          grep -Fx '# fail 0' .local/release/current170-application-recovery.log
+          grep -Fx '# skipped 0' .local/release/current170-application-recovery.log
       - name: Build and rehearse isolated pinned recovery tools
         timeout-minutes: 5
         run: |

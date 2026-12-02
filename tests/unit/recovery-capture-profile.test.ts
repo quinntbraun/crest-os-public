@@ -1,6 +1,13 @@
 import {it,expect} from 'vitest';
 import {readRecoveryCaptureProfile} from '../../src/tooling/recovery-capture-profile.ts';
 import {recoveryCaptureProfileFixture} from '../support/recovery-capture-profile-fixture.mjs';
+it('accepts Supabase session routing while preserving the exact credential and TLS constraints',()=>{
+ const original=recoveryCaptureProfileFixture(),url=new URL(original.databaseUrl);url.hostname='aws-0-us-east-2.pooler.supabase.com';url.port='5432';url.username='crest_backup_fixture.abcdefghijklmnopqrst';
+ const profile={...original,databaseUrl:url.toString()},value=readRecoveryCaptureProfile(profile).forRecoveryTools();expect(value.databaseUrl).toBe(url.toString());expect(value.rootCertificateFile).toBe(original.rootCertificateFile);
+ for(const change of [(u:URL)=>{u.port='6543';},(u:URL)=>{u.hostname='other.example.test';},(u:URL)=>{u.search='sslmode=disable';},(u:URL)=>{u.username='crest_backup_fixture.abcdefghijklmnopqrst.extra';}]){
+  const changed=new URL(url);change(changed);expect(()=>readRecoveryCaptureProfile({...profile,databaseUrl:changed.toString()})).toThrow('RECOVERY_CAPTURE_PROFILE_REVIEW_REQUIRED');
+ }
+});
 it('requires all three distinct worker artifact paths in the explicit version2 capture profile',()=>{
  const base=recoveryCaptureProfileFixture(),worker={manifestFile:base.recipeFile+'-worker',sourceFile:base.recipeFile+'-worker-source',imageFile:base.recipeFile+'-worker-image'};
  const profile={...base,schemaVersion:2,distribution:{...base.distribution,fileWorker:worker}},read=readRecoveryCaptureProfile(profile).forRecoveryTools();expect(read.schemaVersion).toBe(2);expect(read.distribution.fileWorker).toEqual(worker);expect(Object.isFrozen(read.distribution.fileWorker)).toBe(true);

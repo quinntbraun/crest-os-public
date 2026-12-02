@@ -1,5 +1,7 @@
 import {managedBackup169SourceProfile} from './managed-backup169-catalog.ts';
 import {managedBackup169History} from './managed-backup169-identity.ts';
+import {currentBusinessExport170History} from './current-business-export170-identity.ts';
+import {currentBusinessExport170RecoveryCatalog,currentBusinessExport170HeldRecoveryCatalog} from './current-business-export170-catalog.ts';
 import {captureRecoveryOriginalInventory} from './recovery-original-inventory.ts';
 import {captureRecoveryFinancialControls} from './recovery-financial-controls.ts';
 import {captureRecoveryDatabaseInventory} from './recovery-database-inventory.ts';
@@ -21,8 +23,8 @@ const quote=(value:string)=>'"'+value.replaceAll('"','""')+'"';
 // Capture the unchanged reviewed business projection under the exact new source
 // identity. Registration does not authorize a restore or production reopening.
 // Provider account recovery and completed-backup acceptance remain separate.
-export async function captureManagedProviderInstanceSources(input:Readonly<{client:pg.Client;businessId:string;migrations:readonly Readonly<{version:string;name:string}>[];captureArtifact?:(snapshot:RecoveryBackupSnapshot,signal:AbortSignal)=>Promise<void>}>,signal:AbortSignal,expectedSourceVersion:168|169){
- let stage='identity',checkStage:string|null=null,observedCatalog:Readonly<{routines:Awaited<ReturnType<typeof captureRecoveryRoutineCatalog>>;schema:Awaited<ReturnType<typeof captureRecoverySchemaCatalog>>}>|undefined;try{const sourceProfile=managedBackup169History(input.migrations)?managedBackup169SourceProfile:managedProvider168History(input.migrations)?managedProvider168SourceProfile:undefined;require(sourceProfile&&sourceProfile.sourceSchemaVersion===expectedSourceVersion);
+export async function captureManagedProviderInstanceSources(input:Readonly<{client:pg.Client;businessId:string;migrations:readonly Readonly<{version:string;name:string}>[];captureArtifact?:(snapshot:RecoveryBackupSnapshot,signal:AbortSignal)=>Promise<void>}>,signal:AbortSignal,expectedSourceVersion:168|169|170,mode:'registered'|'candidate'='registered'){
+ let stage='identity',checkStage:string|null=null,observedCatalog:Readonly<{routines:Awaited<ReturnType<typeof captureRecoveryRoutineCatalog>>;schema:Awaited<ReturnType<typeof captureRecoverySchemaCatalog>>}>|undefined;try{const sourceProfile=expectedSourceVersion===170&&currentBusinessExport170History(input.migrations)&&(mode==='candidate'?process.env.CREST_ENV==='test':currentBusinessExport170RecoveryCatalog.registered)?(mode==='candidate'?currentBusinessExport170HeldRecoveryCatalog:currentBusinessExport170RecoveryCatalog):managedBackup169History(input.migrations)?managedBackup169SourceProfile:managedProvider168History(input.migrations)?managedProvider168SourceProfile:undefined;require(sourceProfile&&sourceProfile.sourceSchemaVersion===expectedSourceVersion);
  stage='reader';await verifyRecoveryBackupReader(input.client,input.migrations);
  return await withRecoveryBackupLease(input.client,input.businessId,signal,async lease=>{
   const captured=await lease.capture(async(snapshot,signal)=>{

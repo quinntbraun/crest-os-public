@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
 
 const image=process.env.CREST_FILE_WORKER_IMAGE_ID,decoder=process.env.CREST_IMAGE_ID;
 const docker=process.env.CREST_TEST_DOCKER_EXECUTABLE??'docker';
@@ -32,7 +33,7 @@ test('current launcher source preserves child exit codes and refuses unhandled s
 test('packaged nonroot runtime retains exact CLI and application identity without a daemon',()=>{
  assert.match(decoder??'',/^sha256:[a-f0-9]{64}$/);
  const result=JSON.parse(container([],`import {readFileSync,existsSync} from 'node:fs';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';const p=JSON.parse(readFileSync('/opt/crest-file-worker/runtime.json')),r=JSON.parse(readFileSync('/opt/crest-file-worker/build-receipt.json'));if(createHash('sha256').update(readFileSync('/usr/bin/docker')).digest('hex')!==p.executableSha256)throw Error();console.log(JSON.stringify({uid:process.getuid(),version:execFileSync('/usr/bin/docker',['--version'],{encoding:'utf8'}).trim(),expected:p.executableVersion,role:r.role,schema:r.application.sourceSchemaVersion,daemon:existsSync('/usr/bin/dockerd'),socket:existsSync('/var/run/docker.sock'),source:existsSync('/opt/crest-file-worker/docker-cli-source.tar.gz'),license:existsSync('/opt/crest-file-worker/notices/Docker-CLI-LICENSE')}));`));
- assert.notEqual(result.uid,0);assert.equal(result.version,result.expected);assert.equal(result.role,'trusted-file-worker');assert.equal(result.schema,167);assert.equal(result.daemon,false);assert.equal(result.socket,false);assert.equal(result.source,true);assert.equal(result.license,true);
+ assert.notEqual(result.uid,0);assert.equal(result.version,result.expected);assert.equal(result.role,'trusted-file-worker');assert.equal(result.schema,JSON.parse(readFileSync(new URL('../../supabase/migration-checksums.json',import.meta.url),'utf8')).migrations.length);assert.equal(result.daemon,false);assert.equal(result.socket,false);assert.equal(result.source,true);assert.equal(result.license,true);
 });
 
 test('all four genuine production worker entry points remain closed; arbitrary commands and unsafe profiles refuse',()=>{

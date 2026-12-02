@@ -845,6 +845,11 @@
       "version": "20270528185200",
       "file": "20270528185200_managed_backup_read_access.sql",
       "sha256": "4e89c4893ea1fc0140a1cc98b48a6fe5beb2a2d40e3340da7be044a604bc70a2"
+    },
+    {
+      "version": "20270528185300",
+      "file": "20270528185300_current_business_source_exports.sql",
+      "sha256": "f8f0c8f205b1394df792b45a15b36b5cee5bdd72d389e3cfcbe9dd07433505bc"
     }
   ]
 }

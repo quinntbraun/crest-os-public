@@ -4,6 +4,7 @@
 // retained installation reservation. Compiling a script grants no SQL authority.
 import {randomBytes,createHash} from 'node:crypto';
 import {managedBackup169Identity} from './managed-backup169-identity.ts';
+import {currentBusinessExport170Identity} from './current-business-export170-identity.ts';
 
 export class ManagedInstallScriptError extends Error{constructor(){super('MANAGED_INSTALL_SCRIPT_REVIEW_REQUIRED');this.name='ManagedInstallScriptError';}}
 function require(value:unknown):asserts value{if(!value)throw new ManagedInstallScriptError();}
@@ -35,7 +36,7 @@ export function managedInstallArchiveSelection(listing:string,kind:'application'
  return kept.join('\n');
 }
 
-export function compileManagedInstallScript(input:ManagedInstallScriptInput){
+function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,expectedCount:169|170,identity:Readonly<{version:string;name:string}>){
  try{
   require(input&&Object.keys(input).sort().join(',')==='applicationSql,database,extensionUsers,historySql,namespaces,privilegesSql,roles,temporaryCreates');
   require(/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(input.database)&&Array.isArray(input.roles)&&input.roles.length>=5&&input.roles.length<=256);
@@ -71,8 +72,8 @@ export function compileManagedInstallScript(input:ManagedInstallScriptInput){
   add('GRANT SELECT(id,user_id,not_after,aal) ON auth.sessions TO crest_auth_reader');
   add('CREATE POLICY crest_auth_reader_sessions ON auth.sessions FOR SELECT TO crest_auth_reader USING(true)');
   add(`DO $crest_install_verify$ BEGIN
-   IF (SELECT count(*) FROM supabase_migrations.schema_migrations)<>169
-    OR NOT EXISTS(SELECT FROM supabase_migrations.schema_migrations WHERE version='${managedBackup169Identity.version}' AND name='${managedBackup169Identity.name}')
+   IF (SELECT count(*) FROM supabase_migrations.schema_migrations)<>${expectedCount}
+    OR NOT EXISTS(SELECT FROM supabase_migrations.schema_migrations WHERE version='${identity.version}' AND name='${identity.name}')
     OR EXISTS(SELECT FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname LIKE 'crest\\_%' ESCAPE '\\' AND NOT(r.rolname='crest_backup_reader' AND m.roleid='pg_read_all_data'::regrole AND NOT m.admin_option AND m.inherit_option AND NOT m.set_option))
     OR EXISTS(SELECT FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid WHERE r.rolname LIKE 'crest\\_%' ESCAPE '\\')
    THEN RAISE EXCEPTION 'MANAGED_INSTALL_FINAL_BOUNDARY_REQUIRED'; END IF;
@@ -80,3 +81,5 @@ export function compileManagedInstallScript(input:ManagedInstallScriptInput){
   const script=commands.join('');return Object.freeze({script,sha256:createHash('sha256').update(script).digest('hex'),installerRole:installer,productionReady:false as const});
  }catch{throw new ManagedInstallScriptError();}
 }
+export function compileManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,169,managedBackup169Identity);}
+export function compileCurrentBusinessExport170ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,170,currentBusinessExport170Identity);}

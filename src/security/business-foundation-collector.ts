@@ -1,4 +1,5 @@
 import {managedBackup169SourceProfile} from '../tooling/managed-backup169-catalog.ts';
+import {currentBusinessExport170History,currentBusinessExport170SourceProfile} from '../tooling/current-business-export170-identity.ts';
 import {managedBackup169History} from '../tooling/managed-backup169-identity.ts';
 import {captureManagedBackupFinanceSource169} from '../bookkeeping/opening-posted-finance-source.ts';
 import {managedProvider168SourceProfile,managedProvider168History} from '../tooling/managed-provider168-catalog.ts';
@@ -185,7 +186,12 @@ export function createServiceRefundSourceCollector(config:Configuration,includeE
  return createCollector(config,false,false,false,true,includeSupplierPayables?23:includeSupplierBillDrafts?22:includeStatementMatchDrafts?21:includeOpeningReceivables?20:includeStatementStaging?19:includeOpeningWorksheets?18:includeRestoredTips?17:includeCollectionFailureGroupedRecredits?16:includeCollectionFailureRecredits?15:includeRefundTransferFees?14:includeDirectReceiptTips?13:includeRefundTransferAdjustments?12:includeCollectionFailures?11:includeTipReturns?10:includeExcessReturns?9:includeExcessReceipts?8:7);
 }
 export function createCurrentBusinessSourceCollector(config:Configuration){
+ if(currentBusinessExport170SourceProfile.registered&&currentBusinessExport170History(config.migrationIdentity))return createCollector(config,false,false,false,false,5,true);
  if(!config.migrationIdentity||!([133,134,135,136,137,138,140,141,142,143,144,145,146].includes(config.migrationIdentity.length)||config.migrationIdentity.length===147&&businessTransfer147SourceProfile.registered||config.migrationIdentity.length===148&&openingTransfer148SourceProfile.registered||config.migrationIdentity.length===149&&transit149SourceProfile.registered))throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,true);
+}
+export function createCandidate170BusinessSourceCollector(config:Configuration){
+ if(config.environment!=='test'||!currentBusinessExport170History(config.migrationIdentity))throw new BusinessFoundationCollectionError();
  return createCollector(config,false,false,false,false,5,true);
 }
 // Candidate-only bridge; registered production collector keeps its fixed profiles.
@@ -256,10 +262,10 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
       require(observed.rows.length===expected.length&&observed.rows.every((row,index)=>exact(row,['version','name'])&&row.version===expected[index]!.version&&row.name===expected[index]!.name));
     }
     if(includeCurrent){
-     const value=await ((expected?.length===148||expected?.length===149)?captureOpeningTransferRows:expected?.length===147?captureBusinessTransferRows:expected?.length===146?capturePeriodCloseBusinessRows:(expected?.length===144||expected?.length===145)?captureCurrentBusinessRows144:expected?.length===143?captureCurrentBusinessRows143:expected?.length===142?captureCurrentBusinessRows142:expected?.length===141?captureCurrentBusinessRows141:expected?.length===140?captureCurrentBusinessRows140:captureCurrentBusinessRows)(businessId,async(sql,args)=>(await query(sql,args)).rows,check);
+     const value=await ((expected?.length===148||expected?.length===149||currentBusinessExport170History(expected))?captureOpeningTransferRows:expected?.length===147?captureBusinessTransferRows:expected?.length===146?capturePeriodCloseBusinessRows:(expected?.length===144||expected?.length===145)?captureCurrentBusinessRows144:expected?.length===143?captureCurrentBusinessRows143:expected?.length===142?captureCurrentBusinessRows142:expected?.length===141?captureCurrentBusinessRows141:expected?.length===140?captureCurrentBusinessRows140:captureCurrentBusinessRows)(businessId,async(sql,args)=>(await query(sql,args)).rows,check);
      const identity=await captureCurrentIdentitySource(value,async(sql,args)=>(await query(sql,args)).rows,check);
      const sessions=await captureCurrentSessionSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check);
-     const provider=expected&&(expected.length===135||expected.length===136||expected.length===137||expected.length===138||expected.length===140||expected.length===141||expected.length===142||expected.length===143||expected.length===144||expected.length===145||expected.length===146||expected.length===147||expected.length===148||expected.length===149)?await captureCurrentProviderSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check):undefined;
+     const provider=expected&&(expected.length===135||expected.length===136||expected.length===137||expected.length===138||expected.length===140||expected.length===141||expected.length===142||expected.length===143||expected.length===144||expected.length===145||expected.length===146||expected.length===147||expected.length===148||expected.length===149||currentBusinessExport170History(expected))?await captureCurrentProviderSource(identity,value,async(sql,args)=>(await query(sql,args)).rows,check):undefined;
      require((await query('COMMIT')).command==='COMMIT');check();
      return Object.freeze({forCurrentBusinessProviderServer:()=>provider,forCurrentBusinessServer:()=>value,forCurrentBusinessIdentityServer:()=>identity,forCurrentBusinessSessionServer:()=>sessions,toJSON():never{throw new Error('BUSINESS_FOUNDATION_CAPTURE_PRIVATE');}});
     }

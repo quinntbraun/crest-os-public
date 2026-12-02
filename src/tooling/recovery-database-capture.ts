@@ -1,4 +1,5 @@
 import {recoveryAgeCiphertextLimit} from './recovery-encryption-limits.ts';
+import {recoveryDatabaseLoginSupported} from './recovery-database-login.ts';
 // Isolated recovery-tool mechanics. No web import, credential provisioning,
 // runtime grant, scheduler or complete-backup authority.
 import {spawn} from 'node:child_process';
@@ -31,7 +32,7 @@ const limit=1024*1024*1024,ageHeader=Buffer.from('age-encryption.org/v1\n'),dump
 
 function databaseTarget(input:RecoveryDatabaseCaptureInput){
  const url=new URL(input.connectionString),database=decodeURIComponent(url.pathname.slice(1)),user=decodeURIComponent(url.username),password=decodeURIComponent(url.password),host=url.hostname.replace(/^\[|\]$/g,''),port=Number(url.port||5432);
- require(['production','test'].includes(input.environment)&&['postgres:','postgresql:'].includes(url.protocol)&&!url.search&&!url.hash&&host.length>0&&/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$/.test(database)&&/^[a-zA-Z0-9_]{1,63}$/.test(user)&&password.length>0&&password.length<=4096&&!password.includes('\0')&&port>0&&port<=65535);
+ require(['production','test'].includes(input.environment)&&['postgres:','postgresql:'].includes(url.protocol)&&!url.search&&!url.hash&&host.length>0&&/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,62}$/.test(database)&&recoveryDatabaseLoginSupported(url)&&password.length>0&&password.length<=4096&&!password.includes('\0')&&port>0&&port<=65535);
  require(input.environment!=='test'||(['127.0.0.1','::1'].includes(host)&&/^crest_migrate_[a-f0-9]{16}$/.test(database)&&input.rootCertificate===null));
  require(input.environment!=='production'||(process.platform==='linux'&&typeof input.rootCertificate==='string'&&isAbsolute(input.rootCertificate)));
  return{host,port,database,user,password,secure:input.environment==='production'};

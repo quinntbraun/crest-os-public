@@ -16,9 +16,10 @@ import {recoveryObjectJournalFixture} from './recovery-object-journal-fixture.mj
 import {preparedRecoveryApplication,preparedRecoveryFileWorker} from '../../src/tooling/recovery-run-restore.ts';
 import {verifiedRecoveryReleaseFile} from '../../src/tooling/recovery-database-capture.ts';
 import {createRecoveryImageIdentityVerifier} from '../../src/tooling/recovery-image-identity.ts';
+import {currentBusinessExport170RecoveryCatalog} from '../../src/tooling/current-business-export170-catalog.ts';
 const signal=()=>new AbortController().signal;
 export async function restoreRegisteredOwnerRun({input,result,prepared,target,destination,client}){
- assert.equal(process.env.CREST_ENV,'test');assert([152,153,154,155,156,157,161,162,163,164,165,166,167].includes(input.expected.sourceSchemaVersion));assert.equal(typeof input.actualImage,'boolean');
+ assert.equal(process.env.CREST_ENV,'test');assert([152,153,154,155,156,157,161,162,163,164,165,166,167,170].includes(input.expected.sourceSchemaVersion));assert.equal(typeof input.actualImage,'boolean');
  const application=preparedRecoveryApplication(result),image=verifiedRecoveryReleaseFile(application.archive);
  assert.equal(image.kind,'image');assert.equal(image.release.appReleaseId,input.expected.appReleaseId);assert.equal(image.release.containerImageId,application.buildManifest.containerImageId);assert.throws(()=>preparedRecoveryApplication({...result}));
  let imageIdentityVerification=null;
@@ -37,8 +38,8 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
   const workerBuild={...application.buildManifest,containerImageId:manifest.workerImageId,imageArchive:{...manifest.archive,file:'crest-os-image.tar'},distributionDigest:'sha256:'+manifest.archive.sha256};
   const identity=(await createRecoveryImageIdentityVerifier(args=>spawn('docker',args,{stdio:['pipe','pipe','pipe'],windowsHide:true}))({archive:owned.imageArchive,buildManifest:workerBuild},signal())).forRecoveryTools();assert.equal(identity.compiledAndFileIdentityVerified,true);
   const receipt=JSON.parse(execFileSync('docker',['run','--rm','--pull=never','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','node','--entrypoint','node',manifest.workerImageId,'-e',"process.stdout.write(require('node:fs').readFileSync('/opt/crest-file-worker/build-receipt.json'))"],{encoding:'utf8',timeout:30000,maxBuffer:65536,windowsHide:true}));assert.deepEqual(receipt,manifest.runtimeReceipt);
-  const check=execFileSync(process.execPath,['--test','--test-concurrency=1','--test-reporter=tap','tests/integration/file-worker-runtime.test.mjs'],{env:{...process.env,CREST_TEST_DOCKER_EXECUTABLE:'docker',CREST_FILE_WORKER_IMAGE_ID:manifest.workerImageId,CREST_IMAGE_ID:application.buildManifest.containerImageId},encoding:'utf8',timeout:120000,maxBuffer:65536,windowsHide:true});assert.match(check,/# pass 3\b/);assert.match(check,/# fail 0\b/);assert.match(check,/# skipped 0\b/);
-  fileWorkerRecoveryVerification={imageId:manifest.workerImageId,sourceArchiveSha256:workerSource.sha256,imageArchiveSha256:workerImage.sha256,archivesAuthenticated:true,compiledAndFileIdentityVerified:true,workerBuildReceiptVerified:true,actualImageLoadExecuted:true,nonrootRuntimeChecksPassed:3,productionEntrypointsRefused:4,actualIsolatedDecoderRemoved:true,independentHostVerified:false,runtimeActivated:false};
+  const check=execFileSync(process.execPath,['--test','--test-concurrency=1','--test-reporter=tap','tests/integration/file-worker-runtime.test.mjs'],{env:{...process.env,CREST_TEST_DOCKER_EXECUTABLE:process.env.CREST_TEST_DOCKER_EXECUTABLE??'docker',CREST_FILE_WORKER_IMAGE_ID:manifest.workerImageId,CREST_IMAGE_ID:application.buildManifest.containerImageId},encoding:'utf8',timeout:120000,maxBuffer:65536,windowsHide:true});assert.match(check,/# tests 4\b/);assert.match(check,/# pass 4\b/);assert.match(check,/# fail 0\b/);assert.match(check,/# skipped 0\b/);
+  fileWorkerRecoveryVerification={imageId:manifest.workerImageId,sourceArchiveSha256:workerSource.sha256,imageArchiveSha256:workerImage.sha256,archivesAuthenticated:true,compiledAndFileIdentityVerified:true,workerBuildReceiptVerified:true,actualImageLoadExecuted:true,nonrootRuntimeChecksPassed:4,productionEntrypointsRefused:4,actualIsolatedDecoderRemoved:true,independentHostVerified:false,runtimeActivated:false};
  }
  const readers=[];
  try{
@@ -51,6 +52,9 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
    assert(role&&!role.rolsuper&&!role.rolinherit&&!role.rolcanlogin&&!role.rolcreatedb&&!role.rolcreaterole&&!role.rolreplication&&role.rolbypassrls===(name==='crest_backup_reader')&&role.rolconfig===null&&role.rolconnlimit===-1);
    await target.query('CREATE ROLE '+name+' NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION '+(role.rolbypassrls?'BYPASSRLS':'NOBYPASSRLS'));
   }
+  // Database dumps omit global role memberships. Restore only the reviewed
+  // managed-reader exception for the exact170 profile, as in the database drill.
+  if(input.expected.sourceSchemaVersion===170){assert.equal(input.expected.migrationRegistrySha256,currentBusinessExport170RecoveryCatalog.migrationRegistrySha256);await target.query('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');}
   await target.query('COMMIT');
   const dump=await readFile(prepared.database.path);try{assert.equal(createHash('sha256').update(dump).digest('hex'),prepared.database.sha256);await postgresTool('pg_restore',destination,['--exit-on-error','--single-transaction'],dump);}finally{dump.fill(0);}
   async function roleReader(role,{ledger=false}={}){
@@ -67,7 +71,7 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
   assert.equal(finance.forRecoveryTools().checkedEventCount,input.expectedEventCount);
   const accounts=await verifyRecoveryRestoredAccountControls({comparison:compared,client:await roleReader('crest_finance_account_owner',{ledger:true})},signal());
   assert.equal(accounts.forRecoveryTools().checkedBusinessCount,input.expectedBusinessCount);assert.equal(accounts.forRecoveryTools().openingBalancesIncluded,true);
-  if(input.expected.sourceSchemaVersion===157||input.expected.sourceSchemaVersion===161||input.expected.sourceSchemaVersion===162||input.expected.sourceSchemaVersion===163||input.expected.sourceSchemaVersion===164||(input.expected.sourceSchemaVersion===165||input.expected.sourceSchemaVersion===166||input.expected.sourceSchemaVersion===167))for(const business of accounts.forRecoveryTools().businesses){
+  if(input.expected.sourceSchemaVersion===157||input.expected.sourceSchemaVersion===161||input.expected.sourceSchemaVersion===162||input.expected.sourceSchemaVersion===163||input.expected.sourceSchemaVersion===164||(input.expected.sourceSchemaVersion===165||input.expected.sourceSchemaVersion===166||(input.expected.sourceSchemaVersion===167||input.expected.sourceSchemaVersion===170)))for(const business of accounts.forRecoveryTools().businesses){
    assert.equal(business.controls.feeSourcesTie,true);assert.equal(business.controls.ownerSourcesTie,true);
   }
   const spool=join(input.workspace,'object-spool-'+input.expected.pointId);await mkdir(spool,{mode:0o700});

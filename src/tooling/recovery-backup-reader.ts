@@ -2,6 +2,7 @@
 // no role, membership, credential, connection or release authority is created.
 import pg from 'pg';
 import {managedBackup169History} from './managed-backup169-identity.ts';
+import {currentBusinessExport170History} from './current-business-export170-identity.ts';
 
 export class RecoveryBackupReaderError extends Error{constructor(){super('RECOVERY_BACKUP_READER_REVIEW_REQUIRED');this.name='RecoveryBackupReaderError';}}
 function require(value:unknown):asserts value{if(!value)throw new RecoveryBackupReaderError();}
@@ -9,7 +10,7 @@ export async function verifyRecoveryBackupReader(client:pg.Client,migrations:rea
  try{
   require(client instanceof pg.Client&&Array.isArray(migrations)&&migrations.length>0&&migrations.length<=999);
   const expected=migrations.map((entry,index)=>{require(entry&&/^\d{14}$/.test(entry.version)&&/^[a-z0-9_]+$/.test(entry.name)&&(index===0||migrations[index-1]!.version<entry.version));return Object.freeze({...entry});});
-  const managedReadAccess=managedBackup169History(expected);
+  const managedReadAccess=managedBackup169History(expected)||currentBusinessExport170History(expected);
   const role=(await client.query(`SELECT current_user='crest_backup_reader' AND current_user<>session_user
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=current_user AND r.rolbypassrls AND NOT(r.rolcanlogin OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit) AND r.rolconfig IS NULL)
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=session_user AND r.rolcanlogin AND NOT(r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit))

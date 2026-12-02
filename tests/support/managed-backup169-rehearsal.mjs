@@ -5,9 +5,12 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync,execFile} from 'node:child_process';
 import pg from 'pg';
 import {isDeepStrictEqual} from 'node:util';
-export async function rehearseManagedBackup169Baseline({atomic=false}={}){
+export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false}={}){
 assert.equal(process.env.CREST_ENV,'test');
 assert.equal(typeof atomic,'boolean');
+assert.equal(typeof currentBusinessExport170,'boolean');
+const {currentBusinessExport170Identity,currentBusinessExport170SourceProfile}=await import('../../src/tooling/current-business-export170-identity.ts');
+const {Secret}=await import('otpauth');
 const {recoveryCluster,postgresTool,hash}=await import('./recovery-drill.mjs');
 const {applyTestMigrations}=await import('../../src/tooling/migration-coordinator.ts');
 const {withRecoveryBackupLease}=await import('../../src/tooling/recovery-backup-lease.ts');
@@ -19,8 +22,10 @@ const {checkBoundProviderReader}=await import('./managed-provider-session-checks
 // This rehearsal always restores the complete exact compatibility candidate.
 // It has no hosted target, production mode or alternate schema option.
 const candidate=true,full=true;
-const {checkManagedBackup169Reader}=await import('./managed-backup169-reader-checks.mjs');
-const {compileManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
+const {checkManagedBackup169Reader,checkManagedCurrent170Reader}=await import('./managed-backup169-reader-checks.mjs');
+const checkReader=currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
+const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
+const compileManagedInstallScript=currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
 let sourceBackupProof,targetBackupProof;
 const plan=JSON.parse(await readFile('planning/MANAGED_PROVIDER_COMPATIBILITY_CANDIDATE.json','utf8'));
 assert.equal(hash(await readFile('tests/support/registered167-migration-checksums.json')),plan.priorRegistrySha256);
@@ -83,18 +88,26 @@ try{
  registry.migrations.push({version:backupPlan.migrationVersion,file:backupPlan.migrationFile,sha256:backupPlan.candidateSha256});
  const registry169=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(registry169),backupPlan.predictedRegistrySha256);
  await writeFile(join(workspace,'supabase/migrations',backupPlan.migrationFile),backupSql);await writeFile(join(workspace,'supabase/migration-checksums.json'),registry169);
- await applyTestMigrations(options);const migrationIdentity=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
+ await applyTestMigrations(options);
+ if(currentBusinessExport170){
+  phase='ordinary_cli_current170';const sql=await readFile('planning/proposals/current-business-export170.sql');assert.equal(hash(sql),currentBusinessExport170SourceProfile.migrationSha256);
+  const entry={version:currentBusinessExport170Identity.version,file:currentBusinessExport170Identity.version+'_'+currentBusinessExport170Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
+  const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentBusinessExport170SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
+ }
+ const migrationIdentity=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
  const catalog169=await catalogs(sourceUrl);await writeFile(join(directory,'candidate169-catalog.json'),JSON.stringify(catalog169,null,2)+'\n');
- phase='candidate169_source_backup_reader';sourceBackupProof=await checkManagedBackup169Reader(source,sourceUrl,migrationIdentity,true);assert.equal(sourceBackupProof.roleOptionRefusals,true);
+ phase='current_source_backup_reader';sourceBackupProof=await checkReader(source,sourceUrl,migrationIdentity,true);assert.equal(sourceBackupProof.roleOptionRefusals,true);
  sourceProviderProof=await checkBoundProviderReader(source,sourceUrl);
  const roleRows=(await source.query("SELECT rolname,rolbypassrls FROM pg_roles WHERE rolname LIKE 'crest\\_%' ESCAPE '\\' ORDER BY oid")).rows,roles=roleRows.map(row=>row.rolname);assert(roles.length>=5);
  const emptySource=(await source.query("SELECT NOT EXISTS(SELECT FROM crest.businesses) AND NOT EXISTS(SELECT FROM crest.customers) AND NOT EXISTS(SELECT FROM crest_private.actors WHERE kind='owner') AND NOT EXISTS(SELECT FROM auth.users) AS empty")).rows[0];assert.equal(emptySource.empty,true);
  const application=await postgresTool('pg_dump',sourceUrl,['--format=custom','--exclude-extension=pgcrypto','--exclude-extension=uuid-ossp','--exclude-extension=btree_gist','--exclude-schema=public','--exclude-schema=extensions','--exclude-schema=auth','--exclude-schema=supabase_migrations']);
  const history=await postgresTool('pg_dump',sourceUrl,['--format=custom','--schema=supabase_migrations','--no-owner','--no-privileges']);
- phase='managed_target_roles';targetCluster=await recoveryCluster();const targetUrl=await targetCluster.database();target=await connect(targetUrl);
+ phase='managed_target_roles';targetCluster=await recoveryCluster(atomic?{maxConnections:60,maxLocksPerTransaction:64}:{});const targetUrl=await targetCluster.database();target=await connect(targetUrl);
+ if(atomic)assert.deepEqual((await target.query("SELECT current_setting('max_connections') AS connections,current_setting('max_locks_per_transaction') AS locks,current_setting('max_prepared_transactions') AS prepared")).rows[0],{connections:'60',locks:'64',prepared:'0'});
  if(full)await installProviderSchema(target,targetUrl);
- const retainedOwner=randomUUID();await target.query("INSERT INTO auth.users(id,email,aud,role) VALUES($1,'retained-owner@example.invalid','authenticated','authenticated')",[retainedOwner]);
- const retainedOwnerDigest=async()=>(await target.query("SELECT encode(sha256(convert_to(row_to_json(u)::text,'UTF8')),'hex') AS sha256 FROM auth.users u WHERE id=$1",[retainedOwner])).rows[0]?.sha256;
+ const retainedOwner=randomUUID(),retainedFactor=randomUUID();await target.query("INSERT INTO auth.users(id,email,aud,role) VALUES($1,'retained-owner@example.invalid','authenticated','authenticated')",[retainedOwner]);
+ await target.query("INSERT INTO auth.mfa_factors(id,user_id,factor_type,status,secret,created_at,updated_at) VALUES($1,$2,'totp','verified',$3,clock_timestamp(),clock_timestamp())",[retainedFactor,retainedOwner,new Secret({size:20}).base32]);
+ const retainedOwnerDigest=async()=>(await target.query("SELECT encode(sha256(convert_to(row_to_json(u)::text||'|'||(SELECT row_to_json(f)::text FROM auth.mfa_factors f WHERE f.id=$2),'UTF8')),'hex') AS sha256 FROM auth.users u WHERE id=$1",[retainedOwner,retainedFactor])).rows[0]?.sha256;
  const originalOwnerDigest=await retainedOwnerDigest();assert.match(originalOwnerDigest,/^[a-f0-9]{64}$/);
  const login=atomic?'postgres':'managed_baseline_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');
  if(atomic){
@@ -191,7 +204,7 @@ try{
   phase='restored_provider_boundary';targetProviderProof=await checkBoundProviderReader(target,targetUrl,atomic?parent:target);
   await writeFile(join(directory,'candidate-restored-provider-checks.json'),JSON.stringify(targetProviderProof,null,2)+'\n');
  }
- phase='candidate169_restored_backup_reader';targetBackupProof=await checkManagedBackup169Reader(target,targetUrl,migrationIdentity);
+ phase='current_restored_backup_reader';targetBackupProof=await checkReader(target,targetUrl,migrationIdentity);
  // Application-only baseline keeps the target provider account intact. The
  // original CLI ledger is owned by each independently verified database owner.
  const appTables=(proof)=>proof.tables.filter(row=>['crest','crest_private','supabase_migrations'].includes(row.schema)).map(row=>{
@@ -212,7 +225,8 @@ try{
   assert.deepEqual(catalogProof,sourceCatalog);
  }
  const proof={schemaVersion:registry.migrations.length,candidateNotRegistered:candidate,disposableDatabasesOnly:true,originalMigrationBytesUnchanged:true,pinnedCliCreatedSourceHistory:true,restoredHistoryExact:true,globalDefaultPrivilegesExact:true,namespaceOwnersAndGrantsExact:true,closedRoleMemberships:membership,managedAdministratorSuperuser:false,hostedDatabaseChanged:false,productionReady:false,full167SchemaProven:full&&!candidate,candidate168SchemaProven:false,candidate169SchemaProven:true,predefinedBackupReadMemberships:1,restrictedBackupReaderProven:true,wholeDatabaseReadProven:true,applicationTableInventoryExact:true,providerAuthFixturePreserved:true,verifiedLedgerOwnerMapping:true,providerAuthBridgeProven:!!sourceProviderProof&&!!targetProviderProof,atomicInstallationProven:atomic,lateFailureRollsBackRolesSchemaHistoryAndPolicy:atomic,...catalogProof?{routines:catalogProof.routines.routineCount,schemaObjects:catalogProof.schema.objectCount}: {}};
- await writeFile(join(directory,'result.json'),JSON.stringify(proof,null,2)+'\n');return proof;
+ const result={...proof,...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true};
+ await writeFile(join(directory,'result.json'),JSON.stringify(result,null,2)+'\n');return result;
 }catch{
  if(currentDirectory)await writeFile(join(currentDirectory,'failure.json'),JSON.stringify({phase,restoreDiagnostic,installerPrivileges,catalogDifference})+'\n');
  // Tool output and generated credentials stay private; report only the phase.
