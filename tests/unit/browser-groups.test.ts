@@ -4,13 +4,13 @@ import {browserGroups,browserGroupNames,browserGroupFiles,browserScenario,record
 
 const command=(JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8')) as {scripts:Record<string,string>}).scripts['test:sign-in-browser']!;
 describe('complete required browser grouping',()=>{
- it('retains every original records file exactly once across the three required jobs',()=>{
+ it('retains every original records file exactly once across the five required jobs',()=>{
   const retained=['source-export-browser','source-export-product-browser','workspace-journey-browser','owner-expenses-product-browser','finance-account-settings-browser','finance-mapping-settings-browser','finance-tax-profiles-browser','finance-expense-category-browser','finance-money-channel-browser','finance-invoice-issue-product-browser','finance-expense-posting-browser','google-calendar-settings-product-browser'].map(name=>'tests/integration/'+name+'.test.mjs');
   const actual=recordBrowserGroupNames.flatMap(name=>browserGroupFiles(command,name));
   const entry='tests/integration/task-entry-layout-browser.test.mjs',funds='tests/integration/opening-funds-http-auth.test.mjs';
   expect(actual.filter(file=>file!==entry&&file!==funds).sort()).toEqual(retained.sort());expect(new Set(actual).size).toBe(retained.length+2);
-  expect(actual.filter(file=>file===entry)).toHaveLength(1);expect(browserGroupFiles(command,'workspace-records')).toContain(entry);
-  expect(browserGroupFiles(command,'workspace-records')).toHaveLength(5);expect(browserGroupFiles(command,'accounting-settings')).toHaveLength(6);expect(browserGroupFiles(command,'accounting-settings')).toContain(funds);expect(actual.filter(file=>file===funds)).toHaveLength(1);expect(browserGroupFiles(command,'records')).toHaveLength(3);
+  expect(actual.filter(file=>file===entry)).toHaveLength(1);expect(browserGroupFiles(command,'workspace-layout')).toContain(entry);
+  expect(browserGroupFiles(command,'workspace-records')).toHaveLength(2);expect(browserGroupFiles(command,'workspace-exports')).toHaveLength(2);expect(browserGroupFiles(command,'workspace-layout')).toHaveLength(1);expect(browserGroupFiles(command,'accounting-settings')).toHaveLength(6);expect(browserGroupFiles(command,'accounting-settings')).toContain(funds);expect(actual.filter(file=>file===funds)).toHaveLength(1);expect(browserGroupFiles(command,'records')).toHaveLength(3);
  });
  it('retains all original records screenshot requirements without omitting or duplicating a view',()=>{
   const retained=['workspace-menu','finance-account-settings-recovery','finance-mapping-history','finance-mapping-manage','finance-tax-approval','finance-tax-history','finance-tax-preview','finance-category-approval','finance-category-history','finance-channel-opening','finance-channel-history','finance-invoice-issue-product','finance-direct-receipt','finance-expense-posting','finance-trial-balance','finance-balance-sheet','finance-payment-correction','finance-fund-application','finance-held-tip','finance-invoice-credit','finance-paid-invoice-credit','finance-service-refund','finance-posted-export','settings-calendar-synced','settings-calendar-pending'];

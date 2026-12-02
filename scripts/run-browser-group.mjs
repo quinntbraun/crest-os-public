@@ -54,7 +54,7 @@ if(process.argv.length===3&&process.argv[2]==='--list'){
  if(selected==='records')for(const view of ['settings-calendar-default-disclosure','settings-calendar-disclosure'])
   for(const width of [360,390,768,1440])requiredScreenshots.push(view+'-chromium-'+width+'.png');
  const entryReports=[];
- if(selected==='workspace-records'){
+ if(selected==='workspace-layout'){
   const kinds=['booking','work','completion','interruption','cancellation','mileage','work-time'];
   for(const engine of ['chromium','webkit']){
    for(const kind of kinds)for(const width of [320,1440])for(const text of [16,32])requiredScreenshots.push('task-entry-'+kind+'-'+engine+'-'+width+'-'+text+'.png');
