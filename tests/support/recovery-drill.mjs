@@ -1623,7 +1623,10 @@ export async function backupCurrentBusinessExport170CandidateDatabase(client,url
  assert.equal(process.env.CREST_ENV,'test');
  const actual=(await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows;assert(currentBusinessExport170History(actual));
  assert.equal(hash(await readFile(join(root,'planning/proposals/current-business-export170.sql'))),currentBusinessExport170SourceProfile.migrationSha256);
- const checkedSnapshot=Object.freeze({profile:current170CandidateProfile,versions:actual.map(row=>row.version),coverage:{...currentCoverage,migrationCount:170}});
+ const coverageBytes=await readFile(join(root,'tests/support/current170-frozen-security-export-coverage.json'));
+ assert.equal(hash(coverageBytes),'3859a30b920545b6461f7f6e57b034326ac8a5f7e19e2272e35d88e75d230f5d');
+ const coverage=JSON.parse(coverageBytes);assert.equal(coverage.migrationCount,170);
+ const checkedSnapshot=Object.freeze({profile:current170CandidateProfile,versions:actual.map(row=>row.version),coverage});
  return backupWithProfile(current170CandidateProfile,client,url,directory,recipient,duringSnapshot,objectCapture,checkedSnapshot);
 }
 export async function restoreCurrentBusinessExport170CandidateDatabase(...args){assert.equal(process.env.CREST_ENV,'test');return restoreWithProfile(current170CandidateProfile,...args);}
