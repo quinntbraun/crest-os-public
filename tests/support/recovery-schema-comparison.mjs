@@ -36,12 +36,12 @@ export function legacyPolicyOrderMatches(authenticatedSchema,restoredSchema,expe
  return digest(normalizedSchema(authenticatedSchema,policyRoles))===digest(normalizedSchema(restoredSchema,policyRoles));
 }
 
-// These three published constraints start with BETWEEN. PG's parser expands it
+// These four published constraints start with BETWEEN. PG's parser expands it
 // to a nested AND; rereading pg_dump's explicit AND flattens that left branch.
 // Map only the two exact public forms inside their unique owned TABLE block.
 function knownRangePresentation(sql){
  const seen=[];
- for(const table of ['owner_capital_return_reversals','owner_actual_capital_returns','accounting_period_reopenings']){
+ for(const table of ['owner_capital_return_reversals','owner_actual_capital_returns','accounting_period_reopenings','accounting_period_closes']){
   const block=new RegExp('^-- Name: '+table+'; Type: TABLE; Schema: crest; Owner: crest_schema_owner\\r?\\n--\\r?\\n\\r?\\nCREATE TABLE crest\\.'+table+' \\(\\r?\\n[\\s\\S]*?^\\);','gm');
   const matches=[...sql.matchAll(block)];
   assert(matches.length<=1,'duplicate known constraint table');

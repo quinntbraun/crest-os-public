@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {expect,it} from 'vitest';
 import {knownRecoveryPresentationMatches} from '../support/recovery-schema-comparison.mjs';
 import alias from '../fixtures/recovery-external-alias-policy.json' with {type:'json'};
+import closing from '../fixtures/recovery-period-closing-table.json' with {type:'json'};
 
 const tables=['owner_capital_return_reversals','owner_actual_capital_returns','accounting_period_reopenings'];
 const constraint=(table:string,nested:boolean)=>'    CONSTRAINT '+table+"_reason_check CHECK ("+(nested?'(':'')+"((char_length(reason) >= 1) AND (char_length(reason) <= 1000)"+(nested?')':'')+" AND (reason = btrim(reason)) AND (reason !~ '[[:cntrl:]]'::text)))";
@@ -50,4 +51,20 @@ it('accepts only the published external-alias tuple-parenthesis pair together wi
   let accepted=false;try{accepted=knownRecoveryPresentationMatches(original,restored+modified,digest(original),[]);}catch{/* Exact guard changes refuse. */}expect(accepted).toBe(false);
  }
  expect(()=>knownRecoveryPresentationMatches(original,restoredSchema+'\n'+alias.restored,digest(original),[])).toThrow('duplicate known alias policy');
+});
+
+it('recognizes the exact closing reason pair observed in the failed real172 expense restoration',()=>{
+ const line=(sql:string)=>sql.split('\n').find(value=>value.includes('CONSTRAINT accounting_period_closes_reason_check'))!;
+ expect(digest(line(closing.source))).toBe('bec64e371f637fea83fffd3570e0f7934775fb71a05da4576759de806e963ed9');
+ expect(digest(line(closing.restored))).toBe('1235b03457d76917c05b75ce4b8fb6d7198cfff9003e202bfb56a3d2897f1c1c');
+ const original=source+closing.source+alias.source,recovered=restored+closing.restored+alias.restored;
+ expect(knownRecoveryPresentationMatches(original,recovered,digest(original),[])).toBe(true);
+ expect(()=>knownRecoveryPresentationMatches(original,recovered,'0'.repeat(64),[])).toThrow('authenticated original schema differs');
+});
+
+it('keeps closing limits, nullability, ownership, coverage and unrelated grants byte-exact',()=>{
+ const original=source+closing.source+alias.source;
+ for(const modified of [closing.restored.replace('char_length(reason) <= 1000','char_length(reason) <= 1001'),closing.restored.replace('reason = btrim(reason)','reason = reason'),closing.restored.replace('reason text NOT NULL','reason text'),closing.restored.replace('Owner: crest_schema_owner','Owner: other'),'',closing.restored+closing.restored,closing.restored+'GRANT ALL ON crest.accounting_period_closes TO PUBLIC;\n']){
+  let accepted=false;try{accepted=knownRecoveryPresentationMatches(original,restored+modified+alias.restored,digest(original),[]);}catch{/* Every altered protection must refuse. */}expect(accepted).toBe(false);
+ }
 });
