@@ -1,4 +1,5 @@
 import {registeredPeriodClosingRuntimeBuild} from './period-closing-runtime-build.ts';
+import {SessionAvailabilityError} from '../security/session-availability-error.ts';
 import {readTransferTransitControl} from './transfer-transit-control.ts';
 import {transferTransitControlWire} from './transfer-transit-contract.ts';
 import {transferTransitControlAvailable} from './transfer-transit-capability.ts';
@@ -2827,6 +2828,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
    return privateJsonResponse(result,result.state==='conflict'?409:200);
   }catch(error){
    if(config.environment==='test')try{diagnostic?.(Object.freeze({stage:diagnosticStage,aborted:request.signal.aborted}));}catch{/* Diagnostics never change a private response. */}
+   if(!submitted&&!request.signal.aborted&&error instanceof SessionAvailabilityError)return financeAccountFailure(503);
    // Context catalog discovery has no financial command outcome. A database
    // outage here returns unavailable without handing off partial capability headers.
    if(!submitted&&(diagnosticStage==='context-capabilities'||diagnosticStage.startsWith('context-capability-'))&&error instanceof Error&&error.message==='SESSION_DATABASE_FAILED')return financeAccountFailure(503);

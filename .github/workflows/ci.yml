@@ -277,6 +277,7 @@ jobs:
       - name: Run isolated regression group
         run: |
           npm run test:real-auth
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/finance-session-availability.test.mjs
 
   # All required browser files are partitioned with an
   # exact union check. Each matrix entry owns its cluster and stays serial.
