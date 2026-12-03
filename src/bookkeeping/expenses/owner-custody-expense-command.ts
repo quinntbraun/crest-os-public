@@ -24,5 +24,5 @@ export async function recoverOwnerCustodyExpense(query:Query,args:unknown[],busi
   [...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,reason])
   :await query('SELECT crest_commands.lookup_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.postedExpenseId]);
  const result=parseOwnerCustodyExpenseResult(raw,businessId,reference);check(!retiring||result.state!=='absent');
- if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
+ return result;
 }

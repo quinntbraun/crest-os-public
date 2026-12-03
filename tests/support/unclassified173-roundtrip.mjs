@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {inventory,postgresTool} from './recovery-drill.mjs';
+import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
+import {captureRecoveryRoutineCatalog} from '../../src/tooling/recovery-routine-catalog.ts';
+import {captureRecoverySchemaCatalog} from '../../src/tooling/recovery-schema-catalog.ts';
+import {normalizeUnclassified173SchemaPresentation} from '../../src/tooling/unclassified173-schema-normalization.ts';
+import {unclassified173RecoveryInventory as sources} from '../../src/tooling/unclassified173-recovery-inventory.ts';
+import {unclassifiedSourceAdditions} from '../../src/bookkeeping/unclassified-source-columns.ts';
+import {currentPeriodClosing172History} from '../../src/tooling/current-period-closing172-identity.ts';
+
+const digest=value=>createHash('sha256').update(value).digest('hex');
+const quote=value=>'"'+value.replaceAll('"','""')+'"';
+
+export async function verifyUnclassified173RoundTrip({sandbox,target}){
+ let phase='source';
+ async function observe(url,createDump){
+  const client=await sandbox.connect(url);let rawSchema;
+  const query=client.query.bind(client);
+  client.query=async(...args)=>{const result=await query(...args);if(String(args[0]).startsWith('WITH namespaces AS'))rawSchema=structuredClone(result.rows);return result;};
+  return (await withRecoveryBackupLease(client,randomUUID(),AbortSignal.timeout(120000),lease=>lease.capture(async(snapshot,signal)=>{
+   const history=(await snapshot.query('SELECT version,name,statements FROM supabase_migrations.schema_migrations ORDER BY version')).rows;
+   assert.equal(currentPeriodClosing172History(history),true);assert.equal(sources.length,252);
+   const actual=(await snapshot.query("SELECT n.nspname||'.'||c.relname AS source FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN('crest','crest_private') AND c.relkind IN('r','p') ORDER BY (n.nspname||'.'||c.relname) COLLATE \"C\"")).rows.map(row=>row.source);
+   assert.deepEqual(actual,sources.map(row=>row.source));
+   const fingerprints=[];let totalRows=0,totalBytes=0;
+   for(const source of sources){
+    signal.throwIfAborted();
+    const columns=(await snapshot.query('SELECT attname FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped ORDER BY attname COLLATE "C"',[source.source])).rows.map(row=>row.attname);
+    assert.deepEqual(columns,[...source.columns,...source.excluded].sort());
+    const projection=source.columns.map(name=>quote(name)+'::text AS '+quote(name)).join(','),relation=source.source.split('.').map(quote).join('.');
+    const rows=(await snapshot.query('SELECT '+projection+' FROM ONLY '+relation+' LIMIT 10001')).rows;
+    assert(rows.length<=10000);totalRows+=rows.length;assert(totalRows<=100000);
+    const strings=rows.map(row=>JSON.stringify(row)).sort();totalBytes+=strings.reduce((count,row)=>count+Buffer.byteLength(row),0);assert(totalBytes<=67108864);
+    fingerprints.push({source:source.source,columns:source.columns,excluded:source.excluded,rows:rows.length,sha256:digest(strings.join('\n'))});
+   }
+   for(const source of unclassifiedSourceAdditions)assert(fingerprints.find(row=>row.source===source.source).rows>0,'Every new source must contain genuinely posted workflow records');
+   const events=(await snapshot.query('SELECT business_id,id FROM crest.financial_events ORDER BY business_id,id')).rows;
+   assert(events.length>0);for(const event of events){signal.throwIfAborted();await snapshot.query('SELECT crest_private.verify_finance_event_posting($1,$2)',[event.business_id,event.id]);}
+   const routines=await captureRecoveryRoutineCatalog(snapshot,signal),rawCatalog=await captureRecoverySchemaCatalog(snapshot,signal);
+   const schema=await normalizeUnclassified173SchemaPresentation(snapshot,rawSchema,signal),allTables=await inventory(snapshot);
+   assert.equal(routines.routineCount,2079);assert.equal(schema.objectCount,20803);
+   if(createDump){
+    const targetConstraint=rows=>rows.find(row=>row.kind==='constraint'&&row.name.startsWith('crest.unclassified_expense_resolutions.')&&String(row.definition.definition).includes('char_length(description)'));
+    const changedLimit=structuredClone(rawSchema);targetConstraint(changedLimit).definition.definition=targetConstraint(changedLimit).definition.definition.replace('500','501');
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedLimit,signal));
+    const changedValidation=structuredClone(rawSchema);targetConstraint(changedValidation).definition.validated=false;
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedValidation,signal));
+    const changedPolicy=structuredClone(rawSchema),policy=changedPolicy.find(row=>row.kind==='policy'&&row.name.startsWith('crest_private.audit_events.unclassified_outflow_retire_audit_ap'));
+    assert(policy);policy.definition.roles=['crest_web'];await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedPolicy,signal));
+    const duplicate=structuredClone(rawSchema);duplicate[duplicate.length-1]=structuredClone(targetConstraint(duplicate));
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,duplicate,signal));
+    const unrelatedGrant=structuredClone(rawSchema),accountPolicy=unrelatedGrant.find(row=>row.kind==='policy'&&row.name.startsWith('crest.accounts.'));assert(accountPolicy);assert.notDeepEqual(accountPolicy.definition.roles,['PUBLIC']);accountPolicy.definition.roles=['PUBLIC'];
+    assert.notEqual((await normalizeUnclassified173SchemaPresentation(snapshot,unrelatedGrant,signal)).sha256,schema.sha256,'Unrelated permissions must remain compared');
+   }
+   const dump=createDump?await postgresTool('pg_dump',url,['--format=custom','--no-tablespaces','--snapshot',snapshot.id]):null;
+   return {history,fingerprints,routines,schema,rawCatalog,rawSchema,allTables,dump,eventCount:events.length};
+  }))).value;
+ }
+ try{
+  const before=await observe(target,true);phase='restore';const destination=await sandbox.database();
+  await postgresTool('pg_restore',destination,['--clean','--if-exists','--exit-on-error','--single-transaction'],before.dump);
+  phase='compare';const after=await observe(destination,false);
+  const comparisons=Object.fromEntries(['history','fingerprints','routines','schema','allTables','eventCount'].map(key=>[key,isDeepStrictEqual(after[key],before[key])]));
+  const multiset=rows=>{const result=new Map();for(const row of rows){const key=JSON.stringify(row);result.set(key,(result.get(key)??0)+1);}return result;};
+  const left=multiset(before.rawSchema),right=multiset(after.rawSchema),removed=[],added=[];
+  for(const [row,count]of left)for(let i=right.get(row)??0;i<count;i++)removed.push(JSON.parse(row));
+  for(const [row,count]of right)for(let i=left.get(row)??0;i<count;i++)added.push(JSON.parse(row));
+  const evidenceDirectory='.local/unclassified173-restore-comparison-'+randomUUID();await mkdir(evidenceDirectory,{mode:0o700});await writeFile(evidenceDirectory+'/result.json',JSON.stringify({comparisons,beforeSchema:before.schema,restoredSchema:after.schema,rawSchemaDifferences:{removed,added}},null,2)+'\n',{flag:'wx',mode:0o600});console.log(JSON.stringify({evidenceDirectory,comparisons}));
+  for(const key of Object.keys(comparisons)){phase='compare_'+key;assert.deepEqual(after[key],before[key],key+' must survive the actual restore');}
+  const proof={profile:'crest.held-unclassified173-populated-roundtrip.v1',registeredHistoryVersion:172,heldTargetVersion:173,declaredSources:252,populatedNewSources:unclassifiedSourceAdditions.length,allDeclaredRowsPreserved:true,allDatabaseTablesPreserved:true,originalMigrationHistoryPreserved:true,routinesOwnersAndGrantsPreserved:true,databaseProtectionsPreserved:true,postedEventsRevalidated:after.eventCount,schema:after.schema,routines:after.routines,beforeRawCatalog:before.rawCatalog,restoredRawCatalog:after.rawCatalog,sameDatabaseCluster:true,closedRoleRecreationVerified:false,independentHostVerified:false,registered:false,normalRecoveryAdmission:false,completeBackup:false,productionActivation:false};
+  const directory='.local/unclassified173-roundtrip-'+randomUUID();await mkdir(directory,{mode:0o700});await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n',{flag:'wx',mode:0o600});
+  console.log(JSON.stringify({directory,...proof}));return proof;
+ }catch(error){console.error(JSON.stringify({unclassified173RoundtripPhase:phase,code:/^[A-Z0-9]{5}$/.test(error.code??'')?error.code:null}));throw error;}
+}

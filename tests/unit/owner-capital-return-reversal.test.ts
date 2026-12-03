@@ -23,9 +23,9 @@ it('never retries an uncertain write and refuses stale recovery epochs before I/
  const f=fixture(),transport=vi.fn(async()=>{throw Error('Unacknowledged transaction');});await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,f.reference.recoveryEpoch,f.input)).rejects.toThrow('Unacknowledged transaction');expect(transport).toHaveBeenCalledTimes(1);
  transport.mockClear();await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,id(16),f.input)).rejects.toThrow();expect(transport).not.toHaveBeenCalled();
 });
-it('keeps original and review epochs distinct and rejects false retirement acknowledgments',async()=>{
+it('keeps original and recorded epochs distinct and rejects malformed retirement acknowledgments',async()=>{
  const f=fixture(),review=id(17),retired={state:'retired',receipt:{schemaVersion:1,businessId:f.business,operationId:f.reference.operationId,reversalId:f.reference.reversalId,originalEpoch:f.reference.recoveryEpoch,reviewEpoch:review,reason:'Reviewed absent original'}};
  const result=await recoverOwnerCapitalReturnReversal(async(sql,args)=>{expect(sql).toContain('retire_fictional_owner_capital_return_reversal(');expect(args.slice(8,12)).toEqual([review,f.reference.operationId,f.reference.recoveryEpoch,f.reference.reversalId]);return retired;},f.args,f.business,review,f.reference,'Reviewed absent original');expect(result.state).toBe('retired');
  await expect(recoverOwnerCapitalReturnReversal(async()=>({state:'absent'}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
- await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:id(18)}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
+ await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:'invalid'}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
 });

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "migrationCount": 170,
+  "migrationCount": 172,
   "tables": [
     {
       "table": "crest.account_mapping_versions",
@@ -5171,6 +5171,35 @@
         "reconciliation_heads",
         "invalidated_reconciliations",
         "draft_copies",
+        "reason",
+        "operation_id",
+        "recovery_epoch",
+        "created_by",
+        "created_at"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.accounting_period_closes",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "period_id",
+        "lock_id",
+        "expected_generation",
+        "locked_generation",
+        "kind",
+        "source_snapshot",
+        "source_snapshot_sha256",
+        "plan_material",
+        "plan_sha256",
+        "report_original",
+        "report_sha256",
+        "reconciliation_ids",
+        "exception_register",
+        "source_confirmation",
         "reason",
         "operation_id",
         "recovery_epoch",

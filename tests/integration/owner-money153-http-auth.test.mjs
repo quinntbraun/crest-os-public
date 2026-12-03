@@ -1,6 +1,8 @@
+import {historicalFinanceRuntimeFeatures} from '../support/historical-finance-runtime-features.ts';
+const financeRuntimeFeatureNames=historicalFinanceRuntimeFeatures(153);
 import {exerciseAuthenticatedOwnerActions} from '../support/owner-money-authenticated-actions.mjs';
 import {exerciseAuthenticatedOwnerRetirement} from '../support/owner-money-authenticated-retirement.mjs';
-import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration.ts';
+
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';

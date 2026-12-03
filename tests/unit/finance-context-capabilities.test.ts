@@ -1,3 +1,4 @@
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
 import {randomBytes} from 'node:crypto';
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
@@ -9,7 +10,7 @@ vi.mock('../../src/security/session-lifecycle.ts',()=>({createSessionLifecycle:(
 vi.mock('../../src/security/business-settings-context.ts',()=>({createBusinessSettingsContextReader:()=>async()=>({forServer:()=>({recoveryEpoch:'10000000-0000-4000-8000-000000000003',writeState:'ready'})})}));
 import {financeAccounts} from '../../src/client/finance-accounts';
 import {createFinanceAccountHttp} from '../../src/bookkeeping/finance-account-http';
-import {financeRuntimeFeatureNames,validateFinanceRuntimeFeatures} from '../../src/bookkeeping/finance-runtime-configuration';
+import {validateFinanceRuntimeFeatures} from '../../src/bookkeeping/finance-runtime-configuration';
 import {transportFixture} from '../support/transport';
 const config={origin:'https://crest.example.com',environment:'test' as const,ingress:{kind:'direct' as const},businessId:'10000000-0000-4000-8000-000000000001',connectionString:'postgresql://web:synthetic@127.0.0.1/crest_migrate_0000000000000000'};
 beforeEach(()=>{vi.resetAllMocks();mock.query.mockResolvedValue(true);mock.transaction.mockImplementation(async(work,signal)=>work(mock.query,signal));});

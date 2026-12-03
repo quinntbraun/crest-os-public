@@ -1,3 +1,4 @@
+import {registeredPeriodClosingRuntimeBuild} from './period-closing-runtime-build.ts';
 import {readTransferTransitControl} from './transfer-transit-control.ts';
 import {transferTransitControlWire} from './transfer-transit-contract.ts';
 import {transferTransitControlAvailable} from './transfer-transit-capability.ts';
@@ -471,8 +472,8 @@ export function financeAccountFailure(status:400|404|405|503=400){
 }
 
 export function createFinanceAccountHttp(config:Config,connectionString:string,
- provider:Parameters<typeof createSessionLifecycle>[1],tokens:Parameters<typeof createSessionLifecycle>[2],{diagnostic,syntheticPeriodClosing168=false,syntheticOwnerWorkspace167=false,heldTaxClassifications167:heldTaxClassificationsTest167=false,heldDuplicateReviews167:heldDuplicateReviewsTest167=false,ownerExternalMatching=false,ownerExternalEvidence=false,ownerActualReturns=false,ownerMoneyReports=false,ownerMoney=false,fixedMappings=false,mappingHistoryEvidence=false,historyEvidence=false,taxProfiles=false,categoryMappings=false,moneyChannels=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,receivableAging=false,customerFundsReport=false,excessReceipts=false,excessReturns=false,tipReturns=false,collectionFailures=false,refundTransfers=false,directReceiptTips=false,refundTransferFees=false,collectionFailureRecredits=false,collectionFailureGroupedRecredits=false,collectionFailureTipReinstatements=false,openingWorksheet=false,openingArPreview=false,openingFunds=false,openingPostedReports=false,feeReports=false,feeAttribution=false,moneyAccountFees=false,embeddedTransferFees=false,embeddedReceiptFees=false,embeddedRefundFees=false,openingJournalCommands=false,periodCloseControls=false,closeWorkReviews=false,businessTransfers=false,openingTransferSettlements=false,openingBalanceDetails=false,openingPayables=false,statementStaging=false,statementMatchReview=false,statementMatchDrafts=false,supplierBillDrafts=false,supplierPayableReview=false,supplierPayablePosting=false,supplierOriginalUploads=false,recordedIncomeStatement=false}:Readonly<{
-  diagnostic?:(detail:Readonly<{stage:string;aborted:boolean;code?:string;elapsedMs?:number}>)=>void;syntheticPeriodClosing168?:boolean;syntheticOwnerWorkspace167?:boolean;heldTaxClassifications167?:boolean;heldDuplicateReviews167?:boolean;ownerExternalMatching?:boolean;ownerExternalEvidence?:boolean;ownerActualReturns?:boolean;ownerMoneyReports?:boolean;ownerMoney?:boolean;fixedMappings?:boolean;mappingHistoryEvidence?:boolean;historyEvidence?:boolean;taxProfiles?:boolean;categoryMappings?:boolean;moneyChannels?:boolean;invoicePreparation?:boolean;invoiceDrafts?:boolean;invoiceIssueTaxReview?:boolean;invoiceIssue?:boolean;invoiceOutstanding?:boolean;directReceipts?:boolean;sameDayExpenses?:boolean;trialBalance?:boolean;paymentCorrections?:boolean;fundApplications?:boolean;heldTips?:boolean;invoiceCredits?:boolean;paidInvoiceCredits?:boolean;serviceRefunds?:boolean;receivableAging?:boolean;customerFundsReport?:boolean;excessReceipts?:boolean;excessReturns?:boolean;tipReturns?:boolean;collectionFailures?:boolean;refundTransfers?:boolean;directReceiptTips?:boolean;refundTransferFees?:boolean;collectionFailureRecredits?:boolean;collectionFailureGroupedRecredits?:boolean;collectionFailureTipReinstatements?:boolean;openingWorksheet?:boolean;openingArPreview?:boolean;openingFunds?:boolean;openingPostedReports?:boolean;feeReports?:boolean;feeAttribution?:boolean;moneyAccountFees?:boolean;embeddedTransferFees?:boolean;embeddedReceiptFees?:boolean;embeddedRefundFees?:boolean;openingJournalCommands?:boolean;periodCloseControls?:boolean;closeWorkReviews?:boolean;businessTransfers?:boolean;openingTransferSettlements?:boolean;openingBalanceDetails?:boolean;openingPayables?:boolean;statementStaging?:boolean;statementMatchReview?:boolean;statementMatchDrafts?:boolean;supplierBillDrafts?:boolean;supplierPayableReview?:boolean;supplierPayablePosting?:boolean;supplierOriginalUploads?:boolean;recordedIncomeStatement?:boolean;
+ provider:Parameters<typeof createSessionLifecycle>[1],tokens:Parameters<typeof createSessionLifecycle>[2],{diagnostic,periodClosing=false,syntheticPeriodClosing168=false,syntheticOwnerWorkspace167=false,heldTaxClassifications167:heldTaxClassificationsTest167=false,heldDuplicateReviews167:heldDuplicateReviewsTest167=false,ownerExternalMatching=false,ownerExternalEvidence=false,ownerActualReturns=false,ownerMoneyReports=false,ownerMoney=false,fixedMappings=false,mappingHistoryEvidence=false,historyEvidence=false,taxProfiles=false,categoryMappings=false,moneyChannels=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,receivableAging=false,customerFundsReport=false,excessReceipts=false,excessReturns=false,tipReturns=false,collectionFailures=false,refundTransfers=false,directReceiptTips=false,refundTransferFees=false,collectionFailureRecredits=false,collectionFailureGroupedRecredits=false,collectionFailureTipReinstatements=false,openingWorksheet=false,openingArPreview=false,openingFunds=false,openingPostedReports=false,feeReports=false,feeAttribution=false,moneyAccountFees=false,embeddedTransferFees=false,embeddedReceiptFees=false,embeddedRefundFees=false,openingJournalCommands=false,periodCloseControls=false,closeWorkReviews=false,businessTransfers=false,openingTransferSettlements=false,openingBalanceDetails=false,openingPayables=false,statementStaging=false,statementMatchReview=false,statementMatchDrafts=false,supplierBillDrafts=false,supplierPayableReview=false,supplierPayablePosting=false,supplierOriginalUploads=false,recordedIncomeStatement=false}:Readonly<{
+  diagnostic?:(detail:Readonly<{stage:string;aborted:boolean;code?:string;elapsedMs?:number}>)=>void;periodClosing?:boolean;syntheticPeriodClosing168?:boolean;syntheticOwnerWorkspace167?:boolean;heldTaxClassifications167?:boolean;heldDuplicateReviews167?:boolean;ownerExternalMatching?:boolean;ownerExternalEvidence?:boolean;ownerActualReturns?:boolean;ownerMoneyReports?:boolean;ownerMoney?:boolean;fixedMappings?:boolean;mappingHistoryEvidence?:boolean;historyEvidence?:boolean;taxProfiles?:boolean;categoryMappings?:boolean;moneyChannels?:boolean;invoicePreparation?:boolean;invoiceDrafts?:boolean;invoiceIssueTaxReview?:boolean;invoiceIssue?:boolean;invoiceOutstanding?:boolean;directReceipts?:boolean;sameDayExpenses?:boolean;trialBalance?:boolean;paymentCorrections?:boolean;fundApplications?:boolean;heldTips?:boolean;invoiceCredits?:boolean;paidInvoiceCredits?:boolean;serviceRefunds?:boolean;receivableAging?:boolean;customerFundsReport?:boolean;excessReceipts?:boolean;excessReturns?:boolean;tipReturns?:boolean;collectionFailures?:boolean;refundTransfers?:boolean;directReceiptTips?:boolean;refundTransferFees?:boolean;collectionFailureRecredits?:boolean;collectionFailureGroupedRecredits?:boolean;collectionFailureTipReinstatements?:boolean;openingWorksheet?:boolean;openingArPreview?:boolean;openingFunds?:boolean;openingPostedReports?:boolean;feeReports?:boolean;feeAttribution?:boolean;moneyAccountFees?:boolean;embeddedTransferFees?:boolean;embeddedReceiptFees?:boolean;embeddedRefundFees?:boolean;openingJournalCommands?:boolean;periodCloseControls?:boolean;closeWorkReviews?:boolean;businessTransfers?:boolean;openingTransferSettlements?:boolean;openingBalanceDetails?:boolean;openingPayables?:boolean;statementStaging?:boolean;statementMatchReview?:boolean;statementMatchDrafts?:boolean;supplierBillDrafts?:boolean;supplierPayableReview?:boolean;supplierPayablePosting?:boolean;supplierOriginalUploads?:boolean;recordedIncomeStatement?:boolean;
  }>={}){
  check(typeof syntheticOwnerWorkspace167==='boolean'&&(!syntheticOwnerWorkspace167||config.environment==='test'));
  check(typeof heldTaxClassificationsTest167==='boolean'&&(!heldTaxClassificationsTest167||config.environment==='test'&&ownerActualReturns&&feeReports&&periodCloseControls&&closeWorkReviews));
@@ -480,6 +481,8 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
  const workspace167=config.environment==='production'?registeredOwnerWorkspace167Build(getServerBuildIdentity()):syntheticOwnerWorkspace167;
  check(!workspace167||ownerActualReturns&&ownerExternalEvidence&&ownerExternalMatching&&feeReports&&periodCloseControls&&closeWorkReviews);
  check(typeof syntheticPeriodClosing168==='boolean'&&(!syntheticPeriodClosing168||config.environment==='test'&&workspace167));
+ check(typeof periodClosing==='boolean'&&(!periodClosing||config.environment==='production'&&workspace167&&closeWorkReviews&&periodCloseControls&&ownerExternalMatching&&registeredPeriodClosingRuntimeBuild(getServerBuildIdentity())));
+ const periodClosingRuntime=syntheticPeriodClosing168||periodClosing;
  // Reuse the negotiated wire contract; normal release selection is source-bound.
  const heldTaxClassifications167=workspace167||heldTaxClassificationsTest167,heldDuplicateReviews167=workspace167||heldDuplicateReviewsTest167;
  check((config.environment==='test'||productionCapability(config,'finance'))&&customerUuid(config.businessId)&&(!categoryMappings||fixedMappings)&&(!invoiceDrafts||invoicePreparation)&&(!invoiceIssueTaxReview||invoiceDrafts&&taxProfiles)&&(!invoiceIssue||invoiceIssueTaxReview&&fixedMappings)&&(!directReceipts||invoiceIssue&&moneyChannels));
@@ -568,7 +571,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
    transport(request,peer);
    const url=new URL(request.url),route=url.pathname.slice(financeAccountPrefix.length) as keyof typeof fields;
    if(url.search||url.hash||!url.pathname.startsWith(financeAccountPrefix)||!Object.hasOwn(fields,route))return financeAccountFailure(404);
-   if(route.startsWith('period-closing-')&&!syntheticPeriodClosing168)return financeAccountFailure(404);
+   if(route.startsWith('period-closing-')&&!periodClosingRuntime)return financeAccountFailure(404);
    if(route.startsWith('period-reopening-')&&(!workspace167||!periodCloseControls))return financeAccountFailure(404);
    if((route.startsWith('period-close-document-review-')||route.startsWith('supplier-cancellation-')||route.startsWith('period-close-duplicate-review-'))&&!heldDuplicateReviews167)return financeAccountFailure(404);
    if(route.startsWith('owner-external-match-')&&!ownerExternalMatching)return financeAccountFailure(404);
@@ -679,7 +682,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
     // readiness result is cached, and no header response escapes before COMMIT.
     if(feeAttribution||heldTaxClassifications167||heldDuplicateReviews167||closeWorkReviews||embeddedRefundFees||embeddedReceiptFees||custodyIntervalRuntime||custodyReceiptRuntime||embeddedTransferFees||moneyAccountFees||ownerExternalMatching||ownerExternalEvidence||ownerMoneyReports||feeReports||openingTransferSettlements||ownerMoney||businessTransfers||periodCloseControls)await database.commandTransaction(async(query,capabilitySignal)=>{
      const contextCapability=async(name:string,reader:Parameters<typeof database.commandTransaction<boolean>>[0])=>{diagnosticStage='context-capability-'+name;return reader(query,capabilitySignal);};
-    if(syntheticPeriodClosing168&&await contextCapability('periodClosingAvailable',periodClosingAvailable))response.headers.set('X-Crest-Period-Closing-168','1');
+    if(periodClosingRuntime&&await contextCapability('periodClosingAvailable',periodClosingAvailable))response.headers.set('X-Crest-Period-Closing-168','1');
     if(workspace167&&periodCloseControls&&await contextCapability('periodReopeningAvailable',periodReopeningAvailable))response.headers.set('X-Crest-Period-Reopening-167','1');
     if(feeAttribution&&await contextCapability('feeAttributionAvailable',feeAttributionAvailable))response.headers.set('X-Crest-Fee-Attribution','1');
     if(heldTaxClassifications167&&await contextCapability('heldTaxClassificationsAvailable',heldTaxClassificationsAvailable))response.headers.set('X-Crest-Held-Tax-Classifications-167','1');
@@ -1615,7 +1618,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_refund_transfer_adjustment('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,refundTransferAdjustmentId,input.reason]);
      const parsed=parseRefundTransferResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1676,7 +1679,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
       ',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,recoveryEpoch,operationId,settlementId,input.reason]);
      const parsed=parseGroupedRecreditResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1728,7 +1731,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
       ',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,recoveryEpoch,operationId,recreditId,input.reason]);
      const parsed=parseCollectionFailureRecreditResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1779,7 +1782,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_collection_failure('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,collectionFailureId,input.reason]);
      const parsed=parseCollectionFailureResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1822,7 +1825,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_tip_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,tipReturnId,input.reason]);
      const parsed=parseTipReturnResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1865,7 +1868,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_excess_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,excessReturnId,input.reason]);
      const parsed=parseExcessReturnResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1929,7 +1932,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_service_refund('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,serviceRefundId,input.reason]);
      const parsed=parseServiceRefundResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -1971,7 +1974,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_paired_invoice_credit('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::uuid,$14::text) AS result',
       [...args,input.reviewEpoch,operationId,recoveryEpoch,invoiceCreditId,unapplicationId,input.reason]);
      const parsed=parsePairedInvoiceCreditResolution(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -2015,7 +2018,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_invoice_credit('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.invoiceCreditId,input.reason]);
      const parsed=parseInvoiceCreditResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -2058,7 +2061,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_held_tip('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.tipRealizationId,input.reason]);
      const parsed=parseHeldTipResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -2255,7 +2258,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,input.reason]);
      const parsed=parseSameDayExpenseResult(value,businessId,reference);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -2399,7 +2402,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      const value=await query('SELECT crest_commands.retire_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,input.reason]);
      const parsed=parseDirectReceiptResultForFeeMode(value,businessId,reference,embeddedReceiptFees);
-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+     check(parsed.state!=='absent');
      return {value:value as object,state:parsed.state};
     },signal);
     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
@@ -2533,7 +2536,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
       const value=await query('SELECT crest_commands.retire_invoice_issue('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::bigint,$14::text) AS result',
        [...args,input.reviewEpoch,ref.operationId,ref.recoveryEpoch,ref.draftId,ref.revision,input.reason]);
       const parsed=parseInvoiceIssueResult(value,businessId,ref);
-      check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
+      check(parsed.state!=='absent');
       return parsed;
      },signal);
      return privateJsonResponse(result,result.state==='conflict'?409:200);

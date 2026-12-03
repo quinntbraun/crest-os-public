@@ -1,0 +1,46 @@
+diff --git a/src/bookkeeping/unclassified-inflow-contract.ts b/src/bookkeeping/unclassified-inflow-contract.ts
+index 97f120f3..5b65a599 100644
+--- a/src/bookkeeping/unclassified-inflow-contract.ts
++++ b/src/bookkeeping/unclassified-inflow-contract.ts
+@@ -14,8 +14,8 @@ export function parseUnclassifiedInflowOutcome(value:unknown,businessId:string,o
+  if(exact(value,['state'])&&(value.state==='absent'||value.state==='review_required')){require(mode==='lookup'&&value.state===(operation.recoveryEpoch===reviewEpoch?'absent':'review_required'));return Object.freeze({state:value.state});}
+  require(exact(value,['state','receipt']));const r=value.receipt;
+  if(value.state==='retired'){
+-  require(mode!=='save'&&exact(r,['schemaVersion','state','businessId','operationId','originalEpoch','reviewEpoch','itemId','fundingOriginId','auditEventId'])&&r.schemaVersion===1&&r.state==='retired'&&r.businessId===businessId&&r.operationId===operation.operationId&&r.originalEpoch===operation.recoveryEpoch&&r.reviewEpoch===reviewEpoch&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&customerUuid(r.auditEventId));
+-  return Object.freeze({state:'retired' as const,receipt:Object.freeze({schemaVersion:1 as const,state:'retired' as const,businessId,operationId:operation.operationId,originalEpoch:operation.recoveryEpoch,reviewEpoch,itemId:operation.itemId,fundingOriginId:operation.fundingOriginId,auditEventId:r.auditEventId})});
++  require(mode!=='save'&&exact(r,['schemaVersion','state','businessId','operationId','originalEpoch','reviewEpoch','itemId','fundingOriginId','auditEventId'])&&r.schemaVersion===1&&r.state==='retired'&&r.businessId===businessId&&r.operationId===operation.operationId&&r.originalEpoch===operation.recoveryEpoch&&customerUuid(r.reviewEpoch)&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&customerUuid(r.auditEventId));
++  return Object.freeze({state:'retired' as const,receipt:Object.freeze({schemaVersion:1 as const,state:'retired' as const,businessId,operationId:operation.operationId,originalEpoch:operation.recoveryEpoch,reviewEpoch:r.reviewEpoch as string,itemId:operation.itemId,fundingOriginId:operation.fundingOriginId,auditEventId:r.auditEventId})});
+  }
+  require(value.state==='committed');
+  require(exact(r,['schemaVersion','businessId','itemId','fundingOriginId','operationId','eventId','moneyMovementId','body','classificationResolved','cleanCloseEligible'])&&r.schemaVersion===1&&r.businessId===businessId&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&r.operationId===operation.operationId&&customerUuid(r.eventId)&&customerUuid(r.moneyMovementId)&&r.classificationResolved===false&&r.cleanCloseEligible===false);
+diff --git a/tests/unit/unclassified-inflow-command.test.ts b/tests/unit/unclassified-inflow-command.test.ts
+index 929de9c5..da9e8bfd 100644
+--- a/tests/unit/unclassified-inflow-command.test.ts
++++ b/tests/unit/unclassified-inflow-command.test.ts
+@@ -49,11 +49,11 @@ it('looks up the exact original root and keeps stale-epoch absence distinct',asy
+ it('recovers an old committed body under a newly reviewed epoch without changing its origin',async()=>{
+  const {f,args,receipt}=setup(),later=id();const result=await recover(async()=>({state:'committed',receipt}),args,f.input.businessId,later,f.input.reference);expect(result.state).toBe('committed');if(result.state==='committed'){expect(result.receipt.body.reference.recoveryEpoch).toBe(f.context.recoveryEpoch);expect(result.receipt.fundingOriginId).toBe(f.input.reference.fundingOriginId);}
+ });
+-it('requires retirement to bind both the original and current review epoch and exact root',async()=>{
++it('requires retirement to preserve its recorded epoch and exact original root',async()=>{
+  const {f,args}=setup(),later=id(),receipt={schemaVersion:1,state:'retired',businessId:f.input.businessId,operationId:f.input.reference.operationId,originalEpoch:f.context.recoveryEpoch,reviewEpoch:later,itemId:f.input.reference.itemId,fundingOriginId:f.input.reference.fundingOriginId,auditEventId:id()};
+  const query=vi.fn(async(sql:string,values:unknown[])=>{expect(sql).toContain('retire_fictional_unclassified_inflow_original');expect(values.slice(8)).toEqual([later,f.input.reference.operationId,f.context.recoveryEpoch,f.input.reference.itemId,f.input.reference.fundingOriginId,'Synthetic explicitly reviewed absent inflow']);return {state:'retired',receipt};});
+  expect((await recover(query,args,f.input.businessId,later,f.input.reference,'Synthetic explicitly reviewed absent inflow')).state).toBe('retired');
+- for(const change of [{reviewEpoch:id()},{fundingOriginId:id()},{originalEpoch:id()}])await expect(recover(async()=>({state:'retired',receipt:{...receipt,...change}}),args,f.input.businessId,later,f.input.reference,'Synthetic reviewed absence')).rejects.toThrow();
++ for(const change of [{reviewEpoch:'invalid'},{fundingOriginId:id()},{originalEpoch:id()}])await expect(recover(async()=>({state:'retired',receipt:{...receipt,...change}}),args,f.input.businessId,later,f.input.reference,'Synthetic reviewed absence')).rejects.toThrow();
+ });
+ it('refuses foreign authority, malformed references and empty retirement reasons before I/O',async()=>{
+  const {f,args}=setup(),query=vi.fn(async()=>({state:'absent'}));
+diff --git a/tests/unit/unclassified-inflow-retired-epoch.test.ts b/tests/unit/unclassified-inflow-retired-epoch.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/unclassified-inflow-retired-epoch.test.ts
+@@ -0,0 +1,8 @@
++import {expect,it,vi} from 'vitest';
++vi.mock('server-only',()=>({}));
++import {recoverUnclassifiedInflow as recover} from '../../src/bookkeeping/unclassified-inflow-command.ts';
++import {fixture,id} from '../support/unclassified-money-fixture.ts';
++function setup(){const f=fixture('inflow'),recordedEpoch=id(),currentEpoch=id(),args=[Buffer.alloc(32),id(),f.context.ownerActorId,'https://synthetic.invalid',id(),id(),'2026-02-01T00:00:00Z',f.input.businessId];const receipt={schemaVersion:1,state:'retired',businessId:f.input.businessId,operationId:f.input.reference.operationId,originalEpoch:f.input.reference.recoveryEpoch,reviewEpoch:recordedEpoch,itemId:f.input.reference.itemId,fundingOriginId:f.input.reference.fundingOriginId,auditEventId:id()};return {f,args,recordedEpoch,currentEpoch,receipt};}
++it('preserves the recorded retirement epoch when reviewing under a later current epoch',async()=>{const s=setup(),query=vi.fn(async(_sql:string,values:unknown[])=>{expect(values.slice(8)).toEqual([s.currentEpoch,s.f.input.reference.operationId,s.f.input.reference.recoveryEpoch,s.f.input.reference.itemId,s.f.input.reference.fundingOriginId]);return {state:'retired',receipt:s.receipt};});const result=await recover(query,s.args,s.f.input.businessId,s.currentEpoch,s.f.input.reference);expect(result).toEqual({state:'retired',receipt:s.receipt});if(result.state==='retired'){expect(result.receipt.reviewEpoch).toBe(s.recordedEpoch);expect(Object.isFrozen(result.receipt)).toBe(true);}expect(query).toHaveBeenCalledOnce();});
++it('returns the same immutable retirement on a duplicate request after another recovery',async()=>{const s=setup(),query=vi.fn(async()=>({state:'retired',receipt:s.receipt}));expect(await recover(query,s.args,s.f.input.businessId,s.currentEpoch,s.f.input.reference,'Synthetic explicit duplicate retirement review')).toEqual({state:'retired',receipt:s.receipt});expect(query).toHaveBeenCalledOnce();});
++it.each(['originalEpoch','itemId','fundingOriginId','auditEventId','reviewEpoch'])('still rejects an altered or malformed %s',async field=>{const s=setup();const receipt={...s.receipt,[field]:field==='auditEventId'||field==='reviewEpoch'?'invalid':id()};await expect(recover(async()=>({state:'retired',receipt}),s.args,s.f.input.businessId,s.currentEpoch,s.f.input.reference)).rejects.toThrow();});

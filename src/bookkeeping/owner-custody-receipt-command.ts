@@ -15,7 +15,7 @@ export async function saveOwnerCustodyReceipt(query:Query,args:unknown[],busines
 export async function recoverOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const reference=parseDirectReceiptReference(value),retiring=reason!==undefined,auth=[...args];
  const raw=retiring?await query('SELECT crest_commands.retire_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,reason]):await query('SELECT crest_commands.lookup_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.paymentId]);
- const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')require(result.receipt.reviewEpoch===reviewEpoch);return result;
+ const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');return result;
 }
 // Read-only original lookup needs no current write epoch or fabricated settings.
 export async function lookupOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,value:unknown){

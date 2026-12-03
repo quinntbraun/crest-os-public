@@ -1,3 +1,4 @@
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {transportFixture} from '../support/transport';
@@ -9,7 +10,7 @@ vi.mock('../../src/security/session-lifecycle.ts',()=>({createSessionLifecycle:(
 vi.mock('../../src/security/business-settings-context.ts',()=>({createBusinessSettingsContextReader:()=>calls.context}));
 vi.mock('../../src/security/session-database.ts',()=>({financePreviewDatabase:()=>Object.assign(calls.read,{commandTransaction:calls.transaction})}));
 import {createFinanceAccountHttp,financeAccountPrefix} from '../../src/bookkeeping/finance-account-http';
-import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration';
+
 import {feeReportTemplates,parseFeeTrialBalanceV13,parseFeeRecordedIncomeV4} from '../../src/bookkeeping/fee-report-contract';
 import {parseFeeJournalV18} from '../../src/bookkeeping/fee-journal-report-contract';
 const origin='https://crest.example.com',businessId=randomUUID(),sessionId=randomUUID(),actorId=randomUUID(),epoch=randomUUID();

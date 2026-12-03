@@ -1,0 +1,142 @@
+{
+  "profile": "crest.pending-specific-source-integration.v1",
+  "baseCommit": "be8a2862486865f9db1596d5bb5d4863dcd43aee",
+  "preparedAt": "2026-12-03T10:28:22.231Z",
+  "existingFiles": [
+    {
+      "path": "src/bookkeeping/fee-source-hashes.ts",
+      "reason": "Recognize the exact held accounting source without admitting unknown versions.",
+      "preparedPath": ".local/fee-source-hashes-unclassified173.prepared.ts",
+      "originalSha256": "2fd9417684ee050b3bb53a20ada0ad4b3a795bd682df1e9411ae9f8c7e8b8ab4",
+      "preparedSha256": "db166ea7d9f453b7c131b9cf7ad94fa2104897aa5eab24e4f7808db9e7ad697b",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/embedded-fee-command.ts",
+      "reason": "Preserve original evidence attribution for embedded fees.",
+      "preparedPath": ".local/embedded-fee-command.prepared.ts",
+      "originalSha256": "a9553c38a7e3f0bfb6128bf871e7f14b3b24f9875e7b3de1fababc79ef692f2b",
+      "preparedSha256": "a81b96bcd895560b585e331900833ebf808e026160a84e1eed55b6605de0bc3a",
+      "approvalPending": true
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return.test.mjs",
+      "reason": "Reuse the complete return workflow for populated recovery and lifecycle acceptance.",
+      "preparedPath": ".local/unclassified-inflow-return.reusable.prepared.mjs",
+      "originalSha256": "0ae21e9d3e178f9a7b97f370e1ccccf12eaafab345a916ac3d4ae144be365c0d",
+      "preparedSha256": "ffb1e1af4b7c2ae7dd692169c919061e9e004c7f98292902f1ef85a682c7bfb9",
+      "approvalPending": true
+    },
+    {
+      "path": "src/tooling/recovery-schema-catalog.ts",
+      "reason": "Add the explicit held-return protection comparison while preserving the ordinary path.",
+      "preparedPath": ".local/recovery-schema-catalog.inflow-return.prepared.ts",
+      "originalSha256": "1bc2c5d5217f33c42d14bacf56b396769aab249253a2f8729e214f941e2d7c9c",
+      "preparedSha256": "05abff6dbe47f516da3ae9946686bd595481c2246088c6eb637229b066856940",
+      "approvalPending": true
+    },
+    {
+      "path": "src/tooling/unclassified173-schema-normalization.ts",
+      "reason": "Keep exact predecessor and held-return catalog comparisons distinct.",
+      "preparedPath": ".local/unclassified173-schema-normalization.inflow-return.prepared.ts",
+      "originalSha256": "49a57e70e1f02a78eb6c30e9216dd90c42dc37c129fc349558a1d17bb4647a5d",
+      "preparedSha256": "3e09862d8955146bdf194a0101c83109a5e72f4f4f1918530e3d08d9888bc672",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-contract.ts",
+      "reason": "Preserve the original recorded retirement epoch after recovery.",
+      "preparedPath": ".local/unclassified-inflow-contract.retired-epoch.prepared.ts",
+      "originalSha256": "28e64f82495fc3b9d80e89dabc3c035b9d2fd7cc78ac2c3138bf16fc5a6511bc",
+      "preparedSha256": "9105d291d42da9bbc46f7b6e908de2a736a90573cff229cba613616046368eab",
+      "approvalPending": true
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-command.test.ts",
+      "reason": "Continue rejecting malformed epochs while accepting valid historical retirement epochs.",
+      "preparedPath": ".local/unclassified-inflow-command.retired-epoch.prepared.test.ts",
+      "originalSha256": "20333c819c64db6faa0d29a8ceb6309b35f265ca02620a50b2a5724ea0375e2b",
+      "preparedSha256": "a6ecfd9dd853ae50b896575a4fd12f54269b31ab676fda945400e1ebb66453dd",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/direct-receipt-fee-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-0.prepared.ts",
+      "originalSha256": "204b2abca8ffb5d5ff68e31cc3d66dbbade6a24d0563978c12335699a669263f",
+      "preparedSha256": "683be176872f199d705a9d250669e53011679c1565ced146deada83d73ed4e45",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/owner-custody-receipt-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-1.prepared.ts",
+      "originalSha256": "c50e895731a39c9f9a84d6e2a5a307a93f7b2c2d3541b6546c48da4df8611a7d",
+      "preparedSha256": "b19f62a10c7612e53476c4e7f72e19b69074d494bfbfece57f22db66e5ba4888",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/owner-capital-return-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-2.prepared.ts",
+      "originalSha256": "a42d7a51c28a9fb0b891128dcfc4ed7ba14a31e140d0d4c9b4fcf3e8d379283e",
+      "preparedSha256": "b43bdaa73045b7535371b4f37709021f34dc0d73a255f2c7126107e2739ddab6",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/owner-capital-return-reversal-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-3.prepared.ts",
+      "originalSha256": "b5b0479d73713ec343d40a35fabf9bdb89bfe5a3fea137e9e44e9f30dfa083b9",
+      "preparedSha256": "b88302886871bdba94e46bf8ec7dadc17d90a1363b961306b5fed9ce84ac5016",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/owner-repayment-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-4.prepared.ts",
+      "originalSha256": "58050e7e45333c651924a295ab5863e25ce86f7da9402c41ab175a03dce2c21f",
+      "preparedSha256": "b46ce774a623dfcb41ac8249778105023b60cda0571667ec0f38974643e24e5a",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/expenses/owner-custody-expense-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-5.prepared.ts",
+      "originalSha256": "de47d5dcff92d175fe161f7c7a89531fc055b288feda0470cd8c685b0f4885ae",
+      "preparedSha256": "3034304d90206da8a22869d8443b5d694fa823e84c2b22ae65f33844f36cb100",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/expenses/mixed-owner-expense-command.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-6.prepared.ts",
+      "originalSha256": "ddcf8396a5963a58360eae430a52791c6d13168c16c57c77918407153ac8675b",
+      "preparedSha256": "7eb12eea5ff7686a0217527ccf7093282cf15216902cdd6142df3910136d46ac",
+      "approvalPending": true
+    },
+    {
+      "path": "tests/unit/owner-capital-return-reversal.test.ts",
+      "reason": "Preserve historical retirement receipts and retain all financial/reference checks.",
+      "preparedPath": ".local/financial-retirement-epoch-7.prepared.ts",
+      "originalSha256": "91c593ab1180af25aed467c2e1e5aebb638fc3166c824e9c8891cd731c2b9e0d",
+      "preparedSha256": "4ad576a994a2bf677319b6e03498702db6d57b556f2ef7114dad263973b9c302",
+      "approvalPending": true
+    },
+    {
+      "path": "src/bookkeeping/finance-account-http.ts",
+      "reason": "Correct thirteen historical-receipt responses while preserving the four stricter configuration contracts.",
+      "preparedPath": ".local/finance-account-http.retirement-matrix.prepared.ts",
+      "originalSha256": "c5e94be9134f64b876776006fd93b10f309cfca8c947d67b642ccf3f6e3e205a",
+      "preparedSha256": "9beb36b63daa9c101ff8e74251c05111f3c89255ecd88d105f9f4055945b14de",
+      "approvalPending": true
+    }
+  ],
+  "patchSha256": "0622c3fbd4f942e2cc807256eac65952d47398ed895f20c6683bb4bab0ef4b23",
+  "applicationSourceUnchanged": true,
+  "productionActivation": false,
+  "publicPublication": false,
+  "realCustomerImport": false,
+  "paidServices": false,
+  "combinedGateRun": false
+}

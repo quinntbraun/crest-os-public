@@ -14,5 +14,5 @@ export async function saveOwnerRepayment(query:Query,args:unknown[],businessId:s
 export async function recoverOwnerRepayment(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerRepaymentReference(value),auth=[...args],retiring=reason!==undefined;
  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.settlementId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.settlementId]);
- const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
+ const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
 }

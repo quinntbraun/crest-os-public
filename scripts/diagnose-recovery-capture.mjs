@@ -35,7 +35,7 @@ if(isMainThread){
     if(!active&&params.hitBreakpoints?.includes(armed)){
      active=true;await post('Debugger.removeBreakpoint',{breakpointId:armed});await post('Debugger.setPauseOnExceptions',{state:'all'});
      console.error(JSON.stringify({profile:'crest.synthetic-capture-trace.v1',state:'capture_started'}));
-    }else if(active&&emitted<128&&params.reason==='exception'){
+    }else if(active&&emitted<128&&(params.reason==='exception'||params.reason==='promiseRejection')){
      const frames=recoveryTraceFrames(params.callFrames,scripts),key=JSON.stringify(frames);
      if(frames.length&&key!==last){
       last=key;emitted++;let diskAvailableBytes=null;

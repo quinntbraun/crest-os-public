@@ -1,3 +1,5 @@
+import {historicalFinanceRuntimeFeatures} from '../support/historical-finance-runtime-features.ts';
+const financeRuntimeFeatureNames=historicalFinanceRuntimeFeatures(144);
 // Genuine local Auth/MFA, restricted SQL and the actual guarded ZIP handler.
 // Synthetic data and loopback only; no hosted account or production activation.
 import assert from 'node:assert/strict';
@@ -23,7 +25,7 @@ import {createCsrfToken} from '../../src/security/request-protection.ts';
 import {postedFinanceExportName} from '../../src/security/posted-finance-owner-export-contract.ts';
 import {createBoundedNodeServer,bindApplicationHandler} from '../../src/server/node-server.ts';
 import {verifyFinanceSourceExport} from '../../src/tooling/verify-finance-source-export.ts';
-import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration.ts';
+
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function transaction(client,run){await client.query('BEGIN');try{const value=await run();await client.query('COMMIT');return value;}catch(error){await client.query('ROLLBACK');throw error;}}
 test('financial v24 uses genuine MFA and guarded HTTP handoff with exact ZIP bytes and revoked-session refusal',{timeout:240000},async()=>{

@@ -1,3 +1,4 @@
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
 import {createHash,randomBytes,randomUUID} from 'node:crypto';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {transportFixture} from '../support/transport';
@@ -10,7 +11,7 @@ vi.mock('../../src/security/business-settings-context.ts',()=>({createBusinessSe
 vi.mock('../../src/security/session-database.ts',()=>({financePreviewDatabase:()=>Object.assign(calls.read,{commandTransaction:calls.transaction})}));
 vi.mock('../../src/bookkeeping/period-closing-command.ts',()=>({reviewPeriodClosing:calls.review,savePeriodClosing:calls.save,recoverPeriodClosing:calls.recover,retirePeriodClosing:calls.retire}));
 import {createFinanceAccountHttp,financeAccountPrefix} from '../../src/bookkeeping/finance-account-http';
-import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration';
+
 const origin='https://crest.example.com',businessId=randomUUID(),sessionId=randomUUID(),actorId=randomUUID(),periodId=randomUUID(),epoch=randomUUID();
 const config={origin,businessId,environment:'test' as const,ingress:{kind:'direct' as const},connectionString:'postgresql://owner@127.0.0.1/fixture'};
 const binding=createHash('sha256').update('crest.finance.account.edit.v1\0').update(businessId).update('\0').update(sessionId).digest('base64url');

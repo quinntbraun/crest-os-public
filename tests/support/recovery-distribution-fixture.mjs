@@ -22,7 +22,7 @@ export async function recoveryDistributionFixture(workspace,candidate,registered
  if(process.env.CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION)assert(actual,'ACTUAL_PARENT_DISTRIBUTION_REQUIRED_FOR_WORKER');
  if(registeredSource&&actual){
   assert.equal(process.env.CREST_ENV,'test');assert(isAbsolute(actual));assert(!candidate);
-  const text=await readFile(actual,'utf8');assert(Buffer.byteLength(text)<=1048576);const manifest=JSON.parse(text),parsed=readRecoveryReleaseManifest(manifest);assert([145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169,170].includes(parsed.release.sourceSchemaVersion));assert.equal(parsed.release.sourceSchemaVersion,JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8')).migrations.length);
+  const text=await readFile(actual,'utf8');assert(Buffer.byteLength(text)<=1048576);const manifest=JSON.parse(text),parsed=readRecoveryReleaseManifest(manifest);assert([145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169,170,171,172].includes(parsed.release.sourceSchemaVersion));assert.equal(parsed.release.sourceSchemaVersion,JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8')).migrations.length);
   assert.equal(manifest.sourceCommit,execFileSync('git',['rev-parse','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim());assert.deepEqual(manifest.buildIdentity,await serverBuildIdentity(root));
   for(const[kind,destination]of[['image',imagePath],['source',sourcePath]]){const artifact=manifest[kind+'Archive'],original=join(dirname(actual),artifact.file);assert.deepEqual(await hashRecoveryReleaseFile(original,new AbortController().signal),{byteSize:artifact.byteSize,sha256:artifact.sha256});await copyFile(original,destination,constants.COPYFILE_EXCL);}
   let fileWorker;
@@ -36,7 +36,7 @@ export async function recoveryDistributionFixture(workspace,candidate,registered
  }
  execFileSync('git',['archive','--format=tar','--output='+sourcePath,'HEAD'],{cwd:fileURLToPath(root),stdio:'pipe'});await writeFile(imagePath,imageBytes,{flag:'wx',mode:0o600});
  const installedRegistry=JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8'));
- if(registeredSource&&(candidate||![145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169,170].includes(selectedVersion)))throw Error('REGISTERED_DISTRIBUTION_REQUIRED');
+ if(registeredSource&&(candidate||![145,146,152,153,154,155,156,157,161,162,163,164,165,166,167,168,169,170,171,172].includes(selectedVersion)))throw Error('REGISTERED_DISTRIBUTION_REQUIRED');
  const historicalRegistered=registeredSource&&selectedVersion!==installedRegistry.migrations.length;
  if(historicalRegistered||!registeredSource&&(candidate||installedRegistry.migrations.length!==138)){
   if(candidate)assertCandidate(candidate);const directory=join(workspace,'candidate-source-'+randomUUID());await mkdir(directory);execFileSync('tar',['-xf',sourcePath,'-C',directory],{stdio:'pipe'});
