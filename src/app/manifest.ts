@@ -12,6 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
     display: 'standalone',
     background_color: '#f7f6f2',
     theme_color: '#141414',
-    icons: [{ src: '/brand/crest-detailing.png', sizes: '1254x1254', type: 'image/png', purpose: 'any' }]
+    icons: [
+      { src: '/brand/crest-app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/brand/crest-app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }
+    ]
   };
 }

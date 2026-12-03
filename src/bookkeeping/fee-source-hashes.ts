@@ -1,3 +1,5 @@
+import {unclassifiedBusinessSourceInventory} from './unclassified-source-columns.ts';
+import {verifyUnclassifiedEmbeddedFeeHash} from './unclassified-embedded-fee-hash.ts';
 import {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
 export {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
 import {ownerActualReturnBusinessSourceInventory} from './owner-actual-return-source-columns.ts';
@@ -46,9 +48,9 @@ export function feeSourceSqlRow(source:Pick<Source,'columns'|'types'>,row:Row){
 const sha=(value:unknown)=>createHash('sha256').update(feeSourceJsonb(value),'utf8').digest('hex');
 function text(row:Row,key:string){const value=row[key];require(typeof value==='string');return value;}
 function positive(row:Row){const value=text(row,'cents');require(/^[1-9][0-9]{0,18}$/.test(value)&&BigInt(value)<=9223372036854775807n);return BigInt(value);}
-export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'businessId'|'sources'>,candidate?:'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerMixedFee'){
- require(candidate===undefined||['ownerCustody','ownerFunding','ownerOpening','ownerActualReturn','ownerMixedFee'].includes(candidate));
- const inventory=candidate==='ownerMixedFee'?ownerMixedFeeFinancialSourceInventory:candidate==='ownerActualReturn'?ownerActualReturnBusinessSourceInventory:candidate==='ownerOpening'?ownerOpeningBusinessSourceInventory:candidate==='ownerFunding'?ownerFundingBusinessSourceInventory:candidate==='ownerCustody'?ownerCustodyBusinessSourceInventory:currentBusinessSourceInventoryFees;
+export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'businessId'|'sources'>,candidate?:'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerMixedFee'|'unclassified173'){
+ require(candidate===undefined||['ownerCustody','ownerFunding','ownerOpening','ownerActualReturn','ownerMixedFee','unclassified173'].includes(candidate));
+ const inventory=candidate==='unclassified173'?unclassifiedBusinessSourceInventory:candidate==='ownerMixedFee'?ownerMixedFeeFinancialSourceInventory:candidate==='ownerActualReturn'?ownerActualReturnBusinessSourceInventory:candidate==='ownerOpening'?ownerOpeningBusinessSourceInventory:candidate==='ownerFunding'?ownerFundingBusinessSourceInventory:candidate==='ownerCustody'?ownerCustodyBusinessSourceInventory:currentBusinessSourceInventoryFees;
  require(customerUuid(capture.businessId)&&capture.sources.length===inventory.length);
  const sources=new Map(capture.sources.map(source=>[source.source,source]));require(sources.size===capture.sources.length);
  for(const descriptor of inventory){
@@ -59,7 +61,7 @@ export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'business
  function index(name:string){const values=new Map<string,Row>();for(const row of source(name).rows){const id=text(row,'id');require(customerUuid(id)&&!values.has(id));values.set(id,row);}return values;}
  const events=index('crest.financial_events'),entries=index('crest.journal_entries'),lines=index('crest.journal_lines'),mappings=index('crest.account_mapping_versions'),fees=index('crest.money_account_fees'),channels=index('crest.money_channel_versions'),evidence=index('crest.external_money_evidence');
  function get(values:Map<string,Row>,id:string|null|undefined){require(typeof id==='string');const value=values.get(id);require(value);return value;}
- const typed=(name:string,row:Row)=>{const value=feeSourceSqlRow(source(name),row),keys=(candidate==='ownerOpening'||candidate==='ownerActualReturn'||candidate==='ownerMixedFee')?(name==='crest.financial_events'?['owner_settlement_id','owner_funding_correction_id','owner_capital_return_reversal_id',...(candidate==='ownerActualReturn'||candidate==='ownerMixedFee'?['owner_actual_capital_return_id']:[])]:name==='crest.journal_lines'?['custody_movement_id','owner_opening_obligation_id']:[]):candidate!==undefined?(name==='crest.financial_events'?candidate==='ownerFunding'?['owner_settlement_id','owner_funding_correction_id']:['owner_settlement_id']:name==='crest.journal_lines'?['custody_movement_id']:[]):[];for(const key of keys){require(value[key]===null);delete value[key];}return value;};
+ const typed=(name:string,row:Row)=>{const value=feeSourceSqlRow(source(name),row),keys=(candidate==='ownerOpening'||candidate==='ownerActualReturn'||candidate==='ownerMixedFee'||candidate==='unclassified173')?(name==='crest.financial_events'?['owner_settlement_id','owner_funding_correction_id','owner_capital_return_reversal_id',...(candidate==='ownerActualReturn'||candidate==='ownerMixedFee'||candidate==='unclassified173'?['owner_actual_capital_return_id']:[])]:name==='crest.journal_lines'?['custody_movement_id','owner_opening_obligation_id']:[]):candidate!==undefined?(name==='crest.financial_events'?candidate==='ownerFunding'?['owner_settlement_id','owner_funding_correction_id']:['owner_settlement_id']:name==='crest.journal_lines'?['custody_movement_id']:[]):[];for(const key of keys){require(value[key]===null);delete value[key];}return value;};
  const identities=new Set<string>(),ids=new Set<string>(),operations=new Set<string>(),assigned=new Set<string>(),capacity=new Map<string,bigint>();let embedded=0,standalone=0;
  for(const c of source('crest.fee_components').rows){
   const id=text(c,'id'),operation=text(c,'operation_id');require(customerUuid(id)&&customerUuid(operation)&&!ids.has(id)&&!operations.has(operation));ids.add(id);operations.add(operation);
@@ -78,7 +80,8 @@ export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'business
    require(channel.account_id===c.economic_account_id&&channel.provider_namespace===c.provider_namespace&&external.external_account_id===channel.account_id&&external.provider_namespace===channel.provider_namespace&&external.signed_cents===(-amount).toString()&&external.zero_net_receipt_payment_id===null);
    digest=sha(['crest.money-account-fee-source.v1',typed('crest.money_account_fees',fee),typed('crest.money_channel_versions',channel),typed('crest.account_mapping_versions',mapping),typed('crest.external_money_evidence',external),economic,{reference:c.evidence_reference,sha256:c.evidence_sha256},c.reason]);
   }
-  require(digest===c.source_sha256);
+  if(candidate==='unclassified173'&&c.mode==='embedded')verifyUnclassifiedEmbeddedFeeHash([{source:source('crest.financial_events'),row:event},{source:source('crest.journal_entries'),row:entry},{source:source('crest.journal_lines'),row:line},{source:source('crest.account_mapping_versions'),row:mapping}],text(c,'source_sha256'));
+  else require(digest===c.source_sha256);
  }
  require(assigned.size===fees.size);
  return Object.freeze({embeddedHashes:embedded,standaloneHashes:standalone,fullPostingProof:false as const});

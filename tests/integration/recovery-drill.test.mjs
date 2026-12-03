@@ -208,7 +208,7 @@ test('actual encrypted database recovery works in a fresh process and separate c
   }
 });
 test('registered managed recovery restores only the exact predefined backup-read membership',async t=>{
- assert([169,170].includes(appliedSchemaVersion));
+ assert([169,170,171,172].includes(appliedSchemaVersion));
  const cases=[
   ['admin','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN TRUE,INHERIT TRUE,SET FALSE'],
   ['set','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET TRUE'],

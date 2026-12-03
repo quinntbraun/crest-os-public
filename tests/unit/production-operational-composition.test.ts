@@ -1,3 +1,4 @@
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
 import {randomUUID,randomBytes} from 'node:crypto';
 import {it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
@@ -17,7 +18,7 @@ import {createMileageDirectory} from '../../src/operations/mileage-directory';
 import {createSupportTripDirectory} from '../../src/operations/support-trip-directory';
 import {createCustomerHttp} from '../../src/customer/customer-http';
 import {createFinanceAccountHttp} from '../../src/bookkeeping/finance-account-http';
-import {financeRuntimeFeatures,financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration';
+import {financeRuntimeFeatures} from '../../src/bookkeeping/finance-runtime-configuration';
 import {createExpenseHttp} from '../../src/bookkeeping/expenses/expense-http';
 import {createReceiptHttp} from '../../src/bookkeeping/expenses/receipt-http';
 import {createReceiptDirectory} from '../../src/bookkeeping/expenses/receipt-directory';

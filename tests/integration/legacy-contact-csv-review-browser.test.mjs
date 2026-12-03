@@ -8,8 +8,10 @@ import AxeBuilder from '@axe-core/playwright';
 import {recoveryCluster} from '../support/recovery-drill.mjs';
 import {sourceExportBrowserFixture} from '../support/source-export-browser-fixture.mjs';
 import {sessionAdmissionDiagnostic} from '../support/session-admission-diagnostic.mjs';
+import {exerciseCustomerImport160} from '../support/customer-import160-browser.mjs';
 
 const columns='Id,Name,Phone,AutoId,Auto,Balance,Email,VIN';
+test('160-customer synthetic import keeps stable identities and reloads without duplicates',{timeout:360000},exerciseCustomerImport160);
 const csv=[
  columns,
  'a,Fictional Riley,3175550100,v1,Sample Wagon,ignored-historical-value,,XY-1234',

@@ -47,6 +47,7 @@ export function createSyntheticCurrentFinancePreview(webConnection:string,connec
  validateFinanceRuntimeConnection(webConnection,connectionString);
  const excluded=new Set(binding.sourceSchemaVersion===167||binding.sourceSchemaVersion===166||binding.sourceSchemaVersion===165||binding.sourceSchemaVersion===164||binding.sourceSchemaVersion===163||binding.sourceSchemaVersion===162||binding.sourceSchemaVersion===161||binding.sourceSchemaVersion===160||binding.sourceSchemaVersion===159||binding.sourceSchemaVersion===158?[]:binding.sourceSchemaVersion===157?['ownerExternalEvidence']:binding.sourceSchemaVersion===156?['ownerExternalEvidence','ownerActualReturns']:binding.sourceSchemaVersion===155?['ownerExternalEvidence','ownerActualReturns','ownerMoneyReports']:['ownerExternalEvidence','ownerActualReturns','ownerMoneyReports','periodCloseControls','closeWorkReviews']);
  if(binding.sourceSchemaVersion!==167&&binding.sourceSchemaVersion!==166&&binding.sourceSchemaVersion!==165&&binding.sourceSchemaVersion!==164&&binding.sourceSchemaVersion!==163&&binding.sourceSchemaVersion!==162&&binding.sourceSchemaVersion!==161&&binding.sourceSchemaVersion!==160&&binding.sourceSchemaVersion!==159)excluded.add('ownerExternalMatching');
+ excluded.add('periodClosing');
  const features=validateFinanceRuntimeFeatures(Object.fromEntries(financeRuntimeFeatureNames.filter(name=>!excluded.has(name)).map(name=>[name,true])));
  return Object.freeze({connectionString,...features,...(binding.sourceSchemaVersion===167?{syntheticOwnerWorkspace167:true}:{} )});
 }

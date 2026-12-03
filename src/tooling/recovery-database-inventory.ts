@@ -1,3 +1,5 @@
+import {verifyCurrent172RecoveryIdentity} from './recovery-current172-identity.ts';
+import {verifyCurrent171RecoveryIdentity} from './recovery-current171-identity.ts';
 import {verifyCurrent170RecoveryIdentity} from './recovery-current170-identity.ts';
 // Private recovery metadata, not a tenant export or a complete backup. Pass the
 // result directly to the encrypted recovery manifest; never log its contents.
@@ -25,7 +27,7 @@ export async function captureRecoveryDatabaseInventory(snapshot:RecoveryBackupSn
   for(const role of roles)require(!role.rolsuper&&!role.rolinherit&&!role.rolcreaterole&&!role.rolcreatedb&&!role.rolcanlogin&&!role.rolreplication&&role.rolbypassrls===(role.rolname==='crest_backup_reader')&&role.rolconnlimit===-1&&role.rolconfig===null);
   const roleNames=roles.map(role=>role.rolname as string);
   const memberships=(await query('SELECT a.rolname AS role,b.rolname AS member,g.rolname AS grantor,m.admin_option,m.inherit_option,m.set_option FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles a ON a.oid=m.roleid JOIN pg_catalog.pg_roles b ON b.oid=m.member JOIN pg_catalog.pg_roles g ON g.oid=m.grantor WHERE a.rolname=ANY($1::text[]) OR b.rolname=ANY($1::text[]) ORDER BY a.rolname,b.rolname',[roleNames])).rows;
-  const managedReadAccess=managedBackup169Tip({count:context.migration_count,version:context.migration_version,name:context.migration_name})||await verifyCurrent170RecoveryIdentity(snapshot,signal);
+  const managedReadAccess=managedBackup169Tip({count:context.migration_count,version:context.migration_version,name:context.migration_name})||await verifyCurrent170RecoveryIdentity(snapshot,signal)||await verifyCurrent171RecoveryIdentity(snapshot,signal)||await verifyCurrent172RecoveryIdentity(snapshot,signal);
   require(memberships.length<=1024&&!memberships.some(link=>roleNames.includes(link.member)&&!(managedReadAccess&&link.member==='crest_backup_reader'&&link.role==='pg_read_all_data'&&!link.admin_option&&link.inherit_option&&!link.set_option)));
   if(managedReadAccess)require(memberships.filter(link=>link.member==='crest_backup_reader').length===1);
   // Record the provider-specific grantor without treating its name as a

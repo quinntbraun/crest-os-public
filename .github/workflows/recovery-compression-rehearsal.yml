@@ -1,0 +1,88 @@
+name: Isolated compressed recovery rehearsal
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/crest-recovery-compression]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: recovery-compression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      CREST_ENV: test
+      NEXT_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install the existing pinned tools and verify compression guards
+        run: |
+          test "$(node --version)" = "v24.22.0"
+          test "$(npm --version)" = "11.19.1"
+          npm ci --ignore-scripts --no-fund
+          node scripts/install-tools.mjs
+          node scripts/install-recovery-tools.mjs
+          node --conditions=react-server --test tests/integration/recovery-image-compression.test.mjs
+      - name: Build and preserve original application and worker archives
+        timeout-minutes: 25
+        run: |
+          docker build --tag crest-os:compression-rehearsal .
+          CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:compression-rehearsal)"
+          export CREST_IMAGE_ID
+          mkdir -p .local/release
+          docker save "$CREST_IMAGE_ID" -o .local/release/crest-os-image.tar
+          git archive --format=tar --output=.local/release/crest-os-source.tar HEAD
+          node scripts/release-manifest.mjs
+          CREST_SOURCE_SHA="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/build-manifest.json','utf8')).buildIdentity.sourceContentSha256)")"
+          node scripts/build-file-worker-runtime.mjs "$CREST_IMAGE_ID" "$CREST_SOURCE_SHA" > .local/release/capture-worker-package.json
+      - name: Measure and independently verify lossless compressed copies
+        timeout-minutes: 10
+        run: |
+          node --conditions=react-server scripts/rehearse-recovery-compression.mjs \
+            .local/release/build-manifest.json .local/release/capture-worker-package.json \
+            > .local/release/recovery-compression.json
+      - name: Restore compressed copies through the unchanged actual application and worker scenario
+        timeout-minutes: 15
+        env:
+          CREST_CAPTURE_TRACE: "1"
+        run: |
+          set -o pipefail
+          export CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/recovery-compression.json','utf8')).applicationManifest)")"
+          export CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/recovery-compression.json','utf8')).workerManifest)")"
+          node --conditions=react-server --import ./scripts/diagnose-recovery-capture.mjs --test --test-reporter=tap --test-concurrency=1 \
+            tests/integration/current-business-export170-application-recovery.test.mjs 2>&1 | tee .local/release/compressed-recovery.log
+          grep -Fx '# tests 1' .local/release/compressed-recovery.log
+          grep -Fx '# pass 1' .local/release/compressed-recovery.log
+          grep -Fx '# fail 0' .local/release/compressed-recovery.log
+          grep -Fx '# skipped 0' .local/release/compressed-recovery.log
+      - name: Preserve synthetic measurement and actual recovery evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compressed-recovery-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            .local/release/build-manifest.json
+            .local/release/capture-worker-package.json
+            .local/release/recovery-compression.json
+            .local/release/compressed-recovery.log
+            .local/recovery-compression-*/build-manifest.json
+            .local/recovery-compression-*/worker/manifest.json
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: warn

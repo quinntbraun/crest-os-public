@@ -5,10 +5,13 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync,execFile} from 'node:child_process';
 import pg from 'pg';
 import {isDeepStrictEqual} from 'node:util';
-export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false}={}){
+export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false}={}){
 assert.equal(process.env.CREST_ENV,'test');
-assert.equal(typeof atomic,'boolean');
-assert.equal(typeof currentBusinessExport170,'boolean');
+assert.equal(typeof atomic,'boolean');assert.equal(typeof currentPeriodClosing172,'boolean');if(currentPeriodClosing172)currentPeriodClosing171=true;
+const {currentPeriodClosing172Identity,currentPeriodClosing172SourceProfile}=await import('../../src/tooling/current-period-closing172-identity.ts');
+const {assemblePeriodClosing172Runtime}=await import('../../scripts/assemble-period-closing172-runtime.mjs');
+assert.equal(typeof currentBusinessExport170,'boolean');assert.equal(typeof currentPeriodClosing171,'boolean');if(currentPeriodClosing171)currentBusinessExport170=true;
+const {currentPeriodClosing171Identity,currentPeriodClosing171SourceProfile}=await import('../../src/tooling/current-period-closing171-identity.ts');
 const {currentBusinessExport170Identity,currentBusinessExport170SourceProfile}=await import('../../src/tooling/current-business-export170-identity.ts');
 const {Secret}=await import('otpauth');
 const {recoveryCluster,postgresTool,hash}=await import('./recovery-drill.mjs');
@@ -22,10 +25,10 @@ const {checkBoundProviderReader}=await import('./managed-provider-session-checks
 // This rehearsal always restores the complete exact compatibility candidate.
 // It has no hosted target, production mode or alternate schema option.
 const candidate=true,full=true;
-const {checkManagedBackup169Reader,checkManagedCurrent170Reader}=await import('./managed-backup169-reader-checks.mjs');
-const checkReader=currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
-const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
-const compileManagedInstallScript=currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
+const {checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurrent171Reader,checkManagedCurrent172Reader}=await import('./managed-backup169-reader-checks.mjs');
+const checkReader=currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
+const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
+const compileManagedInstallScript=currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
 let sourceBackupProof,targetBackupProof;
 const plan=JSON.parse(await readFile('planning/MANAGED_PROVIDER_COMPATIBILITY_CANDIDATE.json','utf8'));
 assert.equal(hash(await readFile('tests/support/registered167-migration-checksums.json')),plan.priorRegistrySha256);
@@ -93,6 +96,16 @@ try{
   phase='ordinary_cli_current170';const sql=await readFile('planning/proposals/current-business-export170.sql');assert.equal(hash(sql),currentBusinessExport170SourceProfile.migrationSha256);
   const entry={version:currentBusinessExport170Identity.version,file:currentBusinessExport170Identity.version+'_'+currentBusinessExport170Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
   const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentBusinessExport170SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
+ }
+ if(currentPeriodClosing171){
+  phase='ordinary_cli_current171';const sql=await readFile('supabase/migrations/20270528185400_period_closing_current.sql');assert.equal(hash(sql),currentPeriodClosing171SourceProfile.migrationSha256);
+  const entry={version:currentPeriodClosing171Identity.version,file:currentPeriodClosing171Identity.version+'_'+currentPeriodClosing171Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
+  const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentPeriodClosing171SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
+ }
+ if(currentPeriodClosing172){
+  phase='ordinary_cli_current172';const assembly=await assemblePeriodClosing172Runtime(),sql=await readFile(assembly.proposal);assert.equal(hash(sql),currentPeriodClosing172SourceProfile.migrationSha256);
+  const entry={version:currentPeriodClosing172Identity.version,file:currentPeriodClosing172Identity.version+'_'+currentPeriodClosing172Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
+  const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentPeriodClosing172SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
  }
  const migrationIdentity=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
  const catalog169=await catalogs(sourceUrl);await writeFile(join(directory,'candidate169-catalog.json'),JSON.stringify(catalog169,null,2)+'\n');
@@ -225,7 +238,7 @@ try{
   assert.deepEqual(catalogProof,sourceCatalog);
  }
  const proof={schemaVersion:registry.migrations.length,candidateNotRegistered:candidate,disposableDatabasesOnly:true,originalMigrationBytesUnchanged:true,pinnedCliCreatedSourceHistory:true,restoredHistoryExact:true,globalDefaultPrivilegesExact:true,namespaceOwnersAndGrantsExact:true,closedRoleMemberships:membership,managedAdministratorSuperuser:false,hostedDatabaseChanged:false,productionReady:false,full167SchemaProven:full&&!candidate,candidate168SchemaProven:false,candidate169SchemaProven:true,predefinedBackupReadMemberships:1,restrictedBackupReaderProven:true,wholeDatabaseReadProven:true,applicationTableInventoryExact:true,providerAuthFixturePreserved:true,verifiedLedgerOwnerMapping:true,providerAuthBridgeProven:!!sourceProviderProof&&!!targetProviderProof,atomicInstallationProven:atomic,lateFailureRollsBackRolesSchemaHistoryAndPolicy:atomic,...catalogProof?{routines:catalogProof.routines.routineCount,schemaObjects:catalogProof.schema.objectCount}: {}};
- const result={...proof,...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true};
+ const result={...proof,...(currentPeriodClosing171?{candidate171SchemaProven:true}:{}),...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true,...(currentPeriodClosing172?{candidate172SchemaProven:true,candidateNotRegistered:!currentPeriodClosing172SourceProfile.registered}:{})};
  await writeFile(join(directory,'result.json'),JSON.stringify(result,null,2)+'\n');return result;
 }catch{
  if(currentDirectory)await writeFile(join(currentDirectory,'failure.json'),JSON.stringify({phase,restoreDiagnostic,installerPrivileges,catalogDifference})+'\n');

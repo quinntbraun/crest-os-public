@@ -1,3 +1,4 @@
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
 import {ownerCustodyInterval165SourceProfile} from '../../src/tooling/owner-custody-interval165-catalog';
 import {registeredCustodyIntervalReviewBuild,registeredCustodyReceiptBuild} from '../../src/bookkeeping/owner-money-runtime-build';
 import {expect,it,vi} from 'vitest';
@@ -7,7 +8,7 @@ import {ownerMoney151SourceProfile} from '../../src/tooling/owner-money151-catal
 import {registeredOwnerMoneyBuild,registeredFeeRuntimeBuild} from '../../src/bookkeeping/owner-money-runtime-build';
 import {registeredPostedOpeningBuild,registeredOpeningCommandBuild} from '../../src/bookkeeping/opening-runtime-build';
 import {registeredBusinessTransferBuild,registeredOpeningTransferBuild} from '../../src/bookkeeping/business-transfer-runtime-build';
-import {financeRuntimeFeatures,financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration';
+import {financeRuntimeFeatures} from '../../src/bookkeeping/finance-runtime-configuration';
 import {ownerActualReturn157SourceProfile} from '../../src/tooling/owner-actual-return157-catalog';
 import {registeredOwnerExternalEvidenceBuild,registeredOwnerActualReturnBuild} from '../../src/bookkeeping/owner-money-runtime-build';
 import {ownerExternalEvidence158SourceProfile} from '../../src/tooling/owner-external-evidence158-catalog';

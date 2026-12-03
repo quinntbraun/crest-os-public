@@ -1,3 +1,5 @@
+import {verifyCurrent172RecoveryIdentity} from './recovery-current172-identity.ts';
+import {verifyCurrent171RecoveryIdentity} from './recovery-current171-identity.ts';
 import {verifyCurrent170RecoveryIdentity} from './recovery-current170-identity.ts';
 // Private snapshot controls for restoration comparison, not a financial report
 // or a second implementation of every business/subledger reconciliation rule.
@@ -20,16 +22,17 @@ export async function captureRecoveryFinancialControls(snapshot:RecoveryBackupSn
  try{
   require(isLiveRecoveryBackupSnapshot(snapshot));const query:RecoveryBackupSnapshot['query']=async(sql,values)=>{require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();const result=await snapshot.query(sql,values);signal.throwIfAborted();return result;};
   await verifyCurrent170RecoveryIdentity(snapshot,signal);
+  const exactClosing171=await verifyCurrent171RecoveryIdentity(snapshot,signal),exactClosing172=await verifyCurrent172RecoveryIdentity(snapshot,signal);
   await query('SET LOCAL search_path=pg_catalog');
   const state=(await query("SELECT current_setting('transaction_read_only') AS read_only,current_setting('transaction_isolation') AS isolation")).rows[0];require(state?.read_only==='on'&&state.isolation==='repeatable read');
-  if(candidate===undefined&&[167,168,169,170].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count))candidate='workspace167';
+  if(candidate===undefined&&[167,168,169,170,...(exactClosing171?[171]:[]),...(exactClosing172?[172]:[])].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count))candidate='workspace167';
   if(candidate===undefined&&[165,166].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count))candidate='intervalReviews165';
   if(candidate===undefined&&[163,164].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count))candidate='ownerAliases';
   if(candidate===undefined&&[161,162].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count))candidate='ownerMixedFees';
   if(candidate===undefined&&(await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count===160)candidate='ownerExternalMatchCorrections';
   if(candidate===undefined&&(await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count===159)candidate='ownerExternalMatch';
-  const matchingPresent=(await query("SELECT to_regclass('crest.owner_external_match_actions') IS NOT NULL AS present")).rows[0]?.present===true;require((candidate==='workspace167'||candidate==='ownerExternalMatch'||candidate==='ownerExternalMatchCorrections'||candidate==='ownerCustodyFees'||candidate==='ownerMixedFees'||candidate==='ownerAliases'||candidate==='intervalReviews165')?matchingPresent&&[158,159,160,161,162,163,164,165,166,167,168,169,170].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count):!matchingPresent);
-  require(candidate!=='workspace167'||[167,168,169,170].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count));
+  const matchingPresent=(await query("SELECT to_regclass('crest.owner_external_match_actions') IS NOT NULL AS present")).rows[0]?.present===true;require((candidate==='workspace167'||candidate==='ownerExternalMatch'||candidate==='ownerExternalMatchCorrections'||candidate==='ownerCustodyFees'||candidate==='ownerMixedFees'||candidate==='ownerAliases'||candidate==='intervalReviews165')?matchingPresent&&[158,159,160,161,162,163,164,165,166,167,168,169,170,...(exactClosing171?[171]:[]),...(exactClosing172?[172]:[])].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count):!matchingPresent);
+  require(candidate!=='workspace167'||[167,168,169,170,...(exactClosing171?[171]:[]),...(exactClosing172?[172]:[])].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count));
   require(candidate!=='intervalReviews165'||[164,165,166].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count)&&(await query("SELECT to_regclass('crest.owner_custody_interval_reviews') IS NOT NULL AS present")).rows[0]?.present===true);
   require(candidate!=='ownerAliases'||[163,164].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count)&&(await query("SELECT to_regclass('crest.owner_external_alias_actions') IS NOT NULL AS present")).rows[0]?.present===true);
   require(candidate!=='ownerCustodyFees'||(await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count===160);require(candidate!=='ownerMixedFees'||[160,161,162].includes((await query('SELECT count(*)::integer AS count FROM supabase_migrations.schema_migrations')).rows[0]?.count));

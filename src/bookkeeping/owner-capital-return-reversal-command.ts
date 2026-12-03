@@ -14,5 +14,5 @@ export async function saveOwnerCapitalReturnReversal(query:Query,args:unknown[],
 export async function recoverOwnerCapitalReturnReversal(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerCapitalReturnReversalReference(value),auth=[...args],retiring=reason!==undefined;
  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.reversalId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.reversalId]);
- const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
+ const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import {randomUUID} from 'node:crypto';
 import {decodeJwt} from 'jose';
 import {sessionDatabase} from './session-database.ts';
@@ -177,7 +178,7 @@ export function createSessionLifecycle(config:SessionDatabaseConfiguration,
       }
     },
     async verify(credential:string,external:AbortSignal,interaction:'foreground'|'background'='background',requireRecentAuth=false):Promise<Verified>{
-      try{return await verify(credential,AbortSignal.any([external,AbortSignal.timeout(20000)]),interaction,requireRecentAuth);}catch{throw new SessionLifecycleError();}
+      try{return await verify(credential,AbortSignal.any([external,AbortSignal.timeout(20000)]),interaction,requireRecentAuth);}catch(error){if(!external.aborted&&error instanceof SessionAvailabilityError)throw error;throw new SessionLifecycleError();}
     }
   });
 }

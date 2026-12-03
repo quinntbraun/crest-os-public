@@ -27,7 +27,7 @@ import {installProviderSchema} from './provider-schema.mjs';
 import {startRealAuthService,authResult} from './real-auth-service.mjs';
 import {buildSourceExportBrowserFixture} from './source-export-browser-build.mjs';
 const signal=()=>new AbortController().signal,sha=value=>createHash('sha256').update(value).digest('hex'),release='a'.repeat(40);
-export async function sourceExportBrowserFixture({product=false,workspace=false,leadFollowUps=false,leadMatchReview=false,legacyContactMatches=false,legacyContactBatches=false,legacyContactEffects=false,legacyContactTargets=false,legacyContactDecisions=false,legacyContactApprovals=false,legacyContactApplications=false,automaticContactImport=false,legacyContactDownloads=false,catalog=false,quotes=false,quoteReview=false,quoteCommercial=false,appointmentHolds=false,expenses=false,expenseReceipts=false,scheduling=false,recordJobHistory=false,customerProfileFixture=false,bookingConflictReview=false,additionalSchedulingAgreement=false,combinedSchedulingAgreements=false,amendments=false,amendmentAcceptance=false,fieldSessions=false,jobCompletion=false,jobMileage=false,supportTrips=false,unfulfilledCancellation=false,workTime=false,workBoundary=false,workStart=false,workEnd=false,mobileDeparture=false,reviewOutcome=false,reviewHistory=false,maintenanceFollowUp=false,dropoffCustody=false,dropoffPolicyRevision=false,pickupTrips=false,pickupCollection=false,pickupPolicy=false,pickupPhotos=false,pickupReturnWorkflow=false,financeAccounts=false,financeMappings=false,financeMappingHistory=false,financeHistoryEvidence=false,financeTaxProfiles=false,financeCategoryMappings=false,financeMoneyChannels=false,openingWorksheet=false,openingFunds=false,openingPayables=false,openingBalanceDetails=false,statementStaging=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,googleCalendar=false,googleCalendarAutomatic=false,calendarActivityBookings=0,calendarActivityOverlap=false,postedFinanceExport=false,photoFixture}={}){
+export async function sourceExportBrowserFixture({product=false,workspace=false,leadFollowUps=false,leadMatchReview=false,legacyContactMatches=false,legacyContactBatches=false,legacyContactEffects=false,legacyContactTargets=false,legacyContactDecisions=false,legacyContactApprovals=false,legacyContactApplications=false,automaticContactImport=false,legacyContactDownloads=false,legacyImport172=false,catalog=false,quotes=false,quoteReview=false,quoteCommercial=false,appointmentHolds=false,expenses=false,expenseReceipts=false,scheduling=false,recordJobHistory=false,customerProfileFixture=false,bookingConflictReview=false,additionalSchedulingAgreement=false,combinedSchedulingAgreements=false,amendments=false,amendmentAcceptance=false,fieldSessions=false,jobCompletion=false,jobMileage=false,supportTrips=false,unfulfilledCancellation=false,workTime=false,workBoundary=false,workStart=false,workEnd=false,mobileDeparture=false,reviewOutcome=false,reviewHistory=false,maintenanceFollowUp=false,dropoffCustody=false,dropoffPolicyRevision=false,pickupTrips=false,pickupCollection=false,pickupPolicy=false,pickupPhotos=false,pickupReturnWorkflow=false,financeAccounts=false,financeMappings=false,financeMappingHistory=false,financeHistoryEvidence=false,financeTaxProfiles=false,financeCategoryMappings=false,financeMoneyChannels=false,openingWorksheet=false,openingFunds=false,openingPayables=false,openingBalanceDetails=false,statementStaging=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,googleCalendar=false,googleCalendarAutomatic=false,calendarActivityBookings=0,calendarActivityOverlap=false,postedFinanceExport=false,photoFixture}={}){
  assert((typeof legacyContactApplications==='boolean'||legacyContactApplications==='background')&&(!legacyContactApplications||legacyContactApprovals));
  assert(typeof leadFollowUps==='boolean'&&(!leadFollowUps||product&&workspace));
  assert(typeof customerProfileFixture==='boolean'&&(!customerProfileFixture||recordJobHistory));
@@ -304,6 +304,16 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
   }
   if(financeMappingHistory)assert.equal((await sandbox.apply(target,await sandbox.prefix(123))).history.length,123);
   if(financeHistoryEvidence)assert.equal((await sandbox.apply(target,await sandbox.prefix(124))).history.length,124);
+  assert.equal(typeof legacyImport172,'boolean');
+  if(legacyImport172){
+   assert(product&&legacyContactApplications==='background'&&legacyContactDownloads&&!financeAccounts);
+   const frozen=await readFile(new URL('./registered172-migration-checksums.json',import.meta.url));
+   assert.equal(createHash('sha256').update(frozen).digest('hex'),'e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff');
+   const current=await sandbox.prefix(172);
+   assert.deepEqual(JSON.parse(await readFile(join(current,'supabase/migration-checksums.json'),'utf8')),JSON.parse(frozen));
+   await writeFile(join(current,'supabase/migration-checksums.json'),frozen);
+   assert.equal((await sandbox.apply(target,current)).history.length,172);
+  }
   login='crest_export_browser_'+randomBytes(8).toString('hex');const secret=randomBytes(32).toString('hex');await sandbox.admin.query('CREATE ROLE '+login+" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '"+secret+"'");owned=true;await sandbox.admin.query('GRANT crest_web TO '+login);const url=new URL(target);url.username=login;url.password=secret;const config={connectionString:url.toString(),environment:'test'};
   service=await startRealAuthService(target,{diagnostic:amendmentAcceptance||quotes||fieldSessions||expenses||financeMappings||financeTaxProfiles||legacyContactBatches||legacyContactApplications});const email='synthetic-browser-export-'+randomUUID()+'@example.com',password=randomBytes(32).toString('base64url'),user=authResult(await service.admin.admin.createUser({email,password,email_confirm:true}),'export_browser_user').user;assert(user?.id);
   const sdk=service.sdk();await sdk.initialize();authResult(await sdk.signInWithPassword({email,password}),'export_browser_enrollment');const factor=authResult(await sdk.mfa.enroll({factorType:'totp',friendlyName:'Synthetic export browser MFA'}),'export_browser_factor'),totp=URI.parse(factor.totp.uri);assert(totp instanceof TOTP);authResult(await sdk.mfa.challengeAndVerify({factorId:factor.id,code:totp.generate()}),'export_browser_mfa');
@@ -809,6 +819,26 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
    const dispatch=runtime.createLegacyContactImportDispatcher({environment:'test',connectionString:contactWorkerConnection});
    return dispatch(AbortSignal.timeout(10000));
   }
+  async function prepareLegacyContactDecisions(batchId,namespace,rows){
+   assert.equal(process.env.CREST_ENV,'test');assert(legacyContactDecisions&&legacyContactApplications);
+   assert.match(batchId,/^[a-f0-9-]{36}$/);assert.match(namespace,/^[a-z0-9_-]{1,64}$/);
+   assert(Array.isArray(rows)&&rows.length<=160&&new Set(rows.map(row=>row.row)).size===rows.length);
+   const checked=await lifecycle.verify(credential,signal(),'background',true),hashed=runtime.sessionCredentialHash(credential);
+   const args=[hashed,checked.sessionId,actor,service.issuer,user.id,checked.provider.sessionId,new Date(checked.provider.expiresAt),business];
+   try{
+    for(const row of rows){
+     assert(Number.isSafeInteger(row.row)&&row.row>=2&&row.row<=161&&typeof row.vehicle==='boolean');
+     await database.commandTransaction(async query=>{
+      const prior=await query('SELECT crest_commands.read_legacy_contact_decision($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) AS result',[...args,batchId,row.row]);
+      assert.equal(prior.state,'present');assert.equal(prior.decision,null);assert.equal(prior.sourceNamespace,namespace);
+      const result=await query('SELECT crest_commands.save_legacy_contact_decision('+Array.from({length:21},(_,i)=>'$'+(i+1)).join(',')+') AS result',
+       [...args,epoch,randomUUID(),batchId,row.row,prior.fingerprint,0,namespace,'create',null,null,row.vehicle?'create':'none',null,null]);
+      assert.equal(result.state,'committed');
+     },signal());
+    }
+    return rows.length;
+   }finally{hashed.fill(0);}
+  }
   async function seedRetainedMappingHistory(){
    assert(financeMappings&&!financeCategoryMappings&&!invoiceIssue);
    const checked=await lifecycle.verify(credential,signal(),'background',true),hash=runtime.sessionCredentialHash(credential);
@@ -839,6 +869,6 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
     });outgoing.on('error',reject);outgoing.setTimeout(15000,()=>outgoing.destroy(Error('FIXTURE_REQUEST_TIMEOUT')));outgoing.end(bytes);
    });
   }
-  return{prepareOpeningBalanceItems,openingBalanceDetailsRequest:openingFundsRequest,openingFundsRequest,openingPayablesRequest:openingFundsRequest,origin,product,followUpLeads,dispatchContactImport,authorizePostedFinance,preparePayable,seedRetainedMappingHistory,originalFile,originalMimeType,fieldVehicleId,bookingRequest,bookingFamilyId,additionalBookingRequest,additionalBookingFamilyId,calendarActivityJobIds,workspace:sandbox.workspace,business,actor,jobId,plan,bytes,client,requests,storage:h,photoStorage,setupGets,facts,authDiagnostics:()=>service.diagnostics(),authRequestDiagnostics:()=>service.requestDiagnostics(),nextBrowserCodeAt:(Math.floor(seededCodeAt/(totp.period*1000))+1)*totp.period*1000,credentials:()=>({email,password,code:totp.generate(),trusted:false}),close};
+  return{prepareOpeningBalanceItems,openingBalanceDetailsRequest:openingFundsRequest,openingFundsRequest,openingPayablesRequest:openingFundsRequest,origin,product,followUpLeads,dispatchContactImport,prepareLegacyContactDecisions,authorizePostedFinance,preparePayable,seedRetainedMappingHistory,originalFile,originalMimeType,fieldVehicleId,bookingRequest,bookingFamilyId,additionalBookingRequest,additionalBookingFamilyId,calendarActivityJobIds,workspace:sandbox.workspace,business,actor,jobId,plan,bytes,client,requests,storage:h,photoStorage,setupGets,facts,authDiagnostics:()=>service.diagnostics(),authRequestDiagnostics:()=>service.requestDiagnostics(),nextBrowserCodeAt:(Math.floor(seededCodeAt/(totp.period*1000))+1)*totp.period*1000,credentials:()=>({email,password,code:totp.generate(),trusted:false}),close};
  }catch(error){await close();throw error;}
 }

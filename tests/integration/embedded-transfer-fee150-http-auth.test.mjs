@@ -1,3 +1,5 @@
+import {historicalFinanceRuntimeFeatures} from '../support/historical-finance-runtime-features.ts';
+const financeRuntimeFeatureNames=historicalFinanceRuntimeFeatures(150);
 import {parseTransferFeeOptions} from '../../src/bookkeeping/transfer-fee-contract.ts';
 import {unzipSync,strFromU8} from 'fflate';
 import {verifyFinanceSourceExport} from '../../src/tooling/verify-finance-source-export.ts';
@@ -24,7 +26,7 @@ import {recoveryCluster} from '../support/recovery-drill.mjs';
 import {seedPostedOpeningRecovery} from '../support/posted-opening-recovery-fixture.mjs';
 import {seedPeriodClose146RecoveryCounts} from '../support/period-close146-recovery-counts.mjs';
 import {prepareOpeningTransferLiveBrowser} from '../support/opening-transfer-live-browser.mjs';
-import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration.ts';
+
 async function transaction(client,run){await client.query('BEGIN');try{const value=await run();await client.query('COMMIT');return value;}catch(error){await client.query('ROLLBACK');throw error;}}
 test('held150 genuine MFA embedded opening fee commits and recovers without duplicate money',{timeout:240000},async()=>{
  const cluster=await recoveryCluster(),sandbox=await migrationSandbox(cluster.testDatabaseUrl);let service,server,webLogin,exportLogin,financeLogin,credentialHash,browserBoundary;

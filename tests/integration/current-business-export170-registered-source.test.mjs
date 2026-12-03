@@ -14,8 +14,8 @@ test('registered170 normal instance export retains separate candidate custody an
  let cluster,sandbox,admin,login;const clients=[];
  try{
   cluster=await recoveryCluster();sandbox=await migrationSandbox(cluster.testDatabaseUrl);const target=await sandbox.database();admin=await sandbox.connect(target);
-  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target);
-  const bytes=await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url)),root=readRecoveryCaptureRegistry(bytes);assert.equal(root.sourceSchemaVersion,170);
+  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target,await sandbox.prefix(170));
+  const bytes=await readFile(new URL('../support/current170-frozen-migration-checksums.json',import.meta.url)),root=readRecoveryCaptureRegistry(bytes);assert.equal(root.sourceSchemaVersion,170);
   login='registered170_reader_'+randomBytes(8).toString('hex');const password=randomBytes(32).toString('hex');await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '+"'"+password+"'");await admin.query('GRANT crest_backup_reader TO "'+login+'" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE');
   async function client(){const url=new URL(target);url.username=login;url.password=password;const c=new pg.Client({connectionString:url.toString(),options:'-c role=crest_backup_reader',statement_timeout:30000});await c.connect();clients.push(c);return c;}
   const input={leaseBusinessId:randomUUID(),migrations:root.migrations},signal=AbortSignal.timeout(90000),normal=await captureInstanceSources170({...input,client:await client()},signal),held=await captureCandidateInstanceSources170({...input,client:await client()},signal);

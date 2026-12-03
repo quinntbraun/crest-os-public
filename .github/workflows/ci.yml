@@ -277,6 +277,7 @@ jobs:
       - name: Run isolated regression group
         run: |
           npm run test:real-auth
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/finance-session-availability.test.mjs
 
   # All required browser files are partitioned with an
   # exact union check. Each matrix entry owns its cluster and stays serial.
@@ -514,10 +515,17 @@ jobs:
         run: |
           bash tests/integration/ci-ubuntu-browser-deps.sh
           bash scripts/install-ci-browsers.sh
+      - name: Verify current accounting upgrade, posted closing, full source exports and independent restore
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-period-closing171.test.mjs tests/integration/current-period-closing171-catalog.test.mjs tests/integration/current-period-closing171-history.test.mjs tests/integration/current-period-closing171-workflow.test.mjs tests/integration/current-period-closing171-portability.test.mjs tests/integration/current-period-closing171-restoration.test.mjs tests/integration/current-period-closing171-registered-source.test.mjs tests/integration/current-period-closing171-managed-install.test.mjs
+      - name: Verify registered172 permissions, complete exports, restricted readers and atomic installation
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-period-closing172-permissions.test.mjs tests/integration/current-period-closing172-catalog.test.mjs tests/integration/current-period-closing172-restoration.test.mjs tests/integration/current-period-closing172-registered-source.test.mjs tests/integration/current-period-closing172-managed-source.test.mjs tests/integration/current-period-closing172-managed-install.test.mjs
       - name: Production build and focused service workflow
         # Kept after browser installation: this genuine MFA journey uses the
         # actual transfer component and drops a response after a real commit.
         run: |
+          node --test tests/integration/click-json-response.test.mjs
           npm run test:business-transfer-workspace
           npm run test:opening-transfer-workspace
           npm run test:owner-evidence-registered
@@ -571,7 +579,7 @@ jobs:
         env:
           CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
         run: npm run test:owner-fee-registered
-      - name: Recover current170 application, trusted worker, owner accounting and originals
+      - name: Recover current registered application, trusted worker, owner accounting and originals
         timeout-minutes: 15
         env:
           CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
@@ -592,7 +600,7 @@ jobs:
           docker build --file Dockerfile.recovery --tag crest-recovery:ci --iidfile .local/release/recovery-tool-image-id.txt .
           export CREST_TEST_RECOVERY_TOOL_IMAGE_ID="$(cat .local/release/recovery-tool-image-id.txt)"
           export CREST_TEST_RECOVERY_AGE="$PWD/.local/tools/recovery/age/age"
-          node --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-tool-image.test.mjs tests/integration/recovery-release-large.test.mjs | tee .local/release/recovery-tool-image.log
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-tool-image.test.mjs tests/integration/recovery-release-large.test.mjs | tee .local/release/recovery-tool-image.log
           grep -Fx '# tests 2' .local/release/recovery-tool-image.log
           grep -Fx '# pass 2' .local/release/recovery-tool-image.log
           grep -Fx '# fail 0' .local/release/recovery-tool-image.log
@@ -729,6 +737,10 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .local/release/recovery-tool-image.log
+            .local/release/current170-application-recovery.log
+            .local/release/build-manifest.json
+            .local/release/recovery-tool-image-id.txt
             .local/receipt-isolated-decoder.log
             .local/supplier-isolated-decoder.log
             .local/amendment53-original-schema.sql

@@ -850,6 +850,16 @@
       "version": "20270528185300",
       "file": "20270528185300_current_business_source_exports.sql",
       "sha256": "f8f0c8f205b1394df792b45a15b36b5cee5bdd72d389e3cfcbe9dd07433505bc"
+    },
+    {
+      "version": "20270528185400",
+      "file": "20270528185400_period_closing_current.sql",
+      "sha256": "c23dcb79f03e588da4293d7a75afa538fc540e0930347c0fbda87794569b7828"
+    },
+    {
+      "version": "20270528185500",
+      "file": "20270528185500_period_closing_runtime_permissions.sql",
+      "sha256": "dca544c7218c1918506018743f9e45733ec8d55b7574d47e8177f7ff55d1e328"
     }
   ]
 }

@@ -1,5 +1,8 @@
+import {currentUnclassified173Rehearsal,unclassified173ProposalReader} from './unclassified173-proposal-reader.mjs';
+const current173=currentUnclassified173Rehearsal();
+const readFile=current173?unclassified173ProposalReader(originalReadFile):originalReadFile;
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile as originalReadFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {unzipSync,strFromU8} from 'fflate';
 import {captureHeldOwnerCandidateSource,formatHeldOwnerCandidateSource} from '../../src/bookkeeping/held-owner-source.ts';

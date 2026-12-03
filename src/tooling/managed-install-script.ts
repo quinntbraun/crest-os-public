@@ -1,3 +1,5 @@
+import {currentPeriodClosing172Identity} from './current-period-closing172-identity.ts';
+import {currentPeriodClosing171Identity} from './current-period-closing171-identity.ts';
 // Trusted operator compiler for an empty application baseline made by the pinned
 // CLI. SQL sections are pg_restore output, never browser/profile input. Execute
 // only through psql -X --single-transaction --file=- --set=ON_ERROR_STOP=1, behind the
@@ -36,7 +38,7 @@ export function managedInstallArchiveSelection(listing:string,kind:'application'
  return kept.join('\n');
 }
 
-function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,expectedCount:169|170,identity:Readonly<{version:string;name:string}>){
+function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,expectedCount:169|170|171|172,identity:Readonly<{version:string;name:string}>){
  try{
   require(input&&Object.keys(input).sort().join(',')==='applicationSql,database,extensionUsers,historySql,namespaces,privilegesSql,roles,temporaryCreates');
   require(/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(input.database)&&Array.isArray(input.roles)&&input.roles.length>=5&&input.roles.length<=256);
@@ -83,3 +85,7 @@ function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,ex
 }
 export function compileManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,169,managedBackup169Identity);}
 export function compileCurrentBusinessExport170ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,170,currentBusinessExport170Identity);}
+
+export function compileCurrentPeriodClosing171ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,171,currentPeriodClosing171Identity);}
+
+export function compileCurrentPeriodClosing172ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,172,currentPeriodClosing172Identity);}
