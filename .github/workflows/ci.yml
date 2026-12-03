@@ -524,6 +524,7 @@ jobs:
         # Kept after browser installation: this genuine MFA journey uses the
         # actual transfer component and drops a response after a real commit.
         run: |
+          node --test tests/integration/click-json-response.test.mjs
           npm run test:business-transfer-workspace
           npm run test:opening-transfer-workspace
           npm run test:owner-evidence-registered
