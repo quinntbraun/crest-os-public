@@ -1,0 +1,83 @@
+name: Focused application recovery diagnosis
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/recovery-capture-diagnostic.yml
+      - scripts/diagnose-recovery-capture.mjs
+      - tests/support/recovery-capture-trace-record.mjs
+      - tests/unit/recovery-capture-trace.test.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capture-diagnosis-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      CREST_ENV: test
+      NEXT_TELEMETRY_DISABLED: "1"
+      DO_NOT_TRACK: "1"
+      SUPABASE_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install the existing pinned runtime and recovery tools
+        run: |
+          test "$(node --version)" = "v24.22.0"
+          test "$(npm --version)" = "11.19.1"
+          npm ci --ignore-scripts --no-fund
+          node scripts/install-tools.mjs
+          node scripts/install-recovery-tools.mjs
+          node node_modules/vitest/vitest.mjs run tests/unit/recovery-capture-trace.test.ts
+      - name: Build actual application and trusted worker archives
+        timeout-minutes: 25
+        run: |
+          docker build --tag crest-os:capture-diagnostic .
+          CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:capture-diagnostic)"
+          export CREST_IMAGE_ID
+          mkdir -p .local/release
+          docker save "$CREST_IMAGE_ID" -o .local/release/crest-os-image.tar
+          git archive --format=tar --output=.local/release/crest-os-source.tar HEAD
+          node scripts/release-manifest.mjs
+          CREST_SOURCE_SHA="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/build-manifest.json','utf8')).buildIdentity.sourceContentSha256)")"
+          node scripts/build-file-worker-runtime.mjs "$CREST_IMAGE_ID" "$CREST_SOURCE_SHA" > .local/release/capture-worker-package.json
+      - name: Observe the unchanged full recovery test
+        timeout-minutes: 15
+        env:
+          CREST_CAPTURE_TRACE: "1"
+          CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
+        run: |
+          set -o pipefail
+          export CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; import {join} from 'node:path'; process.stdout.write(join(JSON.parse(readFileSync('.local/release/capture-worker-package.json','utf8')).directory,'manifest.json'))")"
+          node --conditions=react-server --import ./scripts/diagnose-recovery-capture.mjs --test --test-reporter=tap --test-concurrency=1 tests/integration/current-business-export170-application-recovery.test.mjs 2>&1 | tee .local/release/capture-trace.log
+          grep -F '"state":"capture_started"' .local/release/capture-trace.log
+          grep -Fx '# tests 1' .local/release/capture-trace.log
+          grep -Fx '# pass 1' .local/release/capture-trace.log
+          grep -Fx '# fail 0' .local/release/capture-trace.log
+          grep -Fx '# skipped 0' .local/release/capture-trace.log
+      - name: Preserve synthetic diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: capture-diagnosis-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            .local/release/capture-trace.log
+            .local/release/build-manifest.json
+            .local/release/capture-worker-package.json
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: warn
