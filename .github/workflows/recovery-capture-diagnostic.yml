@@ -2,12 +2,18 @@ name: Focused application recovery diagnosis
 
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/crest-recovery-part-boundary]
   pull_request:
     paths:
       - .github/workflows/recovery-capture-diagnostic.yml
       - scripts/diagnose-recovery-capture.mjs
       - tests/support/recovery-capture-trace-record.mjs
       - tests/unit/recovery-capture-trace.test.ts
+      - tests/support/recovery-distribution-fixture.mjs
+      - tests/support/recovery-distribution-part-size.mjs
+      - tests/unit/recovery-distribution-part-size.test.ts
+      - tests/integration/recovery-distribution-part-boundary.test.mjs
 
 permissions:
   contents: read
@@ -42,7 +48,8 @@ jobs:
           npm ci --ignore-scripts --no-fund
           node scripts/install-tools.mjs
           node scripts/install-recovery-tools.mjs
-          node node_modules/vitest/vitest.mjs run tests/unit/recovery-capture-trace.test.ts
+          node node_modules/vitest/vitest.mjs run tests/unit/recovery-capture-trace.test.ts tests/unit/recovery-distribution-part-size.test.ts
+          node --test tests/integration/recovery-distribution-part-boundary.test.mjs
       - name: Build actual application and trusted worker archives
         timeout-minutes: 25
         run: |

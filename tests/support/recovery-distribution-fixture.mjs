@@ -11,6 +11,7 @@ import {serverBuildIdentity} from '../../scripts/server-build-identity.mjs';
 import {hashRecoveryReleaseFile} from '../../src/tooling/recovery-release-files.ts';
 
 import {reviewedManagedDistributionRoot} from './recovery-distribution-root.mjs';
+import {recoveryDistributionPartSize} from './recovery-distribution-part-size.mjs';
 // Real tracked Git source; deliberately synthetic image bytes, never loaded or
 // identified as an accepted Crest image. No real credentials or provider IO.
 export async function recoveryDistributionFixture(workspace,candidate,registeredSource=false,registeredVersion){
@@ -30,7 +31,8 @@ export async function recoveryDistributionFixture(workspace,candidate,registered
    for(const [archive,destination]of [[worker.sourceArchive,workerSource],[worker.archive,workerImage]]){const original=join(dirname(workerPath),archive.file);assert.deepEqual(await hashRecoveryReleaseFile(original,new AbortController().signal),{byteSize:archive.byteSize,sha256:archive.sha256});await copyFile(original,destination,constants.COPYFILE_EXCL);}
    fileWorker={manifest:workerManifest,sourcePath:workerSource,imagePath:workerImage};
   }
-  return {sourcePath,imagePath,imageKind:'actual',manifest,partByteSize:8*1024*1024,sourceRoot:fileURLToPath(root),...(fileWorker?{fileWorker}:{})};
+  const archiveSizes=[manifest.sourceArchive.byteSize,manifest.imageArchive.byteSize,...(fileWorker?[fileWorker.manifest.sourceArchive.byteSize,fileWorker.manifest.archive.byteSize]:[])];
+  return {sourcePath,imagePath,imageKind:'actual',manifest,partByteSize:recoveryDistributionPartSize(archiveSizes),sourceRoot:fileURLToPath(root),...(fileWorker?{fileWorker}:{})};
  }
  execFileSync('git',['archive','--format=tar','--output='+sourcePath,'HEAD'],{cwd:fileURLToPath(root),stdio:'pipe'});await writeFile(imagePath,imageBytes,{flag:'wx',mode:0o600});
  const installedRegistry=JSON.parse(await readFile(new URL('supabase/migration-checksums.json',root),'utf8'));
