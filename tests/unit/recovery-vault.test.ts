@@ -1,4 +1,5 @@
 import {test,expect} from 'vitest';
+import {recoveryS3RetentionTime} from '../support/recovery-s3-retention-time.mjs';
 import {createServer} from 'node:http';
 import {randomBytes,randomUUID,createHash} from 'node:crypto';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
@@ -9,12 +10,12 @@ import {createRecoveryVault,createB2RecoveryVault,recoveryVaultArtifactKey} from
 
 async function fixture(mode='normal'){
  const root=await mkdtemp(join(tmpdir(),'crest-vault-')),path=join(root,'cipher.age'),cipher=Buffer.from('age-encryption.org/v1\nsynthetic ciphertext, not decryptable\n');await writeFile(path,cipher);
- const key=recoveryVaultArtifactKey(randomUUID(),randomUUID()),retainUntil=new Date(Date.now()+400*86400000).toISOString(),version='synthetic-version-'+randomUUID(),calls:{method:string;version:string|null;retention:boolean;lock:string|undefined;until:string|undefined}[]=[];
+ const key=recoveryVaultArtifactKey(randomUUID(),randomUUID()),retainUntil=new Date(Math.floor((Date.now()+400*86400000)/1000)*1000).toISOString(),version='synthetic-version-'+randomUUID(),calls:{method:string;version:string|null;retention:boolean;lock:string|undefined;until:string|undefined}[]=[];
  let stored:Buffer|undefined,putCount=0,currentMode=mode;
  const server=createServer(async(req,res)=>{
   try{
    const url=new URL(req.url!,'http://127.0.0.1'),chunks:Buffer[]=[];for await(const chunk of req)chunks.push(Buffer.from(chunk));const body=Buffer.concat(chunks);
-   calls.push({method:req.method!,version:url.searchParams.get('versionId'),retention:url.searchParams.has('retention'),lock:req.headers['x-amz-object-lock-mode'] as string|undefined,until:req.headers['x-amz-object-lock-retain-until-date'] as string|undefined});
+   calls.push({method:req.method!,version:url.searchParams.get('versionId'),retention:url.searchParams.has('retention'),lock:req.headers['x-amz-object-lock-mode'] as string|undefined,until:req.method==='PUT'?recoveryS3RetentionTime(req.headers['x-amz-object-lock-retain-until-date']):undefined});
    if(!req.headers.authorization?.startsWith('AWS4-HMAC-SHA256 ')||url.pathname!=='/crest-test-vault/'+key){res.writeHead(403);res.end();return;}
    if(req.method==='PUT'){
     putCount++;stored=body;
