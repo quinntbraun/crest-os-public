@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   applicationName: "Crest OS",
   appleWebApp: { capable: true, title: "Crest OS", statusBarStyle: "default" },
   icons: {
-    icon: { url: "/brand/crest-detailing.png", type: "image/png", sizes: "1254x1254" },
-    apple: { url: "/brand/crest-detailing.png", sizes: "1254x1254" }
+    icon: { url: "/brand/crest-app-192.png", type: "image/png", sizes: "192x192" },
+    apple: { url: "/brand/crest-app-180.png", sizes: "180x180" }
   },
   robots: { index: false, follow: false }
 };
