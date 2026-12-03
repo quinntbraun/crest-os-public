@@ -1,0 +1,9 @@
+# Capture preflight diagnostic follow-up
+
+Main delivery source ebef42740d0eedac40d30a97f5950dac20d19b9d passes all24 prerequisite jobs, including the historical recovery job's303/303 cases, zero failed/skipped. Foundation checks are running in main47143875273; complete release acceptance is pending.
+
+Its separate observer run47143875167/job144386436776 failed before any vault artifact reservation/publication, with verified/uncertain counts0/0 and no unresolved publication. The prior archive-part failure occurred after23 verified artifacts and has a verified correction. Do not assume this zero-artifact failure has the same cause or silently rerun it unchanged.
+
+The observer's reason filter handled synchronous exceptions but omitted the inspector's separate promiseRejection reason. A real pinned-Node24.22.0 worker/inspector regression reproduces this omission: the original asynchronous database refusal is preserved, but its allowed source location is missing. Including that reason makes the regression pass while keeping both private sentinel messages, private paths, values/scopes/arguments and TCP inspector exposure excluded. The restricted backup-reader source is added to the explicit location-only allowlist for preflight failures. The [official Debugger.paused protocol](https://chromedevtools.github.io/devtools-protocol/tot/Debugger/#event-paused) lists both reasons; the installed runtime test is the version-specific evidence.
+
+This changes diagnostics only. It does not fix or reclassify the hosted capture refusal, change database timeouts, alter reader permissions or relax any financial/security/recovery assertion. Run the enhanced observer on an isolated diagnostic branch while the current main release checks finish. Preserve any exception location and use that evidence to reproduce the actual cause before applying an application fix. A passing observation alone is not proof that an earlier intermittent refusal was corrected.

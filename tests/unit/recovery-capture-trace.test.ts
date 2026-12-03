@@ -22,3 +22,14 @@ it('observes an original failure without disclosing its message, opening TCP or 
  const child=spawnSync(process.execPath,['--conditions=react-server','--import','./scripts/diagnose-recovery-capture.mjs','--input-type=module','-e',code],{cwd:process.cwd(),env:environment,encoding:'utf8',windowsHide:true,timeout:10000});
  expect(child.status).toBe(0);expect(child.stdout).toContain('ORIGINAL_FAILURE_VERIFIED');expect(child.stderr).toContain('"state":"capture_started"');expect(child.stderr).toContain('"state":"exception_location"');expect(child.stderr).not.toContain('PRIVATE_TRACE_SENTINEL');expect(child.stderr).not.toContain(process.cwd());
 });
+
+it('observes rejected I/O without exposing private rejection values',{timeout:15000},()=>{
+ const code=`import assert from 'node:assert/strict';import pg from 'pg';import {createRecoveryRun} from './src/tooling/recovery-run.ts';import {withRecoveryBackupLease} from './src/tooling/recovery-backup-lease.ts';await assert.rejects(createRecoveryRun(()=>{})({get distribution(){throw Error('PRIVATE_SYNC_TRACE_SENTINEL');}}, {},new AbortController().signal));const client=new pg.Client();client.query=()=>Promise.reject(Error('PRIVATE_ASYNC_TRACE_SENTINEL'));await assert.rejects(withRecoveryBackupLease(client,'11111111-1111-4111-8111-111111111111',new AbortController().signal,()=>{}));console.log('ORIGINAL_ASYNC_REFUSAL_VERIFIED');`;
+ const environment:NodeJS.ProcessEnv={NODE_ENV:'test',CREST_ENV:'test',CREST_CAPTURE_TRACE:'1'};for(const key of ['PATH','SystemRoot','WINDIR'])if(process.env[key])environment[key]=process.env[key]!;
+ const child=spawnSync(process.execPath,['--conditions=react-server','--import','./scripts/diagnose-recovery-capture.mjs','--input-type=module','-e',code],{cwd:process.cwd(),env:environment,encoding:'utf8',windowsHide:true,timeout:10000});
+ expect(child.status).toBe(0);expect(child.stdout).toContain('ORIGINAL_ASYNC_REFUSAL_VERIFIED');expect(child.stderr).toContain('"file":"src/tooling/recovery-backup-lease.ts"');expect(child.stderr).not.toContain('TRACE_SENTINEL');expect(child.stderr).not.toContain(process.cwd());
+});
+it('reports restricted-reader preflight locations without private fields',()=>{
+ const frames=[{location:{scriptId:'reader',lineNumber:10,columnNumber:4},data:{description:'private credential'}}];
+ expect(recoveryTraceFrames(frames,new Map([['reader','recovery-backup-reader.ts']]))).toEqual([{file:'src/tooling/recovery-backup-reader.ts',line:11,column:5}]);
+});

@@ -2,7 +2,7 @@ export const recoveryTraceFiles=Object.freeze([
  'recovery-capture-controller.ts','recovery-run.ts','recovery-data-archive.ts',
  'recovery-release-distribution.ts','recovery-release-archive.ts','recovery-release-files.ts',
  'recovery-database-capture.ts','recovery-vault.ts','recovery-attempt.ts',
- 'recovery-backup-lease.ts','recovery-retained-archive.ts','recovery-configuration.ts'
+ 'recovery-backup-lease.ts','recovery-backup-reader.ts','recovery-retained-archive.ts','recovery-configuration.ts'
 ]);
 // Inspector data may contain private exception values. Select locations only.
 export function recoveryTraceFrames(frames,scripts){
