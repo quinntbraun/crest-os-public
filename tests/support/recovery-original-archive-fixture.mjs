@@ -102,7 +102,9 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
      const execute=createRecoveryRun(dataConfiguration.launch),request={...input,distribution,configuration:{source:configuration.source,expected:configuration.target}},ports={sources,attempt,vault},signal=new AbortController().signal;
      if(process.platform!=='linux'||mode!=='run')return execute(request,ports,signal);
      const signals=[],monitor=createRecoveryMonitorAttempt('https://hc-ping.com/'+randomUUID(),{runId:point.pointId,startedAt:point.startedAt},async(url,options)=>{signals.push({url:String(url),body:JSON.parse(options.body)});return new Response('OK',{status:200});});
-     const controlled=(await createRecoveryCaptureController(execute)({request,ports,recordDirectory:directory,monitor},signal)).forRecoveryTools();
+     let controlled;
+     try{controlled=(await createRecoveryCaptureController(execute)({request,ports,recordDirectory:directory,monitor},signal)).forRecoveryTools();}
+     catch(error){const view=attempt.view();console.error(JSON.stringify({profile:'crest.synthetic-recovery-capture-failure.v1',stage:['binding','journal','capture','candidate_record','failure_record','cleanup'].includes(error?.stage)?error.stage:'unknown',verifiedArtifactCount:view.artifacts.filter(item=>item.state==='verified').length,uncertainArtifactCount:view.artifacts.filter(item=>item.state!=='verified').length,reviewRequired:view.reviewRequired}));throw error;}
      assert.equal(controlled.state,'candidate_review_required');assert.equal(controlled.completeBackup,false);assert.equal(controlled.startAcknowledged,true);assert.equal(controlled.failureAcknowledged,true);assert.equal(signals.length,2);assert(signals[0].url.includes('/start?'));assert(signals[1].url.includes('/fail?'));assert.equal(signals[1].body.category,'recovery_review');
      const finish=JSON.parse(await readFile(join(directory,'run-'+point.pointId,'finished.json'),'utf8'));assert.equal(finish.state,'candidate_review_required');assert.equal(finish.completeBackup,false);assert.deepEqual(finish.manifest,controlled.candidate.forRecoveryTools().manifest);return controlled.candidate;
     };
