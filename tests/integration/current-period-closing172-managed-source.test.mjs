@@ -33,7 +33,7 @@ test('registered172 captures all243 sources and financial protections through th
   await admin.query(`GRANT crest_backup_reader TO "${login}" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE`);
   async function reader(){const url=new URL(target);url.username=login;url.password=password;const client=new pg.Client({connectionString:url.toString(),options:'-c role=crest_backup_reader',statement_timeout:30000});await client.connect();readers.push(client);return client;}
   const restricted=await reader();await assert.rejects(restricted.query('UPDATE crest.customers SET id=id WHERE false'),{code:'42501'});await assert.rejects(restricted.query('SET ROLE pg_read_all_data'),{code:'42501'});
-  async function collect(migrations=staged.history,mode='candidate'){
+  async function collect(migrations=staged.history,mode='registered'){
    return captureManagedProviderInstanceSources({client:await reader(),businessId,migrations},AbortSignal.timeout(120000),172,mode);
   }
   const result=await collect().catch(error=>{t.diagnostic(JSON.stringify({stage:error.stage,checkStage:error.checkStage,observedCatalog:error.observedCatalog}));throw error;}),data=result.forRecoveryTools();
@@ -42,6 +42,9 @@ test('registered172 captures all243 sources and financial protections through th
   assert.equal(data.routines.sha256,profile.routineSha256);assert.equal(data.schema.sha256,profile.schemaSha256);assert(data.financial&&data.database&&data.originals);
   assert.equal(data.registered,true);assert.equal(data.normalRecoveryAdmission,true);assert.equal(data.completeBackup,false);
   const registered=(await collect(staged.history,'registered')).forRecoveryTools();assert.equal(registered.registered,true);assert.equal(registered.sources.length,243);
+  const candidate=(await collect(staged.history,'candidate')).forRecoveryTools();
+  assert.equal(candidate.registered,false);assert.equal(candidate.normalRecoveryAdmission,false);assert.equal(candidate.sources.length,243);
+  assert.equal(candidate.routines.sha256,profile.routineSha256);assert.equal(candidate.schema.sha256,profile.schemaSha256);
   const altered=staged.history.map(row=>({...row}));altered[0].name='changed';
   for(const rows of [altered,[...staged.history,{version:'20270528185600',name:'unknown'}],staged.history.slice(0,171)])await assert.rejects(collect(rows),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED'});
   const directory='.local/current172-managed-source-'+randomUUID();await mkdir(directory);await writeFile(directory+'/result.json',JSON.stringify({sourceSchemaVersion:172,sourceCount:243,restrictedReaderVerified:true,financialOriginalDatabaseChecksPassed:true,postedClosesRetained:2,changedAndUnknownVersionsRefused:true,registered:true,normalRecoveryAdmission:true,completeBackup:false,productionActivation:false},null,2)+'\n');console.log(JSON.stringify({directory}));
