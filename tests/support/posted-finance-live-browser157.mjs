@@ -1,5 +1,6 @@
 import {exerciseExternalEvidenceBrowser158} from './owner-external-evidence-browser158.mjs';
 import {verifyReportPdfDownload} from './report-pdf-download.mjs';
+import {verifyReportCsvDownload,verifyReportCsvHandoffFailures} from './report-csv-download.mjs';
 // Actual export React/client against genuine local MFA/HTTPS; no response mocks.
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
@@ -42,17 +43,21 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    await page.setViewportSize({width:390,height:844});await page.goto(origin+'/owner-reports');
    await expect(page.getByRole('navigation',{name:'Report navigation'})).toBeVisible();
    async function load(button,route){try{const pending=page.waitForResponse(response=>response.url()===origin+'/api/business/finance-accounts/'+route&&response.request().method()==='POST',{timeout:10000});await page.getByRole('button',{name:button,exact:true}).click();assert.equal((await pending).status(),200);}catch(error){await page.screenshot({path:join(directory,'report-load-failed.png'),fullPage:true});await writeFile(join(directory,'report-load-failed.json'),JSON.stringify({route,errors,refusals,snapshot:await page.locator('main').ariaSnapshot()},null,2));throw error;}}
-   await load('Load balances','opening-report-trial-balance');await expect(page.getByRole('button',{name:'Download account balances',exact:true})).toBeVisible();
+   await load('Load balances','opening-report-trial-balance');await expect(page.getByRole('button',{name:'Download ledger balances CSV',exact:true})).toBeVisible();
+   const csvFailures=await verifyReportCsvHandoffFailures(page),csvs=[];csvs.push(await verifyReportCsvDownload(page,directory,'ledger balances',['2026-07-31','USD']));
    const pdfs=[];pdfs.push(await verifyReportPdfDownload(page,directory,'ledger balances',['Ledger balances','2026-07-31','Reconciliation remains unverified',...await page.locator('[aria-label="Recorded account balances"] strong').allTextContents()]));
    await page.getByText('Balance sheet',{exact:true}).click();pdfs.push(await verifyReportPdfDownload(page,directory,'balance sheet',['Balance sheet','2026-07-31','Total liabilities and equity']));
+   csvs.push(await verifyReportCsvDownload(page,directory,'balance sheet',['2026-07-31','USD']));
    await load('Load journal','opening-report-journal');await expect(page.getByRole('heading',{name:'Transaction history',exact:true})).toBeVisible();
    pdfs.push(await verifyReportPdfDownload(page,directory,'loaded journal page',['Journal entries','Only the loaded journal page','2026-07-31']));
+   csvs.push(await verifyReportCsvDownload(page,directory,'loaded journal page',['2026-07-31','USD']));
    await page.getByRole('button',{name:'Income',exact:true}).click();await load('Load income statement','opening-report-income');await expect(page.getByRole('button',{name:'Download income statement CSV',exact:true})).toBeVisible();
    const netIncome=await page.getByRole('region',{name:'Income and expense totals'}).locator('tfoot td').innerText();
    pdfs.push(await verifyReportPdfDownload(page,directory,'income statement',['Income statement','Recorded-book net income',netIncome]));
    pdfs.push(await verifyReportPdfDownload(page,directory,'revenue and other income',['Revenue and other income','2026-07-01 to 2026-07-31']));
    pdfs.push(await verifyReportPdfDownload(page,directory,'recorded expenses',['Recorded expenses','2026-07-01 to 2026-07-31']));
-   await verifyPdfAccess(pdfs);
+   csvs.push(await verifyReportCsvDownload(page,directory,'income statement',['2026-07-01','2026-07-31','USD']));
+
    for(const [label,width,height]of [['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>window.scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.screenshot({path:join(directory,'income-'+label+'-top.png')});
@@ -60,13 +65,13 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    }
    const reportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(reportAxe.violations.map(violation=>violation.id),[]);
    await page.setViewportSize({width:390,height:844});
-   await page.getByRole('button',{name:'Customer funds',exact:true}).click();await load('Load customer funds','customer-funds-report');
-   await page.getByRole('button',{name:'Receivables',exact:true}).click();await load('Load outstanding balances','receivable-aging');
+   await page.getByRole('button',{name:'Customer funds',exact:true}).click();await load('Load customer funds','customer-funds-report');csvs.push(await verifyReportCsvDownload(page,directory,'listed customer funds',['2026-07-31','USD']));
+   await page.getByRole('button',{name:'Receivables',exact:true}).click();await load('Load outstanding balances','receivable-aging');csvs.push(await verifyReportCsvDownload(page,directory,'listed receivable balances',['2026-07-31','USD']));await verifyPdfAccess(pdfs,csvs);
    await page.getByLabel('Month',{exact:true}).fill('2026-07');await load('Load month','period-close-workspace');
    await expect(page.getByText('Closing this month remains unavailable while required reviews are unfinished.',{exact:true})).toBeAttached();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await page.screenshot({path:join(directory,'owner-reports-phone.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'owner-reports-desktop.png'),fullPage:true});
-   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true,pdfDownloads:pdfs,pdfBrowserEngine:browserEngine,pdfReportAxeViolations:0,pdfReportWidths:[390,768,1440]};
+   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true,pdfDownloads:pdfs,csvDownloads:csvs,csvFailureChecks:csvFailures,pdfBrowserEngine:browserEngine,pdfReportAxeViolations:0,pdfReportWidths:[390,768,1440]};
   }
   let receiptBrowserProof={};
   if(ownerAction){

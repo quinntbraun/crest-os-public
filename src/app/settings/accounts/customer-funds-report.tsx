@@ -9,12 +9,13 @@ import {customerFundsReportCsvRows} from '../../../client/customer-funds-report-
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportReadingSummary} from './report-reading-summary';
+import {ReportCsvDownload} from '../../report-csv-download';
 
 const dateFormat=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'});
 const displayDate=(date:string)=>dateFormat.format(new Date(date+'T12:00:00Z'));
 const usd=(cents:string)=>'$'+expenseDollars(cents);
 
-export function CustomerFundsReport({businessId,includesRefundTransfers=false,initialThrough='',onThroughChange,onAccessDenied}:{businessId:string;includesExcess?:boolean;includesRefundTransfers?:boolean;
+export function CustomerFundsReport({businessId,includesRefundTransfers=false,initialThrough='',onThroughChange,onAccessDenied,downloadAccessAvailable=false}:{businessId:string;includesExcess?:boolean;includesRefundTransfers?:boolean;downloadAccessAvailable?:boolean;
   initialThrough?:string;onThroughChange?:(value:string)=>void;onAccessDenied?:()=>void}){
   const [through,setThrough]=useState(initialThrough);
   const [report,setReport]=useState<ReturnType<typeof parseCustomerFundsReport>|null>(null);
@@ -81,7 +82,7 @@ export function CustomerFundsReport({businessId,includesRefundTransfers=false,in
           timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel="Posted customer funds"
           coverage={(report.includesOpening?'Includes opening deposits. ':'')+(report.truncated?'Details and CSV list the first 100 entries by date. Total held includes all recorded customer funds.':'Details and CSV cover all held entries in this report.')}
           details={<p className={styles.reportAmount}><span>Total held</span> <strong>{usd(report.totalCents)}</strong></p>}
-          action={report.rows.length>0&&<button className="secondary" type="button" onClick={download}>Download listed funds (CSV)</button>}/>}</ReportReadingSummary>
+          action={downloadAccessAvailable?<ReportCsvDownload reportName="listed customer funds" label="Download listed funds (CSV)" createReport={()=>({scope:{businessId,kind:'customer_funds',period:'Through '+report.throughOn+' · listed entries',observedAt:report.observedAt,timeZone:report.timeZone,filename:'crest-customer-funds-'+report.throughOn+'.csv',units:'USD'},rows:customerFundsReportCsvRows(report)})}/>:report.rows.length>0&&<button className="secondary" type="button" onClick={download}>Download listed funds (CSV)</button>}/>}</ReportReadingSummary>
       <form onSubmit={event=>{event.preventDefault();void load();}}>
         <label>Through date (optional)<input type="date" min="1900-01-01" value={through} disabled={busy}
           onChange={event=>{setThrough(event.target.value);onThroughChange?.(event.target.value);setReport(null);setStatus('');}}/></label>

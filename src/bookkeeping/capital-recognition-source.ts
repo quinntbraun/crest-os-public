@@ -14,6 +14,12 @@ function require(value:unknown):asserts value{if(!value)throw Error('CAPITAL_REC
 export async function readCapitalRecognitionHistory(query:Query,args:unknown[],business:string,epoch:string,originId:string){
  require(customerUuid(business)&&customerUuid(epoch)&&customerUuid(originId)&&args.length===8&&args[7]===business&&customerUuid(args[2]));
  const raw=await query('SELECT crest_commands.read_fictional_capital_recognition_history($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid) AS result',[...args,epoch,originId]);
+ return parseCapitalRecognitionHistory(raw,business,epoch,originId);
+}
+// The same closed history checks also serve independently reconstructed
+// recovery records; supplied rows never establish session or posting authority.
+export function parseCapitalRecognitionHistory(raw:unknown,business:string,epoch:string,originId:string){
+ require(customerUuid(business)&&customerUuid(epoch)&&customerUuid(originId));
  require(exact(raw,['profile','businessId','originId','recoveryEpoch','asOfOn','originalSourceSha256','origin','basisCorrections','entries','revision','capacity','postingAuthorized','cleanCloseEligible','sourceSha256'])&&raw.profile==='crest.capital-recognition-history.v1'&&raw.businessId===business&&raw.originId===originId&&raw.recoveryEpoch===epoch&&customerDate(raw.asOfOn)&&hash(raw.originalSourceSha256)&&hash(raw.sourceSha256)&&raw.postingAuthorized===false&&raw.cleanCloseEligible===false&&Array.isArray(raw.entries)&&raw.entries.length<=10000&&raw.revision===raw.entries.length.toString()&&Array.isArray(raw.basisCorrections)&&raw.basisCorrections.length<=10000);
  const {sourceSha256,...body}=raw,content=postgresJsonb(body);require(Buffer.byteLength(content)<=16777216&&createHash('sha256').update(content).digest('hex')===sourceSha256);
  const asOfOn=raw.asOfOn,origin=parseUnclassifiedCapitalRequest(raw.origin,business);require(origin.action==='classify'&&origin.reference.resolutionId===originId);let basis=BigInt(origin.cents),recognized=0n;

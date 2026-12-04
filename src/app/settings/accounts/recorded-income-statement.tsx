@@ -9,6 +9,7 @@ import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportReadingSummary} from './report-reading-summary';
 import {ReportPdfDownload} from '../../report-pdf-download';
+import {ReportCsvDownload} from '../../report-csv-download';
 import {reportPeriod} from '../../../client/report-pdf-model';
 import type {ReportPdf} from '../../../client/report-pdf';
 
@@ -76,9 +77,9 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
   return {businessId,kind,title,period:reportPeriod(report.fromOn,report.throughOn),observedAt:report.observedAt,timeZone:report.timeZone,coverage:reportCoverage,basis:report.schemaVersion>=2?supplierBasis:basis,units:'USD',filename:'crest-'+kind+'-'+report.fromOn+'-to-'+report.throughOn+'.pdf',columns:[{label:'Account',weight:5},{label:kind==='income'?'Income contribution':'Amount',weight:2,numeric:true}],
    rows:[...selected.flatMap(({label,rows,total})=>[...rows.map(row=>({cells:[row.code+' · '+row.name+(row.active?'':' (Archived)'),amount(BigInt(row.incomeCents))]})),{cells:[label+' subtotal',amount(total)],emphasis:true}]),{cells:[kind==='income'?'Recorded-book net income':'Total '+title.toLowerCase(),amount(total)],emphasis:true}]};
  }
- function download(){
-  if(!report)return;
-  downloadFinanceHistory((report.schemaVersion>=3?'crest-income-':'crest-fictional-income-')+report.fromOn+'-to-'+report.throughOn+'.csv',[
+ function csvRows(){
+  if(!report)throw Error('REPORT_CSV_REVIEW_REQUIRED');
+  return [
    ['From','Through','Currency','Timezone','Observed UTC','Report version','Coverage start','Basis','Coverage'],
    [report.fromOn,report.throughOn,report.currency,report.timeZone,report.observedAt,String(report.schemaVersion),
     report.coverageStart??'',report.schemaVersion>=2?supplierBasis:basis,reportCoverage],
@@ -89,7 +90,10 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
     [label,'','Subtotal','','','',total],
    ]),
    ['','','Recorded-book net income','','','',BigInt(report.netIncomeCents)],
-  ]);
+  ];
+ }
+ function download(){
+  if(!report)return;downloadFinanceHistory((report.schemaVersion>=3?'crest-income-':'crest-fictional-income-')+report.fromOn+'-to-'+report.throughOn+'.csv',csvRows());
  }
  return <details className="review-card" open onToggle={event=>{if(event.target===event.currentTarget&&!event.currentTarget.open)clear();}}>
   <summary>Income statement</summary>
@@ -100,7 +104,7 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
       timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel="Coverage incomplete"
       coverage={reportCoverage} basis={report.schemaVersion>=2?supplierBasis:basis}
       details={<>{report.coverageStart&&<p className="field-help">First recorded posting {report.coverageStart}.</p>}<p className={styles.reportAmount}><span>Recorded-book net income</span> <strong>{usd(BigInt(report.netIncomeCents))}</strong></p></>}
-      action={<><button type="button" className="secondary" onClick={download}>Download income statement CSV</button>
+      action={<>{pdfAvailable?<ReportCsvDownload reportName="income statement" label="Download income statement CSV" createReport={()=>({scope:{businessId,kind:'income',period:reportPeriod(report.fromOn,report.throughOn),observedAt:report.observedAt,timeZone:report.timeZone,filename:'crest-income-'+report.fromOn+'-to-'+report.throughOn+'.csv',units:'USD'},rows:csvRows()})}/>:<button type="button" className="secondary" onClick={download}>Download income statement CSV</button>}
        <ReportPdfDownload reportName="income statement" available={pdfAvailable} label="Income PDF" createReport={()=>pdf('income')}/>
        <ReportPdfDownload reportName="revenue and other income" available={pdfAvailable} label="Revenue PDF" createReport={()=>pdf('revenue')}/>
        <ReportPdfDownload reportName="recorded expenses" available={pdfAvailable} label="Expenses PDF" createReport={()=>pdf('expenses')}/></>}/>}</ReportReadingSummary>

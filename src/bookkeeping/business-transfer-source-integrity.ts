@@ -1,4 +1,5 @@
 import {verifyOpeningTransferSourceIntegrity} from './opening-transfer-source-integrity.ts';
+import {inspectUnclassifiedTransfer} from './unclassified-transfer-source-integrity.ts';
 // Independent offline source proof. No database triggers or caller readiness flags.
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -47,19 +48,23 @@ export function verifyBusinessTransferSourceIntegrity(capture:CurrentBusinessRow
   const history=selected(legs.values(),'transfer_id',text(t,'id'));
   const initial=history.filter(row=>row.kind==='dispatch'||row.kind==='same_day');require(initial.length===1&&history.length<=10000);
   const first=initial[0]!;require(first.gross_cents===t.gross_cents&&first.operation_id===t.operation_id&&first.created_by===t.created_by&&first.created_at!>=t.created_at!);
-  const eventsForLeg=new Map<string,Row>();for(const l of history){const found=selected(events.values(),'business_transfer_leg_id',text(l,'id'));require(found.length===1);eventsForLeg.set(text(l,'id'),found[0]!);}
+  const unclassified=inspectUnclassifiedTransfer(capture,t,first);
+  const eventsForLeg=new Map<string,Row>();for(const l of history){const found=l===first&&unclassified?[unclassified.event]:selected(events.values(),'business_transfer_leg_id',text(l,'id'));require(found.length===1);eventsForLeg.set(text(l,'id'),found[0]!);}
   history.sort((a,b)=>{const ga=groups.get(text(eventsForLeg.get(text(a,'id'))!,'group_id')),gb=groups.get(text(eventsForLeg.get(text(b,'id'))!,'group_id'));require(ga&&gb);return BigInt(text(ga,'commit_sequence'))<BigInt(text(gb,'commit_sequence'))?-1:1;});require(history[0]===first&&(first.kind!=='same_day'||history.length===1));
-  let remaining=money(t.gross_cents);let transitAccount:string|null=null;
+  let remaining=money(t.gross_cents),appliedCorrections=0n;let transitAccount:string|null=null;
   for(const l of history){
    const e=eventsForLeg.get(text(l,'id'))!,g=groups.get(text(e,'group_id')),op=operations.get(text(l,'operation_id'));
    require(g&&op&&customerUuid(l.id)&&!seenOps.has(text(l,'operation_id'))&&!seenEvents.has(text(e,'id'))&&customerUuid(l.created_by)&&customerInstant(l.created_at)&&customerDate(l.actual_on)&&l.actual_on>=text(first,'actual_on')&&note(l.reason)&&note(l.settlement_reference,200)&&hash(l.settlement_sha256));seenOps.add(text(l,'operation_id'));seenEvents.add(text(e,'id'));
+   if(unclassified){const prior=unclassified.reversals.filter(row=>row.sequence<BigInt(text(g,'commit_sequence'))).reduce((sum,row)=>sum+row.cents,0n),additional=prior-appliedCorrections;require(additional>=0n&&additional<=remaining);remaining-=additional;appliedCorrections=prior;}
    const kind=text(l,'kind');require(['dispatch','arrival','return','same_day'].includes(kind));const gross=money(l.gross_cents);require(gross>0n);
    const isInitial=l===first,net=l.net_cents===null?null:money(l.net_cents),fee=l.fee_cents===null?null:money(l.fee_cents),before=remaining;
    require(isInitial===(kind==='dispatch'||kind==='same_day'));
+   if(isInitial&&unclassified){transitAccount=unclassified.transitAccountId;seenAudit.add(unclassified.auditId);continue;}
    if(kind==='dispatch')require(net===null&&fee===null&&l.fee_state===null&&l.fee_confirmation===null&&l.fee_mapping_id===null);
    else{require(net!==null&&fee!==null&&gross===net+fee&&(l.fee_state==='confirmed'||l.fee_state==='unconfirmed'&&fee===0n&&l.fee_confirmation===null));if(l.fee_state==='confirmed')note(l.fee_confirmation);if(!isInitial){require(gross<=remaining);remaining-=gross;}else remaining=0n;}
    const origin=channels.get(text(l,'origin_version_id')),destination=channels.get(text(l,'destination_version_id'));require(origin&&destination);
-   for(const[c,channelId,accountId,date]of[[origin,t.origin_channel_id,t.origin_account_id,kind==='arrival'?first.actual_on:l.actual_on],[destination,t.destination_channel_id,t.destination_account_id,kind==='return'?first.actual_on:l.actual_on]] as const){
+   if(unclassified&&kind==='arrival')require(origin.id===first.origin_version_id);
+   for(const[c,channelId,accountId,date]of[[origin,t.origin_channel_id,t.origin_account_id,kind==='arrival'?(unclassified?.originalWithdrawalOn??first.actual_on):l.actual_on],[destination,t.destination_channel_id,t.destination_account_id,kind==='return'?first.actual_on:l.actual_on]] as const){
     const a=accounts.get(text(c,'account_id'));require(a&&c.channel_id===channelId&&c.account_id===accountId&&c.ownership_scope==='dedicated_business'&&['bank','wallet'].includes(text(c,'kind'))&&c.active==='true'&&c.effective_from!<=date!&&customerVersion(c.version)&&a.account_type==='asset'&&a.normal_side==='debit'&&a.currency==='USD'&&a.report_role==='money'&&a.control_kind===c.kind);
     require(c.kind==='bank'?/^100[0-9]([.-][A-Za-z0-9]+)*$/.test(text(a,'code')):/^(1030|1040|1050|1090)([.-][A-Za-z0-9]+)*$/.test(text(a,'code')));
     require(![...channels.values()].some(other=>other.channel_id===channelId&&other.effective_from!<=date!&&other.effective_from!>c.effective_from!));
@@ -94,6 +99,7 @@ export function verifyBusinessTransferSourceIntegrity(capture:CurrentBusinessRow
    const payload={schemaVersion:1,hashFormat:'pg17-jsonb-text-utf8-v1',id:a.id,businessId:a.business_id,operationId:a.operation_id,actorId:a.actor_id,createdBy:a.created_by,entityKind:a.entity_kind,entityId:a.entity_id,entityVersion:a.entity_version,action:a.action,reason:a.reason,delta,origin:a.origin,importRowId:a.import_row_id,databasePrincipal:a.database_principal,recordedAt:a.recorded_at,effectiveAt:a.effective_at};
    require(a.hash_input===a.payload&&sha(text(a,'hash_input'))===a.event_hash&&isDeepStrictEqual(parsed(a.payload),payload));seenAudit.add(text(a,'id'));
   }
+  if(unclassified){const total=unclassified.reversals.reduce((sum,row)=>sum+row.cents,0n),additional=total-appliedCorrections;require(additional>=0n&&additional<=remaining);remaining-=additional;}
   totalPrincipal+=money(t.gross_cents);remainingPrincipal+=remaining;
  }
  for(const l of legs.values())require(transfers.has(text(l,'transfer_id'))&&seenOps.has(text(l,'operation_id')));

@@ -17,6 +17,7 @@ function datedCapacity(dates:readonly string[],original:bigint){
  // complete history scan after each committed group. Group components are atomic.
  return {add(date:string,delta:bigint){const at=index.get(date);require(at!==undefined);add(1,0,ordered.length-1,at,delta);},valid:()=>minimum[1]!>=-original&&maximum[1]!<=0n};
 }
+export {datedCapacity as createDatedConsumptionCapacity};
 type Entry=Readonly<{id:string;businessId:string;itemId:string;operationId:string;eventId:string;groupSequence:string;eventSequence:number;componentSequence:number;action:'classify'|'reverse';cause:Cause;cents:string;effectiveOn:string;economicOn:string;reversesId:string|null;originalSourceSha256:string|null;sourceSha256:string;moneyEvidence:Readonly<{externalEvidenceId:string;moneyMovementId:string;signedCents:string}>|null}>;
 // Replays supplied typed entries. Actual source/journal/evidence verification
 // belongs to the retained command/collector; a JSON replay never authorizes it.

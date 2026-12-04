@@ -10,13 +10,14 @@ import {receivableAgingCsvRows} from '../../../client/receivable-aging-export';
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportReadingSummary} from './report-reading-summary';
+import {ReportCsvDownload} from '../../report-csv-download';
 
 const labels={current:'Current',days1To30:'1–30 days',days31To60:'31–60 days',days61To90:'61–90 days',days91Plus:'91+ days'};
 const dateFormat=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'});
 const displayDate=(date:string)=>dateFormat.format(new Date(date+'T12:00:00Z'));
 const usd=(cents:string)=>'$'+expenseDollars(cents);
 
-export function ReceivableAging({businessId,initialThrough='',onThroughChange,onAccessDenied}:{businessId:string;
+export function ReceivableAging({businessId,initialThrough='',onThroughChange,onAccessDenied,downloadAccessAvailable=false}:{businessId:string;downloadAccessAvailable?:boolean;
   initialThrough?:string;onThroughChange?:(value:string)=>void;onAccessDenied?:()=>void}){
   const [through,setThrough]=useState(initialThrough);
   const [report,setReport]=useState<ReturnType<typeof parseReceivableAging>|null>(null);
@@ -77,7 +78,7 @@ export function ReceivableAging({businessId,initialThrough='',onThroughChange,on
           timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel={report.includesOpening?'Invoices and opening balances':'Posted invoices'}
           coverage={report.includesOpening?'Includes posted invoices and opening receivables. Other legacy balances are excluded.':'Posted invoices only. Opening receivables and other legacy balances are excluded.'}
           details={<><p className={styles.reportAmount}><span>Total outstanding</span> <strong>{usd(report.totalCents)}</strong></p>{report.truncated&&<p className="field-help">Showing the first 100 by due date. Totals include all outstanding balances in this report.</p>}</>}
-          action={<button type="button" className="secondary" onClick={()=>downloadFinanceHistory('crest-posted-receivables-'+report.throughOn+'.csv',receivableAgingCsvRows(report))}>Download listed balances (CSV)</button>}/>}</ReportReadingSummary>
+          action={downloadAccessAvailable?<ReportCsvDownload reportName="listed receivable balances" label="Download listed balances (CSV)" createReport={()=>({scope:{businessId,kind:'receivable_aging',period:'Through '+report.throughOn+' · listed entries',observedAt:report.observedAt,timeZone:report.timeZone,filename:'crest-posted-receivables-'+report.throughOn+'.csv',units:'USD'},rows:receivableAgingCsvRows(report)})}/>:<button type="button" className="secondary" onClick={()=>downloadFinanceHistory('crest-posted-receivables-'+report.throughOn+'.csv',receivableAgingCsvRows(report))}>Download listed balances (CSV)</button>}/>}</ReportReadingSummary>
       <form className={styles.agingDateForm} onSubmit={event=>{event.preventDefault();void load();}}>
         <label>Through date (optional)<input type="date" min="1900-01-01" value={through} disabled={busy}
           onChange={event=>{setThrough(event.target.value);onThroughChange?.(event.target.value);setReport(null);setMessage('');}}/></label>

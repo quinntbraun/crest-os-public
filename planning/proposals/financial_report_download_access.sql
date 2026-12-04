@@ -14,11 +14,11 @@ BEGIN
  IF NOT EXISTS(SELECT FROM jsonb_array_elements(known) k WHERE k.value=history) THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='REPORT_DOWNLOAD_SOURCE_REQUIRED';END IF;
  IF expected_epoch IS NULL OR metadata IS NULL OR jsonb_typeof(metadata)<>'object' OR (SELECT count(*) FROM jsonb_object_keys(metadata))<>9 OR NOT metadata ?& ARRAY['businessId','kind','period','observedAt','timeZone','filename','sha256','byteSize','units']
  OR metadata->>'businessId' IS DISTINCT FROM business::text
- OR jsonb_typeof(metadata->'kind')<>'string' OR metadata->>'kind' NOT IN('income','revenue','expenses','balance_sheet','ledger_balances','journal_page','mileage_history')
+ OR jsonb_typeof(metadata->'kind')<>'string' OR metadata->>'kind' NOT IN('income','revenue','expenses','balance_sheet','ledger_balances','journal_page','mileage_history','customer_funds','receivable_aging')
  OR metadata->>'units' NOT IN('USD','Miles') OR ((metadata->>'kind'='mileage_history') IS DISTINCT FROM (metadata->>'units'='Miles'))
  OR jsonb_typeof(metadata->'period')<>'string' OR char_length(metadata->>'period') NOT BETWEEN 1 AND 200 OR metadata->>'period'~'[[:cntrl:]]'
  OR jsonb_typeof(metadata->'timeZone')<>'string' OR metadata->>'timeZone'!~'^[A-Za-z_0-9+/-]{1,80}$'
- OR jsonb_typeof(metadata->'filename')<>'string' OR char_length(metadata->>'filename')>185 OR metadata->>'filename'!~'^crest-[a-z0-9-]+[.]pdf$'
+ OR jsonb_typeof(metadata->'filename')<>'string' OR char_length(metadata->>'filename')>185 OR metadata->>'filename'!~'^crest-[a-z0-9-]+[.](pdf|csv)$'
  OR jsonb_typeof(metadata->'sha256')<>'string' OR metadata->>'sha256'!~'^[a-f0-9]{64}$'
  OR jsonb_typeof(metadata->'byteSize')<>'number' OR metadata->>'byteSize'!~'^[1-9][0-9]{0,7}$'
  OR (metadata->>'byteSize')::integer>16777216

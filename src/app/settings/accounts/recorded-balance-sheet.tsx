@@ -7,6 +7,7 @@ import { downloadFinanceHistory } from '../../../client/finance-accounts';
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportPdfDownload} from '../../report-pdf-download';
+import {ReportCsvDownload} from '../../report-csv-download';
 
 const usd = (cents: bigint) => cents < 0n ? '-$' + expenseDollars(String(-cents)) : '$' + expenseDollars(String(cents));
 const legacyCoverage = 'Fictional posted records only. Opening balances, reconciliation and some costs are incomplete.';
@@ -29,8 +30,8 @@ export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccoun
   const sections = (Object.keys(labels) as (keyof typeof labels)[]).map(key => ({
     label: labels[key], ...sheet.sections[key],
   }));
-  function download() {
-    downloadFinanceHistory((openingAware?'crest-balance-sheet-':'crest-fictional-balance-sheet-') + balance.throughOn + '.csv', [
+  function csvRows() {
+    return [
       ['Through date', 'Timezone', 'Currency', 'Observed UTC', 'Report version', 'First posting', 'Posted events', 'Basis', 'Coverage'],
       [balance.throughOn, balance.timeZone, balance.currency, balance.observedAt, String(sheet.schemaVersion),
         balance.coverageStart ?? '', balance.postedEventCount, reportBasis, coverage],
@@ -43,7 +44,10 @@ export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccoun
       ['Equity', '', 'Accumulated recorded-book earnings', '', sheet.earnings],
       ['Equity', '', 'Total equity', '', sheet.totalEquity],
       ['Liabilities and equity', '', 'Total liabilities and equity', '', sheet.liabilitiesAndEquity],
-    ]);
+    ];
+  }
+  function download() {
+    downloadFinanceHistory((openingAware?'crest-balance-sheet-':'crest-fictional-balance-sheet-') + balance.throughOn + '.csv',csvRows());
   }
   return <details className="review-card">
     <summary>Balance sheet</summary>
@@ -53,7 +57,7 @@ export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccoun
         timeZone={balance.timeZone} observedAt={balance.observedAt} scopeLabel="Coverage incomplete"
         coverage={coverage} basis={reportBasis}
         details={balance.coverageStart&&<p className="field-help">First included posting {balance.coverageStart}.</p>}
-        action={<><button type="button" className="secondary" onClick={download}>Download balance sheet CSV</button>
+        action={<>{pdfAvailable?<ReportCsvDownload reportName="balance sheet" label="Download balance sheet CSV" createReport={()=>({scope:{businessId:balance.businessId,kind:'balance_sheet',period:'Through '+balance.throughOn,observedAt:balance.observedAt,timeZone:balance.timeZone,filename:'crest-balance-sheet-'+balance.throughOn+'.csv',units:'USD'},rows:csvRows()})}/>:<button type="button" className="secondary" onClick={download}>Download balance sheet CSV</button>}
          <ReportPdfDownload reportName="balance sheet" available={pdfAvailable} createReport={()=>({businessId:balance.businessId,kind:'balance_sheet',title:'Balance sheet',period:'Through '+balance.throughOn,observedAt:balance.observedAt,timeZone:balance.timeZone,coverage,basis:reportBasis,units:'USD',filename:'crest-balance-sheet-'+balance.throughOn+'.pdf',columns:[{label:'Account',weight:5},{label:'Balance',weight:2,numeric:true}],
           rows:[...sections.flatMap(({label,lines,total})=>[...lines.map(row=>({cells:[row.code+' · '+row.name+(row.active?'':' (Archived)'),usd(row.cents)]})),{cells:[label+' subtotal',usd(total)],emphasis:true}]),{cells:['Accumulated recorded-book earnings',usd(sheet.earnings)]},{cells:['Total equity',usd(sheet.totalEquity)],emphasis:true},{cells:['Total liabilities and equity',usd(sheet.liabilitiesAndEquity)],emphasis:true}]})}/></>}/>
       <p className="field-help">Same snapshot as the trial balance. Select an account to review its journal entries.</p>

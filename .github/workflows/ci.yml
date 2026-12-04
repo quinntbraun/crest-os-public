@@ -176,6 +176,12 @@ jobs:
       - name: Verify retained accounting successor without production admission
         if: matrix.partition == 'accounting-successor'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs tests/integration/migration-catalog-maintenance.test.mjs tests/integration/unclassified174-catalog.test.mjs tests/integration/unclassified174-restricted-reader.test.mjs tests/integration/unclassified174-runtime-metadata.test.mjs tests/integration/unclassified174-workspace-dispatch.test.mjs tests/integration/unclassified174-populated-restoration.test.mjs
+      - name: Verify populated successor financial controls, source tampering and actual restoration
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-financial-controls.test.mjs
+      - name: Verify complete successor operator CSV reimport and atomic managed installation
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs tests/integration/unclassified174-managed-install.test.mjs
       - name: Verify native exports, capacity contention, revocation and expired cleanup
         if: matrix.partition == 'storage'
         env:

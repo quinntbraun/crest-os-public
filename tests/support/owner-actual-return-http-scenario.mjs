@@ -108,10 +108,10 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157,browse
    // eslint-disable-next-line preserve-caught-error -- Database messages may contain credentials or private rows.
    }catch(error){console.log(JSON.stringify({reportAccessProbeCode:error.code??null,reportAccessProbeName:error.name,permissionResource:/permission denied for (?:schema|table|function) ([a-z0-9_]+)/.exec(error.message??'')?.[1]??null,sourceFrames:[...String(error.where??'').matchAll(/PL\/pgSQL function ([a-z_][a-z0-9_.]*)\([^)]*\) line ([0-9]+)/g)].map(match=>({routine:match[1],line:Number(match[2])}))}));throw Error('REPORT_ACCESS_NATIVE_PROBE_FAILED');}
    finally{await admin.query('ROLLBACK');hash.fill(0);}
-   return async pdfs=>{
+   return async (pdfs,csvs)=>{
     const rows=(await admin.query("SELECT actor_id,business_id,delta->'after' AS scope FROM crest_private.audit_events WHERE delta->'after'->>'profile'='crest.financial-report-download.v1' ORDER BY recorded_at,id")).rows;
-    assert.equal(rows.length,pdfs.length);assert.equal(rows.length,6);
-    for(const pdf of pdfs){const row=rows.find(row=>row.scope.sha256===pdf.sha256);assert(row);assert.equal(row.actor_id,owner.actor);assert.equal(row.business_id,owner.business);assert.equal(row.scope.byteSize,pdf.bytes);assert.equal(row.scope.sourceSchemaVersion,schemaVersion);}
+    assert.equal(pdfs.length,6);assert.equal(csvs.length,6);assert.equal(rows.length,pdfs.length+csvs.length);assert.equal(rows.length,12);
+    for(const pdf of [...pdfs,...csvs]){const row=rows.find(row=>row.scope.sha256===pdf.sha256);assert(row);assert.equal(row.actor_id,owner.actor);assert.equal(row.business_id,owner.business);assert.equal(row.scope.byteSize,pdf.bytes);assert.equal(row.scope.sourceSchemaVersion,schemaVersion);}
    };
   });assert.equal(await count(),before+2);
   const directory='.local/owner-money-http'+schemaVersion+'-'+randomUUID();await mkdir(directory);await writeFile(directory+'/result.json',JSON.stringify({genuineMfa:true,ordinaryHttps:true,sourceSchemaVersion:schemaVersion,actualReceiptRecordedExactlyOnce:true,pausedOriginalLookup:true,absentRetirementBlocksDelayedSave:true,csrfRefusal:true,v2DirectoryProvenance:true,financeExportProfile:(schemaVersion===158?'crest.posted-finance-source.v30':'crest.posted-finance-source.v29'),...actions.proof,evidenceProof,browserProof,productionActivation:false},null,2)+'\n');console.log(JSON.stringify({directory}));

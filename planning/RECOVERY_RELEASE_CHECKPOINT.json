@@ -1,6 +1,6 @@
 {
   "profile": "crest.recovery-release-checkpoint.v1",
-  "checkedAt": "2026-12-03T15:20:28.848Z",
+  "checkedAt": "2026-12-04T20:33:40.5213603+00:00",
   "hosted170": {
     "source": "824733f6e430b00921671788f1cd460016f3373d",
     "tree": "90563150464ec0826cceeb8b08aa5c241d73b033",
@@ -39,6 +39,30 @@
   "delivery": {
     "pr": 178,
     "draft": true,
+    "head": "c5f5f289cb4c6188efb1af8506921d134d16b84d",
+    "testedMerge": "83dbba14f2341f7e1fad88721ad27c5321352a8e",
+    "tree": "9278b7f3451a24d734a99f9b8fa0e522fddac4d3",
+    "mainRun": 47393628904,
+    "focusedPrRun": 47393628922,
+    "expenseRun": 47393630444,
+    "commercialRun": 47393628944,
+    "hostedJobsPassed": 35,
+    "fullGatePending": false,
+    "artifactId": 15884298207,
+    "artifactBytes": 277084893,
+    "artifactSha256": "4e45bb6d50bff9e5ee77e52b3b4ae6ba973586f01e6da8b04a37a3883714eb16",
+    "wholeAndNestedArchivesVerified": true,
+    "workerArchiveIncluded": false,
+    "completeBackup": false
+  },
+  "realUseReady": false,
+  "completeProductionBackup": false,
+  "productionActivated": false,
+  "customersImported": 0,
+  "newSpend": 0,
+  "previousDelivery": {
+    "pr": 178,
+    "draft": true,
     "head": "824733f6e430b00921671788f1cd460016f3373d",
     "mainRun": 47136240684,
     "focusedPrRun": 47136240347,
@@ -46,10 +70,5 @@
     "commercialRun": 47136240341,
     "fullGatePending": true,
     "previousMainSupersededAfterDemonstratedFix": true
-  },
-  "realUseReady": false,
-  "completeProductionBackup": false,
-  "productionActivated": false,
-  "customersImported": 0,
-  "newSpend": 0
+  }
 }

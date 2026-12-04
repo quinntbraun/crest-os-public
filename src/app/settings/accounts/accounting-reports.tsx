@@ -42,9 +42,9 @@ export function AccountingReports({context,navigation,onNavigate,onAccessDenied}
     initialThrough={navigation.incomeThrough} onFromChange={incomeFrom=>onNavigate({incomeFrom})}
     onThroughChange={incomeThrough=>onNavigate({incomeThrough})}/>}
    {current.id==='funds'&&<CustomerFundsReport businessId={businessId} onAccessDenied={onAccessDenied} includesExcess={context.excessReceipts===true}
-    includesRefundTransfers={context.refundTransfers===true} initialThrough={navigation.fundsThrough}
+    includesRefundTransfers={context.refundTransfers===true} downloadAccessAvailable={context.reportPdfDownloads===true} initialThrough={navigation.fundsThrough}
     onThroughChange={fundsThrough=>onNavigate({fundsThrough})}/>}
-   {current.id==='receivables'&&<ReceivableAging businessId={businessId} onAccessDenied={onAccessDenied} initialThrough={navigation.receivablesThrough}
+   {current.id==='receivables'&&<ReceivableAging businessId={businessId} onAccessDenied={onAccessDenied} downloadAccessAvailable={context.reportPdfDownloads===true} initialThrough={navigation.receivablesThrough}
     onThroughChange={receivablesThrough=>onNavigate({receivablesThrough})}/>}
   </div>
  </div>;

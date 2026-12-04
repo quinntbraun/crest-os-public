@@ -12,11 +12,12 @@ const registeredSetup=['Install registered-workflow system dependencies','Instal
 const closingChecks=['Verify complete closing business components and exact export migration rollback','Verify complete closing export through genuine MFA and scoped downloads'];
 const nativeChecks=['Qualify the pinned native Storage test component','Verify native provider schema and least-privileged authority','Verify native exports, capacity contention, revocation and expired cleanup'];
 const closingRecoveryCheck='Verify exact closing export core, restricted sources, restore and atomic installation';
-const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck,'Verify retained accounting successor without production admission']);
+const successorChecks=['Verify populated successor financial controls, source tampering and actual restoration','Verify complete successor operator CSV reimport and atomic managed installation'];
+const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck,'Verify retained accounting successor without production admission',...successorChecks]);
 describe('required database partitions preserve the complete original command plan',()=>{
  it('retains every exact command in order without filtering or substitution',()=>{
   expect(commands.filter(row=>!extensions.has(row.name)).map(({name,run})=>({name,run}))).toEqual(baseline.commands.map(({name,run})=>({name,run})));
-  expect(commands).toHaveLength(40);expect(new Set(commands.map(row=>row.name)).size).toBe(40);
+  expect(commands).toHaveLength(42);expect(new Set(commands.map(row=>row.name)).size).toBe(42);
  });
  it('runs each original business check exactly once and retains original failure-handling conditions',()=>{
   expect(database).toContain('partition: [domain, recovery, field, finance, storage, accounting-successor]');expect(database).toContain('fail-fast: false');
@@ -26,6 +27,10 @@ describe('required database partitions preserve the complete original command pl
    const part=current.name==='Encrypted isolated database recovery drill'?'recovery':'domain';
    expect(current.condition).toBe(original.condition?"${{ !cancelled() && matrix.partition == '"+part+"' }}":"matrix.partition == '"+part+"'");
   }
+ });
+ it('requires every new successor financial/source/installer scenario without removing a predecessor check',()=>{
+  const runs=['        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-financial-controls.test.mjs','        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs tests/integration/unclassified174-managed-install.test.mjs'];
+  for(const [index,name]of successorChecks.entries()){const step=commands.find(row=>row.name===name)!;expect(step.condition).toBe("matrix.partition == 'accounting-successor'");expect(step.run).toBe(runs[index]);expect(commands.filter(row=>row.name===name)).toHaveLength(1);}
  });
  it('retains both exact registered commands once in independent required matrix entries',()=>{
   const moved=[["field","Verify field invariants, frozen recovery and registered End Job upgrade","test:field-registered"],["finance","Verify registered finance account configuration and independent restore","test:finance-registered"]];for(const [partition,name,script]of moved){const row=commands.find(row=>row.name===name)!;expect(row.condition).toBe("matrix.partition == '"+partition+"'");expect(row.run).toBe('        run: npm run '+script);expect(workflow.split('run: npm run '+script)).toHaveLength(2);}

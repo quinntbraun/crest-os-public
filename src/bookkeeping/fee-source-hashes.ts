@@ -1,4 +1,5 @@
 import {unclassifiedBusinessSourceInventory} from './unclassified-source-columns.ts';
+import {unclassifiedSourceRow} from './unclassified-source-context.ts';
 import {verifyUnclassifiedEmbeddedFeeHash} from './unclassified-embedded-fee-hash.ts';
 import {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
 export {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
@@ -80,7 +81,9 @@ export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'business
    require(channel.account_id===c.economic_account_id&&channel.provider_namespace===c.provider_namespace&&external.external_account_id===channel.account_id&&external.provider_namespace===channel.provider_namespace&&external.signed_cents===(-amount).toString()&&external.zero_net_receipt_payment_id===null);
    digest=sha(['crest.money-account-fee-source.v1',typed('crest.money_account_fees',fee),typed('crest.money_channel_versions',channel),typed('crest.account_mapping_versions',mapping),typed('crest.external_money_evidence',external),economic,{reference:c.evidence_reference,sha256:c.evidence_sha256},c.reason]);
   }
-  if(candidate==='unclassified173'&&c.mode==='embedded')verifyUnclassifiedEmbeddedFeeHash([{source:source('crest.financial_events'),row:event},{source:source('crest.journal_entries'),row:entry},{source:source('crest.journal_lines'),row:line},{source:source('crest.account_mapping_versions'),row:mapping}],text(c,'source_sha256'));
+  const retained=c.mode==='embedded'?[['crest.financial_events',event],['crest.journal_entries',entry],['crest.journal_lines',line],['crest.account_mapping_versions',mapping]].map(([name,row])=>unclassifiedSourceRow(capture,name as string,row as Row)):[];
+  if(retained.some(Boolean)){require(retained.every(Boolean));verifyUnclassifiedEmbeddedFeeHash(retained as {source:Source;row:Row}[],text(c,'source_sha256'));}
+  else if(candidate==='unclassified173'&&c.mode==='embedded')verifyUnclassifiedEmbeddedFeeHash([{source:source('crest.financial_events'),row:event},{source:source('crest.journal_entries'),row:entry},{source:source('crest.journal_lines'),row:line},{source:source('crest.account_mapping_versions'),row:mapping}],text(c,'source_sha256'));
   else require(digest===c.source_sha256);
  }
  require(assigned.size===fees.size);

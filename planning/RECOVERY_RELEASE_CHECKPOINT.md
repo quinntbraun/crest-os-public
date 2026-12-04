@@ -1,3 +1,9 @@
+# Accepted protected-report checkpoint, December4,2026
+
+Publicc5f5f289cb4c6188efb1af8506921d134d16b84d, tested merge83dbba14f2341f7e1fad88721ad27c5321352a8e and canonical5197576b/delivery61c5fea0 share tree9278b7f3451a24d734a99f9b8fa0e522fddac4d3. All35 hosted jobs pass: main47393628904 has29, focused47393628922 has2, expense47393630444 has1 and commercial47393628944 has3. Actual application/worker and private-original recovery checks are included. No acceptance transfers to later financial/managed/CSV changes.
+
+Artifact15884298207 is277084893bytes, SHA-2564e45bb6d50bff9e5ee77e52b3b4ae6ba973586f01e6da8b04a37a3883714eb16. The downloaded whole ZIP and both nested image/source archives pass independent CRC/hash verification against the clean tested merge. The image archive is1124925440bytes, SHA-256c00dddc46454ff548b6b04252fc702d88b1a40a857240cc0932adc389c8be6ec; source archive80998400bytes, SHA-2560afc54df67e8af23c8ebe216d20368d6034106036f58c9e440f84c268f2bf29b. Container image sha256:b3a766b76fbec04cb40df1f4b0b8eed89f755bc8bd0098808810158ef27e4e01. This artifact contains worker metadata, not its worker archive. It is software evidence, not a complete retained business backup. PR178 remains draft/unmerged; production activation remains blocked, real customer import0/160, new spend$0. Earlier checkpoints below remain historical evidence.
+
 ## Source-bound release acceptance, 2026-12-04
 
 Public67c5b5980e99f167cde25500f3fc996b27e1441d, tested merge7c7a6de79c7e81a9420162e4f174b12208a6a129 and canonical4241ab97/delivery8ee0840b have identical tree3b73cec555759c9b7a069dd835bab35ce1e32c86. Main47371244152 passes29/29 jobs; focused47371244118, expense47371243760 and commercial47371244116 pass2/1/3. Total35/35. The real application, worker, original-file and financial recovery assertions pass without weakening their controls.
