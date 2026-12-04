@@ -5,9 +5,11 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync,execFile} from 'node:child_process';
 import pg from 'pg';
 import {isDeepStrictEqual} from 'node:util';
-export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false}={}){
+export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false,currentClosingExport173=false}={}){
 assert.equal(process.env.CREST_ENV,'test');
-assert.equal(typeof atomic,'boolean');assert.equal(typeof currentPeriodClosing172,'boolean');if(currentPeriodClosing172)currentPeriodClosing171=true;
+assert.equal(typeof atomic,'boolean');assert.equal(typeof currentClosingExport173,'boolean');if(currentClosingExport173)currentPeriodClosing172=true;
+const {currentClosingExport173Identity,currentClosingExport173SourceProfile}=await import('../../src/tooling/current-closing-export173-identity.ts');
+const {assembleCurrentClosingExports173}=await import('../../scripts/assemble-current-closing-exports173.mjs');assert.equal(typeof currentPeriodClosing172,'boolean');if(currentPeriodClosing172)currentPeriodClosing171=true;
 const {currentPeriodClosing172Identity,currentPeriodClosing172SourceProfile}=await import('../../src/tooling/current-period-closing172-identity.ts');
 const {assemblePeriodClosing172Runtime}=await import('../../scripts/assemble-period-closing172-runtime.mjs');
 assert.equal(typeof currentBusinessExport170,'boolean');assert.equal(typeof currentPeriodClosing171,'boolean');if(currentPeriodClosing171)currentBusinessExport170=true;
@@ -25,10 +27,10 @@ const {checkBoundProviderReader}=await import('./managed-provider-session-checks
 // This rehearsal always restores the complete exact compatibility candidate.
 // It has no hosted target, production mode or alternate schema option.
 const candidate=true,full=true;
-const {checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurrent171Reader,checkManagedCurrent172Reader}=await import('./managed-backup169-reader-checks.mjs');
-const checkReader=currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
-const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
-const compileManagedInstallScript=currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
+const {checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurrent171Reader,checkManagedCurrent172Reader,checkManagedCurrentClosing173Reader}=await import('./managed-backup169-reader-checks.mjs');
+const checkReader=currentClosingExport173?checkManagedCurrentClosing173Reader:currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
+const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,compileCurrentClosingExport173ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
+const compileManagedInstallScript=currentClosingExport173?compileCurrentClosingExport173ManagedInstallScript:currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
 let sourceBackupProof,targetBackupProof;
 const plan=JSON.parse(await readFile('planning/MANAGED_PROVIDER_COMPATIBILITY_CANDIDATE.json','utf8'));
 assert.equal(hash(await readFile('tests/support/registered167-migration-checksums.json')),plan.priorRegistrySha256);
@@ -107,6 +109,11 @@ try{
   const entry={version:currentPeriodClosing172Identity.version,file:currentPeriodClosing172Identity.version+'_'+currentPeriodClosing172Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
   const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentPeriodClosing172SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
  }
+ if(currentClosingExport173){
+  phase='ordinary_cli_closing_export173';const assembly=await assembleCurrentClosingExports173(),sql=await readFile(assembly.proposal);assert.equal(hash(sql),currentClosingExport173SourceProfile.migrationSha256);
+  const entry={version:currentClosingExport173Identity.version,file:currentClosingExport173Identity.version+'_'+currentClosingExport173Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
+  const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),currentClosingExport173SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
+ }
  const migrationIdentity=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
  const catalog169=await catalogs(sourceUrl);await writeFile(join(directory,'candidate169-catalog.json'),JSON.stringify(catalog169,null,2)+'\n');
  phase='current_source_backup_reader';sourceBackupProof=await checkReader(source,sourceUrl,migrationIdentity,true);assert.equal(sourceBackupProof.roleOptionRefusals,true);
@@ -130,6 +137,7 @@ try{
   const boundary=(await target.query("SELECT NOT rolsuper AND rolinherit AND rolcreaterole AND rolcreatedb AND rolbypassrls AND pg_has_role(rolname,'supabase_privileged_role','MEMBER') AS exact FROM pg_roles WHERE rolname='postgres'")).rows[0];assert.equal(boundary.exact,true);
   await target.query(`ALTER ROLE postgres PASSWORD '${password}'`);
   await target.query('GRANT SELECT(id,user_id,not_after,aal) ON auth.sessions TO postgres WITH GRANT OPTION');
+  if(currentClosingExport173){await target.query('GRANT SELECT(factor_id) ON auth.sessions TO postgres WITH GRANT OPTION');await target.query('GRANT SELECT(id,user_id,status,factor_type) ON auth.mfa_factors TO postgres WITH GRANT OPTION');}
  }else await target.query(`CREATE ROLE "${login}" LOGIN INHERIT NOSUPERUSER CREATEDB CREATEROLE NOREPLICATION BYPASSRLS PASSWORD '${password}'`);
  await target.query(`ALTER DATABASE "${new URL(targetUrl).pathname.slice(1)}" OWNER TO "${login}"`);
  const parentUrl=new URL(targetUrl);parentUrl.username=login;parentUrl.password=password;const parent=await connect(parentUrl.toString());
@@ -198,7 +206,7 @@ try{
   phase='atomic_late_failure_rollback';await assert.rejects(tool('psql',args,compiled.script+'\nSELECT 1/0;\n'));assert.equal(restoreDiagnostic.divisionByZero,true);restoreDiagnostic=null;
   assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_roles WHERE rolname LIKE 'crest\\_%' ESCAPE '\\' OR rolname=$1",[compiled.installerRole])).rows[0].count,0);
   assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_namespace WHERE nspname IN('crest','crest_private','crest_commands','supabase_migrations')")).rows[0].count,0);
-  assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_policies WHERE schemaname='auth' AND policyname='crest_auth_reader_sessions'")).rows[0].count,0);assert.equal(await retainedOwnerDigest(),originalOwnerDigest);
+  assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_policies WHERE schemaname='auth' AND policyname IN('crest_auth_reader_sessions','crest_native_export_factor_reader')")).rows[0].count,0);assert.equal(await retainedOwnerDigest(),originalOwnerDigest);
   phase='atomic_successful_install';await tool('psql',args,compiled.script);
   assert.equal((await target.query('SELECT count(*)::integer AS count FROM pg_roles WHERE rolname=$1',[compiled.installerRole])).rows[0].count,0);
  }
@@ -238,7 +246,7 @@ try{
   assert.deepEqual(catalogProof,sourceCatalog);
  }
  const proof={schemaVersion:registry.migrations.length,candidateNotRegistered:candidate,disposableDatabasesOnly:true,originalMigrationBytesUnchanged:true,pinnedCliCreatedSourceHistory:true,restoredHistoryExact:true,globalDefaultPrivilegesExact:true,namespaceOwnersAndGrantsExact:true,closedRoleMemberships:membership,managedAdministratorSuperuser:false,hostedDatabaseChanged:false,productionReady:false,full167SchemaProven:full&&!candidate,candidate168SchemaProven:false,candidate169SchemaProven:true,predefinedBackupReadMemberships:1,restrictedBackupReaderProven:true,wholeDatabaseReadProven:true,applicationTableInventoryExact:true,providerAuthFixturePreserved:true,verifiedLedgerOwnerMapping:true,providerAuthBridgeProven:!!sourceProviderProof&&!!targetProviderProof,atomicInstallationProven:atomic,lateFailureRollsBackRolesSchemaHistoryAndPolicy:atomic,...catalogProof?{routines:catalogProof.routines.routineCount,schemaObjects:catalogProof.schema.objectCount}: {}};
- const result={...proof,...(currentPeriodClosing171?{candidate171SchemaProven:true}:{}),...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true,...(currentPeriodClosing172?{candidate172SchemaProven:true,candidateNotRegistered:!currentPeriodClosing172SourceProfile.registered}:{})};
+ const result={...proof,...(currentPeriodClosing171?{candidate171SchemaProven:true}:{}),...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true,...(currentClosingExport173?{candidate173SchemaProven:true,candidateNotRegistered:!currentClosingExport173SourceProfile.registered}:{}),...(currentPeriodClosing172?{candidate172SchemaProven:true,candidateNotRegistered:!currentPeriodClosing172SourceProfile.registered}:{}),...(currentClosingExport173?{candidateNotRegistered:!currentClosingExport173SourceProfile.registered}:{})};
  await writeFile(join(directory,'result.json'),JSON.stringify(result,null,2)+'\n');return result;
 }catch{
  if(currentDirectory)await writeFile(join(currentDirectory,'failure.json'),JSON.stringify({phase,restoreDiagnostic,installerPrivileges,catalogDifference})+'\n');

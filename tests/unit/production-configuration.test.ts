@@ -19,6 +19,18 @@ it('requires private source-export storage/keys with the capability and separate
  expect(parseProductionProfile(JSON.stringify(complete)).forServer).toBeTypeOf('function');expect(()=>JSON.stringify(parseProductionProfile(JSON.stringify(complete)))).toThrow('PRODUCTION_CONFIGURATION_REQUIRED');
  for(const value of [{...input,exports},{...complete,exports:undefined},{...complete,exports:{...exports,appReleaseId:'a'.repeat(40)}},{...complete,exports:{...exports,connectionString:input.authentication.databaseUrl}},{...complete,exports:{...exports,keys:[{id:'export-current',key:input.authentication.loginKey}]}},{...complete,exports:{...exports,keys:[{id:'export-current',key:input.authentication.tokenKeys[0]!.key}]}}])expect(()=>parseProductionProfile(JSON.stringify(value))).toThrow('PRODUCTION_CONFIGURATION_REQUIRED');
 });
+it('binds native export storage to the same fixed Supabase project and publishable key as owner authentication',()=>{
+ const input=profile(),projectRef='a'.repeat(20),storage={provider:'supabase-native',projectRef,bucket:'crest-os-private-exports',publicKey:input.authentication.publicKey};
+ input.authentication.issuer=`https://${projectRef}.supabase.co/auth/v1`;
+ const exports={connectionString:'postgresql://crest_source_export:fixture-only@database.example.com/crest',storage,activeKeyId:'exports',keys:[{id:'exports',key:randomBytes(32).toString('base64url')}]};
+ const complete={...input,capabilities:[...input.capabilities,'businessExports'],exports};
+ expect(parseProductionProfile(JSON.stringify(complete)).forServer).toBeTypeOf('function');
+ for(const value of [
+  {...complete,exports:{...exports,storage:{...storage,projectRef:'b'.repeat(20)}}},
+  {...complete,exports:{...exports,storage:{...storage,publicKey:'sb_publishable_'+'b'.repeat(32)}}},
+  {...complete,exports:{...exports,keys:[{id:'exports',key:input.authentication.loginKey}]}},
+ ])expect(()=>parseProductionProfile(JSON.stringify(value))).toThrow('PRODUCTION_CONFIGURATION_REQUIRED');
+});
 it('requires private export credentials with finance authority and rejects runtime-selected release metadata',()=>{
  const input=profile(),finance={connectionString:'postgresql://crest_finance_runtime:fixture-only@database.example.com/crest',features:[]},financeExports={connectionString:'postgresql://crest_export_login:fixture-only@database.example.com/crest'};
  const complete={...input,capabilities:[...input.capabilities,'finance','financeExports'],finance,financeExports};

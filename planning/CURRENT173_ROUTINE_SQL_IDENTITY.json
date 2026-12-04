@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "algorithm": "postgres17-jsonb-routine-rows.v1",
+  "sourceSchemaVersion": 173,
+  "migrationRegistrySha256": "e4592ee4a612bdc9d3ba64df3c14d03a5e17f19abd08d04087fea95bfbbca777",
+  "routineCount": 1964,
+  "routineSqlSha256": "16cdc63b5fd674855b9b17b650c88ffb5bf830497cd1d46bd1cef1f5258d300c",
+  "acceptedRuntimeRoutineSha256": "5c3d2716d09c17c607aed4509a98bcdee793a8879cef17d733fc9cdaa4278542",
+  "observedWithExactHistory": true,
+  "storageRequired": false,
+  "registered": false,
+  "productionActivation": false
+}

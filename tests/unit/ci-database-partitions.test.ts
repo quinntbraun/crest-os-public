@@ -9,14 +9,17 @@ const commands:Step[]=database.split(/(?=^ {6}- )/m).flatMap(part=>{
  return name&&start>=0?[{name,condition:part.match(/^ {8}if: (.+)$/m)?.[1]??null,run:part.slice(start).trimEnd()}]:[];
 });
 const registeredSetup=['Install registered-workflow system dependencies','Install registered-workflow PDF inspector','Install registered-workflow HEIC fixtures'];
-const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore']);
+const closingChecks=['Verify complete closing business components and exact export migration rollback','Verify complete closing export through genuine MFA and scoped downloads'];
+const nativeChecks=['Qualify the pinned native Storage test component','Verify native provider schema and least-privileged authority','Verify native exports, capacity contention, revocation and expired cleanup'];
+const closingRecoveryCheck='Verify exact closing export core, restricted sources, restore and atomic installation';
+const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck]);
 describe('required database partitions preserve the complete original command plan',()=>{
  it('retains every exact command in order without filtering or substitution',()=>{
   expect(commands.filter(row=>!extensions.has(row.name)).map(({name,run})=>({name,run}))).toEqual(baseline.commands.map(({name,run})=>({name,run})));
-  expect(commands).toHaveLength(33);expect(new Set(commands.map(row=>row.name)).size).toBe(33);
+  expect(commands).toHaveLength(39);expect(new Set(commands.map(row=>row.name)).size).toBe(39);
  });
  it('runs each original business check exactly once and retains original failure-handling conditions',()=>{
-  expect(database).toContain('partition: [domain, recovery, field, finance]');expect(database).toContain('fail-fast: false');
+  expect(database).toContain('partition: [domain, recovery, field, finance, storage]');expect(database).toContain('fail-fast: false');
   for(const [index,current]of commands.filter(row=>!extensions.has(row.name)).entries()){
    const original=baseline.commands[index]!;
    if(baseline.setup.includes(current.name)){expect(current.condition).toBe(original.condition);continue;}
@@ -34,9 +37,22 @@ describe('required database partitions preserve the complete original command pl
   const browser=workflow.slice(workflow.indexOf('  browser_workflows:'),workflow.indexOf('  checks:'));
   expect(browser).toContain('timeout-minutes: 35');expect(workflow).toContain('needs: [database_foundation, database_provider, authentication, browser_workflows]');
  });
+ it('requires both additional closing checks without changing the historical export mode',()=>{
+  const runs=['        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/closing-business-export-components.test.mjs','        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs'];
+  for(const [index,name]of closingChecks.entries()){const step=commands.find(row=>row.name===name)!;expect(step.condition).toBe("matrix.partition == 'domain'");expect(step.run).toBe(runs[index]);}
+  const scoped=database.slice(database.indexOf('      - name: '+closingChecks[1]),database.indexOf('      - name: Prove registered atomic conversion'));
+  expect(scoped).toContain("CREST_TEST_CLOSING_EXPORT173: '1'");expect(scoped).toContain("CREST_TEST_SESSION_EXPORT_STORE: '1'");
+ });
  it('keeps all84 task-entry observations per engine in the new required layout group',()=>{
   const runner=readFileSync(new URL('../../scripts/run-browser-group.mjs',import.meta.url),'utf8');
   expect(runner).toContain("if(selected==='workspace-layout'){");expect(runner).toContain('rows.length===84&&keys.size===84');expect(runner).toContain("['chromium','webkit']");
   expect(runner).toContain('Every browser matrix entry is required');expect(runner).toContain('missingScreenshots.length===0&&entryReports.every(report=>report.valid)');
+ });
+ it('requires native component qualification before both provider checks in its additional matrix entry',()=>{
+  const setup=commands.find(row=>row.name===nativeChecks[0])!;expect(setup.condition).toBe("matrix.partition == 'storage'");expect(setup.run).toBe('        run: node scripts/install-native-storage-test-image.mjs');
+  for(const name of nativeChecks.slice(1)){const current=commands.find(row=>row.name===name)!;expect(current.condition).toBe("matrix.partition == 'storage'");expect(commands.indexOf(setup)).toBeLessThan(commands.indexOf(current));}
+  for(const key of ['CREST_TEST_CLOSING_EXPORT173','CREST_TEST_SESSION_EXPORT_STORE','CREST_TEST_NATIVE_STORAGE','CREST_TEST_NATIVE_QUOTA','CREST_TEST_NATIVE_CLEANUP'])expect(database.slice(database.indexOf('      - name: '+nativeChecks[2]))).toContain(key+": '1'");
+  const recovery=commands.find(row=>row.name===closingRecoveryCheck)!;expect(recovery.condition).toBe("matrix.partition == 'storage'");
+  for(const suffix of ['catalog','source','restoration','managed-install'])expect(recovery.run).toContain('tests/integration/current-closing-export173-'+suffix+'.test.mjs');
  });
 });

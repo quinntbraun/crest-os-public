@@ -12,8 +12,8 @@ it('keeps the current declared recovery coverage aligned with actual registered 
  const closing=current.tables.filter((row:{table:string})=>row.table==='crest.accounting_period_closes');expect(closing).toEqual([{table:'crest.accounting_period_closes',scope:'business',required:['id','business_id','period_id','lock_id','expected_generation','locked_generation','kind','source_snapshot','source_snapshot_sha256','plan_material','plan_sha256','report_original','report_sha256','reconciliation_ids','exception_register','source_confirmation','reason','operation_id','recovery_epoch','created_by','created_at'],excluded:[],partialEvidenceGroup:null}]);
 });
 it('admits only the reviewed backup-reader versions and refuses unknown future schemas',()=>{
- for(const version of [138,167,168,169,170,171,172])expect(currentBackupReaderSchemaAllowed(version)).toBe(true);
- for(const version of [137,173,169.5,Number.NaN])expect(currentBackupReaderSchemaAllowed(version)).toBe(false);
+ for(const version of [138,167,168,169,170,171,172,173])expect(currentBackupReaderSchemaAllowed(version)).toBe(true);
+ for(const version of [137,174,169.5,Number.NaN])expect(currentBackupReaderSchemaAllowed(version)).toBe(false);
 });
 it.each(['changedRoot','future171'])('refuses unreviewed139 packaging roots before any prefix dispatch: %s',async kind=>{
  const directory=await mkdtemp(join(tmpdir(),'crest-139-root-'));try{

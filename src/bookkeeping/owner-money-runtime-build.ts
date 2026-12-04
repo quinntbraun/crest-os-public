@@ -1,3 +1,4 @@
+import {currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
 import {currentPeriodClosing172SourceProfile} from '../tooling/current-period-closing172-identity.ts';
 import {currentPeriodClosing171SourceProfile} from '../tooling/current-period-closing171-identity.ts';
 import {ownerWorkspace167SourceProfile} from '../tooling/owner-workspace167-catalog.ts';
@@ -38,4 +39,4 @@ export function registeredCustodyIntervalReviewBuild(build:Build){return registe
 
 export function registeredCustodyHistoryBuild(build:Build){return registeredOwnerWorkspace167Build(build)||!!build&&ownerCustodyHistory166SourceProfile.registered&&build.sourceSchemaVersion===166&&build.migrationRegistrySha256===ownerCustodyHistory166SourceProfile.migrationRegistrySha256;}
 
-export function registeredOwnerWorkspace167Build(build:Build){return !!build&&(currentPeriodClosing172SourceProfile.registered&&build.sourceSchemaVersion===172&&build.migrationRegistrySha256===currentPeriodClosing172SourceProfile.migrationRegistrySha256||currentPeriodClosing171SourceProfile.registered&&build.sourceSchemaVersion===171&&build.migrationRegistrySha256===currentPeriodClosing171SourceProfile.migrationRegistrySha256||ownerWorkspace167SourceProfile.registered&&build.sourceSchemaVersion===167&&build.migrationRegistrySha256===ownerWorkspace167SourceProfile.migrationRegistrySha256);}
+export function registeredOwnerWorkspace167Build(build:Build){return !!build&&(currentClosingExport173SourceProfile.registered&&build.sourceSchemaVersion===173&&build.migrationRegistrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256||currentPeriodClosing172SourceProfile.registered&&build.sourceSchemaVersion===172&&build.migrationRegistrySha256===currentPeriodClosing172SourceProfile.migrationRegistrySha256||currentPeriodClosing171SourceProfile.registered&&build.sourceSchemaVersion===171&&build.migrationRegistrySha256===currentPeriodClosing171SourceProfile.migrationRegistrySha256||ownerWorkspace167SourceProfile.registered&&build.sourceSchemaVersion===167&&build.migrationRegistrySha256===ownerWorkspace167SourceProfile.migrationRegistrySha256);}

@@ -1,3 +1,6 @@
+import {currentPeriodClosing172History} from '../tooling/current-period-closing172-identity.ts';
+import {currentClosingExport173History,currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
+import {captureClosingBusinessExportComponents} from './closing-business-export-components.ts';
 import {managedBackup169SourceProfile} from '../tooling/managed-backup169-catalog.ts';
 import {currentBusinessExport170History,currentBusinessExport170SourceProfile} from '../tooling/current-business-export170-identity.ts';
 import {managedBackup169History} from '../tooling/managed-backup169-identity.ts';
@@ -215,14 +218,23 @@ export function createOpeningPostedFinanceSourceCollector(config:Configuration){
  if(!config.migrationIdentity||![144,145,146].includes(config.migrationIdentity.length))throw new BusinessFoundationCollectionError();
  return createCollector(config,false,false,false,true,24);
 }
+export function createRegisteredClosingBusinessSourceCollector(config:Configuration&Readonly<{appReleaseId:string}>){
+ if(!currentClosingExport173SourceProfile.registered||!currentClosingExport173History(config.migrationIdentity)||!/^[a-f0-9]{40}$/.test(config.appReleaseId))throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,false,config.appReleaseId,true);
+}
+export function createClosingBusinessSourceCollector(config:Configuration&Readonly<{appReleaseId:string}>){
+ if(config.environment!=='test'||!(currentPeriodClosing172History(config.migrationIdentity)||currentClosingExport173History(config.migrationIdentity))||!/^[a-f0-9]{40}$/.test(config.appReleaseId))throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,false,config.appReleaseId);
+}
+function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:false,closingRelease:string,normalClosing?:boolean):(signal:AbortSignal)=>ReturnType<typeof captureClosingBusinessExportComponents>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:true):(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:true,financeProfile?:FinanceSourceVersion):(signal:AbortSignal)=>Promise<PostedFinanceSourceCapture>;
 function createCollector(config:Configuration,includeCrm:true,includeJournal:true,includeCatalog:true):(signal:AbortSignal)=>Promise<BusinessSourceCatalogCapture>;
 function createCollector(config:Configuration,includeCrm:true,includeJournal:true):(signal:AbortSignal)=>Promise<BusinessSourceJournalCapture>;
 function createCollector(config:Configuration,includeCrm:true,includeJournal?:false):(signal:AbortSignal)=>Promise<BusinessSourceCapture>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal?:false):(signal:AbortSignal)=>Promise<BusinessFoundationCapture>;
-function createCollector(config:Configuration,includeCrm:boolean,includeJournal=false,includeCatalog=false,includeFinance=false,financeProfile:FinanceSourceVersion=5,includeCurrent=false){
- const captureLifetime=includeCurrent?900000:lifetime;
+function createCollector(config:Configuration,includeCrm:boolean,includeJournal=false,includeCatalog=false,includeFinance=false,financeProfile:FinanceSourceVersion=5,includeCurrent=false,closingRelease?:string,normalClosing=false){
+ const captureLifetime=includeCurrent||closingRelease?900000:lifetime;
  const expected=config.migrationIdentity?.map(entry=>Object.freeze({...entry}));
  if(expected&&(!expected.length||expected.length>999||expected.some((entry,index)=>!/^\d{14}$/.test(entry.version)||!/^[a-z0-9_]+$/.test(entry.name)||index>0&&expected[index-1]!.version>=entry.version)))throw new BusinessFoundationCollectionError();
  let connectionString:string,businessId:string,ssl:false|{rejectUnauthorized:true};
@@ -260,6 +272,11 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
     if(expected){
       const observed=await query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version');
       require(observed.rows.length===expected.length&&observed.rows.every((row,index)=>exact(row,['version','name'])&&row.version===expected[index]!.version&&row.name===expected[index]!.name));
+    }
+    if(closingRelease){
+     const capture=await captureClosingBusinessExportComponents(businessId,closingRelease,async(sql,args)=>(await query(sql,args)).rows,check,normalClosing);
+     try{require((await query('COMMIT')).command==='COMMIT');check();return capture;}
+     catch(error){for(const bytes of Object.values(capture.forClosingBusinessServer().files))bytes.fill(0);throw error;}
     }
     if(includeCurrent){
      const value=await ((expected?.length===148||expected?.length===149||currentBusinessExport170History(expected))?captureOpeningTransferRows:expected?.length===147?captureBusinessTransferRows:expected?.length===146?capturePeriodCloseBusinessRows:(expected?.length===144||expected?.length===145)?captureCurrentBusinessRows144:expected?.length===143?captureCurrentBusinessRows143:expected?.length===142?captureCurrentBusinessRows142:expected?.length===141?captureCurrentBusinessRows141:expected?.length===140?captureCurrentBusinessRows140:captureCurrentBusinessRows)(businessId,async(sql,args)=>(await query(sql,args)).rows,check);

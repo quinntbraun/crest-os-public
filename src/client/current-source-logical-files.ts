@@ -1,6 +1,7 @@
 // Versioned data-only reconstruction for selected/downloaded export parts.
 // No requests, storage credentials, owner authority or file-system paths.
-export type CurrentLogicalBinding=Readonly<{businessId:string;generationId:string;appReleaseId:string;sourceSchemaVersion:134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170}>;
+import {unpackCurrentSourceLogicalFiles} from './current-source-packed-files.ts';
+export type CurrentLogicalBinding=Readonly<{businessId:string;generationId:string;appReleaseId:string;sourceSchemaVersion:134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173}>;
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/,hash=/^[a-f0-9]{64}$/;
 const decoder=new TextDecoder('utf-8',{fatal:true}),encoder=new TextEncoder();
 function require(value:unknown):asserts value{if(!value)throw Error('CURRENT_SOURCE_LOGICAL_FILES_REVIEW_REQUIRED');}
@@ -16,15 +17,20 @@ export async function readCurrentSourceLogicalSelection(manifest:string,parts:re
 }
 export async function describeCurrentSourceLogicalFiles(manifest:string,binding:CurrentLogicalBinding,signal:AbortSignal){
  await readLogicalFiles(manifest,[],binding,signal,[]);
- const root=JSON.parse(manifest) as {files:{name:string;contentType:string;bytes:number;sha256:string;parts:{name:string;bytes:number;sha256:string}[]}[]};
- return Object.freeze(root.files.map(file=>Object.freeze({name:file.name,contentType:file.contentType,bytes:file.bytes,sha256:file.sha256,parts:Object.freeze(file.parts.map(part=>Object.freeze({name:part.name,bytes:part.bytes,sha256:part.sha256})))})));
+ const root=JSON.parse(manifest) as {formatVersion:number;physicalParts?:{name:string;bytes:number;sha256:string}[];files:{name:string;contentType:string;bytes:number;sha256:string;parts:{name:string;bytes:number;sha256:string;physicalName?:string}[]}[]};
+ return Object.freeze(root.files.map(file=>Object.freeze({name:file.name,contentType:file.contentType,bytes:file.bytes,sha256:file.sha256,parts:Object.freeze(root.formatVersion===2?[...new Set(file.parts.map(part=>part.physicalName!))].map(name=>Object.freeze({...root.physicalParts!.find(part=>part.name===name)!})):file.parts.map(part=>Object.freeze({name:part.name,bytes:part.bytes,sha256:part.sha256})))})));
 }
 async function readLogicalFiles(manifest:string,parts:readonly Readonly<{name:string;bytes:Uint8Array}>[],binding:CurrentLogicalBinding,signal:AbortSignal,selection?:readonly string[]){
  const output:{name:string;contentType:string;bytes:Uint8Array}[]=[];
  try{
   require(!signal.aborted&&typeof manifest==='string'&&encoder.encode(manifest).length<=4194304&&Array.isArray(parts)&&parts.length>=(selection?0:1)&&parts.length<=1024);
+  const incoming=JSON.parse(manifest) as unknown;
+  if(incoming!==null&&typeof incoming==='object'&&'formatVersion' in incoming&&incoming.formatVersion===2){
+   const unpacked=await unpackCurrentSourceLogicalFiles(manifest,parts,binding,signal,selection);
+   try{return await readLogicalFiles(unpacked.manifest,unpacked.parts,binding,signal,selection);}finally{for(const part of unpacked.parts)part.bytes.fill(0);}
+  }
   const wanted=selection?new Set(selection):undefined;require(!wanted||wanted.size===selection!.length&&wanted.size<=1024);
-  const expected=object(binding,['businessId','generationId','appReleaseId','sourceSchemaVersion']);require(uuid.test(String(expected.businessId))&&uuid.test(String(expected.generationId))&&typeof expected.appReleaseId==='string'&&/^[a-f0-9]{40}$/.test(expected.appReleaseId)&&(expected.sourceSchemaVersion===134||expected.sourceSchemaVersion===135||expected.sourceSchemaVersion===136||expected.sourceSchemaVersion===137||expected.sourceSchemaVersion===138||expected.sourceSchemaVersion===140||(expected.sourceSchemaVersion===141||expected.sourceSchemaVersion===142||expected.sourceSchemaVersion===143||(expected.sourceSchemaVersion===144||expected.sourceSchemaVersion===145||(expected.sourceSchemaVersion===146||(expected.sourceSchemaVersion===147||(expected.sourceSchemaVersion===148||expected.sourceSchemaVersion===149||expected.sourceSchemaVersion===170)))))));
+  const expected=object(binding,['businessId','generationId','appReleaseId','sourceSchemaVersion']);require(uuid.test(String(expected.businessId))&&uuid.test(String(expected.generationId))&&typeof expected.appReleaseId==='string'&&/^[a-f0-9]{40}$/.test(expected.appReleaseId)&&(expected.sourceSchemaVersion===134||expected.sourceSchemaVersion===135||expected.sourceSchemaVersion===136||expected.sourceSchemaVersion===137||expected.sourceSchemaVersion===138||expected.sourceSchemaVersion===140||(expected.sourceSchemaVersion===141||expected.sourceSchemaVersion===142||expected.sourceSchemaVersion===143||(expected.sourceSchemaVersion===144||expected.sourceSchemaVersion===145||(expected.sourceSchemaVersion===146||(expected.sourceSchemaVersion===147||(expected.sourceSchemaVersion===148||expected.sourceSchemaVersion===149||expected.sourceSchemaVersion===170||expected.sourceSchemaVersion===173)))))));
   const root=object(JSON.parse(manifest),['formatVersion','profile','businessId','generationId','appReleaseId','sourceSchemaVersion','observedAt','totalEncodedBytes','totalDecodedBytes','files','completePortableExport','completeBackup']);
   require(JSON.stringify(root)+'\n'===manifest);
   require(root.formatVersion===1&&root.profile==='crest.current-source-logical-files.v1'&&Object.keys(expected).every(key=>root[key]===expected[key])&&root.completePortableExport===false&&root.completeBackup===false&&typeof root.observedAt==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}\+00:00$/.test(root.observedAt)&&Number.isFinite(Date.parse(root.observedAt)));

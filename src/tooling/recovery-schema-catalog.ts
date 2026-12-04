@@ -1,6 +1,7 @@
 import {unclassified173History} from './unclassified173-identity.ts';
 import {normalizeUnclassified173SchemaPresentation} from './unclassified173-schema-normalization.ts';
 import {currentPeriodClosing172History} from './current-period-closing172-identity.ts';
+import {currentClosingExport173History} from './current-closing-export173-identity.ts';
 import {currentPeriodClosing171History} from './current-period-closing171-identity.ts';
 // Structural application protections, independently comparable across clusters.
 // Reads system catalogs only; no application routine, row or expression runs.
@@ -105,7 +106,7 @@ export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapsh
   stage='shape';signal.throwIfAborted();if(!isLiveRecoveryBackupSnapshot(snapshot)||rows.length===0||rows.length>32768||rows.some(row=>typeof row.name!=='string'||!row.name||!row.definition))throw new RecoverySchemaCatalogError();
   const closingHistory=candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.accounting_period_closes')?(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 174')).rows:undefined;
   const exactUnclassified173=unclassified173History(closingHistory);
-  const exactCurrentClosing=currentPeriodClosing171History(closingHistory)||currentPeriodClosing172History(closingHistory);
+  const exactCurrentClosing=currentPeriodClosing171History(closingHistory)||currentPeriodClosing172History(closingHistory)||currentClosingExport173History(closingHistory);
   let registeredOwnerMoney=false,registeredActualReturn=false,registeredWorkspace167=false;
   if(candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.owner_external_alias_actions')){
    const identity=(await snapshot.query("SELECT count(*)::integer AS count,max(version) AS version,(array_agg(name ORDER BY version DESC))[1] AS name FROM supabase_migrations.schema_migrations")).rows[0];

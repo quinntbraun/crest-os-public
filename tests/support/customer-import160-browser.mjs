@@ -90,7 +90,7 @@ export async function exerciseCustomerImport160(){
   for(const [index,search,width]of [[0,rows[0][3],390],[100,rows[100][2],390],[159,rows[159][1],1440]]){
    await page.setViewportSize({width,height:1000});await page.goto(fixture.origin+'/customers');
    await page.getByLabel('Customer search',{exact:true}).fill(search);await page.getByRole('button',{name:'Search customers',exact:true}).click();
-   await page.getByRole('button',{name:rows[index][1],exact:true}).click();
+   await page.getByRole('button',{name:rows[index][1],exact:true}).locator('.customer-contact').click();
    const editor=page.getByRole('form',{name:'Customer editor',exact:true});
    await expect(editor.getByLabel('Customer name',{exact:true})).toHaveValue(rows[index][1]);
    const phone=editor.getByLabel('Phone value',{exact:true});await phone.focus();await expect(phone).toHaveValue(rows[index][2]);
@@ -98,6 +98,27 @@ export async function exerciseCustomerImport160(){
    await editor.getByText('Notes and more customer details',{exact:true}).click();
    await expect(editor.getByLabel('Notes',{exact:true})).toHaveValue(rows[index][6]);
    await expect(editor.getByLabel('Customer-since date',{exact:true})).toHaveValue('');
+   const name=editor.getByLabel('Customer name',{exact:true}),notes=editor.getByLabel('Notes',{exact:true});
+   const optedOut=await editor.getByLabel('Customer has opted out of outreach',{exact:true}).isChecked();
+   if(rows[index][2]&&!optedOut){
+    await expect(page.getByRole('link',{name:'Call '+rows[index][1],exact:true})).toHaveAttribute('href','tel:'+rows[index][2]);
+    await expect(page.getByRole('link',{name:'Text '+rows[index][1],exact:true})).toHaveAttribute('href','sms:'+rows[index][2]);
+   }else{
+    await expect(page.getByRole('link',{name:'Call '+rows[index][1],exact:true})).toHaveCount(0);
+    await expect(page.getByRole('link',{name:'Text '+rows[index][1],exact:true})).toHaveCount(0);
+   }
+   await name.fill('x'.repeat(201));await expect(name).toHaveAttribute('aria-invalid','true');
+   await expect(editor.getByRole('button',{name:'Save customer',exact:true})).toBeDisabled();
+   await expect(page.getByRole('link',{name:'Call '+rows[index][1],exact:true})).toHaveCount(0);
+   await editor.getByRole('link',{name:'Enter a customer name using 1–200 characters.',exact:true}).click();await expect(name).toBeFocused();
+   await name.fill(rows[index][1]);await expect(name).not.toHaveAttribute('aria-invalid','true');
+   await notes.fill('x'.repeat(2001));await expect(notes).toHaveAttribute('aria-invalid','true');
+   await editor.getByText('Notes and more customer details',{exact:true}).click();
+   await editor.getByRole('link',{name:'Keep notes within 2,000 characters and remove unsupported characters.',exact:true}).click();await expect(notes).toBeFocused();
+   await notes.fill(rows[index][6]);await expect(notes).not.toHaveAttribute('aria-invalid','true');
+   await page.setViewportSize({width,height:width===390?844:900});await page.evaluate(()=>scrollTo(0,0));
+   await page.screenshot({path:directory+'/crm-viewport-'+index+'-'+width+'.png'});
+   const customerAxe=await new AxeBuilder({page}).include('.customer-profile-identity').include('form[aria-label="Customer editor"]').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(customerAxe.violations.map(item=>item.id),[]);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    const crmAudit=await new AxeBuilder({page}).include('.customer-record-editor').withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(crmAudit.violations.map(item=>item.id),[]);
    await editor.screenshot({path:directory+'/crm-'+index+'-'+width+'.png'});

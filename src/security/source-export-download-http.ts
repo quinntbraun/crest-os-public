@@ -7,12 +7,12 @@ import {privateJsonResponse,readFlatJsonBody} from './private-http.ts';
 import {createSessionCsrfVerifier} from './session-request-guard.ts';
 import {createSessionRequestAdmission} from './session-request-admission.ts';
 import {createSourceExportOwnerAccess} from './source-export-owner-access.ts';
-import {createSourceExportDownloadReader} from './source-export-download-reader.ts';
+import {createSourceExportDownloadReader,sourceExportDownloadStoreConfigured} from './source-export-download-reader.ts';
+import type {SourceExportDownloadStore} from './source-export-download-reader.ts';
 import {sourceExportDownloadResponse} from '../server/source-export-download-response.ts';
 import {parseSourceExportDownloadPageRequest,parseSourceExportDownloadPartRequest,parseSourceExportCatalogueBatch,sourceExportCatalogueBatchPath,sourceExportCatalogueBatchPages} from './source-export-download-contract.ts';
 import {customerUuid as uuid} from '../customer/customer-contract.ts';
 import type {SessionDatabaseConfiguration} from './session-database.ts';
-import type {createEncryptedExportPartStore} from '../files/export-part-store.ts';
 
 type Configuration=SessionDatabaseConfiguration&{origin:string;ingress:IngressConfiguration;businessId:string};
 const cataloguePath='/api/business/exports/downloads',filePath='/api/business/exports/file';
@@ -21,8 +21,8 @@ function failure(status=503){const response=privateJsonResponse({error:status===
 export function sourceExportDownloadFailureResponse(status=503){return failure(status);}
 // Trusted composition only, closed by default. A real one-attempt private store
 // is supplied explicitly by the server; no environment activation switch.
-export function createSourceExportDownloadHttp(config:Configuration,provider:Parameters<typeof createSourceExportOwnerAccess>[1],tokens:Parameters<typeof createSourceExportOwnerAccess>[2],store:Pick<Awaited<ReturnType<typeof createEncryptedExportPartStore>>,'readVerified'>|undefined,enabled=false){
- if(!uuid(config.businessId)||typeof enabled!=='boolean'||enabled&&typeof store?.readVerified!=='function')throw Error('SOURCE_EXPORT_DOWNLOAD_HTTP_CONFIGURATION_REQUIRED');
+export function createSourceExportDownloadHttp(config:Configuration,provider:Parameters<typeof createSourceExportOwnerAccess>[1],tokens:Parameters<typeof createSourceExportOwnerAccess>[2],store:SourceExportDownloadStore|undefined,enabled=false){
+ if(!uuid(config.businessId)||typeof enabled!=='boolean'||enabled&&!sourceExportDownloadStoreConfigured(store))throw Error('SOURCE_EXPORT_DOWNLOAD_HTTP_CONFIGURATION_REQUIRED');
  const scope=config.businessId,resolve=createTrustedTransport(config),protect=createRequestProtection(config),csrf=createSessionCsrfVerifier(config),admit=createSessionRequestAdmission(config),access=enabled?createSourceExportOwnerAccess(config,provider,tokens,scope):undefined,reader=access?createSourceExportDownloadReader(scope,access,store!):undefined;
  return async(request:Request,peer:ReturnType<typeof transportFromIncomingMessage>):Promise<Response>=>{
   let started=false;

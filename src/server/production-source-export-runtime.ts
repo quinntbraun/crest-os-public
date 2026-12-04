@@ -1,6 +1,9 @@
 import {transit149SourceProfile} from '../tooling/transit149-catalog.ts';
 import {currentBusinessExport170History,currentBusinessExport170SourceProfile} from '../tooling/current-business-export170-identity.ts';
 import {createCandidate170BusinessSourceCollector} from '../security/business-foundation-collector.ts';
+import {createClosingBusinessSourceCollector,createRegisteredClosingBusinessSourceCollector} from '../security/business-foundation-collector.ts';
+import {currentClosingExport173History,currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
+import type {ClosingBusinessSourceCapture} from '../security/closing-business-export-components.ts';
 import {openingTransfer148SourceProfile} from '../tooling/opening-transfer148-catalog.ts';
 import {businessTransfer147SourceProfile} from '../tooling/business-transfer147-catalog.ts';
 import {createBusinessTransferBusinessSourceCollector,createOpeningTransferBusinessSourceCollector,createTransit149BusinessSourceCollector} from '../security/business-foundation-collector.ts';
@@ -13,6 +16,7 @@ import 'server-only';
 import {randomUUID} from 'node:crypto';
 import {createR2ObjectClient} from '../files/private-object-store.ts';
 import {createEncryptedExportPartStore} from '../files/export-part-store.ts';
+import {createSessionSourceExportStore} from './session-source-export-store.ts';
 import {createCurrentBusinessSourceCollector} from '../security/business-foundation-collector.ts';
 import {createCurrentBusinessExportWorker} from '../security/business-source-export-worker.ts';
 import {consumeSourceExportExecutionAdmission,createSourceExportExecutionAccess} from '../security/source-export-execution-access.ts';
@@ -35,7 +39,14 @@ import type {ProductionSourceExportConfiguration} from './production-source-expo
 
 type Authentication=NonNullable<NodeConfiguration['authentication']>;
 type Store=Awaited<ReturnType<typeof createEncryptedExportPartStore>>;
-export function openCandidate170SourceExportRuntime(input:Readonly<{environment:'test';connectionString:string;migrationRegistrySha256:string;migrationIdentity:readonly Readonly<{version:string;name:string}>[];appReleaseId:string}>,businessId:string,authentication:Authentication,store:Store){
+type SessionStore=Awaited<ReturnType<typeof createSessionSourceExportStore>>;
+type RuntimeStore=Store|SessionStore;
+export function openCandidate173SourceExportRuntime(input:Readonly<{environment:'test';connectionString:string;migrationRegistrySha256:string;migrationIdentity:readonly Readonly<{version:string;name:string}>[];appReleaseId:string}>,businessId:string,authentication:Authentication,store:RuntimeStore,registeredClosing=false){
+ require(typeof registeredClosing==='boolean'&&input.environment==='test'&&input.migrationRegistrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256&&currentClosingExport173History(input.migrationIdentity)&&/^[a-f0-9]{40}$/.test(input.appReleaseId));
+ const config={...authentication.configuration,environment:'test' as const},collector=(registeredClosing?createRegisteredClosingBusinessSourceCollector:createClosingBusinessSourceCollector)({...input,businessId});
+ return createAuthenticatedSourceExportRuntime(businessId,input.appReleaseId,173,config,authentication,collector,store,()=>{});
+}
+export function openCandidate170SourceExportRuntime(input:Readonly<{environment:'test';connectionString:string;migrationRegistrySha256:string;migrationIdentity:readonly Readonly<{version:string;name:string}>[];appReleaseId:string}>,businessId:string,authentication:Authentication,store:RuntimeStore){
  require(input.environment==='test'&&input.migrationRegistrySha256===currentBusinessExport170SourceProfile.migrationRegistrySha256&&currentBusinessExport170History(input.migrationIdentity)&&/^[a-f0-9]{40}$/.test(input.appReleaseId));
  const config={...authentication.configuration,environment:'test' as const},collector=createCandidate170BusinessSourceCollector({environment:'test',businessId,connectionString:input.connectionString,migrationIdentity:input.migrationIdentity});
  return createAuthenticatedSourceExportRuntime(businessId,input.appReleaseId,170,config,authentication,collector,store,()=>{});
@@ -43,11 +54,11 @@ export function openCandidate170SourceExportRuntime(input:Readonly<{environment:
 type Execution=ReturnType<typeof createSourceExportExecutionAccess>;
 function require(value:unknown):asserts value{if(!value)throw Error('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');}
 class GrantedSourceExportRuntime{
- readonly environment:'production'|'test';readonly appReleaseId:string;readonly sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170;readonly profile='crest.current-business-source-bundle.v1';
- #businessId:string;#store:Store;#execution:Execution;#schedule:(admission:unknown,credential:string)=>void;#close:()=>Promise<void>;#cancel:(jobId:string)=>void;#closed=false;
- constructor(environment:'production'|'test',businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170,store:Store,execution:Execution,schedule:(admission:unknown,credential:string)=>void,cancel:(jobId:string)=>void,close:()=>Promise<void>){this.environment=environment;this.#businessId=businessId;this.appReleaseId=appReleaseId;this.sourceSchemaVersion=sourceSchemaVersion;this.#store=store;this.#execution=execution;this.#schedule=schedule;this.#cancel=cancel;this.#close=close;Object.freeze(this);}
+ readonly environment:'production'|'test';readonly appReleaseId:string;readonly sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173;readonly profile='crest.current-business-source-bundle.v1';
+ #businessId:string;#store:RuntimeStore;#execution:Execution;#schedule:(admission:unknown,credential:string)=>void;#close:()=>Promise<void>;#cancel:(jobId:string)=>void;#closed=false;
+ constructor(environment:'production'|'test',businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173,store:RuntimeStore,execution:Execution,schedule:(admission:unknown,credential:string)=>void,cancel:(jobId:string)=>void,close:()=>Promise<void>){this.environment=environment;this.#businessId=businessId;this.appReleaseId=appReleaseId;this.sourceSchemaVersion=sourceSchemaVersion;this.#store=store;this.#execution=execution;this.#schedule=schedule;this.#cancel=cancel;this.#close=close;Object.freeze(this);}
  belongsTo(businessId:string,appReleaseId:string){return !this.#closed&&this.#businessId===businessId&&this.appReleaseId===appReleaseId;}
- forDownloads(){return Object.freeze({readVerified:this.#store.readVerified.bind(this.#store)});}
+ forDownloads(){const store=this.#store;return 'forSession' in store?Object.freeze({readVerifiedForSession:store.readVerifiedForSession.bind(store)}):Object.freeze({readVerified:store.readVerified.bind(store)});}
  request(...args:Parameters<Execution['request']>){require(!this.#closed);return this.#execution.request(...args);}
  schedule(admission:unknown,credential:string){this.#schedule(admission,credential);}
  cancel(jobId:string){this.#cancel(jobId);}
@@ -58,16 +69,24 @@ export type ProductionSourceExportRuntime=GrantedSourceExportRuntime;
 export function sourceExportRuntimeBelongsTo(value:unknown,businessId:string,appReleaseId:string,environment:'production'|'test'='production'){return value instanceof GrantedSourceExportRuntime&&value.environment===environment&&value.belongsTo(businessId,appReleaseId);}
 export async function openProductionSourceExportRuntime(input:ProductionSourceExportConfiguration,businessId:string,authentication:Authentication,capabilities:ProductionCapabilities,financeConnection?:string):Promise<ProductionSourceExportRuntime>{
  let client:ReturnType<typeof createR2ObjectClient>|undefined;
+ let scoped:SessionStore|undefined;
  try{
-  const identity=getServerBuildIdentity(),migrationIdentity=getServerMigrationIdentity();require(identity&&(identity.sourceSchemaVersion===138||identity.sourceSchemaVersion===140||identity.sourceSchemaVersion===141&&identity.migrationRegistrySha256===openingSupplier141SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===142&&identity.migrationRegistrySha256===openingDocument142SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===143&&identity.migrationRegistrySha256===openingBalanceDetails143SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===170&&currentBusinessExport170SourceProfile.registered&&currentBusinessExport170History(migrationIdentity)&&identity.migrationRegistrySha256===currentBusinessExport170SourceProfile.migrationRegistrySha256||(identity.sourceSchemaVersion===144||identity.sourceSchemaVersion===145||identity.sourceSchemaVersion===146||identity.sourceSchemaVersion===147||identity.sourceSchemaVersion===148||identity.sourceSchemaVersion===149)&&registeredPostedOpeningBuild(identity))&&migrationIdentity&&migrationIdentity.length===identity.sourceSchemaVersion&&productionCapability({environment:'production',businessId,productionCapabilities:capabilities},'businessExports'));
+  const identity=getServerBuildIdentity(),migrationIdentity=getServerMigrationIdentity();require(identity&&(identity.sourceSchemaVersion===138||identity.sourceSchemaVersion===140||identity.sourceSchemaVersion===141&&identity.migrationRegistrySha256===openingSupplier141SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===142&&identity.migrationRegistrySha256===openingDocument142SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===143&&identity.migrationRegistrySha256===openingBalanceDetails143SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===173&&currentClosingExport173SourceProfile.registered&&currentClosingExport173History(migrationIdentity)&&identity.migrationRegistrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256||identity.sourceSchemaVersion===170&&currentBusinessExport170SourceProfile.registered&&currentBusinessExport170History(migrationIdentity)&&identity.migrationRegistrySha256===currentBusinessExport170SourceProfile.migrationRegistrySha256||(identity.sourceSchemaVersion===144||identity.sourceSchemaVersion===145||identity.sourceSchemaVersion===146||identity.sourceSchemaVersion===147||identity.sourceSchemaVersion===148||identity.sourceSchemaVersion===149)&&registeredPostedOpeningBuild(identity))&&migrationIdentity&&migrationIdentity.length===identity.sourceSchemaVersion&&productionCapability({environment:'production',businessId,productionCapabilities:capabilities},'businessExports'));
   const sourceSchemaVersion=identity.sourceSchemaVersion;
   const sessionConfiguration={...authentication.configuration,environment:'production' as const};
   const config=parseProductionSourceExportConfiguration(input);validateFinanceExportConnection(authentication.configuration.connectionString,{connectionString:config.connectionString},financeConnection);
-  client=createR2ObjectClient(config.storage);const ownedClient=client,keys=config.keys.map(key=>({id:key.id,key:Buffer.from(key.key,'base64url')}));
-  let store:Store;try{store=await createEncryptedExportPartStore(client,config.storage.bucket,config.activeKeyId,keys);}finally{for(const key of keys)key.key.fill(0);}
-  const collector=createCurrentBusinessSourceCollector({environment:'production',businessId,connectionString:config.connectionString,migrationIdentity});
-  return createAuthenticatedSourceExportRuntime(businessId,identity.appReleaseId,sourceSchemaVersion,sessionConfiguration,authentication,collector,store,()=>ownedClient.destroy());
- }catch{client?.destroy();throw Error('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');}
+  const keys=config.keys.map(key=>({id:key.id,key:Buffer.from(key.key,'base64url')}));let store:RuntimeStore,closeStore:()=>void;
+  try{
+   if('provider' in config.storage){
+    const {provider:storageProvider,...storage}=config.storage;require(storageProvider==='supabase-native');
+    scoped=await createSessionSourceExportStore({...storage,businessId},createSessionLifecycle(sessionConfiguration,authentication.provider,authentication.tokens),config.activeKeyId,keys);store=scoped;closeStore=()=>scoped!.close();
+   }else{
+    client=createR2ObjectClient(config.storage);const owned=client;store=await createEncryptedExportPartStore(client,config.storage.bucket,config.activeKeyId,keys);closeStore=()=>owned.destroy();
+   }
+  }finally{for(const key of keys)key.key.fill(0);}
+  const collector=sourceSchemaVersion===173?createRegisteredClosingBusinessSourceCollector({environment:'production',businessId,connectionString:config.connectionString,migrationIdentity,appReleaseId:identity.appReleaseId}):createCurrentBusinessSourceCollector({environment:'production',businessId,connectionString:config.connectionString,migrationIdentity});
+  return createAuthenticatedSourceExportRuntime(businessId,identity.appReleaseId,sourceSchemaVersion,sessionConfiguration,authentication,collector,store,closeStore);
+ }catch{scoped?.close();client?.destroy();throw Error('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');}
 }
 
 // Candidate composition shares the real admission, scheduler, journal and worker.
@@ -82,10 +101,11 @@ export function openCandidate147SourceExportRuntime(input:Readonly<{environment:
  const config={...authentication.configuration,environment:'test' as const},collector=createBusinessTransferBusinessSourceCollector({environment:'test',businessId,connectionString:input.connectionString,migrationIdentity:input.migrationIdentity});
  return createAuthenticatedSourceExportRuntime(businessId,input.appReleaseId,147,config,authentication,collector,store,()=>{});
 }
-function createAuthenticatedSourceExportRuntime(businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170,sessionConfiguration:SessionDatabaseConfiguration,authentication:Authentication,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture>,store:Store,closeStore:()=>void){
+function createAuthenticatedSourceExportRuntime(businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173,sessionConfiguration:SessionDatabaseConfiguration,authentication:Authentication,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture|ClosingBusinessSourceCapture>,store:RuntimeStore,closeStore:()=>void){
  const database=sessionDatabase(sessionConfiguration),sessions=createSessionLifecycle(sessionConfiguration,authentication.provider,authentication.tokens),execution=createSourceExportExecutionAccess(sessionConfiguration,authentication.provider,authentication.tokens,businessId,appReleaseId,true,sourceSchemaVersion);
   const stop=new AbortController(),tasks=new Map<string,AbortController>();let closed=false,pending=0,tail:Promise<void>=Promise.resolve();
   async function run(work:ReturnType<typeof consumeSourceExportExecutionAdmission>,credential:string,local:AbortSignal){
+   let stage='claim';try{
    const signal=AbortSignal.any([stop.signal,local,AbortSignal.timeout(900000)]),command=parseSourceExportCommand({schemaVersion:1,businessId,commandType:'export.claim',reference:{operationId:randomUUID(),recoveryEpoch:work.job.recovery_epoch,exportJobId:work.job.id,expectedVersion:work.job.version,leaseId:randomUUID()}});require(command.commandType==='export.claim');
    const hash=sessionCredentialHash(credential);
    let claimed:ReturnType<typeof parseSourceExportCommitted>;
@@ -94,9 +114,18 @@ function createAuthenticatedSourceExportRuntime(businessId:string,appReleaseId:s
     const result=await database.commandTransaction(query=>query('SELECT crest_commands.claim_source_export($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::uuid,$12::bigint,$13::uuid) AS result',[hash,session.sessionId,session.actorId,session.provider.issuer,session.provider.subject,session.provider.sessionId,new Date(session.provider.expiresAt),businessId,r.recoveryEpoch,r.operationId,r.exportJobId,r.expectedVersion,r.leaseId]),signal);
     claimed=parseSourceExportCommitted(result,command,session.actorId);require(claimed.receipt.job.profile==='crest.current-business-source-bundle.v1'&&claimed.receipt.job.source_schema_version===sourceSchemaVersion&&claimed.receipt.job.app_release_id===appReleaseId&&!signal.aborted);
    }finally{hash.fill(0);}
-   const job=claimed.receipt.job,journal=createSourceExportDatabaseJournal(sessionConfiguration,authentication.provider,authentication.tokens,job,randomUUID()),jobs=bindCurrentSourceExportJournalWorker(journal,async current=>{require(!closed&&!current.aborted);return credential;});
-   const worker=createCurrentBusinessExportWorker({businessId,appReleaseId:appReleaseId,sourceSchemaVersion},collector,store,jobs);
-   await worker.run({formatVersion:1,profile:job.profile,businessId,actorId:job.actor_id,exportJobId:job.id,recoveryEpoch:job.recovery_epoch,leaseId:job.lease_id},signal);
+   stage='journal';const job=claimed.receipt.job,journal=createSourceExportDatabaseJournal(sessionConfiguration,authentication.provider,authentication.tokens,job,randomUUID()),jobs=bindCurrentSourceExportJournalWorker(journal,async current=>{require(!closed&&!current.aborted);return credential;});
+   stage='session-store';
+   const scoped='forSession' in store?store.forSession(credential,job.actor_id):undefined;
+   try{
+    stage='worker';
+    const selected='forSession' in store?scoped!.store:store,worker=createCurrentBusinessExportWorker({businessId,appReleaseId:appReleaseId,sourceSchemaVersion},collector,selected,jobs);
+    await worker.run({formatVersion:1,profile:job.profile,businessId,actorId:job.actor_id,exportJobId:job.id,recoveryEpoch:job.recovery_epoch,leaseId:job.lease_id},signal);
+   }finally{scoped?.close();}
+   }catch(error){
+    if(sessionConfiguration.environment==='test'){const name=error instanceof Error&&['Error','AssertionError','BusinessFoundationCollectionError','ExportObjectError','SessionLifecycleError'].includes(error.name)?error.name:'other';console.error(JSON.stringify({component:'source-export-runtime-test',stage,category:name}));}
+    throw error;
+   }
   }
   const schedule=(admission:unknown,credential:string)=>{
    require(!closed&&pending<2&&typeof credential==='string'&&credential.length>0);const work=consumeSourceExportExecutionAdmission(admission,stop.signal);

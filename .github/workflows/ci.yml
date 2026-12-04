@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [domain, recovery, field, finance]
+        partition: [domain, recovery, field, finance, storage]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -152,9 +152,37 @@ jobs:
       - name: Prove registered original-operation retirement, complete source and independent encrypted recovery
         if: matrix.partition == 'domain'
         run: npm run test:operation-resolution-db
+      - name: Verify complete closing business components and exact export migration rollback
+        if: matrix.partition == 'domain'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/closing-business-export-components.test.mjs
+      - name: Verify complete closing export through genuine MFA and scoped downloads
+        if: matrix.partition == 'domain'
+        env:
+          CREST_TEST_CLOSING_EXPORT173: '1'
+          CREST_TEST_SESSION_EXPORT_STORE: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
       - name: Prove registered atomic conversion, source export and encrypted recovery
         if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/lead-conversion.test.mjs
+      - name: Qualify the pinned native Storage test component
+        if: matrix.partition == 'storage'
+        run: node scripts/install-native-storage-test-image.mjs
+      - name: Verify exact closing export core, restricted sources, restore and atomic installation
+        if: matrix.partition == 'storage'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-closing-export173-catalog.test.mjs tests/integration/current-closing-export173-source.test.mjs tests/integration/current-closing-export173-restoration.test.mjs tests/integration/current-closing-export173-managed-install.test.mjs
+      - name: Verify native provider schema and least-privileged authority
+        if: matrix.partition == 'storage'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/native-storage-service.test.mjs
+      - name: Verify native exports, capacity contention, revocation and expired cleanup
+        if: matrix.partition == 'storage'
+        env:
+          CREST_TEST_CLOSING_EXPORT173: '1'
+          CREST_TEST_SESSION_EXPORT_STORE: '1'
+          CREST_TEST_NATIVE_STORAGE: '1'
+          CREST_TEST_REGISTERED_CLOSING_EXPORT173: '1'
+          CREST_TEST_NATIVE_QUOTA: '1'
+          CREST_TEST_NATIVE_CLEANUP: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
       - name: Encrypted isolated database recovery drill
         if: matrix.partition == 'recovery'
         run: |

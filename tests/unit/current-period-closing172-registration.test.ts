@@ -1,12 +1,14 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
+import {readFile} from 'node:fs/promises';
+vi.mock('node:fs/promises',async original=>({...await original<typeof import('node:fs/promises')>(),readFile:vi.fn()}));
 import {currentPeriodClosing172History,currentPeriodClosing172RegistryBytesMatch,currentPeriodClosing172SourceProfile as profile} from '../../src/tooling/current-period-closing172-identity';
 import {currentPeriodClosing172RecoveryCatalog as catalog} from '../../src/tooling/current-period-closing172-catalog';
 import {recoveryCanonicalSourceProfile,recoverySourceProfileMatches} from '../../src/tooling/recovery-source-profile';
 import {syntheticDocumentSourceSupported} from '../../scripts/synthetic-document-source.mjs';
 
-const bytes=readFileSync('supabase/migration-checksums.json'),registry=JSON.parse(bytes.toString()) as {migrations:{version:string;file:string;sha256:string}[]};
+const bytes=readFileSync('tests/support/registered172-migration-checksums.json'),registry=JSON.parse(bytes.toString()) as {migrations:{version:string;file:string;sha256:string}[]};
 const history=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}));
 it('registers only the exact registered172 accounting registry and history',()=>{
  expect(currentPeriodClosing172RegistryBytesMatch(bytes)).toBe(true);expect(currentPeriodClosing172History(history)).toBe(true);
@@ -24,9 +26,10 @@ it('binds the normal recovery profile to observed catalogs without authorizing p
  const selected=recoveryCanonicalSourceProfile(172,profile.migrationRegistrySha256);
  expect(selected.registered).toBe(true);expect(selected.schema.sha256).toBe(catalog.schemaSha256);expect(selected.schema.objectCount).toBe(19998);expect(selected.routines.routineCount).toBe(1960);
  expect(catalog.completeBackup).toBe(false);
- const compatibility=JSON.parse(readFileSync('release/compatibility.json','utf8')) as {schemaMaximum:number;productionActivation:string};
+ const compatibility=JSON.parse(readFileSync('tests/support/registered172-compatibility.json','utf8')) as {schemaMaximum:number;productionActivation:string};
  expect(compatibility.schemaMaximum).toBe(172);expect(compatibility.productionActivation).toBe('blocked');
 });
 it('keeps synthetic document launches on exact known registered identities',async()=>{
+ vi.mocked(readFile).mockResolvedValue(bytes);
  expect(await syntheticDocumentSourceSupported(172,49)).toBe(true);expect(await syntheticDocumentSourceSupported(173,49)).toBe(false);
 });

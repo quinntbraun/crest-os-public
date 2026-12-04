@@ -114,6 +114,7 @@ export function parseProductionProfile(source:string){
   if(financeExports){require(finance);validateFinanceExportConnection(auth.databaseUrl,financeExports,finance.connectionString);}
   require(enabled.includes('businessExports')===hasExports);
   const exports=hasExports?parseProductionSourceExportConfiguration(value.exports):undefined;
+  if(exports&&'provider' in exports.storage)require(auth.issuer===`https://${exports.storage.projectRef}.supabase.co/auth/v1`&&auth.publicKey===exports.storage.publicKey);
   if(exports){validateFinanceExportConnection(auth.databaseUrl,{connectionString:exports.connectionString},finance?.connectionString);for(const entry of exports.keys){const bytes=Buffer.from(entry.key,'base64url');require(!bytes.equals(loginKey)&&keys.every(key=>!bytes.equals(key.key))&&(!calendar||!bytes.equals(Buffer.from(calendar.calendarKeyMaterial))));}}
   if(supplierOriginals)require(finance?.features.supplierPayableReview===true);
   if(openingDocuments)require(finance?.features.openingWorksheet===true);

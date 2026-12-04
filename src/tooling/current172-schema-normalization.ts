@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import {currentPeriodClosing172History} from './current-period-closing172-identity.ts';
+import {currentClosingExport173History} from './current-closing-export173-identity.ts';
 import {normalizeOwnerOpeningReasonDefinition} from './owner-opening-reason-definition.ts';
 import {ownerExternalAliasAppendPolicy,normalizeOwnerExternalAliasAppendPolicy} from './owner-external-alias-policy-definition.ts';
 type Row={kind:string;name:string;definition:Record<string,unknown>};
@@ -11,10 +12,10 @@ function require(value:unknown):asserts value{if(!value)throw Error('HELD172_SCH
 export function held172HistoryMatches(rows:readonly {version:string;name:string}[]){
  return currentPeriodClosing172History(rows);
 }
-export async function normalizeHeld172SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal){
+async function normalizeClosingSchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal,currentClosing173:boolean){
  require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();
- const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 173')).rows as {version:string;name:string}[];
- require(held172HistoryMatches(history));require(source.length>0&&source.length<=32768);
+ const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 174')).rows as {version:string;name:string}[];
+ require(currentClosing173?currentClosingExport173History(history):held172HistoryMatches(history));require(source.length>0&&source.length<=32768);
  const rows=structuredClone(source) as Row[];
  const targets=[
   ['owner_capital_return_reversals','owner_capital_return_reversals_reason_check'],
@@ -41,5 +42,8 @@ export async function normalizeHeld172SchemaPresentation(snapshot:RecoveryBackup
  policies[0]!.definition.check=normalizeOwnerExternalAliasAppendPolicy(policies[0]!.definition.check);
  signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));
  const encoded=JSON.stringify(rows);require(Buffer.byteLength(encoded)<=16777216);
- return Object.freeze({profile:'crest.held172-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),normalRecoveryAdmission:false as const,completeBackup:false as const});
+ return Object.freeze({profile:currentClosing173?'crest.closing-export173-schema-presentation.v1' as const:'crest.held172-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),normalRecoveryAdmission:false as const,completeBackup:false as const});
 }
+
+export async function normalizeHeld172SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal){return normalizeClosingSchemaPresentation(snapshot,source,signal,false);}
+export async function normalizeCurrentClosing173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal){return normalizeClosingSchemaPresentation(snapshot,source,signal,true);}

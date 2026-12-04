@@ -18,10 +18,22 @@ export function customerDate(value:unknown):value is string{
 }
 export function customerInstant(value:unknown):value is string{return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.\d{6}Z$/.test(value)&&customerDate(value.slice(0,10));}
 export const customerDisplayName=(value:unknown):value is string=>text(value,200,false);
+export function customerDraftFieldIssues(value:Readonly<Record<string,unknown>>):Readonly<Partial<Record<keyof CustomerDraft,string>>>{
+ const issues:Partial<Record<keyof CustomerDraft,string>>={};
+ if(!customerDisplayName(value.displayName))issues.displayName='Enter a customer name using 1–200 characters.';
+ if(!optionalText(value.phone,512,false))issues.phone='Enter a phone value of up to 512 characters, or leave it blank if unknown.';
+ if(!optionalText(value.email,512,false))issues.email='Enter an email value of up to 512 characters, or leave it blank if unknown.';
+ if(!optionalText(value.contactPreference,200))issues.contactPreference='Keep the contact preference within 200 characters.';
+ if(typeof value.outreachOptOut!=='boolean')issues.outreachOptOut='Choose whether this customer has opted out of outreach.';
+ if(!optionalText(value.notes,2000,true,true))issues.notes='Keep notes within 2,000 characters and remove unsupported characters.';
+ if(value.customerSince!==null&&!customerDate(value.customerSince))issues.customerSince='Enter a valid customer-since date, or leave it blank if unknown.';
+ if(typeof value.archived!=='boolean')issues.archived='Choose whether this customer is archived.';
+ if(value.archived?!text(value.archiveReason,1000,false,true):value.archiveReason!==null)issues.archiveReason=value.archived?'Enter an archive reason using 1–1,000 characters.':'Clear the archive reason when reopening this customer.';
+ return Object.freeze(issues);
+}
 export function parseCustomerDraft(value:unknown):CustomerDraft{
   requireCustomer(exactCustomerObject(value,['displayName','phone','email','contactPreference','outreachOptOut','notes','customerSince','archived','archiveReason']));
-  requireCustomer(customerDisplayName(value.displayName)&&optionalText(value.phone,512,false)&&optionalText(value.email,512,false)&&optionalText(value.contactPreference,200)&&typeof value.outreachOptOut==='boolean'&&optionalText(value.notes,2000,true,true)&&(value.customerSince===null||customerDate(value.customerSince))&&typeof value.archived==='boolean');
-  requireCustomer(value.archived?text(value.archiveReason,1000,false,true):value.archiveReason===null);
+  requireCustomer(Object.keys(customerDraftFieldIssues(value)).length===0);
   return Object.freeze({...value}) as CustomerDraft;
 }
 export function parseCustomer(value:unknown,businessId:string):Customer{

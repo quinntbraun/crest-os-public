@@ -23,6 +23,9 @@ import {CustomerPayments} from './customer-payments';
 import {ScheduleLink} from '../schedule/navigation';
 import {RecordJobHistory} from '../schedule/record-job-history';
 import {useCustomerProfile} from './use-customer-profile';
+import {customerDraftFieldIssues} from '../../customer/customer-contract';
+import {CustomerPhoneActions} from './customer-phone-actions';
+import {CustomerDraftIssue} from './customer-draft-issue';
 
 function CustomerDetails({customer}:{customer:Customer}){
   const unknown=(value:string|null)=>value===null?'Not recorded':value===''?'Recorded as empty':value;
@@ -53,6 +56,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
   const vehicleFocus=useRef(initialVehicleFocus),relatedVehicle=useRef<HTMLAnchorElement>(null);
   const [view,setView]=useState(initialCustomerEditorView),current=useRef<ReturnType<typeof createCustomerEditorController>|null>(null),status=useRef<HTMLParagraphElement>(null),heading=useRef<HTMLHeadingElement>(null);
   const dirty=draftChanged(view.draft,view.selected?draftFromCustomer(view.selected):emptyCustomerDraft);
+  const fieldIssues=view.draft?customerDraftFieldIssues(view.draft):{};
   const focusRequest=useRef<{controller:NonNullable<typeof current.current>;id:string|null}|null>(null),editorVisible=view.draft!==null,selectedId=view.selected?.id??null;
   const profileAvailable=view.customerProfileAvailable===true;
   const customerProfile=useCustomerProfile(profileAvailable?view.selected?.business_id??null:null,profileAvailable?selectedId:null);
@@ -157,10 +161,10 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
         <label className="trust"><input name="archived" type="checkbox" defaultChecked={view.includeArchived} disabled={view.busy}/>Include archived customers</label>
       </form>
       {view.rows.length>0?<ul className="customer-list customer-directory-list">{view.rows.map(row=><li key={row.id}>
-        <button type="button" className="secondary" aria-current={selectedId===row.id?'true':undefined} aria-describedby={'customer-contact-'+row.id} disabled={view.busy} onClick={event=>void open(row.id,event.currentTarget)}>
+        <button type="button" className="secondary" aria-label={row.display_name+(row.archived_at!==null?' — archived':'')} aria-current={selectedId===row.id?'true':undefined} aria-describedby={'customer-contact-'+row.id} disabled={view.busy} onClick={event=>void open(row.id,event.currentTarget)}>
           {row.display_name}{row.archived_at!==null?' — archived':''}
+          <span className="customer-contact" id={'customer-contact-'+row.id}>{[row.phone_raw?phonePresentation(row.phone_raw):null,row.email_raw].filter(Boolean).join(' · ')||'Contact details not recorded'}</span>
         </button>
-        <p className="customer-contact" id={'customer-contact-'+row.id}>{[row.phone_raw?phonePresentation(row.phone_raw):null,row.email_raw].filter(Boolean).join(' · ')||'Contact details not recorded'}</p>
       </li>)}</ul>:<p className="customer-directory-empty">{view.search||view.includeArchived?'No customers match this search.':'No customers yet. Use Add customer to create a record.'}</p>}
       {view.hasMore&&<button className="secondary" type="button" disabled={view.busy} onClick={()=>query(view.search,view.includeArchived,true)}>Next customer page</button>}
       </section>
@@ -173,7 +177,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
           {view.selected.archived_at===null&&!view.writesPaused&&<a className="record-return-link" href={'/quotes?customer='+encodeURIComponent(view.selected.id)}>Start a quote</a>}
         </div>
         {(view.selected.phone_raw||view.selected.email_raw||view.selected.contact_preference)&&<dl className="customer-profile-contact">
-          {view.selected.phone_raw&&<div><dt>Phone</dt><dd>{phonePresentation(view.selected.phone_raw)}</dd></div>}
+          {view.selected.phone_raw&&<div><dt>Phone</dt><dd>{phonePresentation(view.selected.phone_raw)}<CustomerPhoneActions name={view.selected.display_name} phone={view.selected.phone_raw} optedOut={view.selected.outreach_opt_out} dirty={dirty} busy={view.busy}/></dd></div>}
           {view.selected.email_raw&&<div><dt>Email</dt><dd>{view.selected.email_raw}</dd></div>}
           {view.selected.contact_preference&&<div><dt>Prefers</dt><dd>{view.selected.contact_preference}</dd></div>}
         </dl>}
@@ -198,20 +202,22 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
       <div id="customer-panel-overview" className="customer-record-panel" hidden={activeSection!=='overview'||!editorVisible}>
       {view.draft&&<form className="customer-record-editor" onSubmit={submit} aria-label="Customer editor"><h2 ref={heading} tabIndex={-1} className="editor-heading">{view.selected?'Edit customer':'New customer'}</h2>
         <p className="field-help">Unsaved changes clear when you leave or hide this page.</p>
-        <fieldset disabled={view.busy||view.writesPaused}><legend className="visually-hidden">Customer details</legend><label htmlFor="customer-name">Customer name</label><input id="customer-name" name="customer-name" autoComplete="off" maxLength={400} value={view.draft.displayName} onChange={event=>edit('displayName',event.target.value)} required/>
+        <fieldset disabled={view.busy||view.writesPaused}><legend className="visually-hidden">Customer details</legend><label htmlFor="customer-name">Customer name</label><input id="customer-name" name="customer-name" autoComplete="off" maxLength={400} value={view.draft.displayName} aria-invalid={fieldIssues.displayName?true:undefined} aria-describedby={fieldIssues.displayName?'customer-name-issue':undefined} onChange={event=>edit('displayName',event.target.value)} required/>
+          {fieldIssues.displayName&&<p id="customer-name-issue" className="field-help">{fieldIssues.displayName}</p>}
           {[...view.draft.displayName].length>160&&<p className="field-help">{[...view.draft.displayName].length}/200 characters.</p>}
-          <NullableText name="phone" label="Phone" limit={512} value={view.draft.phone} disabled={view.busy} change={value=>edit('phone',value)}/>
-          <NullableText name="email" label="Email" limit={512} value={view.draft.email} disabled={view.busy} change={value=>edit('email',value)}/>
+          <NullableText name="phone" label="Phone" limit={512} value={view.draft.phone} disabled={view.busy} change={value=>edit('phone',value)} error={fieldIssues.phone}/>
+          <NullableText name="email" label="Email" limit={512} value={view.draft.email} disabled={view.busy} change={value=>edit('email',value)} error={fieldIssues.email}/>
           {view.draft.outreachOptOut&&<p className="notice">This customer has opted out of outreach.</p>}
           <details key={view.selected?.id??'new'} className="customer-extra"><summary>Notes and more customer details</summary>
-          <NullableText name="preference" label="Contact preference" limit={200} value={view.draft.contactPreference} disabled={view.busy} change={value=>edit('contactPreference',value)}/>
+          <NullableText name="preference" label="Contact preference" limit={200} value={view.draft.contactPreference} disabled={view.busy} change={value=>edit('contactPreference',value)} error={fieldIssues.contactPreference}/>
           <label className="trust"><input type="checkbox" checked={view.draft.outreachOptOut} onChange={event=>edit('outreachOptOut',event.target.checked)}/>Customer has opted out of outreach</label><p className="field-help">A missing opt-out flag does not establish permission to send messages. This editor sends no outreach.</p>
-          <NullableText name="notes" label="Notes" multiline limit={2000} value={view.draft.notes} disabled={view.busy} change={value=>edit('notes',value)}/>
-          <label htmlFor="customer-since">Customer-since date</label><input id="customer-since" name="customer-since" type="date" min="0001-01-01" max="9999-12-31" value={view.draft.customerSince??''} onChange={event=>edit('customerSince',event.target.value||null)}/>
+          <NullableText name="notes" label="Notes" multiline limit={2000} value={view.draft.notes} disabled={view.busy} change={value=>edit('notes',value)} error={fieldIssues.notes}/>
+          <label htmlFor="customer-since">Customer-since date</label><input id="customer-since" name="customer-since" type="date" min="0001-01-01" max="9999-12-31" value={view.draft.customerSince??''} aria-invalid={fieldIssues.customerSince?true:undefined} aria-describedby={fieldIssues.customerSince?'customer-since-issue':undefined} onChange={event=>edit('customerSince',event.target.value||null)}/>
+          {fieldIssues.customerSince&&<p id="customer-since-issue" className="field-help">{fieldIssues.customerSince}</p>}
           <label className="trust"><input type="checkbox" checked={view.draft.archived} onChange={event=>current.current?.edit({...view.draft!,archived:event.target.checked,archiveReason:event.target.checked?'':null})}/>Archive customer</label>
-          {view.draft.archived&&<><label htmlFor="archive-reason">Archive reason</label><textarea id="archive-reason" name="archive-reason" rows={3} maxLength={2000} value={view.draft.archiveReason??''} onChange={event=>edit('archiveReason',event.target.value)} required/><p className="field-help">{[...(view.draft.archiveReason??'')].length}/1000 characters. Archiving retains the record and its history.</p></>}
+          {view.draft.archived&&<><label htmlFor="archive-reason">Archive reason</label><textarea id="archive-reason" name="archive-reason" rows={3} maxLength={2000} value={view.draft.archiveReason??''} aria-invalid={fieldIssues.archiveReason?true:undefined} aria-describedby={fieldIssues.archiveReason?'archive-reason-issue':undefined} onChange={event=>edit('archiveReason',event.target.value)} required/>{fieldIssues.archiveReason&&<p id="archive-reason-issue" className="field-help">{fieldIssues.archiveReason}</p>}<p className="field-help">{[...(view.draft.archiveReason??'')].length}/1000 characters. Archiving retains the record and its history.</p></>}
           </details>
-        </fieldset>{view.draftIssue&&<p className="field-help">{view.draftIssue}</p>}<button type="submit" disabled={!view.canSave}>Save customer</button>
+        </fieldset><CustomerDraftIssue message={view.draftIssue} issues={fieldIssues}/><button type="submit" disabled={!view.canSave}>Save customer</button>
       </form>}
       {view.selected&&view.reviewHistoryAvailable&&<ReviewMessageHistory key={view.selected.id}
        businessId={view.selected.business_id} scope={{kind:'customer',id:view.selected.id}}/>}

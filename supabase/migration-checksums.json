@@ -860,6 +860,11 @@
       "version": "20270528185500",
       "file": "20270528185500_period_closing_runtime_permissions.sql",
       "sha256": "dca544c7218c1918506018743f9e45733ec8d55b7574d47e8177f7ff55d1e328"
+    },
+    {
+      "version": "20270528185600",
+      "file": "20270528185600_current_closing_private_exports.sql",
+      "sha256": "02ef0e0311a7932fcb0255d6938b1f594520fe482874011db310756117349477"
     }
   ]
 }

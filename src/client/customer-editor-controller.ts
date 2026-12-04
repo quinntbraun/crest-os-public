@@ -2,7 +2,7 @@ import {authentication} from './authentication';
 import type {Proof} from './authentication';
 import {customers,CustomerClientError} from './customers';
 import type {CustomerSave} from './customers';
-import {draftFromCustomer,parseCustomerDraft,customerUuid} from '../customer/customer-contract';
+import {draftFromCustomer,parseCustomerDraft,customerUuid,customerDraftFieldIssues} from '../customer/customer-contract';
 import type {Customer,CustomerDraft} from '../customer/customer-contract';
 import {pendingCustomer,PendingCustomerError} from './pending-customer-edit';
 import type {PendingCustomer,createPendingCustomerStore} from './pending-customer-edit';
@@ -19,7 +19,7 @@ export function createCustomerEditorController(deps:Dependencies){
   let alive=true,active:AbortController|null=null,proof:Proof|null=null,snapshot:Snapshot|null=null,pending:PendingCustomer|null=null,original:CustomerSave|null=null;
   let phase:CustomerEditorView['phase']='loading',message=initialCustomerEditorView.message,rows:readonly Customer[]=[],hasMore=false,search='',includeArchived=false,selected:Customer|null=null,draft:CustomerDraft|null=null,history:History|null=null,canRetry=false,saveConfirmed=false;
   const clearPrivate=()=>{proof=null;snapshot=null;rows=[];hasMore=false;search='';includeArchived=false;selected=null;draft=null;history=null;original=null;canRetry=false;saveConfirmed=false;};
-  function draftIssue(){if(draft===null)return '';try{parseCustomerDraft(draft);}catch{return 'Review the name, field lengths, date and archive reason before saving.';}
+  function draftIssue(){if(draft===null)return '';try{parseCustomerDraft(draft);}catch{return Object.values(customerDraftFieldIssues(draft))[0]??'Review the customer details before saving.';}
     // UUIDs have a fixed wire length. Match the actual flat JSON input and
     // exact current version before creating IDs, a reference or a request.
     const placeholder='00000000-0000-0000-0000-000000000000',body={schemaVersion:1,operationId:placeholder,customerId:placeholder,expectedVersion:selected?.version??'0',recoveryEpoch:placeholder,...draft};
