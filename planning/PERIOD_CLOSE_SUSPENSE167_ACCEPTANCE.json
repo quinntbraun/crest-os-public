@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_suspense167.sql",
+      "sha256": "ff7d2a01ca96d129afab91aa8aa01c55358a4440880f90f479a20f70293e1ced"
+    }
+  ],
+  "native": {
+    "session": 37523,
+    "passed": true,
+    "durationMs": 182437.2492,
+    "directory": ".local/owner-fee161-runtime-a1b439ae-d34d-46da-87ce-eafd374f7613",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "checks": {
+    "candidateSha256": "ff7d2a01ca96d129afab91aa8aa01c55358a4440880f90f479a20f70293e1ced",
+    "archivedAccountsReadWithoutHiddenHistory": true,
+    "genuineAccountSaveAndArchive": true,
+    "timeZoneAndDateStyleStable": true,
+    "staleForeignExpiredRefused": true,
+    "ownerWorkspaceAndRequiredSectionRefusal": true,
+    "browser": {
+      "actualReactComponent": true,
+      "actualValidatedDatabaseCosts": true,
+      "standaloneComponentOnly": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "filtersAndExistingExpenseLinks": true,
+      "noHorizontalOverflow": true,
+      "axeViolations": 0,
+      "authenticatedHttpComposition": false,
+      "physicalPhoneVerified": false
+    },
+    "actualSuspensePostAndResolutionWorkflow": false,
+    "completeExceptionInventory": false,
+    "normalRuntimeAdmission": false,
+    "realUseReady": false
+  },
+  "nativeScope": "Genuine account-save/archive commands, zero-activity archived suspense accounts, authorized collector and owner workspace. Native does not create suspense journal activity or prove typed resolution.",
+  "unitScope": "Archived zero-net opposite-entry fixture proves conservative nonwaivable exception mapping; not a native posting/resolution workflow.",
+  "focusedUnits": {
+    "passed": 29,
+    "files": 5
+  },
+  "typeCheck": true,
+  "affectedLint": true,
+  "portableSources": {
+    "count": 218,
+    "workbookSheets": 221,
+    "allRowsRoundTrip": true
+  },
+  "priorFailures": [
+    {
+      "session": 11152,
+      "durationMs": 174277.1949,
+      "directory": ".local/owner-fee161-runtime-05093124-6c20-408b-911d-48488af80cdd",
+      "reason": "Parser spread copied unrelated openingBoundary from caller scope; server/browser scope objects differed. Explicitly normalize only the declared fields; regression added. Database access, archived reads and scope checks had already passed."
+    }
+  ],
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "normalRuntimeAdmission": false,
+  "normalCoordinatedRecovery": false,
+  "fullBuild": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spentUsd": 0
+}

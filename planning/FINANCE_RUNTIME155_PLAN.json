@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "proposed",
+  "baseSourceSchemaVersion": 154,
+  "baseRegistrySha256": "766dad9f553535c6e78ee847f1527b6b795f99244d6a24a26dcfcdc6be4c3dac",
+  "inventoryEvidence": ".local/finance-runtime154-inventory-5ec2cf6d-81ad-4174-b7aa-490fb480b252/inventory.json",
+  "file": "planning/proposals/20270515185000_finance_runtime_permissions.sql",
+  "sha256": "a4b101f6281fbeb5ffe7947e3cd064d71367b805d28274d4f247d09182320102",
+  "runtimeRole": "crest_finance_preview",
+  "signatures": [
+    "crest_commands.attribute_fictional_embedded_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+    "crest_commands.lookup_fictional_fee_attribution_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+    "crest_commands.lookup_fictional_money_account_fee_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid)",
+    "crest_commands.lookup_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,uuid)",
+    "crest_commands.read_fictional_customer_funds_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_embedded_fee_sources(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid)",
+    "crest_commands.read_fictional_fee_reference_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_fee_review_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint,uuid)",
+    "crest_commands.read_fictional_journal_v18(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+    "crest_commands.read_fictional_money_account_fee_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,bigint)",
+    "crest_commands.read_fictional_money_account_fee_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_period_close_balance_controls_v3(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_balance_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_outstanding_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_physical_count_history_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+    "crest_commands.read_fictional_period_close_physical_counts_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_work_disclosures(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_work_review_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+    "crest_commands.read_fictional_receivable_aging_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_recorded_income_statement_v4(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+    "crest_commands.read_fictional_transfer_fee_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_trial_balance_v13(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.record_direct_fictional_receipt_with_tip_and_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,bigint,date,bigint,text,text,jsonb,jsonb,uuid,jsonb,jsonb)",
+    "crest_commands.record_fictional_money_account_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+    "crest_commands.retire_fictional_fee_attribution_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.retire_fictional_money_account_fee_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.retire_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,uuid,text)",
+    "crest_commands.save_fictional_period_close_physical_count_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+    "crest_commands.save_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)"
+  ],
+  "routineBodies": [
+    {
+      "signature": "crest_commands.attribute_fictional_embedded_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "sha256": "7af09061d935b8d92ced0b4db2843a31f636d6437de368d8b094cf5b7f64e3ae",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.correct_fictional_contribution_to_owner_payable(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+      "sha256": "eba759a3a0047f3133aa41934cdd2b4083fa76bdb4be4083ce6651bd0abf4169",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.correct_fictional_owner_payable_to_contribution(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+      "sha256": "9fdce8821c6fbc26f4652aaf5b092ce90d9e9e6d5981326ab5dbda35a81ab26b",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_business_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid)",
+      "sha256": "b535feaaaba8f5cd1c0353abf2f93fca2bae69553b9bfb6c73a8cc984abb4ce7",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_fee_attribution_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+      "sha256": "ffa0b45cfe978e530a8033b4b732510730ded0843db77f1f33c12361294e4d01",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_money_account_fee_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid)",
+      "sha256": "0cfce6649160335dcd632c3fdd544bd32f86a933aaefcf2f62c1ab3a542ad87f",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_opening_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid)",
+      "sha256": "021a1759b550b7023b0a83ad16cf2dfc7b98ef8060023bce3002020526df997d",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "a33d02db4c310fc755f71fc2655683c48fe6e49bca2d45d45520424e17b26917",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "7979b66859e0d1d43de2ae95d02d3474b0d1d5ae61a3c7a1b1dc083402b9947e",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "7f76e6614691d28fc08aa1eb4954bd17ddfa8bcb5622be6797df1a41bd1eb47e",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "764f3efa11fb18ead1dc8c2a974759c1482bfc2f2c61d96cbaea774f1918a34d",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "99b5d6330d1cb1aefced9bc7c705dd33fbb8f39b0c19054bc2a663fcd73ba37e",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_period_close_physical_count(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "b558a4621ac20e0a938f611b09ce8bdfc06547af3f82aeef6fe54ab6f8d25682",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,uuid)",
+      "sha256": "23076709442adb405ad400fdf22c4c836688195251feaf091fd7faf144b5a8e7",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_business_transfer_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint)",
+      "sha256": "4c8eea8de0906782ba1c8b5a1ecb81ef55332dc1fad9b53117a6802f8ff2743d",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_business_transfer_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "sha256": "3f00324d5e76981406a199fae30572be02ca33bca351e7e254eb0bed141ab338",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_business_transfer_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "71d10cb5acd47e1b3861e938473671f2643291938c3d20e98c2fac76ecc1c570",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_customer_funds_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "29246f4345b34b00d75afedda132918537d871336d2b335853681eb4a5791016",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_embedded_fee_sources(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid)",
+      "sha256": "9e20ca9133658172ac29fef640b37637f2f6933c3b09a041e92b6c67233a42a9",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_fee_reference_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "b3c1a3e5ec86c57ab24c4e862fd81fe40b3012dd86488aea4266c571b636953c",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_fee_review_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint,uuid)",
+      "sha256": "c5cfd179e71797e31c4bb01a34669b1aa340e39ec977ec5e6f36137eb6c0f769",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_journal_v18(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+      "sha256": "91cf4439669a7a649a5ccdcc5cc1dcf4170bb47945b21d9a1110ad57daa13af2",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_money_account_fee_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,bigint)",
+      "sha256": "c836bcda4f4c37f375ff470b01d4a4b174e93571432def8b47f7ab83644b0353",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_money_account_fee_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "698153f8371add8e1213b79543a4cd2c3d497a29be60f872f39afde288faeb59",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_opening_transfer_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "35ca973d7819b359bbf4ede5bfaae209ba9d08a95566c6f342d64aa1d9f56b54",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_opening_transfer_lots(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint)",
+      "sha256": "d939f8530e4b60d37f8a5334f03b2ee78eb3846f93b16e815a5d8549cb26d6df",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_action_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "739e35c3d9e1a232921aef6220ebe147343578c8fb45ace86808bcba55c7c191",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+      "sha256": "db12319311f2abdb3af564c922b34c1173dfb41147f759bedf801c8256be3a4c",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+      "sha256": "46bbdf64995dfc04877a793bd3bba352d9618b7435932d56a7f8415ea878c1f8",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_return_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid)",
+      "sha256": "9e7579e3ef80577b532575982faa770553357b83e31eedc403bd002e306a4db6",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_controls_v3(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "bc53d9decef8423b1707377905d53a0b5d7407666b4053a3c4537ac04f7033b5",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "f797371b8d7ecd30d63330b6d4603f5916362188e7eef2e1f13e3832805f88c0",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_outstanding_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "7d61dab5d5ff93553fd1412262bad423dc58ec8a94d9971b0da333b289926658",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_count_history_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+      "sha256": "020ccde3c92b3be6c1a79ea25380b60c07426dfec840a2e3db8457a3ea53954e",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_counts_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "35dd72e65d8bc49fd823af922794f4fe2a71d1c3505095ddfc15d2d865da90d0",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_reconciliation_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "a9e1f3a6a64a6c9035c2382d828d489d995257ecb79ee7cc83ccb6b6df01c4d2",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_work_disclosures(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "6e012fe88319902da446ac6e9647af481c7315eda3fee5ce379ae708f7d562dc",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_work_review_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+      "sha256": "35ac9c7bdde60dbe5c643e0c1e60b808e0c4222a130331ee9471fb66ffed9d60",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_workflow_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "sha256": "acff3bc2c4921e2321745e0a3ac02ed1f8652509d6e1ce6b0d1c8974e8c9e9fa",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.read_fictional_receivable_aging_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "0a8db8b79eebd366f4007b8f79666541f3ae2490de8d29599d939816625e7129",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_recorded_income_statement_v4(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+      "sha256": "6b7e3e76488a2174eb191739dfff26d8f4c3c53c2f9c98f08e2df558db587b03",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_transfer_fee_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "72be4c7ffb846356d292f05cbaa4afd182c532ecfa3648b8667fe64ad969190a",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.read_fictional_trial_balance_v13(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "5e47d68363f5b214a3ef7eb8a336ecd6608720fda9aae2bffb3d25e9a1ba76a8",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.record_direct_fictional_receipt_with_tip_and_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,bigint,date,bigint,text,text,jsonb,jsonb,uuid,jsonb,jsonb)",
+      "sha256": "359f84e1c1d26408e4d831b19055bb23ec3a91012026760f19bf0283377c7a20",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.record_fictional_business_transfer(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "sha256": "0bc89bc90be0912612523a50822befe2320bf381edf35ce13a29e6e0335f09b6",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.record_fictional_money_account_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "sha256": "be96cf4f8380d0a28770f2493cc71d42545d6950a2e17aa7fa389f26f18a80dd",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.record_fictional_opening_transfer_settlement(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "sha256": "8b1e13d4f1df5034fb4c51b10164388550502cd20d92ed3b1d2d94dc493643f3",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.record_fictional_refund_transfer_adjustment_with_fee(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text,uuid,bigint,date,bigint,text,text,jsonb,jsonb,jsonb)",
+      "sha256": "4fbf784052bf63addeba1b68283cfa5acf8f574ce81b09c7f75bb62b0565faac",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.reimburse_fictional_owner(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+      "sha256": "d7d942fdd2417a15a0beb2d2c4f04b18750a76a086d17b210afd139495700b29",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_business_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "c5329e21db4b8bc4c8d28f00a98c7eda638127bbed24cd2cbe3c820b587b8db7",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_fee_attribution_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "602bc18d6cc780582b430108a85e74371da03edc2032afad62a9a307ab5f8c70",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.retire_fictional_money_account_fee_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "7782ecbf5d96bfde5b5c8a1d898a605061ab9a3605e5d05cd4253007b87825bf",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.retire_fictional_opening_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "9a4c587696d8443ce8be01b308ecea92d4df5a07fd612c3f5a926927b442d5a7",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "0b5530e2de2ee62ab7431bfe77647077972272f97ebc2dfc1e901b366cf6d393",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "fcde1e6c20ffb773e35615b81ed254e0535647189cd1738cd20674f8f6958a2e",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "c0d4f1b7b719cebfaead5a8f37b34d932181b992493c882ea608fcfe088d58d7",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "476707c37628ba4491f39875ac84d7583c75a295e5d08e019bb3ddea25b10959",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "7f9852eca071286bee4521662dc88b8363f8997c2e801db690138b8d708a49a8",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_period_close_physical_count(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "061894f7baffdfc52ce3df0a45b5586098c8c6fe372c078d00cc205b329b06bb",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.retire_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,uuid,text)",
+      "sha256": "81e26c95e6820689e97d0f4d8f39113e860436ad26b8fe9a9ec174772e966374",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.return_fictional_owner_capital(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+      "sha256": "5639348ad2bac53b6805d70d13b2b3195aa183c9c65c33df444d1609241a843a",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.reverse_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,date,text,jsonb,jsonb,jsonb,text,boolean)",
+      "sha256": "d3c56b44ae1548155c0c0ce8b87d790ea7a39d0b08b6b6bba5bbc2a17b02449e",
+      "runtime": true
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_physical_count_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+      "sha256": "b575e6c0e4e2a4d247cd3afc0e548db007218335114c2243d947b356639b60a7",
+      "runtime": false
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "sha256": "8534e1a130a726872c2c2d5dbd0b4b944f4552a98dac9e72630a4bc3940d19f8",
+      "runtime": false
+    }
+  ],
+  "routineBodyPinsPending": false,
+  "nativeAcceptancePending": true,
+  "registered": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": "blocked"
+}

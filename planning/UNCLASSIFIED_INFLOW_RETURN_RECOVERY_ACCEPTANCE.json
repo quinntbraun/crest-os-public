@@ -1,0 +1,129 @@
+{
+  "profile": "crest.held-inflow-return-recovery-checkpoint.v1",
+  "checkedAt": "2026-12-03T09:01:16.024Z",
+  "baseCommit": "884ca02b67bffff096b807c0b5641509fb508325",
+  "files": [
+    {
+      "path": "src/tooling/unclassified-inflow-return-inventory.ts",
+      "sha256": "a025f04d8dabcb9c0546ee4ef92b23e419d02b1f86056def0221e02f7339c245"
+    },
+    {
+      "path": "src/tooling/recovery-unclassified-inflow-return-inventory.ts",
+      "sha256": "a4587de664825d895fc9f5e5cf4e79c40c5d80841ebe0efe90e2519fc74b9a70"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-return-inventory.test.ts",
+      "sha256": "c4fdbfceaf6b26bf8c6e99488817675fa3c4d21224c012666dffa68888b8b92a"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return-inventory.test.mjs",
+      "sha256": "8d0498314255575d8545488ea1e5e952d9cc3cc5406c99e17f5985073be15c4a"
+    },
+    {
+      "path": "tests/support/unclassified-inflow-return-roundtrip.mjs",
+      "sha256": "ec6ba4a0194d804a6dd2f4e36fd708caa07067aedcfe5646c6dea93d02ae8e02"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_RETURN_RECOVERY.md",
+      "sha256": "e5106ee99926cb88647fe0ead45b2b201f15a91e9ba1f333a28d78adcaee5921"
+    }
+  ],
+  "preparedEdits": [
+    {
+      "file": "tests/integration/unclassified-inflow-return.test.mjs",
+      "preparedPath": ".local/unclassified-inflow-return.reusable.prepared.mjs",
+      "originalSha256": "0ae21e9d3e178f9a7b97f370e1ccccf12eaafab345a916ac3d4ae144be365c0d",
+      "preparedSha256": "ffb1e1af4b7c2ae7dd692169c919061e9e004c7f98292902f1ef85a682c7bfb9",
+      "approvalPending": true
+    },
+    {
+      "file": "src/tooling/unclassified173-schema-normalization.ts",
+      "preparedPath": ".local/unclassified173-schema-normalization.inflow-return.prepared.ts",
+      "originalSha256": "49a57e70e1f02a78eb6c30e9216dd90c42dc37c129fc349558a1d17bb4647a5d",
+      "preparedSha256": "3e09862d8955146bdf194a0101c83109a5e72f4f4f1918530e3d08d9888bc672",
+      "approvalPending": true
+    },
+    {
+      "file": "src/tooling/recovery-schema-catalog.ts",
+      "preparedPath": ".local/recovery-schema-catalog.inflow-return.prepared.ts",
+      "originalSha256": "1bc2c5d5217f33c42d14bacf56b396769aab249253a2f8729e214f941e2d7c9c",
+      "preparedSha256": "05abff6dbe47f516da3ae9946686bd595481c2246088c6eb637229b066856940",
+      "approvalPending": true
+    }
+  ],
+  "preparedLauncher": {
+    "path": ".local/unclassified-inflow-return-restoration.prepared.test.mjs",
+    "sha256": "de4ee88fdbbfc5dc2fac6f2cebc6f74c56608cb5118882c77954163a13c8b92f",
+    "executedCopySha256": "117179fa28fa5b5c2c2e37a7b43132e2de24302ce936e65939cf1e1cd7375465",
+    "sameLfText": true
+  },
+  "originalExistingFilesChanged": false,
+  "isolatedReviewRoot": ".local/inflow-return-prepared-68714c46-fa1a-47b5-9577-4addfff06b82",
+  "baseArchiveSha256": "c8ed35c9525991abccc1fa24f8ec0742f3acd2809773351c9281f23c6656df5b",
+  "nativeInventory": {
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 25237.8086,
+    "sources": 253,
+    "foreignKeys": 1095,
+    "populated": false,
+    "logSha256": "2538a57ba66160db71ae6dd065c5a2f56dd787bf108da1dc102d7671d08fdf93"
+  },
+  "preparedIntegration": {
+    "directory": ".local/inflow-return-populated-restore-6d9f3e8f-930b-4852-a116-3b9c47ede4df",
+    "profile": "crest.held-inflow-return-populated-roundtrip.v1",
+    "sources": 253,
+    "foreignKeys": 1095,
+    "returnRecords": 4,
+    "postedEventsVerified": 5,
+    "committedOriginals": 4,
+    "absentOriginals": 2,
+    "actualRestrictedLogin": true,
+    "restrictedRoleDump": true,
+    "csvRoundtrip": true,
+    "allTableFingerprintsPreserved": true,
+    "migrationHistoryPreserved": true,
+    "newTableRlsCompared": true,
+    "newTableGrantsCompared": true,
+    "retentionTriggerCompared": true,
+    "alteredKnownPolicyRefused": true,
+    "missingCatalogObjectRefused": true,
+    "routineCatalog": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 2098,
+      "sha256": "77074650a0bbe91093ec924792f8be558d44b261410182c9b33f76fcec3641a0",
+      "completeBackup": false
+    },
+    "schemaCatalog": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 20976,
+      "sha256": "9efedbe770ff1d5c2383934280bdb563f2cf0b1b337567bb4565d9804602b0aa",
+      "completeBackup": false
+    },
+    "actualPgDumpRestore": true,
+    "sameCluster": true,
+    "independentHost": false,
+    "closedRoleRecreation": false,
+    "normalRecoveryAdmission": false,
+    "completeBackup": false,
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 66693.5451,
+    "logSha256": "ec7ca4a0cf5e82a54933298694b3e206ec8d8d31f3f5f6e9bd1871e71ae61ec2",
+    "unitCases": 133,
+    "unitFailures": 0,
+    "unitReportSha256": "2b9cb2796351520982a617b836706ca7fa631d1bb1298dc4d1411c7d06416b0a",
+    "typecheckPassed": true
+  },
+  "mainTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "mainCheckoutPopulatedRestoreExecuted": false,
+  "fullUnitSuiteRun": false,
+  "fullReleaseRun": false,
+  "normalRecoveryAdmission": false,
+  "registered": false,
+  "completeBackup": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0,
+  "newSpendUsd": 0
+}

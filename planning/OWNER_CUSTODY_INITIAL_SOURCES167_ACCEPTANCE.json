@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-28",
+  "scope": "Held committed initial reviews, fresh database-connection original recovery, concurrent replacement serialization and complete candidate portable source formats; no normal167 recovery or UI admission",
+  "native": {
+    "session": 28811,
+    "exitCode": 0,
+    "durationMs": 165722.3986,
+    "directory": ".local/owner-fee161-runtime-8b6fb9a0-473b-476a-99f5-2589599d6585",
+    "proofFile": "held167-committed-initial-review-proof.json",
+    "parts": [
+      {
+        "file": "planning/proposals/owner_custody_initial_reviews167.sql",
+        "sha256": "10189bd4656987aeefe1c71ce2310c1546b7fbdd60cf59d33fb07ee8652e80b7"
+      },
+      {
+        "file": "planning/proposals/owner_custody_initial_retirement167.sql",
+        "sha256": "8ee1019912465a66292fdac7f7ae580b5aa0c7b35062848737cafdfca0101b58"
+      },
+      {
+        "file": "planning/proposals/owner_custody_initial_sources167.sql",
+        "sha256": "6e82c73eaf4ab4cd3e1c52550b93f1cad08cc4a109d9e87919311ac103568029"
+      }
+    ],
+    "registered": false,
+    "registeredBase": 166,
+    "freshConnectionOriginalRecovery": true,
+    "originalRecoveryAfterEpochRotation": true,
+    "oneReplacementWinner": true,
+    "losingReplacementCreatesNoOperation": true,
+    "originalAndHistoricalSourceVerification": true,
+    "committedRetirement": true,
+    "sourceCount": 217,
+    "savedReviews": 2,
+    "retirements": 1,
+    "csvWorkbookAndNeutralSqlAllRowsExact": true,
+    "workbookSheetCount": 220,
+    "omittedAndAlteredSavedReviewRefused": true,
+    "normal166ExportAdmissionRefused": true,
+    "actualOwnerDatabase": false,
+    "disposableCandidateDatabaseRetainedUntilSandboxDisposal": true,
+    "normal166CatalogRestored": false,
+    "normal167RegistryOrRecoveryAdmission": false,
+    "applicationUiOrHttp": false,
+    "completeBackup": false,
+    "closeAuthorized": false,
+    "realUseReady": false
+  },
+  "focusedUnitCases": 11,
+  "focusedUnitFiles": 3,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "sourceVolumeMaximumAcceptancePending": true,
+  "normalCatalogRecoveryAdoption": false,
+  "closeAuthorized": false,
+  "realUseReady": false,
+  "spend": 0
+}

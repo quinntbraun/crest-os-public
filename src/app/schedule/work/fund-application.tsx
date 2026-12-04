@@ -1,4 +1,6 @@
 'use client';
+import {AuthenticationError} from '../../../client/authentication';
+import {SignInLink} from '../../sign-in-link';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {clearPendingFundApplication,downloadFinanceHistory,financeAccounts,readPendingFundApplication,
@@ -7,11 +9,15 @@ import type {FinanceAccountContext} from '../../../client/finance-accounts';
 import {parseFundApplicationInput} from '../../../bookkeeping/fund-application-contract';
 import {quoteDollarsInput,quoteMoney} from '../../../commercial/quote-pricing';
 
-type Review=Extract<Awaited<ReturnType<typeof financeAccounts.fundApplicationOptions>>,{state:'review'}>;
+type Review=Extract<Awaited<ReturnType<typeof financeAccounts.fundApplicationOptions>>,{state:'review'}>
+  |Extract<Awaited<ReturnType<typeof financeAccounts.receivableFundApplicationOptions>>,{state:'review'}>;
 type Receipt=Extract<Awaited<ReturnType<typeof financeAccounts.lookupFundApplication>>,{state:'committed'}>['receipt'];
 const rangeSize=(range:{firstCent:string;lastCent:string})=>BigInt(range.lastCent)-BigInt(range.firstCent)+1n;
 
-export function FundApplication({businessId,customerId,invoiceId}: {businessId:string;customerId:string;invoiceId:string}){
+type Props={businessId:string;customerId:string}&({invoiceId:string;receivableId?:never}|{receivableId:string;invoiceId?:never});
+export function FundApplication({businessId,customerId,invoiceId,receivableId}:Props){
+  const [expanded,setExpanded]=useState(receivableId!==undefined);
+  const targetName=receivableId?'balance':'invoice';
   const [date,setDate]=useState('');
   const [review,setReview]=useState<Review|null>(null);
   const [lotId,setLotId]=useState('');
@@ -25,6 +31,7 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
   const [canWrite,setCanWrite]=useState(false);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
+  const [signedOut,setSignedOut]=useState(false);
   const request=useRef<AbortController|null>(null);
   const status=useRef<HTMLParagraphElement>(null);
   const lot=review?.lots.find(item=>item.fundLotId===lotId);
@@ -36,11 +43,11 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
   const clearReview=useCallback(()=>{
     setReview(null);setLotId('');setFirstCent('');setAmount('');setReason('');
   },[]);
-  const suspend=useCallback(()=>{
-    request.current?.abort();request.current=null;
+  const clearPrivate=useCallback(()=>{
     setDate('');clearReview();setCloseReason('');setReceipt(null);
-    setPending(false);setAbsent(false);setCanWrite(false);setBusy(false);setMessage('');
+    setPending(false);setAbsent(false);setCanWrite(false);setBusy(false);setMessage('');setSignedOut(false);
   },[clearReview]);
+  const suspend=useCallback(()=>{request.current?.abort();request.current=null;clearPrivate();},[clearPrivate]);
   useEffect(()=>{
     const hidden=()=>{if(document.visibilityState==='hidden')suspend();};
     document.addEventListener('visibilitychange',hidden);
@@ -50,7 +57,7 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
       document.removeEventListener('visibilitychange',hidden);
       window.removeEventListener('pagehide',suspend);
     };
-  },[businessId,customerId,invoiceId,suspend]);
+  },[businessId,customerId,invoiceId,receivableId,suspend]);
 
   async function run(action:(context:FinanceAccountContext,signal:AbortSignal)=>Promise<void>,failure:string){
     if(request.current)return;
@@ -60,11 +67,17 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
       const context=await financeAccounts.context(signal);
       if(signal.aborted)return;
       if(!context.fundApplications||context.businessId!==businessId){
+        clearPrivate();
         setMessage('Applying customer funds is unavailable for this workspace.');return;
       }
+      setSignedOut(false);
       setCanWrite(context.writeState==='ready');
       await action(context,signal);
-    }catch{if(!signal.aborted)setMessage(failure);}
+    }catch(error){if(!signal.aborted){
+      if(error instanceof AuthenticationError&&error.kind==='denied'){
+        clearPrivate();setSignedOut(true);setMessage('Sign in again to review customer funds.');
+      }else setMessage(failure);
+    }}
     finally{if(request.current===controller){request.current=null;setBusy(false);status.current?.focus();}}
   }
 
@@ -73,14 +86,15 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
       const original=readPendingFundApplication();
       setPending(original!==null);setAbsent(false);
       if(original){
-        if(original.businessId!==businessId||original.binding!==context.binding||original.invoiceId!==invoiceId){
-          setMessage('Open the original invoice in the same sign-in to check this application.');return;
+        const sameLocation='receivableId' in original?original.receivableId===receivableId:original.invoiceId===invoiceId;
+        if(original.businessId!==businessId||original.binding!==context.binding||!sameLocation){
+          setMessage('Open the original '+('receivableId' in original?'balance':'invoice')+' in the same sign-in to check this application.');return;
         }
         const result=retirementReason?await financeAccounts.retireFundApplication(context,original.reference,retirementReason,signal)
           :await financeAccounts.lookupFundApplication(context,original.reference,signal);
         if(signal.aborted)return;
         if(result.state==='committed'||result.state==='retired'){
-          if(result.state==='committed'&&(result.receipt.customerId!==customerId||result.receipt.invoiceId!==invoiceId))throw Error();
+          if(result.state==='committed'&&(result.receipt.customerId!==customerId||(receivableId?result.receipt.receivableId!==receivableId:result.receipt.invoiceId!==invoiceId)))throw Error();
           clearPendingFundApplication(original);setPending(false);setCloseReason('');clearReview();
           setReceipt(result.state==='committed'?result.receipt:null);
           setMessage(result.state==='committed'?'The original funds application was saved.':'The original attempt was closed.');
@@ -92,13 +106,14 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
         return;
       }
       clearReview();setReceipt(null);
-      const result=await financeAccounts.fundApplicationOptions(context,customerId,invoiceId,date||null,signal);
+      const result=receivableId?await financeAccounts.receivableFundApplicationOptions(context,customerId,receivableId,date||null,signal)
+        :await financeAccounts.fundApplicationOptions(context,customerId,invoiceId!,date||null,signal);
       if(signal.aborted)return;
-      if(result.state==='absent'){setMessage('The saved invoice is unavailable.');return;}
+      if(result.state==='absent'){setMessage('The saved '+targetName+' is unavailable.');return;}
       setReview(result);setDate(result.effectiveOn);
       const onlyLot=result.lots.length===1?result.lots[0]:undefined;
       if(onlyLot){setLotId(onlyLot.fundLotId);setFirstCent(onlyLot.availableRanges[0]!.firstCent);}
-      setMessage(result.availableBalanceCents==='0'?'This invoice has no balance available for an application.'
+      setMessage(result.availableBalanceCents==='0'?'This '+targetName+' has no balance available for an application.'
         :!result.lots.length?'No eligible funds are held for this customer on that date.'
         :!result.openPeriod?'The application date needs an open accounting period.'
         :context.writeState!=='ready'?'Saved funds loaded. Posting is paused.':'Review the amount before applying funds.');
@@ -122,24 +137,24 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
         fundLotId:lot.fundLotId,receivableId:review.receivableId,customerId,effectiveOn:review.effectiveOn,
         firstCent:range.firstCent,lastCent,reason:reason.trim(),
       });
-      const original=retainPendingFundApplication(context,invoiceId,input.reference);
+      const original=retainPendingFundApplication(context,receivableId?{receivableId}:invoiceId!,input.reference);
       setPending(true);
       const result=await financeAccounts.submitFundApplication(context,input,signal);
       if(signal.aborted)return;
       if(result.state==='refused'){
         clearPendingFundApplication(original);setPending(false);clearReview();
-        setMessage('The application was refused. Reload the invoice balance and held funds.');return;
+        setMessage('The application was refused. Reload the '+targetName+' balance and held funds.');return;
       }
-      if(result.state!=='committed'||result.receipt.invoiceId!==invoiceId)throw Error();
+      if(result.state!=='committed'||(receivableId?result.receipt.receivableId!==receivableId:result.receipt.invoiceId!==invoiceId))throw Error();
       clearPendingFundApplication(original);setPending(false);clearReview();setReceipt(result.receipt);
-      setMessage('Funds applied. The invoice balance decreased by the amount shown.');
+      setMessage('Funds applied. The '+(receivableId?'balance':'invoice balance')+' decreased by the amount shown.');
     },'The outcome could not be confirmed. Check the original application before trying again.');
   }
 
-  return <details className="direct-receipt" onToggle={event=>{if(!event.currentTarget.open)suspend();}}>
+  return <details className="direct-receipt" open={expanded} onToggle={event=>{setExpanded(event.currentTarget.open);if(!event.currentTarget.open)suspend();}}>
     <summary>Apply customer funds</summary>
     <section aria-label="Apply customer funds" aria-busy={busy}>
-      <p className="field-help">Use money already held for this customer to reduce this invoice balance.</p>
+      <p className="field-help">Use money already held for this customer to reduce this {receivableId?'balance':'invoice balance'}.</p>
       {!pending&&<label>Application date (optional)<input type="date" value={date} disabled={busy}
         onChange={event=>{setDate(event.target.value);clearReview();}}/></label>}
       {!pending&&!date&&<p className="field-help">A blank date uses today.</p>}
@@ -147,12 +162,13 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
         {pending?'Check original application':'Load available funds'}
       </button>
       <p ref={status} role="status" tabIndex={-1}>{message}</p>
+      {signedOut&&<nav className="actions" aria-label="Customer funds access recovery"><SignInLink className="primary-action" returnTo="schedule">Sign in again</SignInLink><a className="record-return-link" href="/save-review">Review interrupted saves</a></nav>}
       {pending&&absent&&<form onSubmit={event=>{event.preventDefault();if(closeReason.trim())load(closeReason.trim());}}>
         <label>Reason for closing the attempt<input required maxLength={1000} value={closeReason} disabled={busy}
           onChange={event=>setCloseReason(event.target.value)}/></label>
         <button type="submit" className="secondary" disabled={busy}>Close original attempt</button>
       </form>}
-      {!pending&&review&&<p className="field-help">Invoice balance available to pay · {quoteMoney(review.availableBalanceCents)}</p>}
+      {!pending&&review&&<p className="field-help">{receivableId?'Balance':'Invoice balance'} available to pay · {quoteMoney(review.availableBalanceCents)}</p>}
       {!pending&&canWrite&&review?.openPeriod&&balance>0n&&review.lots.length>0&&<form onSubmit={event=>{event.preventDefault();apply();}}>
         <label>Held funds<select required value={lotId} disabled={busy} onChange={event=>{
           const selected=review.lots.find(item=>item.fundLotId===event.target.value);
@@ -175,25 +191,29 @@ export function FundApplication({businessId,customerId,invoiceId}: {businessId:s
         <label>Reason for applying funds<textarea required maxLength={1000} rows={2} value={reason} disabled={busy}
           onChange={event=>setReason(event.target.value)}/></label>
         <button type="submit" className="primary-action" disabled={busy||limit===0n||!amount.trim()||!reason.trim()}>
-          Apply funds to invoice
+          Apply funds to {targetName}
         </button>
       </form>}
       {receipt&&<>
         <p><strong>{quoteMoney(receipt.cents)}</strong> applied on {receipt.effectiveOn}.</p>
-        <button type="button" className="secondary" onClick={()=>downloadFinanceHistory('crest-customer-funds-application.csv',receipt.collectionFailureSettlementEventId?[
+        <button type="button" className="secondary" onClick={()=>downloadFinanceHistory('crest-customer-funds-application.csv',receipt.fundSource&&receipt.receivableSource?[
+          ['Application ID','Funds lot ID','Funds source','Funds origin event ID','Receivable ID','Receivable source','Original reference','Invoice ID','Date','Amount cents','Reason'],
+          [receipt.fundApplicationId,receipt.fundLotId,receipt.fundSource.kind,receipt.fundSource.eventId,receipt.receivableId,
+            receipt.receivableSource.kind,receipt.receivableSource.reference,receipt.invoiceId??'',receipt.effectiveOn,receipt.cents,receipt.reason],
+        ]:receipt.collectionFailureSettlementEventId?[
           ['Application ID','Customer funds lot ID','Restored deposit event ID','Restored deposit portion ID','Invoice ID','Date','Amount cents','Reason'],
           [receipt.fundApplicationId,receipt.fundLotId,receipt.collectionFailureSettlementEventId,
-            receipt.collectionFailureSettlementComponentId??'',receipt.invoiceId,receipt.effectiveOn,receipt.cents,receipt.reason],
+            receipt.collectionFailureSettlementComponentId??'',receipt.invoiceId??'',receipt.effectiveOn,receipt.cents,receipt.reason],
         ]:receipt.collectionFailureRecreditEventId?[
           ['Application ID','Customer funds lot ID','Restored deposit event ID','Invoice ID','Date','Amount cents','Reason'],
-          [receipt.fundApplicationId,receipt.fundLotId,receipt.collectionFailureRecreditEventId,receipt.invoiceId,
+          [receipt.fundApplicationId,receipt.fundLotId,receipt.collectionFailureRecreditEventId,receipt.invoiceId??'',
             receipt.effectiveOn,receipt.cents,receipt.reason],
         ]:receipt.receiptEventId?[
           ['Application ID','Customer funds lot ID','Original payment event ID','Invoice ID','Date','Amount cents','Reason'],
-          [receipt.fundApplicationId,receipt.fundLotId,receipt.receiptEventId,receipt.invoiceId,receipt.effectiveOn,receipt.cents,receipt.reason],
+          [receipt.fundApplicationId,receipt.fundLotId,receipt.receiptEventId,receipt.invoiceId??'',receipt.effectiveOn,receipt.cents,receipt.reason],
         ]:[
           ['Application ID','Customer funds lot ID','Invoice ID','Date','Amount cents','Reason'],
-          [receipt.fundApplicationId,receipt.fundLotId,receipt.invoiceId,receipt.effectiveOn,receipt.cents,receipt.reason],
+          [receipt.fundApplicationId,receipt.fundLotId,receipt.invoiceId??'',receipt.effectiveOn,receipt.cents,receipt.reason],
         ])}>Download funds application (CSV)</button>
       </>}
     </section>

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "priorHead": "5b0a4872",
+  "registeredBase": 166,
+  "registered": false,
+  "acceptedSqlUnchanged": true,
+  "native": {
+    "session": 89632,
+    "result": "pass",
+    "durationMs": 285124.0377,
+    "directory": ".local/owner-fee161-runtime-74103305-751c-4c62-a50a-6bfde20d0593",
+    "browser": {
+      "actualAuthenticatedHttp": true,
+      "realCommitLostResponseRecovered": true,
+      "originalReferencePreserved": true,
+      "absentAttemptExplicitlyRetired": true,
+      "noAutomaticResend": true,
+      "opaqueReferenceOnly": true,
+      "privatePagehideClearing": true,
+      "directBillLink": true,
+      "keyboardConfirmation": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "axeViolations": 0,
+      "physicalIPhone": false
+    },
+    "originalLookupAfterBrowserReceiptMatches": true,
+    "retirementOriginalMatches": true,
+    "cancellations": 2,
+    "retirements": 2,
+    "ledgerUnchanged": true,
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 56,
+    "files": 7,
+    "result": "pass"
+  },
+  "typecheck": "pass",
+  "affectedLint": "pass",
+  "gitDiffCheck": "pass",
+  "imagesInspected": [
+    ".local/owner-fee161-runtime-74103305-751c-4c62-a50a-6bfde20d0593/supplier-cancellation-confirm-390.png",
+    ".local/owner-fee161-runtime-74103305-751c-4c62-a50a-6bfde20d0593/supplier-cancellation-confirm-1440.png"
+  ],
+  "failureRetained": {
+    "session": 52451,
+    "durationMs": 275281.6213,
+    "directory": ".local/owner-fee161-runtime-44b06c21-0cc3-49ff-8f77-6630f60ce399",
+    "reason": "status observation before actual save request completed; immediate saving announcement and exact requestfailed observation added; no deadline or result assertion relaxed"
+  },
+  "physicalIPhone": false,
+  "actualPrivateByteTransport": false,
+  "fullProductionBuild": false,
+  "normal167Adoption": false,
+  "ownerInstallation": false,
+  "completeDuplicateInventory": false,
+  "authoritativeMonthClose": false,
+  "realUseReady": false
+}

@@ -1,0 +1,61 @@
+{
+  "profile": "crest.current167-document-linux-acceptance.v1",
+  "sourceParent": "a1548ca532737ea865fd0c28a3f24e8c2116ff34",
+  "native": {
+    "session": 15140,
+    "directory": ".local/document167-linux-c451db76-de58-4f31-9d77-17ec98002377",
+    "cases": 113,
+    "passed": 113,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "elapsedMs": 167156.885501
+  },
+  "linuxSourceCommit": "a1548ca532737ea865fd0c28a3f24e8c2116ff34",
+  "packagedSourceCommit": "a1548ca532737ea865fd0c28a3f24e8c2116ff34",
+  "originalImageBuildSourceCommit": "7fde4c95a3e5a3fc39b7803a0ae6f3ddfa297710",
+  "imageId": "sha256:a1adb4ea0e8b08c3478b240d9f6dfa3693d931d7a7942cf4dd3a96efe8766a58",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "6abbf20a1a7f35ddda9dca1ade2911990b7aa209",
+    "sourceContentSha256": "6abbf20a1a7f35ddda9dca1ade2911990b7aa2094a60668b6059354ad35884fc",
+    "migrationRegistrySha256": "5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34",
+    "sourceSchemaVersion": 167
+  },
+  "sourceStable": true,
+  "outputSha256": "e1301658b20b0033a91861b36bf9579e2453658998f398595bf6b16df26c6d05",
+  "harnessImageId": "sha256:8895078e2ce9ffc0825f47686fd7d8519b6511b2b4ba94c4f8cb800650fec0a7",
+  "validFormats": [
+    "image/jpeg",
+    "image/png",
+    "application/pdf",
+    "image/heic"
+  ],
+  "allMalformedFormatsRefused": true,
+  "kernelNegativeIsolationRequirementsRetained": true,
+  "watchdogsAndOwnedCleanupPassed": true,
+  "genuineMutualTlsTransport": true,
+  "outerOperatorHasDockerSocket": true,
+  "decoderHasDockerSocket": false,
+  "sourceArchive": {
+    "file": "crest-os-source.tar",
+    "byteSize": 71690240,
+    "sha256": "561956e92afdae4bdb7d8e29149df06fc3bb89195fa316a7653fef89c9655965"
+  },
+  "imageArchive": {
+    "file": "crest-os-image.tar",
+    "byteSize": 249725440,
+    "sha256": "5b550b35d73baebe4ad2b8b0b8ffd99426cfcd8ea1dbaa86adfc806d4c667b8d"
+  },
+  "localBuildSession": 22024,
+  "localBuildPassed": true,
+  "focusedSourceAdmissionCases": 4,
+  "productionStorageVerified": false,
+  "current167AuthenticatedPublicationVerified": false,
+  "ownerProfilesProvisioned": false,
+  "physicalIPhone": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

@@ -87,7 +87,29 @@ export function parseDirectReceiptInput(value:unknown){
   };
 }
 
-export function parseDirectReceiptResult(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>){
+export function parseDirectReceiptResult(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>){return parseDirectReceiptResultCore(value,businessId,reference,false);}
+// Explicit v5 full-fee receipt; the old v1-v3 parser still requires real movement IDs.
+export function parseZeroNetDirectReceiptCore(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>){
+ check(exact(value,['state','receipt'])&&value.state==='committed'&&value.receipt!==null&&typeof value.receipt==='object'&&!Array.isArray(value.receipt));const wire=value.receipt as Record<string,unknown>,fee=wire.embeddedFee;
+ check(wire.schemaVersion===5&&exact(fee,['baseSchemaVersion','cents','netCents','mappingId','accountId','evidenceId','confirmation'])&&(fee.baseSchemaVersion===1||fee.baseSchemaVersion===2||fee.baseSchemaVersion===3)&&fee.netCents==='0'&&positive(fee.cents)&&fee.cents===wire.grossCents&&wire.moneyMovementId===null);
+ const base={...wire};delete base.embeddedFee;const result=parseDirectReceiptResultCore({state:'committed',receipt:{...base,schemaVersion:fee.baseSchemaVersion}},businessId,reference,true);check(result.state==='committed');return result;
+}
+// Explicit custody envelope. A real positive custody lot permits a null bank
+// movement; this does not relax either the legacy bank or zero-net fee mode.
+export function parseCustodyDirectReceiptCore(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>){
+ check(customerUuid(businessId)&&exact(value,['state','receipt'])&&value.state==='committed'&&value.receipt!==null&&typeof value.receipt==='object'&&!Array.isArray(value.receipt));const wire=value.receipt as Record<string,unknown>,custody=wire.custody;
+ check(wire.schemaVersion===6&&exact(custody,['baseSchemaVersion','movementId','lotId','cents'])&&(custody.baseSchemaVersion===1||custody.baseSchemaVersion===2||custody.baseSchemaVersion===3)&&customerUuid(custody.movementId)&&customerUuid(custody.lotId)&&positive(custody.cents)&&custody.cents===wire.grossCents&&wire.moneyMovementId===null);
+ const base={...wire};delete base.custody;const baseResult=parseDirectReceiptResultCore({state:'committed',receipt:{...base,schemaVersion:custody.baseSchemaVersion}},businessId,reference,true);check(baseResult.state==='committed');
+ return {baseResult,custody:Object.freeze({baseSchemaVersion:custody.baseSchemaVersion,movementId:custody.movementId,lotId:custody.lotId,cents:custody.cents})};
+}
+export function parseCustodyFeeReceiptCore(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>){
+ check(customerUuid(businessId)&&exact(value,['state','receipt'])&&value.state==='committed'&&value.receipt!==null&&typeof value.receipt==='object'&&!Array.isArray(value.receipt));const wire=value.receipt as Record<string,unknown>,custody=wire.custody,fee=wire.embeddedFee;
+ check(wire.schemaVersion===7&&exact(custody,['baseSchemaVersion','movementId','lotId','cents'])&&(custody.baseSchemaVersion===1||custody.baseSchemaVersion===2||custody.baseSchemaVersion===3)&&isFinanceCents(custody.cents)&&wire.moneyMovementId===null&&(custody.cents==='0'?custody.movementId===null&&custody.lotId===null:customerUuid(custody.movementId)&&customerUuid(custody.lotId)));
+ check(exact(fee,['baseSchemaVersion','cents','netCents','mappingId','accountId','evidenceId','confirmation'])&&fee.baseSchemaVersion===custody.baseSchemaVersion&&positive(fee.cents)&&fee.netCents===custody.cents&&customerUuid(fee.mappingId)&&customerUuid(fee.accountId)&&fee.accountId!==wire.accountId&&(fee.evidenceId===null||customerUuid(fee.evidenceId))&&fee.evidenceId===wire.externalEvidenceId&&financeAccountReviewReason(fee.confirmation));
+ const base={...wire};delete base.custody;delete base.embeddedFee;const baseResult=parseDirectReceiptResultCore({state:'committed',receipt:{...base,schemaVersion:custody.baseSchemaVersion}},businessId,reference,true);check(baseResult.state==='committed'&&BigInt(baseResult.receipt.grossCents)===BigInt(custody.cents)+BigInt(fee.cents));
+ return {baseResult,custody:Object.freeze({baseSchemaVersion:custody.baseSchemaVersion,movementId:custody.movementId as string|null,lotId:custody.lotId as string|null,cents:custody.cents}),embeddedFee:Object.freeze({baseSchemaVersion:fee.baseSchemaVersion,cents:fee.cents,netCents:custody.cents,mappingId:fee.mappingId,accountId:fee.accountId,evidenceId:fee.evidenceId,confirmation:fee.confirmation})};
+}
+function parseDirectReceiptResultCore<WithoutBank extends boolean>(value:unknown,businessId:string,reference:ReturnType<typeof parseDirectReceiptReference>,withoutBank:WithoutBank){
   if(exact(value,['state'])&&value.state==='absent')return {state:'absent' as const};
   if(exact(value,['state','reason'])&&value.state==='conflict'&&value.reason==='operation')
     return {state:'conflict' as const,reason:'operation' as const};
@@ -107,7 +129,7 @@ export function parseDirectReceiptResult(value:unknown,businessId:string,referen
     &&receipt.businessId===businessId&&receipt.paymentId===reference.paymentId
     &&customerUuid(receipt.eventId)&&customerUuid(receipt.customerId)&&customerUuid(receipt.channelVersionId)
     &&customerUuid(receipt.accountId)&&customerDate(receipt.actualOn)&&positive(receipt.grossCents)
-    &&customerUuid(receipt.fundingOriginId)&&customerUuid(receipt.moneyMovementId)
+    &&customerUuid(receipt.fundingOriginId)&&(withoutBank?receipt.moneyMovementId===null:customerUuid(receipt.moneyMovementId))
     &&(receipt.externalEvidenceId===null||customerUuid(receipt.externalEvidenceId))
     &&Array.isArray(receipt.applications)&&receipt.applications.length<=(receipt.schemaVersion===1?180:179));
   const applications=receipt.applications.map((item:unknown)=>{
@@ -122,7 +144,7 @@ export function parseDirectReceiptResult(value:unknown,businessId:string,referen
   const common={
     paymentId:reference.paymentId,eventId:receipt.eventId,customerId:receipt.customerId,channelVersionId:receipt.channelVersionId,
     accountId:receipt.accountId,actualOn:receipt.actualOn,grossCents:receipt.grossCents,fundingOriginId:receipt.fundingOriginId,
-    moneyMovementId:receipt.moneyMovementId,externalEvidenceId:receipt.externalEvidenceId,applications,
+    moneyMovementId:receipt.moneyMovementId as WithoutBank extends true?null:string,externalEvidenceId:receipt.externalEvidenceId,applications,
   };
   if(receipt.schemaVersion===3){
     const {tip}=receipt;
@@ -156,7 +178,7 @@ export function parseDirectReceiptResult(value:unknown,businessId:string,referen
   return {state:'committed' as const,receipt:common};
 }
 
-export function directReceiptMatchesInput(result:Extract<ReturnType<typeof parseDirectReceiptResult>,{state:'committed'}>,
+export function directReceiptMatchesInput(result:Extract<ReturnType<typeof parseDirectReceiptResult>,{state:'committed'}>|ReturnType<typeof parseZeroNetDirectReceiptCore>,
   input:ReturnType<typeof parseDirectReceiptInput>){
   const {receipt}=result;
   const tip='tip' in receipt?receipt.tip:null;
@@ -175,7 +197,7 @@ export function parseDirectReceiptOptions(value:unknown,businessId:string,custom
   if(exact(value,['state'])&&value.state==='absent')return {state:'absent' as const};
   const fields=['state','schemaVersion','businessId','customerId','actualOn','channels','receivables'];
   check(exact(value,excessReceipts?[...fields,'fundsMappingId']:fields)
-    &&value.state==='ready'&&value.schemaVersion===1&&value.businessId===businessId&&value.customerId===customerId
+    &&value.state==='ready'&&(value.schemaVersion===1||value.schemaVersion===2)&&value.businessId===businessId&&value.customerId===customerId
     &&customerDate(value.actualOn)&&(date===null||date===value.actualOn)
     &&(!excessReceipts||value.fundsMappingId===null||customerUuid(value.fundsMappingId))
     &&Array.isArray(value.channels)&&value.channels.length<=180&&Array.isArray(value.receivables)&&value.receivables.length<=180);
@@ -188,6 +210,16 @@ export function parseDirectReceiptOptions(value:unknown,businessId:string,custom
       accountId:row.accountId,label:row.label,kind:row.kind};
   });
   const receivables=value.receivables.map((row:unknown)=>{
+    if(value.schemaVersion===2&&exact(row,['receivableId','invoiceId','invoiceNumber','issuedOn','dueOn','remainingCents','opening'])){
+      const opening=row.opening;
+      check(customerUuid(row.receivableId)&&row.invoiceId===null&&row.invoiceNumber===null&&row.issuedOn===null
+        &&customerDate(row.dueOn)&&positive(row.remainingCents)&&exact(opening,['originId','cutoverId','legacyReference','openedOn'])
+        &&customerUuid(opening.originId)&&customerUuid(opening.cutoverId)&&text(opening.legacyReference,200)
+        &&customerDate(opening.openedOn)&&opening.openedOn<=actualOn);
+      return {receivableId:row.receivableId,invoiceId:null,invoiceNumber:null,issuedOn:null,dueOn:row.dueOn,
+        remainingCents:row.remainingCents,opening:{originId:opening.originId,cutoverId:opening.cutoverId,
+          legacyReference:opening.legacyReference,openedOn:opening.openedOn}};
+    }
     check(exact(row,['receivableId','invoiceId','invoiceNumber','issuedOn','dueOn','remainingCents'])
       &&customerUuid(row.receivableId)&&customerUuid(row.invoiceId)
       &&typeof row.invoiceNumber==='string'&&/^[A-Za-z0-9][A-Za-z0-9-]{0,79}-[1-9][0-9]{0,18}$/.test(row.invoiceNumber)
@@ -200,6 +232,10 @@ export function parseDirectReceiptOptions(value:unknown,businessId:string,custom
     &&new Set(receivables.map(row=>row.receivableId)).size===receivables.length);
   const fundsMappingId=excessReceipts?value.fundsMappingId as string|null:undefined;
   return {state:'ready' as const,actualOn,channels,receivables,...(fundsMappingId!==undefined?{fundsMappingId}:{})};
+}
+
+export function directReceiptReceivableLabel(row:Extract<ReturnType<typeof parseDirectReceiptOptions>,{state:'ready'}>['receivables'][number]){
+  return row.invoiceId===null?'Opening balance · '+row.opening.legacyReference:'Invoice '+row.invoiceNumber;
 }
 
 export const directReceiptRefusals=[

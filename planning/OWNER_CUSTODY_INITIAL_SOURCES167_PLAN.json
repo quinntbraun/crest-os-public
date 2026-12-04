@@ -1,0 +1,25 @@
+{
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "file": "planning/proposals/owner_custody_initial_sources167.sql",
+  "sha256": "6e82c73eaf4ab4cd3e1c52550b93f1cad08cc4a109d9e87919311ac103568029",
+  "sourceCount": 217,
+  "vocabularyVersion": 22,
+  "priorPage21BodySha256": "387ef119dbb5ae47f0a187c4c38b2d08c5a02da2a4a1185097ab3ff5842762c1",
+  "candidateProfile": "crest.owner-custody-initial-review-business-candidate.v1",
+  "preservesPriorSourceProfiles": true,
+  "formats": [
+    "CSV",
+    "Excel with long-cell CSV references",
+    "Neutral text-only SQL"
+  ],
+  "normal166ExportAdmission": false,
+  "nativeAccepted": true,
+  "normalCatalogRecoveryAdoption": false,
+  "sourceVolumeMaximumAcceptancePending": true,
+  "closeAuthorized": false,
+  "realUseReady": false,
+  "nativeEvidence": "planning/OWNER_CUSTODY_INITIAL_SOURCES167_ACCEPTANCE.json",
+  "committedFreshConnectionAndConcurrentReplacementAccepted": true,
+  "candidateCsvWorkbookAndNeutralSqlAccepted": true
+}

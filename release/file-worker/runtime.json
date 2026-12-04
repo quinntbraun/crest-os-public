@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.trusted-file-worker-runtime.v1",
+  "platform": "linux",
+  "architecture": "amd64",
+  "package": "docker-ce-cli",
+  "version": "5:29.10.1-1~debian.12~bookworm",
+  "filename": "dists/bookworm/pool/stable/amd64/docker-ce-cli_29.10.1-1~debian.12~bookworm_amd64.deb",
+  "packageUrl": "https://download.docker.com/linux/debian/dists/bookworm/pool/stable/amd64/docker-ce-cli_29.10.1-1~debian.12~bookworm_amd64.deb",
+  "packageByteSize": 8612172,
+  "packageSha256": "ea5915a6f051a987cef4079e871e8d5ae21ad9d74538c50fee870ce06e6c8a0d",
+  "depends": "libc6 (>= 2.34)",
+  "metadataUrl": "https://download.docker.com/linux/debian/dists/bookworm/stable/binary-amd64/Packages",
+  "metadataSha256": "9334e8071dc9eecbe96bd0494370edcc383a278ebbfa61cc37602caae1db96cd",
+  "executableSha256": "a2270cc4b4e02b1242ee979009d9f9f6846b1ca21be6dc91879eced2b9dbb893",
+  "executableVersion": "Docker version 29.10.1, build c48360f",
+  "sourceUrl": "https://codeload.github.com/docker/cli/tar.gz/refs/tags/v29.10.1",
+  "sourceByteSize": 6986253,
+  "sourceSha256": "64701a1a4a2d3906f43809cd7b8636246e73432715d1fb279c35b18bca0e4b76",
+  "productionActivation": false
+}

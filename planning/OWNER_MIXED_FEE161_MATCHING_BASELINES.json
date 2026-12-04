@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "postingProposalSha256": "a0b026630e2a2bcb7d692ba131c245e91f2bdffa829dbe924fe47d2ed1bad467",
+  "matchingProposalSha256": "a7e7707c38d85bb404bec6fd1d14a24abf68243cc2ad96fedc16fbf746a3f619",
+  "pins": {
+    "component": "1c0213b9e774520fcfc1edf8b78aa826083d8a92f901e72fa75f7070d671fb85",
+    "workspace": "30d2a698471ed0ec39661eb09f1cdc96e502d75b72317084b98582c43f9cb1e2",
+    "directory": "78aaa057bbcfed19b23a55ef584fc6f6327fa558ab5572eb98468c60c8db61c6"
+  },
+  "normalRecoveryAdmission": false,
+  "productionActivation": false
+}

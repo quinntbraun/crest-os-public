@@ -1,0 +1,260 @@
+{
+  "profile": "crest.owner-workspace167-release-candidate.v1",
+  "sourceParent": "09201114",
+  "baseSourceSchemaVersion": 166,
+  "baseRegistrySha256": "5a80bdf53aac979ab456e3e695bc3d38e87d7723f44c6ba424d748a967046137",
+  "candidateFile": "planning/proposals/owner_workspace167.sql",
+  "candidateSha256": "4c396114a35de8e3b4f369ab1ba6ffb75d9c8de4125a36fdcf2e9eb5a2352a78",
+  "candidateByteSize": 465023,
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_cutover167.sql",
+      "offset": 763,
+      "byteSize": 10666,
+      "sha256": "bc19d64f44db1efc36f3f04a43a8bff58255cfc26e7dc756b1a32e20110aba26"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_interval167.sql",
+      "offset": 11489,
+      "byteSize": 2829,
+      "sha256": "e07daada246ceae9dee4d813a757eb02836bd55622710a733d9392abfd6b60fd"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_interval167_v2.sql",
+      "offset": 14381,
+      "byteSize": 2837,
+      "sha256": "34badd18eabcb0ee6bdc95b6734f9c001274e8cc5375cb4203f89ba7d47c9b5c"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_reviews167.sql",
+      "offset": 17277,
+      "byteSize": 32824,
+      "sha256": "10189bd4656987aeefe1c71ce2310c1546b7fbdd60cf59d33fb07ee8652e80b7"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_retirement167.sql",
+      "offset": 50163,
+      "byteSize": 13767,
+      "sha256": "8ee1019912465a66292fdac7f7ae580b5aa0c7b35062848737cafdfca0101b58"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_save_fence167.sql",
+      "offset": 63992,
+      "byteSize": 1047,
+      "sha256": "1d737729754465d0c2a3679a6dc2fbfd6f8b1c65d7394a192bfeb391ffe259a8"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_sources167.sql",
+      "offset": 65098,
+      "byteSize": 7541,
+      "sha256": "6e82c73eaf4ab4cd3e1c52550b93f1cad08cc4a109d9e87919311ac103568029"
+    },
+    {
+      "file": "planning/proposals/session_metadata_locking167.sql",
+      "offset": 72693,
+      "byteSize": 6476,
+      "sha256": "358f1c2a790c9a58789666b9cc3efb290048c4ef0e02e7d42ad27c49c6ac32b5"
+    },
+    {
+      "file": "planning/proposals/period_close_cost_inventory167.sql",
+      "offset": 79226,
+      "byteSize": 8749,
+      "sha256": "f0b8d1e8bf879b46a7c456a4ee893971fe39fd75b0eb730aad896f5b8d7f6c2c"
+    },
+    {
+      "file": "planning/proposals/period_close_cost_reviews167.sql",
+      "offset": 88030,
+      "byteSize": 31856,
+      "sha256": "8f4db629a0dccc7211b67f6939197178df93b84e0b877ddc81489a60700fcb29"
+    },
+    {
+      "file": "planning/proposals/period_close_cost_cutover167.sql",
+      "offset": 119941,
+      "byteSize": 4931,
+      "sha256": "9fa04c6fa27e5822457f0db26996e152f424b621c387b403a1484303f0366df5"
+    },
+    {
+      "file": "planning/proposals/period_close_suspense167.sql",
+      "offset": 124923,
+      "byteSize": 5001,
+      "sha256": "ff7d2a01ca96d129afab91aa8aa01c55358a4440880f90f479a20f70293e1ced"
+    },
+    {
+      "file": "planning/proposals/period_close_cost_duplicates167.sql",
+      "offset": 129982,
+      "byteSize": 4998,
+      "sha256": "4c9123785fa536a6e90d1ba52994d8f603c012ac456efa9d9aa80cd1a6dc3b68"
+    },
+    {
+      "file": "planning/proposals/period_close_duplicate_groups167.sql",
+      "offset": 135039,
+      "byteSize": 7575,
+      "sha256": "10b14ca3cc2b284662f8dfc3bd687e0d09d80921cf64d4c44b9b907b9ca006e2"
+    },
+    {
+      "file": "planning/proposals/period_close_duplicate_reviews167.sql",
+      "offset": 142674,
+      "byteSize": 32816,
+      "sha256": "8db668363ca1d431ca200704caf78eab29836e59ed89f5992e6f925d549b404d"
+    },
+    {
+      "file": "planning/proposals/supplier_draft_cancellation167.sql",
+      "offset": 175547,
+      "byteSize": 24963,
+      "sha256": "a9bb036e5bdfb995f8a2a9bc53ad78fcab60caa09489f5be973a708a1a23541e"
+    },
+    {
+      "file": "planning/proposals/supplier_original_source_fence167.sql",
+      "offset": 200570,
+      "byteSize": 5452,
+      "sha256": "7f7c84ea3d5dc09c1358078a0d2a6b3112f599cb471fd0cf1796f5ec78134962"
+    },
+    {
+      "file": "planning/proposals/supplier_duplicate_parameter_binding167.sql",
+      "offset": 206088,
+      "byteSize": 1410,
+      "sha256": "b4890090814891f860b609cb1618cd143f06c0767d6c5055eda6902137a9c35b"
+    },
+    {
+      "file": "planning/proposals/period_close_cancelled_costs167.sql",
+      "offset": 207556,
+      "byteSize": 5791,
+      "sha256": "74a50a6a28cdea6e3b6f01266f3d8ec1477467c634110dbc5f3141bc3889ba27"
+    },
+    {
+      "file": "planning/proposals/owner_supplier_cancellation_controls167.sql",
+      "offset": 213413,
+      "byteSize": 4213,
+      "sha256": "f44aceb7c803e7883891f9c4a7de5a6dd6aaf4548e6dfcd3ca8d50935a73233f"
+    },
+    {
+      "file": "planning/proposals/period_close_document_duplicates167.sql",
+      "offset": 217688,
+      "byteSize": 7591,
+      "sha256": "712782d32728072348d6bf1484baec1c302730bffac355fa1c7a5498a4518145"
+    },
+    {
+      "file": "planning/proposals/period_close_document_reviews167.sql",
+      "offset": 225338,
+      "byteSize": 35643,
+      "sha256": "408b19b50459ea66462781303f7830827a09b96349027ee62949cb306c9803fb"
+    },
+    {
+      "file": "planning/proposals/supplier_expense_cancellation167.sql",
+      "offset": 261040,
+      "byteSize": 26566,
+      "sha256": "13c2d892ca5689515f7edd7c4b71d72c5eda00e47241dd9aeb1a833f868e8896"
+    },
+    {
+      "file": "planning/proposals/period_close_owner_ownership167.sql",
+      "offset": 287664,
+      "byteSize": 4814,
+      "sha256": "eec9a717603df1379a7c103fdc1b91d4b6889a8f729335a9d4cb8047fb98e915"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_reviews167.sql",
+      "offset": 292536,
+      "byteSize": 6182,
+      "sha256": "4ac25f98b6929a1a8f4cd1fac6f86d1df6e3b0fbcd1b69f2b0fcb225bb064a84"
+    },
+    {
+      "file": "planning/proposals/period_close_owner_balances167.sql",
+      "offset": 298775,
+      "byteSize": 46773,
+      "sha256": "3f2fff4eaf0b7ce4bd0875293a12d38591eecdc6f5fdd89f9f3f99fceb2b5191"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_history167.sql",
+      "offset": 345607,
+      "byteSize": 3204,
+      "sha256": "084349a489c4124dc259eb84e76da064322003ba26f241948d92ac22bad55a5c"
+    },
+    {
+      "file": "planning/proposals/period_close_owner_matching167.sql",
+      "offset": 348868,
+      "byteSize": 6408,
+      "sha256": "9749cca8e82f11a2f546947d649fd1ffc700bae6d9af50c94c6fe83df314898b"
+    },
+    {
+      "file": "planning/proposals/period_close_tax_classifications167.sql",
+      "offset": 355338,
+      "byteSize": 11045,
+      "sha256": "188c4a12b08724e45e38b4e23a7463de8a2a6d35639bbf455626d1f904c23b09"
+    },
+    {
+      "file": "planning/proposals/owner_external_evidence_order167.sql",
+      "offset": 366442,
+      "byteSize": 16780,
+      "sha256": "a0e40d52d87b4bef761f1d123e1299f678869daea7702959402298a0361704e3"
+    },
+    {
+      "file": "planning/proposals/custody_review_evidence_order167.sql",
+      "offset": 383281,
+      "byteSize": 14307,
+      "sha256": "7a1c143657d136f9fd5edb9aca939e84f59f9a6331ef9b82fc02d76636f38329"
+    },
+    {
+      "file": "planning/proposals/period_close_ordered_custody167.sql",
+      "offset": 397646,
+      "byteSize": 5261,
+      "sha256": "dff463a993932508f78a005d82862d4f1c68ea4c2b274a58ac48aa9679d0f285"
+    },
+    {
+      "file": "planning/proposals/statement_report_context167.sql",
+      "offset": 402961,
+      "byteSize": 2079,
+      "sha256": "e1f606eece0986b39c56cde4ea84fbff291f1aa0cf4e9fbc09be6b4a9dce45d2"
+    },
+    {
+      "file": "planning/proposals/period_reopening167.sql",
+      "offset": 405086,
+      "byteSize": 30570,
+      "sha256": "c032059051922b7de1997c8b0565e7308f6d01f8586cc7cde209d4754e9845e7"
+    },
+    {
+      "file": "planning/proposals/period_reopening_retirement167.sql",
+      "offset": 435713,
+      "byteSize": 14510,
+      "sha256": "b256ee048706aa620b547cf1a8921ef741a6879afbcb2e79b7b8ddec24312cd3"
+    },
+    {
+      "file": "planning/proposals/period_reopening_sources167.sql",
+      "offset": 450277,
+      "byteSize": 7678,
+      "sha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba"
+    },
+    {
+      "file": "planning/proposals/ordered_reopening_sources167.sql",
+      "offset": 458010,
+      "byteSize": 7000,
+      "sha256": "7ce34793f4d7e7d8bde2a4cb50e8ffeae181c1e4022cdad93012f7606b605c9e"
+    }
+  ],
+  "registered": false,
+  "normalRuntimeHandoff": false,
+  "normalSourceDictionary": false,
+  "normalRecoveryAdmission": false,
+  "nativeCompositionAccepted": true,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false,
+  "nativeObservation": {
+    "session": 80927,
+    "directory": ".local/owner-workspace167-composition-ed077aed-6f87-4450-9bfe-d974f708ebc8",
+    "elapsedMs": 41342.8723,
+    "totalMs": 42740.1717,
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1927,
+      "sha256": "00ceaa81bb3696ad3830553e22704f82aeee51488a7e5b764e3ccb2ea9e62444",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "bc79b0e993539d1a90b6d148fa5b83ebaa74d5346d1f42cc6b81f90be6bb3720",
+      "completeBackup": false
+    },
+    "instanceSourceCount": 242,
+    "businessSourceCount": 220
+  }
+}

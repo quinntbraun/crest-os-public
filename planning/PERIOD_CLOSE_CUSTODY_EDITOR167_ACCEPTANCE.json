@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "parentSource": "4b97366d",
+  "inventoryCandidateSha256": "4ac25f98b6929a1a8f4cd1fac6f86d1df6e3b0fbcd1b69f2b0fcb225bb064a84",
+  "native": {
+    "session": 22505,
+    "directory": ".local/owner-fee161-runtime-d18198fc-e88b-4f62-944e-8076d7845e7b",
+    "status": "passed",
+    "durationMs": 424443.9467,
+    "totalDurationMs": 425947.958,
+    "initialReviewHeads": 1,
+    "ordinaryReviewHeads": 1,
+    "initialSqlBranchRead": true,
+    "capabilityAbsentBeforeInstallation": true,
+    "negotiatedOwnerSummaryRequired": true,
+    "originalsRecalculated": true,
+    "sourceFingerprintIncludesSummary": true,
+    "missingUnexpectedSummaryAndForgedChecklistRefused": true,
+    "browser": {
+      "actualAuthenticatedHttp": true,
+      "unavailableSourcesRemainVisible": true,
+      "retainedReviewReference": true,
+      "keyboard": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "axeViolations": 0,
+      "noHorizontalOverflow": true,
+      "reducedMotion": true,
+      "pagehideClearsPrivateReview": true,
+      "physicalIPhone": false
+    },
+    "all218CsvAnd221WorkbookSheetsAndNeutralSqlRowsExact": true,
+    "noFinancialPosting": true
+  },
+  "focused": {
+    "tests": 34,
+    "files": 6,
+    "passed": true,
+    "typeCheckingPassed": true,
+    "affectedLintPassed": true,
+    "matchingAndBookAgreement": true,
+    "stalePartialDeclinedAndUnknownOwnershipBlock": true,
+    "activeZeroChannelRequiresReview": true,
+    "archivingDoesNotWaiveRecordedBalance": true,
+    "missingAccountChannelBindingsUnavailable": true
+  },
+  "visual": {
+    "mobile390Inspected": true,
+    "desktop1440Inspected": true
+  },
+  "limitations": {
+    "physicalIPhone": false,
+    "nativeCurrentMatchedPositive": false,
+    "existingV5OwnerBalanceSourceUnavailable": true,
+    "ownerBookCents": "192",
+    "oldSourceCents": "100",
+    "oldUncoveredLineCount": "6",
+    "sourceCompletenessVerified": false,
+    "lockAuthorized": false,
+    "normal167Registered": false,
+    "fullProductionBuildAccepted": false,
+    "ownerInstallation": false,
+    "realUseReady": false
+  }
+}

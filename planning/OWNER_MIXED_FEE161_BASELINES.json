@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 160,
+  "custodyOnlyCoreSha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789",
+  "proposalSha256": "a0b026630e2a2bcb7d692ba131c245e91f2bdffa829dbe924fe47d2ed1bad467",
+  "fundingRowPin": "637957c3aae5a693077502e3c39d37b567eb8441f2c0c8553292f9e4a5f183ba",
+  "sourceAdoption": false,
+  "productionActivation": false
+}

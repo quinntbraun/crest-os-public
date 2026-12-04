@@ -1,0 +1,39 @@
+# Trusted file-worker deployment
+
+Status: locally built and archived; **production activation remains blocked**. This delivers the missing operator executable for the existing Linux sandbox design. It does not approve owner installation, provider access, storage policies or real records. Main application Dockerfile, database rules and decoder sandbox policy are unchanged.
+
+## Build and preserve
+
+Use Node24.22 on the source checkout with access to the local Linux Docker engine:
+
+```text
+node scripts/build-file-worker-runtime.mjs <actual-application-sha256-image-ID> <64-character-application-source-SHA256>
+```
+
+The first argument must be a full local image ID, never a moving tag. The builder creates its own temporary base tag, checks inherited application layers, validates the embedded application source identity and worker role, preserves exact worker build inputs, exports the actual resulting image and hashes the archive. Output is a new `.local/file-worker-runtime-<UUID>/manifest.json` beside `file-worker-image.tar` and `source/`. Failures produce a fixed stage code, never raw profile or database details. An unsuccessful directory is not an accepted package. No push, installation or production startup occurs.
+
+The version2 package includes `file-worker-source.tar` with its own hash as well as the image archive. Keep both archives and the manifest with the matching application distribution and database/private-original recovery point. New recovery capture profiles use `schemaVersion:2` and require `distribution.fileWorker` with distinct absolute `manifestFile`, `sourceFile` and `imageFile` paths. The capture command verifies the worker's application binding before connecting, then captures both worker archives under the same business lease and point. Its encrypted distribution index uses `crest.private-release-distribution.v2`. Restore checks all linked identities/parts and recovers both files; `preparedRecoveryFileWorker` returns the authenticated descriptors only for a genuine restore result. Historical profile/index version1 remains readable and carries no worker artifacts. A version2 profile cannot silently fall back to missing worker paths; old worker package version1 is not accepted as complete source custody.
+
+An operator must additionally verify/load the authenticated worker image on the independent Linux host and repeat startup, mTLS, private storage, same-image decoding and cleanup checks before production recovery can be accepted. Byte recovery never starts or activates the worker. Local encrypted-fixture round trips do not prove actual host/provider recovery, offline key custody or actual-image startup after recovery.
+
+The worker image retains the exact official Docker CE CLI Debian package, upstream source archive (including vendored notices), extracted license, package README, pinned runtime metadata and an embedded application-bound build receipt under `/opt/crest-file-worker`. No daemon, compose/build plugins or package-maintainer scripts are installed. Official package and source URLs/hashes are in `release/file-worker/runtime.json`; all downloads and the installed executable are checked against pinned sizes/hashes/version. Pins must be reviewed explicitly when updating.
+
+## Host and configuration
+
+Use a dedicated trusted Linux Docker operator host. Load the matching immutable **application** decoder image into this engine; each worker profile's `imageId` selects that application image, not the trusted worker image. Decoders receive no socket, credentials, network or host bind mounts and retain the existing limits and pinned seccomp profile.
+
+Docker socket access grants host-level operator authority, even to a nonroot container and even with a `:ro` mount. `group_add` grants that authority intentionally to the trusted operator. Never give this socket, CLI or group to the web process or decoder containers. This packaging preserves the existing trust boundary; it is not an untrusted sandbox for the operator itself.
+
+Use the example composition only after release acceptance and host/provider checks. It starts four separate private services with no published ports; join the application's pre-existing private network. Permit only required outbound authentication, database and object-storage endpoints at the host/network boundary. Pin `CREST_FILE_WORKER_IMAGE` to the verified local content ID or registry digest, supply the socket's actual Linux group ID, and keep the worker root filesystem read-only with only its temporary dispatch directory writable. The inherited web health check is disabled; readiness must exercise the real configured worker's private mTLS boundary, not the web liveness URL.
+
+Each service gets a **separate** private configuration directory; do not share all four workers' credentials. Mount it at `/run/crest/profiles`. `worker.json` must be a regular, non-symlink file, mode0600, readable by UID1000; parent directories must not be writable by unrelated users. Authentication profiles and private TLS keys must also satisfy the existing private-file checks and be readable only by their intended worker. All referenced paths must use their container paths. Supply valid separate storage namespaces, client CA/fingerprint, server certificate/key, expected origin/listen address and matching decoder image ID using the existing production profile parsers. Supplier/opening workers require their restricted database worker credentials. Receipt retains its current web-authority directory; this package does not claim a new receipt database role. Never put profiles, keys, provider tokens or real records into image layers, source control, command arguments or example files.
+
+The entry point accepts only `receipt`, `supplier`, `photo` or `opening-document` and one bounded `/run/crest/profiles/<name>.json` path. It verifies the root-owned CLI hash/version, then invokes the corresponding compiled production entry point. Inherited web `PORT` and `CREST_BIND_ADDRESS` are removed: the worker profile remains the listening authority. Existing release/capability/authentication/mTLS/storage checks still apply; there is no production bypass. The current source returns `PRODUCTION_RELEASE_NOT_ACCEPTED` before opening connections.
+
+## Operator acceptance and incident handling
+
+Before activation, exercise all four actual profiles against the intended private endpoints/storage using generated data: valid JPEG/PNG/PDF/HEIC, malformed rejection, exact private originals, session revocation, mTLS refusal, response-loss recovery, decoder removal and a stopped/uncertain operator. Verify worker egress and private routing on the actual host. Existing local format and synthetic SDK/publication checks are supporting evidence, not provider-policy or device acceptance.
+
+Automatic restart is deliberately disabled in the example. Unknown create/cleanup results stop further work in the worker's existing validator. Review the exact dispatch/container state and resolve the incident before restarting; never broadly remove unrelated containers or blindly replay an uncertain operation. On shutdown, the launcher forwards SIGTERM/SIGINT to the existing worker shutdown handlers. The example allows 15 seconds before container force-stop, leaving margin beyond the worker's 10-second cleanup deadline; retain that margin in the actual host configuration. An unhandled signal-only child exit reports failure, while a completed graceful shutdown preserves its normal exit code. Preserve the package, original request references and sanitized incident evidence.
+
+Required next acceptance: actual secure profiles and storage policy; Linux recovery artifact integration/durable journal; independent-host restore; owner laptop/iPhone access and pilot. Production release approval remains separate.

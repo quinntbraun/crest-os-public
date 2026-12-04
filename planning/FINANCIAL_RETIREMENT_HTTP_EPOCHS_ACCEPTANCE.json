@@ -1,0 +1,64 @@
+{
+  "profile": "crest.prepared-financial-retirement-http-epochs.v1",
+  "checkedAt": "2026-12-03T10:14:46.281Z",
+  "baseCommit": "495202d9fa66c0ec1c13082c517fc310198eb1b6",
+  "files": [
+    {
+      "path": "planning/FINANCIAL_RETIREMENT_HTTP_EPOCHS.md",
+      "sha256": "04bccce1c26760f80e0ef887b87245fe10bbd00cbdb01cc4d55779215752ffb5"
+    },
+    {
+      "path": "planning/proposals/financial_retirement_http_epochs.patch",
+      "sha256": "069f997dd7f8c2b263c43f7c353af22c579a33deee847855cfdf133117c4e9a0"
+    },
+    {
+      "path": "tests/support/financial-retirement-http-epoch-matrix.mjs",
+      "sha256": "13ed40fc4962bb630ab497c51472f4beb729d39d992613e455da118b82735926"
+    },
+    {
+      "path": "tests/integration/financial-retirement-http-epochs.test.mjs",
+      "sha256": "0c678f81b8e0021728265363a8da57259fda62a6add5c8ad16ff37a1ffbbab63"
+    }
+  ],
+  "preparedEdit": {
+    "baseCommit": "495202d9fa66c0ec1c13082c517fc310198eb1b6",
+    "existingFile": "src/bookkeeping/finance-account-http.ts",
+    "changedLines": 13,
+    "originalSha256": "c5e94be9134f64b876776006fd93b10f309cfca8c947d67b642ccf3f6e3e205a",
+    "preparedSha256": "9beb36b63daa9c101ff8e74251c05111f3c89255ecd88d105f9f4055945b14de",
+    "newTest": "tests/unit/financial-retirement-http-matrix.test.ts",
+    "patchSha256": "069f997dd7f8c2b263c43f7c353af22c579a33deee847855cfdf133117c4e9a0",
+    "approvalPending": true
+  },
+  "currentSourceWebMatrix": {
+    "passed": 59,
+    "failed": 13,
+    "total": 72
+  },
+  "preparedFocusedTestsPassed": 84,
+  "database": {
+    "profile": "crest.financial-retirement-http-epoch-db-matrix.v1",
+    "commands": 17,
+    "duplicateOriginalReceiptsPreserved": 13,
+    "configurationDuplicateConflictsPreserved": 4,
+    "configurationOriginalLookupsPreserved": 4,
+    "operations": 17,
+    "audits": 17,
+    "retirementFactsUnchanged": true,
+    "financialFootprintUnchanged": true,
+    "controlledEpochChanges": 1,
+    "genuineProviderHttp": false,
+    "operatorRecoveryDrill": false,
+    "productionActivation": false
+  },
+  "preparedTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "applicationSourceUnchanged": true,
+  "registeredSourceVersion": 172,
+  "proposedSourceVersion": 173,
+  "genuineProviderHttp": false,
+  "fullReleaseGateRun": false,
+  "productionActivation": false,
+  "realCustomersImported": 0,
+  "newSpending": 0
+}

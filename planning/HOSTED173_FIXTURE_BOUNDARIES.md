@@ -1,0 +1,17 @@
+# Hosted173 fixture boundaries
+
+The first exact173 public candidate3955f063/tested mergec1bad7b8 exposes three test-harness boundaries. It is not an accepted full release. Preserve its actual failed results, rather than substituting a retry.
+
+The current migration adds crest_native_export_owner. The shared migration sandbox tracked the earlier roles but omitted this one, leaving it behind after its owned database was dropped. A new sequential-fixture regression reproduces exactly one remaining role before correction. Adding the declared role to the existing owned-role inventory preserves the initial foreign-operator refusal and cleanup rules. Two consecutive complete fixtures now pass and a pre-existing role still refuses adoption. This explains subsequent migration failures in the shared business-settings/intake groups; their full normal CI coverage remains required.
+
+The native Storage service used the Windows bridge arrangement on Linux, where its localhost database address referred to its own container. The corrected Linux fixture mirrors the existing genuine Auth fixture's host-loopback network. Both native listeners bind127.0.0.1 on separately reserved ports; Windows retains its private published bridge port. The unchanged30-second health budget remains. The exact pinned vendor configuration and both listener implementations were inspected before this change.
+
+A trusted disposable Linux driver reproduces the actual hosted topology. The real native service and privilege-denial case passes1/1,21445.146392ms. The complete normal MFA/export/immutable-download/serialized750MB quota/revocation/expired API cleanup case passes1/1,38024.310518ms, zero skipped. It uses the same qualified vendor image and locked CI dependencies, not a simulated provider or synthetic image package. The original90-second ready and180-second case deadlines remain.
+
+The registered recovery test also needs173 in its explicit known-version assertion. Its complete original five invalid predefined-role membership cases pass: admin option, SET authority, missing inheritance, missing membership and a foreign role. No access restriction or assertion is removed. The new sequential-fixture case is added to required CI; every earlier command and deadline remains.
+
+All12,348 units/830files, full types and full lint pass on the grouped corrections. Application input2b189c08 and the entire registered173 SQL history are unchanged. Both hosted actual application/worker recovery modes and the expense workflow pass on3955; the two commercial cases pass, while its integrity group reaches the unchanged reader-version assertion and fails. The exact follow-up still requires its own complete hosted gate.
+
+Additional local observation: the shared Windows browser run passes all13 business-settings checks and the full WebKit lead editor, but one Chromium status-load observation exceeds its unchanged5-second assertion while still checking. The same status subcase passes in the quieter genuine-MFA Chromium follow-up. Its original cause remains unproven; no application behavior or timing assertion is changed. Two Linux-only HTTP cases invoked on Windows correctly refuse that fixture and are not counted as application failures or passes. Preserve the full logs and require the normal Linux browser gate.
+
+No production role, record, service, customer import or spending changes. Full V1, backup retention/capacity, real installation/import and physical-phone acceptance remain open.

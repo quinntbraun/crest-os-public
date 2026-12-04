@@ -1,3 +1,7 @@
+import {ownerWorkspace167SourceProfile} from '../src/tooling/owner-workspace167-catalog.ts';
+import {ownerMoney156SourceProfile} from '../src/tooling/owner-money156-catalog.ts';
+import {ownerMoney155SourceProfile} from '../src/tooling/owner-money155-catalog.ts';
+import {ownerMoney154SourceProfile} from '../src/tooling/owner-money154-catalog.ts';
 // Explicit local fictional export credential. The owner preview launchers keep
 // this capability closed unless the verified build and private login are supplied.
 import assert from 'node:assert/strict';
@@ -33,6 +37,7 @@ async function privateJson(path){
 }
 
 async function requireRegisteredExport(client,state,versions){
+ const currentRoutines=versions.length===167?[routines[0],routines[1].replace('record_posted_finance_export_access(',()=> 'record_posted_finance_export_access_v167('),routines[2]]:routines;
  const installed=(await client.query('SELECT version FROM supabase_migrations.schema_migrations ORDER BY version')).rows.map(row=>row.version);
  assert.deepEqual(installed,versions,failure);
  const {rows:[capability]}=await client.query(`SELECT
@@ -43,7 +48,7 @@ async function requireRegisteredExport(client,state,versions){
    AND has_function_privilege('crest_web',to_regprocedure($4),'EXECUTE') AND has_function_privilege('crest_web',to_regprocedure($5),'EXECUTE')
    AND NOT has_function_privilege('crest_export',to_regprocedure($4),'EXECUTE') AND NOT has_function_privilege('crest_export',to_regprocedure($5),'EXECUTE')
    AND has_function_privilege('crest_export',to_regprocedure($6),'EXECUTE') AND NOT has_function_privilege('crest_web',to_regprocedure($6),'EXECUTE') AS grants`,
-  [state.businessId,state.issuer,state.owner.subject,...routines]);
+  [state.businessId,state.issuer,state.owner.subject,...currentRoutines]);
  assert.deepEqual(capability,{owner:true,grants:true},failure);
  if(versions.includes('20261217180000')){
   const {rows:[returned]}=await client.query(`SELECT coalesce(
@@ -116,7 +121,8 @@ async function requireRegisteredExport(client,state,versions){
 }
 
 async function registryVersions(root){
- const registry=JSON.parse(await readFile(join(root,'supabase/migration-checksums.json'),'utf8'));
+ const raw=await readFile(join(root,'supabase/migration-checksums.json')),registry=JSON.parse(raw);
+ if(registry.migrations.length>=144){const profile=registry.migrations.length===167?ownerWorkspace167SourceProfile:registry.migrations.length===156?ownerMoney156SourceProfile:registry.migrations.length===155?ownerMoney155SourceProfile:registry.migrations.length===154?ownerMoney154SourceProfile:null;assert(profile?.registered&&hash(raw)===profile.migrationRegistrySha256,failure);}
  const versions=registry.migrations.map(entry=>entry.version);
  assert.equal(versions[88],'20261213180000',failure);
  return versions;
@@ -213,7 +219,16 @@ export async function readSyntheticPostedFinancePreview(root,directory,state,adm
   await requireRegisteredExport(client,state,versions);
   const exporter=exporterUrl(url,login,value);
   await verifyExportLogin(exporter,login);
-  return Object.freeze({connectionString:exporter.href,appReleaseId,sourceSchemaVersion:versions.length});
+  const current=versions.length===154||versions.length===155||versions.length===156||versions.length===167;
+  const registry=current?JSON.parse(await readFile(join(root,'supabase/migration-checksums.json'),'utf8')):null;
+  const migrationIdentity=registry?.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}));
+  if(current){
+   assert.deepEqual((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows,migrationIdentity,failure);
+   const signature='crest_commands.record_posted_finance_export_access_v'+versions.length+'(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)';
+   const result=(await client.query("SELECT has_function_privilege('crest_web',to_regprocedure($1),'EXECUTE') AND NOT has_function_privilege('crest_export',to_regprocedure($1),'EXECUTE') AS allowed",[signature])).rows[0];
+   assert.equal(result?.allowed,true,failure);
+  }
+  return Object.freeze({connectionString:exporter.href,appReleaseId,sourceSchemaVersion:versions.length,...current?{syntheticMigrationIdentity:Object.freeze(migrationIdentity.map(Object.freeze))}:{}});
  }catch{throw Error(failure);}
  finally{await client?.end().catch(()=>undefined);}
 }

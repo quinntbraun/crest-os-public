@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "status": "staged_awaiting_release_acceptance",
+  "sourceSchemaVersion": 170,
+  "previousSourceSchemaVersion": 169,
+  "migrationFile": "20270528185300_current_business_source_exports.sql",
+  "migrationSha256": "f8f0c8f205b1394df792b45a15b36b5cee5bdd72d389e3cfcbe9dd07433505bc",
+  "migrationRegistrySha256": "13ae52c66954fdc7914c12b00113f98781e9da9abe6acce859aaac7d7e76368f",
+  "previous169MigrationBytesUnchanged": true,
+  "fullApplicationRecoveryAccepted": false,
+  "exactSourceHostedAcceptance": false,
+  "productionActivation": "blocked",
+  "hostedApplicationInstalled": false,
+  "realCustomersImported": 0
+}

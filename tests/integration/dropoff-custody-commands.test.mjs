@@ -8,6 +8,7 @@ import {parseDropoffCustody} from '../../src/operations/dropoff-custody-contract
 import {createDropoffPhotoAccess,createDropoffPhotoDispatch} from '../../src/operations/dropoff-photo-workflow.ts';
 import {validateImage} from '../../src/files/image-validation.ts';
 import {custodyPhotoDispatcherDatabase,sessionDatabase} from '../../src/security/session-database.ts';
+import {SessionAvailabilityError} from '../../src/security/session-availability-error.ts';
 import {captureObjectArchive,restoreObjectArchive} from '../../src/tooling/object-recovery.ts';
 import {confirmedBookingRequest} from '../fixtures/confirmed-booking.ts';
 import {createConfirmedBookingFixture} from '../support/confirmed-booking-fixture.mjs';
@@ -915,7 +916,8 @@ for(const profile of ['photo','work','candidate67']){
   await client.query(`CREATE ROLE "${login}" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${password}'`);
   await client.query(`GRANT crest_custody_photo_dispatch TO "${login}"`);
   const worker=custodyPhotoDispatcherDatabase(configuration);
-  await assert.rejects(sessionDatabase(configuration)('SELECT 1 AS result',[],signal),{message:'SESSION_DATABASE_FAILED'});
+  assert.equal((await client.query("SELECT pg_has_role($1,'crest_web','SET') AS allowed",[login])).rows[0].allowed,false);
+  await assert.rejects(sessionDatabase(configuration)('SELECT 1 AS result',[],signal),error=>error instanceof SessionAvailabilityError&&error.message==='SESSION_TEMPORARILY_UNAVAILABLE');
   const publish=(session,scope,epoch,metadata)=>{
    assertScope(session,scope);
    return worker.commandTransaction(query=>query(

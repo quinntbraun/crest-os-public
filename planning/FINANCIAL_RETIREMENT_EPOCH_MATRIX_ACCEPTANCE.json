@@ -1,0 +1,261 @@
+{
+  "profile": "crest.prepared-financial-retirement-epoch-correction.v1",
+  "checkedAt": "2026-12-03T09:54:58.287Z",
+  "baseCommit": "3ceb185b9d2e70fcf42635a73fbf6d15226af852",
+  "files": [
+    {
+      "path": "tests/support/financial-retirement-epoch-matrix.mjs",
+      "sha256": "4c0f27730c887e2e0e393b2b48de7b3ed41e51173c277b31b77902939c7e6dce"
+    },
+    {
+      "path": "planning/proposals/financial_retirement_epochs.patch",
+      "sha256": "6f36a4e7bc188a579bf9d11102f57179ee1f1adbcddade9e8ba3f1f8cfcfb5a3"
+    },
+    {
+      "path": "planning/FINANCIAL_RETIREMENT_EPOCH_MATRIX.md",
+      "sha256": "8372885bfe0981fbc24d0c873b709ef5ce3cf879c32b1a5fa1a355e33eda1ee1"
+    }
+  ],
+  "preparedEdits": [
+    {
+      "file": "src/bookkeeping/direct-receipt-fee-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-0.prepared.ts",
+      "originalSha256": "204b2abca8ffb5d5ff68e31cc3d66dbbade6a24d0563978c12335699a669263f",
+      "preparedSha256": "683be176872f199d705a9d250669e53011679c1565ced146deada83d73ed4e45",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/owner-custody-receipt-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-1.prepared.ts",
+      "originalSha256": "c50e895731a39c9f9a84d6e2a5a307a93f7b2c2d3541b6546c48da4df8611a7d",
+      "preparedSha256": "b19f62a10c7612e53476c4e7f72e19b69074d494bfbfece57f22db66e5ba4888",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/owner-capital-return-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-2.prepared.ts",
+      "originalSha256": "a42d7a51c28a9fb0b891128dcfc4ed7ba14a31e140d0d4c9b4fcf3e8d379283e",
+      "preparedSha256": "b43bdaa73045b7535371b4f37709021f34dc0d73a255f2c7126107e2739ddab6",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/owner-capital-return-reversal-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-3.prepared.ts",
+      "originalSha256": "b5b0479d73713ec343d40a35fabf9bdb89bfe5a3fea137e9e44e9f30dfa083b9",
+      "preparedSha256": "b88302886871bdba94e46bf8ec7dadc17d90a1363b961306b5fed9ce84ac5016",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/owner-repayment-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-4.prepared.ts",
+      "originalSha256": "58050e7e45333c651924a295ab5863e25ce86f7da9402c41ab175a03dce2c21f",
+      "preparedSha256": "b46ce774a623dfcb41ac8249778105023b60cda0571667ec0f38974643e24e5a",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/expenses/owner-custody-expense-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-5.prepared.ts",
+      "originalSha256": "de47d5dcff92d175fe161f7c7a89531fc055b288feda0470cd8c685b0f4885ae",
+      "preparedSha256": "3034304d90206da8a22869d8443b5d694fa823e84c2b22ae65f33844f36cb100",
+      "approvalPending": true
+    },
+    {
+      "file": "src/bookkeeping/expenses/mixed-owner-expense-command.ts",
+      "preparedPath": ".local/financial-retirement-epoch-6.prepared.ts",
+      "originalSha256": "ddcf8396a5963a58360eae430a52791c6d13168c16c57c77918407153ac8675b",
+      "preparedSha256": "7eb12eea5ff7686a0217527ccf7093282cf15216902cdd6142df3910136d46ac",
+      "approvalPending": true
+    },
+    {
+      "file": "tests/unit/owner-capital-return-reversal.test.ts",
+      "preparedPath": ".local/financial-retirement-epoch-7.prepared.ts",
+      "originalSha256": "91c593ab1180af25aed467c2e1e5aebb638fc3166c824e9c8891cd731c2b9e0d",
+      "preparedSha256": "4ad576a994a2bf677319b6e03498702db6d57b556f2ef7114dad263973b9c302",
+      "approvalPending": true
+    }
+  ],
+  "preparedNewTests": {
+    "path": ".local/financial-retirement-epochs.prepared.test.ts",
+    "target": "tests/unit/financial-retirement-epochs.test.ts",
+    "sha256": "1cf66d157e63bcc3ddcd035e5f48a25aa4be2376c433a8d57dce971309080872",
+    "cases": 35,
+    "before": {
+      "failed": 7,
+      "passed": 28
+    },
+    "after": {
+      "failed": 0,
+      "passed": 35
+    }
+  },
+  "nativeReproduction": {
+    "profile": "crest.financial-retirement-epoch-matrix.v1",
+    "cases": [
+      {
+        "name": "receipt_fee",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "DIRECT_RECEIPT_FEE_REVIEW_REQUIRED"
+      },
+      {
+        "name": "custody_receipt",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "CUSTODY_RECEIPT_REVIEW_REQUIRED"
+      },
+      {
+        "name": "capital_return",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "FINANCE_ACCOUNT_REVIEW_REQUIRED"
+      },
+      {
+        "name": "capital_return_reversal",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "FINANCE_ACCOUNT_REVIEW_REQUIRED"
+      },
+      {
+        "name": "owner_repayment",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "FINANCE_ACCOUNT_REVIEW_REQUIRED"
+      },
+      {
+        "name": "custody_expense",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "FINANCE_ACCOUNT_REVIEW_REQUIRED"
+      },
+      {
+        "name": "mixed_expense",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": false,
+        "errorKind": "FINANCE_ACCOUNT_REVIEW_REQUIRED"
+      }
+    ],
+    "controlledEpochChanges": 1,
+    "financialFootprintUnchanged": true,
+    "operatorRecoveryDrill": false,
+    "normalRuntimeActivation": false,
+    "completeBackup": false,
+    "passed": 0,
+    "failed": 1,
+    "milliseconds": 72001.7667,
+    "logSha256": "240c24de98254a011f53b845ab7ee75fa3b140eb946130c43e426f80b4c25656"
+  },
+  "preparedNativeCorrection": {
+    "profile": "crest.financial-retirement-epoch-matrix.v1",
+    "cases": [
+      {
+        "name": "receipt_fee",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "custody_receipt",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "capital_return",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "capital_return_reversal",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "owner_repayment",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "custody_expense",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      },
+      {
+        "name": "mixed_expense",
+        "initialRetirementSucceeded": true,
+        "rawDatabaseReceiptUnchanged": true,
+        "ordinaryLookupPreserved": true,
+        "duplicateAccepted": true,
+        "errorKind": null
+      }
+    ],
+    "controlledEpochChanges": 1,
+    "financialFootprintUnchanged": true,
+    "retirementOperations": 7,
+    "retirementAudits": 7,
+    "retirementFactsUnchanged": true,
+    "operatorRecoveryDrill": false,
+    "normalRuntimeActivation": false,
+    "completeBackup": false,
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 73115.0931,
+    "logSha256": "0f654e22b2a36c96c466d3f12445b1b866283025f33a535a9eec87a377f7f6ce"
+  },
+  "preparedFocusedChecks": {
+    "cases": 111,
+    "failed": 0,
+    "reportSha256": "a068c8c8e00ba8e070cc9b5d9ef45b3a13d3aaa60f3e3e198d7671a32cd3ce3c",
+    "fullTypecheckPassed": true,
+    "affectedLintPassed": true
+  },
+  "initialDiagnosticWireVsParsedComparisonErrorRetained": true,
+  "existingFilesChanged": false,
+  "mainCorrectionApplied": false,
+  "mainNativeCorrectionExecuted": false,
+  "sqlChanged": false,
+  "permissionsChanged": false,
+  "financialHistoryChanged": false,
+  "isolatedReviewRoot": ".local/inflow-return-prepared-68714c46-fa1a-47b5-9577-4addfff06b82",
+  "reviewCopyArchiveBaseCommit": "884ca02b67bffff096b807c0b5641509fb508325",
+  "parentGitHeadAtRehearsal": "3ceb185b9d2e70fcf42635a73fbf6d15226af852",
+  "canonicalGitReleaseIdentity": false,
+  "remainingHttpSameEpochComparisons": 17,
+  "httpAcceptanceExecuted": false,
+  "fullUnitSuiteRun": false,
+  "fullReleaseRun": false,
+  "operatorRecoveryDrill": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0,
+  "newSpendUsd": 0,
+  "completeBackup": false
+}

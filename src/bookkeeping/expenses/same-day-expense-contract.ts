@@ -58,11 +58,30 @@ export function parseSameDayExpenseResult(value:unknown,businessId:string,refere
 }
 
 function parsePostedExpenseReceipt(receipt:unknown,businessId:string,expectedPostedExpenseId?:string){
+  const parsed=parsePostedExpenseReceiptCore(receipt,businessId,expectedPostedExpenseId,false);
+  check(customerUuid(parsed.moneyMovementId));
+  return {...parsed,moneyMovementId:parsed.moneyMovementId};
+}
+
+// Explicit custody mode retains all common source/evidence checks without inventing a bank ID.
+export function parseCustodySameDayExpenseCore(receipt:unknown,businessId:string,expectedPostedExpenseId:string){
+  const parsed=parsePostedExpenseReceiptCore(receipt,businessId,expectedPostedExpenseId,true);
+  check(parsed.moneyMovementId===null);
+  return {...parsed,moneyMovementId:null};
+}
+
+export function parseMixedOwnerExpenseCore(receipt:unknown,businessId:string,expectedPostedExpenseId:string){
+  const parsed=parsePostedExpenseReceiptCore(receipt,businessId,expectedPostedExpenseId,true,3);
+  check(parsed.moneyMovementId===null);
+  return {...parsed,moneyMovementId:null};
+}
+
+function parsePostedExpenseReceiptCore(receipt:unknown,businessId:string,expectedPostedExpenseId:string|undefined,custody:boolean,expectedSchema:1|2|3=custody?2:1){
   check(exact(receipt,['schemaVersion','businessId','postedExpenseId','expenseId','expenseRevision','eventId',
     'incurredOn','paidOn','grossCents','purchaseTaxCents','purchaseTaxTreatment','mappingId','expenseAccountId',
     'channelVersionId','moneyAccountId','externalEvidenceId','moneyMovementId','receiptId','receiptRevision',
     'missingReceiptReason','unknownVendorReason'])
-    &&receipt.schemaVersion===1&&receipt.businessId===businessId&&customerUuid(receipt.postedExpenseId)
+    &&receipt.schemaVersion===expectedSchema&&receipt.businessId===businessId&&customerUuid(receipt.postedExpenseId)
     &&(expectedPostedExpenseId===undefined||receipt.postedExpenseId===expectedPostedExpenseId)
     &&customerUuid(receipt.expenseId)&&customerVersion(receipt.expenseRevision)&&customerUuid(receipt.eventId)
     &&customerDate(receipt.incurredOn)&&customerDate(receipt.paidOn)&&receipt.incurredOn===receipt.paidOn
@@ -70,7 +89,7 @@ function parsePostedExpenseReceipt(receipt:unknown,businessId:string,expectedPos
     &&BigInt(receipt.purchaseTaxCents)<=BigInt(receipt.grossCents)&&taxTreatment(receipt.purchaseTaxTreatment)
     &&taxMatches(receipt.purchaseTaxTreatment,receipt.purchaseTaxCents)
     &&customerUuid(receipt.mappingId)&&customerUuid(receipt.expenseAccountId)&&customerUuid(receipt.channelVersionId)
-    &&customerUuid(receipt.moneyAccountId)&&customerUuid(receipt.externalEvidenceId)&&customerUuid(receipt.moneyMovementId)
+    &&customerUuid(receipt.moneyAccountId)&&customerUuid(receipt.externalEvidenceId)&&(custody?receipt.moneyMovementId===null:customerUuid(receipt.moneyMovementId))
     &&(receipt.receiptId===null||customerUuid(receipt.receiptId))
     &&(receipt.receiptId===null?receipt.receiptRevision===null:receipt.receiptRevision==='2')
     &&reasonOrNull(receipt.missingReceiptReason)&&(receipt.receiptId===null)===(receipt.missingReceiptReason!==null)

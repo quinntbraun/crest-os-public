@@ -18,6 +18,19 @@ const report={
 };
 
 describe('receivable aging',()=>{
+  it('ages original opening charges from their original due dates without an invented invoice',()=>{
+    const opening={...rows[0]!,invoiceId:null,invoiceNumber:null,issuedOn:null,
+      opening:{originId:uuid(40),cutoverId:uuid(41),reference:'OLD-CHARGE',openedOn:'2026-10-01'}};
+    const input={...report,schemaVersion:2,scope:'posted-receivables',itemCount:'1',totalCents:'100',rows:[opening],
+      buckets:{current:'0',days1To30:'0',days31To60:'0',days61To90:'0',days91Plus:'100'}};
+    expect(parseReceivableAging(input,businessId,throughOn)).toMatchObject({includesOpening:true,rows:[opening]});
+    for(const value of[{...input,schemaVersion:1},{...input,scope:'posted-invoices'},
+      {...input,rows:[{...opening,invoiceId:uuid(20)}]},
+      {...input,rows:[{...opening,issuedOn:'2026-10-01'}]},
+      {...input,rows:[{...opening,opening:{...opening.opening,openedOn:'2026-11-14'}}]}]){
+      expect(()=>parseReceivableAging(value,businessId,throughOn)).toThrow();
+    }
+  });
   it('checks exact aging bucket boundaries and keeps future due dates current',()=>{
     expect(parseReceivableAging(report,businessId,throughOn)).toMatchObject({
       buckets:report.buckets,totalCents:'900',truncated:false,rows,

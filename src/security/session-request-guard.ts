@@ -1,4 +1,5 @@
 import 'server-only';
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import {sessionCredentialHash} from './session-credential.ts';
 import {sessionDatabase} from './session-database.ts';
 import {createRequestProtection} from './request-protection.ts';
@@ -26,6 +27,6 @@ function verifier(config:Config,format:'json'|'condition-photo'|'private-file'|'
       }
       if(!matched||signal.aborted)throw new SessionRequestGuardError();
       return state.id;
-    }catch{throw new SessionRequestGuardError();}finally{hash.fill(0);}
+    }catch(error){if(!signal.aborted&&error instanceof SessionAvailabilityError)throw error;throw new SessionRequestGuardError();}finally{hash.fill(0);}
   };
 }

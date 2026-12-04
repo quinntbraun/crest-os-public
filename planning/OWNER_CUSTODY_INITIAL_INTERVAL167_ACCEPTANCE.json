@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-28",
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "scope": "Held multi-day local-midnight initial custody source and decision arithmetic; no saved-review/lock/recovery admission",
+  "sqlFile": "planning/proposals/owner_custody_initial_interval167.sql",
+  "sqlSha256": "e07daada246ceae9dee4d813a757eb02836bd55622710a733d9392abfd6b60fd",
+  "cutoverPrerequisiteSha256": "bc19d64f44db1efc36f3f04a43a8bff58255cfc26e7dc756b1a32e20110aba26",
+  "native": {
+    "session": 14451,
+    "exitCode": 0,
+    "durationMs": 156389.0714,
+    "directory": ".local/owner-fee161-runtime-281da0ac-0287-4968-82b2-765eb2cdd62d",
+    "proofFile": "held167-cutover-proof.json",
+    "genuineSameDateFeePosting": true,
+    "cutoverAdapterVerified": true,
+    "sourceAndDecisionAdapterVerified": true,
+    "initialBookAndTimingArithmeticVerified": true,
+    "oldDateBoundaryPreserved": true,
+    "syntheticPostingRolledBack": true,
+    "temporaryFunctionsRemovedAndRoutineDefinitionsOwnersAclsRestored": true
+  },
+  "focusedUnitCases": 40,
+  "focusedUnitFiles": 6,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "syntheticFixture": {
+    "file": "tests/fixtures/owner-custody167/synthetic-initial-interval.json",
+    "sha256": "e877eb6aec9e6a7f9d31c23fa7dd10297d677e017632ea253f2a4dc9b375ceb8"
+  },
+  "remaining": [
+    "Single-day initial source graph path (pure arithmetic supports it)",
+    "Explicit intraday pre/post transaction roster",
+    "Independent historical source reconstruction",
+    "Immutable initial review persistence and original recovery",
+    "Normal migration/catalog/export/recovery admission",
+    "Complete close inventory and authoritative lock/reopen"
+  ],
+  "sourceCompletenessVerified": false,
+  "closeAuthorized": false,
+  "realUseReady": false,
+  "spend": 0
+}

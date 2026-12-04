@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "native": {
+    "session": 36933,
+    "passed": true,
+    "durationMs": 175779.2216,
+    "directory": ".local/owner-fee161-runtime-6580a58a-b7e2-41bf-ba11-89df784a69ec",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_cost_reviews167.sql",
+      "sha256": "8f4db629a0dccc7211b67f6939197178df93b84e0b877ddc81489a60700fcb29"
+    },
+    {
+      "file": "src/bookkeeping/period-close-cost-review-contract.ts",
+      "sha256": "acd7c57f44e185129ffee3a79b553bd92a152593de08c8a7787443d2242777cd"
+    },
+    {
+      "file": "src/bookkeeping/period-close-cost-review-command.ts",
+      "sha256": "024cc5b607b8704bfcb43112a45c1b2e2b3cd92f3144b5ccede14e1dfec41521"
+    },
+    {
+      "file": "src/bookkeeping/period-close-cost-review-source.ts",
+      "sha256": "2fecfc9602d74c61406642f983a2db0ccff90db477226c5ce637cb051588b92e"
+    },
+    {
+      "file": "src/bookkeeping/period-close-disclosure.ts",
+      "sha256": "660b52affce07e880af449d3c8e6747d2d005e68f52a3089112cd852284cb9fe"
+    },
+    {
+      "file": "src/bookkeeping/period-close-workspace.ts",
+      "sha256": "c1d5453c66db93fa41588e286308117eeb05e6d6a774643a3bd59b1178a7b8fe"
+    },
+    {
+      "file": "src/bookkeeping/period-close-owner-workspace.ts",
+      "sha256": "e96cbbeca1bbf09f14e72d127d7ccbe79af6ddad91b41cbbfd6ff8dab453292c"
+    },
+    {
+      "file": "src/bookkeeping/period-close-owner-workspace-contract.ts",
+      "sha256": "741adf30c226fd933e0e272a8eb65a88bbd1dbdede5b9179944d438523681be6"
+    },
+    {
+      "file": "src/bookkeeping/period-reopening-source.ts",
+      "sha256": "9547eaf8c0f096c1b3016f326faff653daa92028910f1839c5dbebea55eae30b"
+    },
+    {
+      "file": "src/app/settings/accounts/period-close-costs.tsx",
+      "sha256": "0c5a470263108d3e2f01847a4a2851318fe5a30eb64872c0d0ee9a1a7c2812f8"
+    },
+    {
+      "file": "src/app/settings/accounts/period-close-counts.tsx",
+      "sha256": "e69b61875c7e7eae8f8c1e5214a6eed40a375a688fcf5e923c8f3c12b1777c8d"
+    }
+  ],
+  "proof": {
+    "candidateSha256": "8f4db629a0dccc7211b67f6939197178df93b84e0b877ddc81489a60700fcb29",
+    "genuineExpenseAndSupplierReviews": true,
+    "reviewedIsNotDisclosure": true,
+    "changedSourceInvalidatesBothDecisions": true,
+    "originalLookupSurvivesRevisionAndEpochChange": true,
+    "staleSourceCreatesNoOperation": true,
+    "concurrentReplacementOneWinner": true,
+    "losingReplacementCreatesNoOperation": true,
+    "workspaceIncludesExactApprovedCostExceptions": true,
+    "omittedDisclosureRefused": true,
+    "committedAbsentRetirementAndFreshLookup": true,
+    "existingOriginalCannotBeRetired": true,
+    "retiredOperationCannotBeReused": true,
+    "financialHistoryUnchanged": true,
+    "normalRuntimeAdmission": false,
+    "completeExceptionInventory": false,
+    "lockAuthorized": false,
+    "realUseReady": false
+  },
+  "portability": {
+    "candidateSha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba",
+    "verified": {
+      "profile": "crest.supplied-period-reopening-records.v1",
+      "reopenings": 2,
+      "retirements": 1,
+      "draftCopies": 2,
+      "priorInitialReviews": 2,
+      "costReviews": {
+        "reviews": 5,
+        "retirements": 1,
+        "reviewChains": 2,
+        "originalItemsPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "completeExceptionInventory": false,
+        "lockAuthorized": false
+      },
+      "all218DeclaredBusinessSourcesRetained": true,
+      "originalLockDraftPayloadAndAuditVerified": true,
+      "normalRecoveryAdmission": false,
+      "historicalAuthorizationVerified": false,
+      "completeBackup": false,
+      "realUseReady": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true,
+    "missingReopeningAndDraftCopyRefused": true,
+    "alteredOriginalLockAndRetirementRefused": true,
+    "normal166FormatAdmissionRefused": true,
+    "registered": false,
+    "normalRuntimeAdmission": false,
+    "normalCoordinatedRecovery": false,
+    "realUseReady": false
+  },
+  "browser": {
+    "directory": ".local/reviewed-cost-surface-978f722c-8eba-4300-852a-26d43af373b9",
+    "proof": {
+      "actualReactComponent": true,
+      "actualValidatedDatabaseCosts": true,
+      "standaloneComponentOnly": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "filtersAndExistingExpenseLinks": true,
+      "noHorizontalOverflow": true,
+      "axeViolations": 0,
+      "authenticatedHttpComposition": false,
+      "physicalPhoneVerified": false,
+      "actualSyntheticDatabaseData": true,
+      "authenticatedFullScreen": false,
+      "physicalPhone": false
+    },
+    "approvedReviewLabelsObserved": true,
+    "afterNativePresentationOnly": true
+  },
+  "checks": {
+    "focusedUnitFiles": 3,
+    "focusedUnits": 14,
+    "typecheck": true,
+    "affectedLint": true,
+    "wholeReleaseBuild": false
+  },
+  "priorFailures": [
+    {
+      "session": 29200,
+      "durationMs": 169328.6541,
+      "reason": "REVOKE retirement signature omitted one UUID argument; corrected and all nine declarations/revocations compared"
+    },
+    {
+      "session": 79792,
+      "durationMs": 162042.8688,
+      "reason": "JSON evidence subtraction lacked parentheses; audit validator fixed without relaxing checks"
+    }
+  ],
+  "remaining": [
+    "Complete source/exception inventory, including unresolved suspense/duplicate/tax/custody evidence",
+    "Treat pre-cutover cost references against the approved cutover in later months as well as the initial period",
+    "Authoritative month close and remaining source fences",
+    "Normal167 catalog/runtime/HTTP/client/operator/export/recovery admission",
+    "Owner save controls and actual authenticated complete-screen acceptance",
+    "Complete current-image independent recovery, private originals, provider/old-runtime fencing and volume maxima",
+    "Remaining Calendar, owner setup/access, installation and physical iPhone gates"
+  ],
+  "realUseReady": false,
+  "spentUsd": 0
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "candidateFile": "planning/proposals/managed_provider_compatibility.sql",
+  "candidateSha256": "973d7e455e8c1d63a13c6484b5b4061529bd47a4cf377f1967a5f9916534f051",
+  "migrationVersion": "20270528185100",
+  "migrationFile": "20270528185100_managed_provider_compatibility.sql",
+  "migrationName": "managed_provider_compatibility",
+  "sourceSchemaVersion": 168,
+  "priorSourceSchemaVersion": 167,
+  "priorRegistrySha256": "5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34",
+  "predictedRegistrySha256": "dec04d7f5b5bba5be235ca9862171d612cffece198093c02eb0cdf68f7703ace",
+  "businessTablesUnchanged": true,
+  "providerUsersUnchanged": true,
+  "productionActivation": false
+}

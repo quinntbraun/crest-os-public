@@ -46,6 +46,21 @@ export function parseSupplierSettlementRequest(value:unknown){
   evidence:{namespace:evidence.namespace,id:evidence.id,reference:evidence.reference},confirmation:value.confirmation};
 }
 
+export function parseSupplierSettlementOptions(value:unknown,businessId:string,payableId:string,actualOn:string){
+ if(exact(value,['state'])&&value.state==='absent')return {state:'absent' as const};
+ check(exact(value,['state','schemaVersion','businessId','payableId','actualOn','remainingCents','openPeriod','channels'])
+  &&value.state==='review'&&value.schemaVersion===1&&value.businessId===businessId&&value.payableId===payableId
+  &&value.actualOn===actualOn&&expenseDate(actualOn)&&moneyChannelCents(value.remainingCents)&&BigInt(value.remainingCents)>=0n
+  &&typeof value.openPeriod==='boolean'&&Array.isArray(value.channels)&&value.channels.length<=180);
+ const channels=value.channels.map((channel:unknown)=>{
+  check(exact(channel,['channelId','version','label','kind'])&&customerUuid(channel.channelId)&&customerVersion(channel.version)
+   &&text(channel.label)&&[...channel.label].length<=200&&(channel.kind==='bank'||channel.kind==='wallet'));
+  return {channelId:channel.channelId,version:channel.version,label:channel.label,kind:channel.kind};
+ });
+ check(new Set(channels.map(channel=>channel.channelId)).size===channels.length);
+ return {state:'review' as const,remainingCents:value.remainingCents,openPeriod:value.openPeriod,channels};
+}
+
 export function parseSupplierOperationResult(value:unknown,businessId:string,reference:SupplierOperationReference){
  if(exact(value,['state'])&&value.state==='absent')return {state:'absent' as const};
  if(exact(value,['state','reason'])&&value.state==='conflict'&&value.reason==='operation')return {state:'conflict' as const,reason:'operation' as const};

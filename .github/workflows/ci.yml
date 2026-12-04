@@ -17,9 +17,13 @@ jobs:
   # Each group owns a separate cluster; fixtures create global roles and
   # must remain serial inside that cluster. No suite is removed or optional.
   database_foundation:
-    name: Database foundation
+    name: Database foundation (${{ matrix.partition }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        partition: [domain, recovery, field, finance, storage, accounting-successor]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -54,58 +58,74 @@ jobs:
       - name: Install verified database tooling
         run: node scripts/install-tools.mjs
       - name: Prove proposed immutable catalog storage and audit integrity
+        if: matrix.partition == 'domain'
         run: npm run test:catalog-storage-proposal
       - name: Prove proposed trusted catalog saves, retries and scoped history
+        if: matrix.partition == 'domain'
         run: npm run test:catalog-commands-proposal
       - name: Prove exact proposed quote pricing against the independent application calculator
+        if: matrix.partition == 'domain'
         run: npm run test:quote-pricing-proposal
       - name: Prove proposed typed Draft storage, exact audits and independent aggregate checks
+        if: matrix.partition == 'domain'
         run: npm run test:quote-storage-proposal
       - name: Prove trusted owner Draft saves, replay, concurrency and scoped history
+        if: matrix.partition == 'domain'
         run: npm run test:quote-commands-proposal
       - name: Prove typed quote original-save review without weakening historical kinds
+        if: matrix.partition == 'domain'
         run: npm run test:quote-resolution-proposal
       - name: Install pinned recovery tooling
         if: ${{ !cancelled() }}
         run: node scripts/install-recovery-tools.mjs
       - name: Prove proposed catalog source CSV and independent encrypted recovery
+        if: matrix.partition == 'domain'
         run: npm run test:catalog-source-proposal
       # Independent disposable source fixture still reports its result when
       # a separate quote validator fails. The failed prerequisite keeps the
       # job/release blocked; this gathers evidence instead of hiding failures.
       - name: Prove quote domain source CSV and candidate encrypted recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-source-proposal
       - name: Prove actual registered45 Draft upgrade, workflow and independent recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-registered
       - name: Prove exact owner review, approval, immutable history and interrupted-action retirement
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-review-proposal
       - name: Prove review source CSV and independent encrypted recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-review-source
       - name: Prove registered46 upgrade, source, refusal and independent recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-review-registered
       - name: Prove actual sharing, exact whole-quote acceptance and immutable agreements
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-commercial-proposal
       - name: Prove commercial source retrieval, exact CSV reimport and independent restore
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-commercial-source
       - name: Prove registered48 upgrade, refusal, source and independent recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:quote-commercial-registered
       - name: Prove registered49 expense upgrade, source history and independent receipt recovery
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.partition == 'domain' }}
         run: npm run test:expenses-registered
       - name: Prove registered44 catalog upgrade, retained workflow and independent recovery
+        if: matrix.partition == 'domain'
         run: npm run test:catalog-registered
       - name: Run isolated regression group
+        if: matrix.partition == 'domain'
         run: |
           npm run test:db
           npm run test:migrations
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-compatibility.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-baseline.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider168-source.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-baseline.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-source.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install-custody.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-install-atomic.test.mjs
           npm run test:security-db
           npm run test:identity-db
           npm run test:sessions-db
@@ -126,18 +146,98 @@ jobs:
           npm run test:lead-state-db
           npm run test:lead-vehicles-db
           npm run test:lead-addresses-db
+      - name: Verify held current export, exact sources and independent encrypted recovery
+        if: matrix.partition == 'domain'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170.test.mjs tests/integration/current-business-export170-http.test.mjs tests/integration/current-business-export170-catalog.test.mjs tests/integration/current-business-export170-instance.test.mjs tests/integration/current-business-export170-recovery.test.mjs tests/integration/current-business-export170-registered-source.test.mjs tests/integration/current-business-export170-managed-install.test.mjs
       - name: Prove registered original-operation retirement, complete source and independent encrypted recovery
+        if: matrix.partition == 'domain'
         run: npm run test:operation-resolution-db
+      - name: Verify complete closing business components and exact export migration rollback
+        if: matrix.partition == 'domain'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/closing-business-export-components.test.mjs
+      - name: Verify complete closing export through genuine MFA and scoped downloads
+        if: matrix.partition == 'domain'
+        env:
+          CREST_TEST_CLOSING_EXPORT173: '1'
+          CREST_TEST_SESSION_EXPORT_STORE: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
       - name: Prove registered atomic conversion, source export and encrypted recovery
+        if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/lead-conversion.test.mjs
+      - name: Qualify the pinned native Storage test component
+        if: matrix.partition == 'storage'
+        run: node scripts/install-native-storage-test-image.mjs
+      - name: Verify exact closing export core, restricted sources, restore and atomic installation
+        if: matrix.partition == 'storage'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-closing-export173-catalog.test.mjs tests/integration/current-closing-export173-source.test.mjs tests/integration/current-closing-export173-restoration.test.mjs tests/integration/current-closing-export173-managed-install.test.mjs tests/integration/current-closing-export173-fixture-cleanup.test.mjs
+      - name: Verify native provider schema and least-privileged authority
+        if: matrix.partition == 'storage'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/native-storage-service.test.mjs
+      - name: Verify retained accounting successor without production admission
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs tests/integration/migration-catalog-maintenance.test.mjs tests/integration/unclassified174-catalog.test.mjs tests/integration/unclassified174-restricted-reader.test.mjs tests/integration/unclassified174-runtime-metadata.test.mjs tests/integration/unclassified174-workspace-dispatch.test.mjs tests/integration/unclassified174-populated-restoration.test.mjs
+      - name: Verify populated successor financial controls, source tampering and actual restoration
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-financial-controls.test.mjs
+      - name: Verify complete successor operator CSV reimport and atomic managed installation
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs tests/integration/unclassified174-managed-install.test.mjs
+      - name: Verify native exports, capacity contention, revocation and expired cleanup
+        if: matrix.partition == 'storage'
+        env:
+          CREST_TEST_CLOSING_EXPORT173: '1'
+          CREST_TEST_SESSION_EXPORT_STORE: '1'
+          CREST_TEST_NATIVE_STORAGE: '1'
+          CREST_TEST_REGISTERED_CLOSING_EXPORT173: '1'
+          CREST_TEST_NATIVE_QUOTA: '1'
+          CREST_TEST_NATIVE_CLEANUP: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
       - name: Encrypted isolated database recovery drill
-        run: npm run test:recovery-db
+        if: matrix.partition == 'recovery'
+        run: |
+          node --conditions=react-server --test tests/integration/recovery-distribution-version.test.mjs
+          npm run test:recovery-db
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-controller.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-command.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-status.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-journal-context.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-journal-source-closure.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-funds-candidate139.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/workspace-export140.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-payables-sources.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-supplier-candidate141.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/workspace-supplier141.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-document-custody.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-scheduled-capture.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-alert-dispatch.test.mjs
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/operator-source-export.test.mjs
       - name: Prove proposed durable export requests and fenced lease attempts
+        if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-jobs.test.mjs
       - name: Prove registered43 journal upgrade, full workflow matrix and independent encrypted recovery
+        if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-registered.test.mjs
       - name: Prove proposed atomic execution admission and mixed request concurrency
+        if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-execution-admission.test.mjs
+
+      - name: Install registered-workflow system dependencies
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: |
+          bash tests/integration/ci-ubuntu-build-deps.sh
+          bash scripts/install-ci-ubuntu-build-deps.sh
+      - name: Install registered-workflow PDF inspector
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: node scripts/install-pdf-tools.mjs
+      - name: Install registered-workflow HEIC fixtures
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: node scripts/install-heic-tools.mjs --fixtures
+      - name: Verify field invariants, frozen recovery and registered End Job upgrade
+        if: matrix.partition == 'field'
+        run: npm run test:field-registered
+      - name: Verify registered finance account configuration and independent restore
+        if: matrix.partition == 'finance'
+        run: npm run test:finance-registered
 
   database_provider:
     name: Provider and evidence
@@ -232,17 +332,19 @@ jobs:
       - name: Run isolated regression group
         run: |
           npm run test:real-auth
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/finance-session-availability.test.mjs
 
   # All required browser files are partitioned with an
   # exact union check. Each matrix entry owns its cluster and stays serial.
   browser_workflows:
     name: Browser workflows (${{ matrix.suite }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    # Preserve the original35-minute browser budget after the bounded installer.
+    timeout-minutes: 53
     strategy:
       fail-fast: false
       matrix:
-        suite: [crm, intake, commercial, amendments, schedule, field, custody, records, statement-staging, receipt-funds, payment-recovery, restored-tip, opening-worksheet, statement-matching, opening-receivables, income-statement]
+        suite: [crm, intake, commercial, amendments, schedule, field, custody, workspace-records, workspace-exports, workspace-layout, accounting-settings, records, statement-staging, receipt-funds, payment-recovery, restored-tip, opening-worksheet, statement-matching, opening-receivables, income-statement]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -275,21 +377,33 @@ jobs:
           test "$(npm --version)" = "11.19.1"
           npm ci --ignore-scripts --no-fund
       - name: Verify complete browser partition
-        run: node scripts/run-browser-group.mjs --list
+        run: |
+          node scripts/run-browser-group.mjs --list
+          bash tests/integration/ci-ubuntu-package-sources.sh
       - name: Install verified database and recovery tooling
         run: |
           node scripts/install-tools.mjs
           node scripts/install-recovery-tools.mjs
       - name: Install browser dependencies with bounded Ubuntu downloads
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: |
+          bash tests/integration/ci-ubuntu-browser-deps.sh
           bash scripts/install-ci-browsers.sh
       - name: Build actual product source
         run: npm run build
+      - name: Check scheduling navigation and connection recovery
+        if: matrix.suite == 'crm'
+        timeout-minutes: 3
+        run: node --test tests/integration/scheduling-navigation-browser.test.mjs tests/integration/workspace-connection-browser.test.mjs
       - name: Run required browser group
+        timeout-minutes: 35
         env:
           CREST_BROWSER_JOB_TOTAL: ${{ strategy.job-total }}
         run: node scripts/run-browser-group.mjs ${{ matrix.suite }}
+      - name: Prove opening supplier and document evidence through genuine sign-in and phone layout
+        if: matrix.suite == 'opening-worksheet'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/opening-payables-http-auth.test.mjs tests/integration/opening-document-http-auth.test.mjs
       - name: Preserve synthetic screenshots and exact group result
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -297,6 +411,11 @@ jobs:
           name: settings-review-${{ matrix.suite }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             .local/ci-browser/${{ matrix.suite }}.json
+            .local/posted-finance-live/**/income-*.png
+            .local/posted-finance-live/**/crest-*.pdf
+            .local/owner-money-http*/result.json
+            .local/review/opening-suppliers-*.png
+            .local/review/opening-allocations-*.png
             .local/review/settings-*.png
             .local/review/workspace-*.png
             .local/review/home-*.png
@@ -307,7 +426,14 @@ jobs:
             .local/review/completion-*.png
             .local/review/mileage-*.png
             .local/review/travel-*.png
+            .local/review/task-entry-*.png
+            .local/review/task-entry-observations-*.json
             .local/review/finance-*.png
+            .local/review/deeper-return-*.png
+            .local/review/deeper-return-*.json
+            .local/review/task-priority-*.png
+            .local/review/task-priority-*.json
+            .local/review/work-time-*.png
           include-hidden-files: true
           retention-days: 3
           if-no-files-found: error
@@ -319,9 +445,11 @@ jobs:
     # obsolete runs cancel so they cannot block the newest source indefinitely.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    # Keep the existing75-minute deadline. The unchanged complete browser
-    # command runs in required isolated groups, not in this serial lifetime.
-    timeout-minutes: 75
+    # Full archive recovery and isolated recovery-tool rehearsal now precede
+    # document-worker journeys. Run646 reached those journeys at minute73 and
+    # was cancelled at the former75-minute job deadline. Retain every required
+    # check and individual step deadline within this bounded total lifetime.
+    timeout-minutes: 120
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -374,11 +502,15 @@ jobs:
       - name: Dependency security gate
         run: npm run audit:dependencies
       - name: Install system build dependencies
-        run: bash scripts/install-ci-ubuntu-build-deps.sh
+        run: |
+          bash tests/integration/ci-ubuntu-build-deps.sh
+          bash scripts/install-ci-ubuntu-build-deps.sh
       - name: Install checksum-pinned PDF inspector
         run: node scripts/install-pdf-tools.mjs
       - name: Build checksum-pinned HEIC decoder and separate synthetic encoder
         run: node scripts/install-heic-tools.mjs --fixtures
+      - name: Install pinned recovery tools before their tests
+        run: node scripts/install-recovery-tools.mjs
       - name: Lint, types and regression tests
         run: |
           npm run lint
@@ -386,11 +518,11 @@ jobs:
           npm test
           node --test tests/integration/synthetic-workspace-tls.test.mjs
           npm run test:private-files
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/receipt-worker-transport.test.mjs
+          node --conditions=react-server --test tests/integration/recovery-postgres-tool.test.mjs
           npm run test:image-validation
           npm run test:pdf-validation
           npm run test:heic-validation
-      - name: Install pinned recovery tools before appointment restore proof
-        run: node scripts/install-recovery-tools.mjs
       - name: Prove registered47 appointment proposals and independent restore
         run: npm run test:appointment-registered
       - name: Preserve historical appointment storage and command acceptance
@@ -415,10 +547,6 @@ jobs:
         run: npm run test:amendment-acceptance-storage
       - name: Verify retained53 upgrade and independent frozen52/frozen53 recovery
         run: npm run test:amendment-upgrade-registered
-      - name: Verify field invariants, frozen recovery and registered End Job upgrade
-        run: npm run test:field-registered
-      - name: Verify registered finance account configuration and independent restore
-        run: npm run test:finance-registered
       - name: Verify saved matches, import drafts, and independent import recovery
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/legacy-contact-matches.test.mjs
       - name: Verify registered contact import upgrade and restored application receipt
@@ -438,17 +566,36 @@ jobs:
       - name: Confirmed booking original source retrieval
         run: npm run test:confirmed-booking-source
       - name: Install browser dependencies with bounded Ubuntu downloads
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: |
+          bash tests/integration/ci-ubuntu-browser-deps.sh
           bash scripts/install-ci-browsers.sh
+      - name: Verify current accounting upgrade, posted closing, full source exports and independent restore
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-period-closing171.test.mjs tests/integration/current-period-closing171-catalog.test.mjs tests/integration/current-period-closing171-history.test.mjs tests/integration/current-period-closing171-workflow.test.mjs tests/integration/current-period-closing171-portability.test.mjs tests/integration/current-period-closing171-restoration.test.mjs tests/integration/current-period-closing171-registered-source.test.mjs tests/integration/current-period-closing171-managed-install.test.mjs
+      - name: Verify registered172 permissions, complete exports, restricted readers and atomic installation
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-period-closing172-permissions.test.mjs tests/integration/current-period-closing172-catalog.test.mjs tests/integration/current-period-closing172-restoration.test.mjs tests/integration/current-period-closing172-registered-source.test.mjs tests/integration/current-period-closing172-managed-source.test.mjs tests/integration/current-period-closing172-managed-install.test.mjs
       - name: Production build and focused service workflow
+        # Kept after browser installation: this genuine MFA journey uses the
+        # actual transfer component and drops a response after a real commit.
         run: |
+          node --test tests/integration/click-json-response.test.mjs
+          npm run test:business-transfer-workspace
+          npm run test:opening-transfer-workspace
+          npm run test:owner-evidence-registered
+          npm run test:owner-matching-registered
+          npm run test:owner-matching-corrections
+          npm run test:owner-custody-fees
+          npm run test:owner-mixed-fees
+          npm run test:owner-fee-runtime
           npm run build
           npm run test:service-editor-browser
       - name: Browser accessibility and retained workflows
         run: |
           npm run test:e2e
           npm run review:test
+          node --test review/review-css.test.mjs
           npm run review:test-browser
       - name: Build and smoke-test portable container
         timeout-minutes: 15
@@ -460,13 +607,59 @@ jobs:
           npm run test:image-sandbox
           npm run test:pdf-sandbox
           npm run test:heic-sandbox
+          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-document-worker-formats.test.mjs
           npm run test:file-intake
           node scripts/install-recovery-tools.mjs
           npm run test:object-recovery
           export CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
-          npm run release:manifest
-          docker save crest-os:ci -o .local/release/crest-os-image.tar
+          mkdir -p .local/release
+          docker save "$CREST_IMAGE_ID" -o .local/release/crest-os-image.tar
           sha256sum .local/release/crest-os-image.tar > .local/release/crest-os-image.tar.sha256
+          git archive --format=tar --output=.local/release/crest-os-source.tar HEAD
+          sha256sum .local/release/crest-os-source.tar > .local/release/crest-os-source.tar.sha256
+          npm run release:manifest
+      - name: Recover the actual application archive and verify compiled identity
+        timeout-minutes: 6
+        env:
+          CREST_TEST_RECOVERY_IMAGE_MANIFEST: ${{ github.workspace }}/.local/release/build-manifest.json
+          CREST_TEST_RECOVERY_IMAGE_ARCHIVE: ${{ github.workspace }}/.local/release/crest-os-image.tar
+        run: |
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-image-identity.test.mjs | tee .local/release/recovery-image-identity.log
+          grep -Fx '# tests 4' .local/release/recovery-image-identity.log
+          grep -Fx '# pass 4' .local/release/recovery-image-identity.log
+          grep -Fx '# fail 0' .local/release/recovery-image-identity.log
+          grep -Fx '# skipped 0' .local/release/recovery-image-identity.log
+      - name: Preserve registered owner-fee recovery and private originals
+        timeout-minutes: 15
+        env:
+          CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
+        run: npm run test:owner-fee-registered
+      - name: Recover current registered application, trusted worker, owner accounting and originals
+        timeout-minutes: 15
+        env:
+          CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
+        run: |
+          set -o pipefail
+          CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
+          CREST_SOURCE_SHA="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; process.stdout.write(JSON.parse(readFileSync('.local/release/build-manifest.json','utf8')).buildIdentity.sourceContentSha256)")"
+          node scripts/build-file-worker-runtime.mjs "$CREST_IMAGE_ID" "$CREST_SOURCE_SHA" > .local/release/current170-worker-package.json
+          export CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; import {join} from 'node:path'; process.stdout.write(join(JSON.parse(readFileSync('.local/release/current170-worker-package.json','utf8')).directory,'manifest.json'))")"
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/current-business-export170-application-recovery.test.mjs | tee .local/release/current170-application-recovery.log
+          grep -Fx '# tests 1' .local/release/current170-application-recovery.log
+          grep -Fx '# pass 1' .local/release/current170-application-recovery.log
+          grep -Fx '# fail 0' .local/release/current170-application-recovery.log
+          grep -Fx '# skipped 0' .local/release/current170-application-recovery.log
+      - name: Build and rehearse isolated pinned recovery tools
+        timeout-minutes: 5
+        run: |
+          docker build --file Dockerfile.recovery --tag crest-recovery:ci --iidfile .local/release/recovery-tool-image-id.txt .
+          export CREST_TEST_RECOVERY_TOOL_IMAGE_ID="$(cat .local/release/recovery-tool-image-id.txt)"
+          export CREST_TEST_RECOVERY_AGE="$PWD/.local/tools/recovery/age/age"
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-tool-image.test.mjs tests/integration/recovery-release-large.test.mjs | tee .local/release/recovery-tool-image.log
+          grep -Fx '# tests 2' .local/release/recovery-tool-image.log
+          grep -Fx '# pass 2' .local/release/recovery-tool-image.log
+          grep -Fx '# fail 0' .local/release/recovery-tool-image.log
+          grep -Fx '# skipped 0' .local/release/recovery-tool-image.log
       - name: Signed-in custody photo journeys with isolated decoder
         timeout-minutes: 6
         shell: bash
@@ -497,10 +690,60 @@ jobs:
           CREST_SUPPLIER_DOCUMENT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
           test -n "$CREST_SUPPLIER_DOCUMENT_IMAGE_ID"
           export CREST_SUPPLIER_DOCUMENT_IMAGE_ID
-          node --conditions=react-server --test --test-reporter=tap tests/integration/finance-supplier-payable-browser.test.mjs \
+          node --conditions=react-server --test --test-reporter=tap --test-name-pattern='^(chromium|webkit) reviews a saved supplier draft and reads recorded payables$' tests/integration/finance-supplier-payable-browser.test.mjs \
             | tee .local/supplier-isolated-decoder.log
           grep -Fx '# tests 2' .local/supplier-isolated-decoder.log
           grep -Fx '# pass 2' .local/supplier-isolated-decoder.log
+      - name: Supplier original-request re-entry with the isolated document worker
+        timeout-minutes: 8
+        shell: bash
+        env:
+          CREST_TEST_STATEMENT_MATCH_REVIEW: "1"
+          CREST_TEST_STATEMENT_MATCH_DRAFTS: "1"
+          CREST_TEST_SUPPLIER_BILL_DRAFTS: "1"
+          CREST_TEST_SUPPLIER_PAYABLE_REVIEW: "1"
+          CREST_TEST_SUPPLIER_PAYABLE_POSTING: "1"
+        run: |
+          CREST_SUPPLIER_DOCUMENT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
+          test -n "$CREST_SUPPLIER_DOCUMENT_IMAGE_ID"
+          export CREST_SUPPLIER_DOCUMENT_IMAGE_ID
+          node --conditions=react-server --test --test-reporter=tap --test-name-pattern='original request re-entry\)$' tests/integration/finance-supplier-payable-browser.test.mjs \
+            | tee .local/supplier-original-reentry-isolated-decoder.log
+          grep -Fx '# tests 2' .local/supplier-original-reentry-isolated-decoder.log
+          grep -Fx '# pass 2' .local/supplier-original-reentry-isolated-decoder.log
+      - name: Supplier original re-entry after new sign-in with the isolated document worker
+        timeout-minutes: 8
+        shell: bash
+        env:
+          CREST_TEST_STATEMENT_MATCH_REVIEW: "1"
+          CREST_TEST_STATEMENT_MATCH_DRAFTS: "1"
+          CREST_TEST_SUPPLIER_BILL_DRAFTS: "1"
+          CREST_TEST_SUPPLIER_PAYABLE_REVIEW: "1"
+          CREST_TEST_SUPPLIER_PAYABLE_POSTING: "1"
+        run: |
+          CREST_SUPPLIER_DOCUMENT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
+          test -n "$CREST_SUPPLIER_DOCUMENT_IMAGE_ID"
+          export CREST_SUPPLIER_DOCUMENT_IMAGE_ID
+          node --conditions=react-server --test --test-reporter=tap --test-name-pattern='original request re-entry after new sign-in' tests/integration/finance-supplier-payable-browser.test.mjs \
+            | tee .local/supplier-original-reentry-new-signin-isolated-decoder.log
+          grep -Fx '# tests 2' .local/supplier-original-reentry-new-signin-isolated-decoder.log
+          grep -Fx '# pass 2' .local/supplier-original-reentry-new-signin-isolated-decoder.log
+      - name: Private expense receipts through the isolated document worker
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          CREST_EXPENSE_RECEIPT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
+          test -n "$CREST_EXPENSE_RECEIPT_IMAGE_ID"
+          export CREST_EXPENSE_RECEIPT_IMAGE_ID
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='attaches and previews' tests/integration/finance-expense-posting-browser.test.mjs \
+            | tee .local/receipt-isolated-decoder.log
+          grep -Fx '# tests 2' .local/receipt-isolated-decoder.log
+          grep -Fx '# pass 2' .local/receipt-isolated-decoder.log
+          grep -Fx '# fail 0' .local/receipt-isolated-decoder.log
+          grep -Fx '# skipped 0' .local/receipt-isolated-decoder.log
+          grep -Fx '# SYNTHETIC_RECEIPT_WORKER_FORMATS chromium image/png,image/jpeg,application/pdf,image/heic' .local/receipt-isolated-decoder.log
+          grep -Fx '# SYNTHETIC_RECEIPT_WORKER_FORMATS webkit image/png,image/jpeg,application/pdf,image/heic' .local/receipt-isolated-decoder.log
+          cp .local/receipt-isolated-decoder.log .local/release/receipt-isolated-decoder.log
       - name: Container diagnostics
         if: failure()
         run: docker logs crest-os-smoke || true
@@ -524,6 +767,23 @@ jobs:
           include-hidden-files: true
           retention-days: 3
           if-no-files-found: error
+      - name: Preserve configured supplier review evidence
+        # Retain configured supplier states on success as well as failure.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supplier-review-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            .local/review/supplier-draft-*.png
+            .local/review/supplier-draft-observations-*.json
+            .local/review/supplier-directory-*.png
+            .local/review/supplier-directory-observations-*.json
+            .local/review/supplier-register-*.png
+            .local/review/supplier-register-*.json
+            .local/review/finance-supplier-*.png
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: ignore
       - name: Preserve browser diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -532,5 +792,14 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            .local/release/recovery-tool-image.log
+            .local/release/current170-application-recovery.log
+            .local/release/build-manifest.json
+            .local/release/recovery-tool-image-id.txt
+            .local/receipt-isolated-decoder.log
+            .local/supplier-isolated-decoder.log
+            .local/amendment53-original-schema.sql
+            .local/amendment53-restored-schema.sql
+          include-hidden-files: true
           retention-days: 3
           if-no-files-found: ignore
