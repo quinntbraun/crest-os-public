@@ -19,7 +19,7 @@ describe('required database partitions preserve the complete original command pl
   expect(commands).toHaveLength(40);expect(new Set(commands.map(row=>row.name)).size).toBe(40);
  });
  it('runs each original business check exactly once and retains original failure-handling conditions',()=>{
-  expect(database).toContain('partition: [domain, recovery, field, finance, storage]');expect(database).toContain('fail-fast: false');
+  expect(database).toContain('partition: [domain, recovery, field, finance, storage, accounting-successor]');expect(database).toContain('fail-fast: false');
   for(const [index,current]of commands.filter(row=>!extensions.has(row.name)).entries()){
    const original=baseline.commands[index]!;
    if(baseline.setup.includes(current.name)){expect(current.condition).toBe(original.condition);continue;}

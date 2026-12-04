@@ -1,4 +1,5 @@
 'use client';
+import {UnclassifiedMoney} from './unclassified-money';
 import {BusinessTransfers} from './business-transfers';
 import {OwnerMoney} from './owner-money';
 import {SignInLink} from "../../sign-in-link";
@@ -59,7 +60,7 @@ function downloadHistory(rows:readonly AccountHistoryRow[]){
  ]);
 }
 const initialMessage='Checking accounting access…';
-type Area='reports'|'setup'|'accounts'|'transfers';
+type Area='reports'|'setup'|'accounts'|'transfers'|'unclassified';
 
 export function FinanceAccountsScreen(){
  const navigation=useSearchParams();
@@ -294,7 +295,7 @@ export function FinanceAccountsScreen(){
  const hasSetupLinks=context&&(context.fixedMappings||context.moneyChannels||context.categoryMappings||context.taxProfiles);
  const hasSetup=!!(hasSetupLinks||context?.invoiceIssue||context?.openingWorksheet||context?.statementStaging);
  const currentArea=area??entryArea;
- const activeArea=currentArea==='transfers'&&context?.businessTransfers?'transfers':currentArea==='setup'&&hasSetup?'setup':currentArea==='accounts'||!context?.trialBalance?'accounts':'reports';
+ const activeArea=currentArea==='unclassified'&&context?.unclassifiedOutflows174?'unclassified':currentArea==='transfers'&&context?.businessTransfers?'transfers':currentArea==='setup'&&hasSetup?'setup':currentArea==='accounts'||!context?.trialBalance?'accounts':'reports';
  function selectArea(next:Area){
   setArea(next);
   updateReportNavigation({view:next});
@@ -321,10 +322,12 @@ export function FinanceAccountsScreen(){
   </nav>}
   {workspace&&!editor&&(context?.trialBalance||hasSetup)&&<nav className={styles.sectionLinks} aria-label="Accounting sections">
    {context?.trialBalance&&<button type="button" className="secondary" aria-current={activeArea==='reports'?'true':undefined} onClick={()=>selectArea('reports')}>Reports</button>}
+   {context?.unclassifiedOutflows174&&<button type="button" className="secondary" aria-current={activeArea==='unclassified'?'true':undefined} onClick={()=>selectArea('unclassified')}>Unclassified money</button>}
    {context?.businessTransfers&&<button type="button" className="secondary" aria-current={activeArea==='transfers'?'true':undefined} onClick={()=>selectArea('transfers')}>{context.moneyAccountFees?'Transfers & fees':'Transfers'}</button>}
    <button type="button" className="secondary" aria-current={activeArea==='accounts'?'true':undefined} onClick={()=>selectArea('accounts')}>Accounts</button>
    {hasSetup&&<button type="button" className="secondary" aria-current={activeArea==='setup'?'true':undefined} onClick={()=>selectArea('setup')}>Setup</button>}
   </nav>}
+  {context?.unclassifiedOutflows174&&!editor&&<div hidden={activeArea!=='unclassified'}><UnclassifiedMoney context={context}/></div>}
   {context?.businessTransfers&&!editor&&activeArea==='transfers'&&<BusinessTransfers key={context.businessId+context.binding} context={context} onAccessDenied={reportAccessDenied}/>}
   {context?.trialBalance&&!editor&&<section className={styles.reportSection} aria-labelledby="finance-reports-heading" hidden={activeArea!=='reports'}>
    <h2 id="finance-reports-heading" tabIndex={-1}>Reports</h2>

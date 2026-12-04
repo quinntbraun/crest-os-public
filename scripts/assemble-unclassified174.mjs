@@ -31,7 +31,7 @@ END $current173_predecessor$;
 `;
 }
 export async function assembleUnclassified174(){
- const registryBytes=await readFile(new URL('supabase/migration-checksums.json',root));assert.equal(hash(registryBytes),base.migrationRegistrySha256);
+ const registryBytes=await readFile(new URL('tests/support/registered173-migration-checksums.json',root));assert.equal(hash(registryBytes),base.migrationRegistrySha256);
  const registry=JSON.parse(registryBytes);assert.equal(registry.migrations.length,173);
  for(const part of registry.migrations)assert.equal(hash(await readFile(new URL('supabase/migrations/'+part.file,root))),part.sha256);
  const observed=await readFile(new URL('planning/CURRENT173_ROUTINE_SQL_IDENTITY.json',root));assert.equal(hash(observed),'b273a8e12d753623f72aeaec070044de31e444ef6000ecc8e58c94a440639051');
@@ -45,6 +45,14 @@ export async function assembleUnclassified174(){
   const rebased=rebaseUnclassified174PredecessorCount(bytes.toString('utf8')),prefix='\nRESET ROLE;\n-- Original part: '+part.path+'\n';
   parts.push({...part,offset:Buffer.byteLength(sql+prefix),assembledByteSize:Buffer.byteLength(rebased),assembledSha256:hash(rebased)});sql+=prefix+rebased+'\n';
  }
- sql+='\nRESET ROLE;\n';
- return Object.freeze({migrationVersion:'20270529185600',migrationName:'unclassified_money_current_successor',sourceSchemaVersion:173,targetSchemaVersion:174,predecessorRegistrySha256:base.migrationRegistrySha256,sql,sha256:hash(sql),predecessorGuardSql,parts,registered:false,productionActivation:false,completeBackup:false});
+ const metadata=await readFile(new URL('planning/proposals/unclassified_runtime_metadata174.sql',root));
+ assert.equal(hash(metadata),'ebe19711450f6a62373f8fb7e95371442b9dc37c2a227aaa900a8038819abcc5');
+ sql+='\nRESET ROLE;\n'+metadata.toString('utf8')+'\nRESET ROLE;\n';
+ const originalLookup=await readFile(new URL('planning/proposals/unclassified_original_lookup174.sql',root));
+ assert.equal(hash(originalLookup),'9e82a5dddde03f9f4fec8a9cef1a57c2f8c6c985993802d399ee1dfc1b4605e6');
+ sql+='\nRESET ROLE;\n'+originalLookup.toString('utf8')+'\nRESET ROLE;\n';
+ const directory=await readFile(new URL('planning/proposals/unclassified_outflow_directory174.sql',root));
+ assert.equal(hash(directory),'c970d1c134e201313df7aaf9005a7695acf0e0ae2ae2f7bdceb318e201dc69d8');
+ sql+='\nRESET ROLE;\n'+directory.toString('utf8')+'\nRESET ROLE;\n';
+ return Object.freeze({migrationVersion:'20270529185600',migrationName:'unclassified_money_current_successor',candidateRevision:4,sourceSchemaVersion:173,targetSchemaVersion:174,predecessorRegistrySha256:base.migrationRegistrySha256,sql,sha256:hash(sql),predecessorGuardSql,parts,runtimeMetadataSha256:hash(metadata),originalLookupSha256:hash(originalLookup),directorySha256:hash(directory),registered:false,productionActivation:false,completeBackup:false});
 }

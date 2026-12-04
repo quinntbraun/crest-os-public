@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {randomBytes,randomUUID} from 'node:crypto';
+import {Readable} from 'node:stream';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {TOTP,URI} from 'otpauth';
+import {request as browserRequest} from '@playwright/test';
+import {startRealAuthService,authResult} from '../support/real-auth-service.mjs';
+import {createConfirmedBookingFixture} from '../support/confirmed-booking-fixture.mjs';
+import {browserTestTls} from '../support/browser-test-tls.mjs';
+import {financeRuntimeFeatureNames} from '../support/registered171-finance-features.ts';
+import {createProviderBoundary} from '../../src/security/provider-auth.ts';
+import {createLiveProviderSessionLookup} from '../../src/security/provider-session-db.ts';
+import {createProviderTokenStore} from '../../src/security/provider-token-store.ts';
+import {createSessionLifecycle} from '../../src/security/session-lifecycle.ts';
+import {sessionCredentialHash} from '../../src/security/session-credential.ts';
+import {createCsrfToken} from '../../src/security/request-protection.ts';
+import {transportFromIncomingMessage} from '../../src/security/trusted-transport.ts';
+import {createBoundedNodeServer} from '../../src/server/node-server.ts';
+import {createFinanceAccountHttp,financeAccountPrefix} from '../../src/bookkeeping/finance-account-http.ts';
+import {createAuthenticationHttp,settleAuthenticationResponse} from '../../src/security/authentication-http.ts';
+import {buildUnclassified174Browser,exerciseUnclassified174Browser} from '../support/unclassified174-browser.mjs';
+import {readFile} from 'node:fs/promises';
+
+assert.equal(process.env.CREST_ENV,'test');assert.equal(process.env.CREST_TEST_UNCLASSIFIED_CURRENT,undefined);assert.equal(process.env.CREST_TEST_UNCLASSIFIED_FORWARD,undefined);
+process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
+const {exerciseUnclassifiedMoneyWorkflow}=await import('../support/unclassified-money-workflow.mjs');
+
+test('genuine MFA and HTTPS record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:300000},async()=>{
+ let service,server,http,credentialHash,webIdentity,financeIdentity,provider,tokens,config,credential,verified,requestCsrf,sandboxOwner;
+ const logins=[];
+ async function transaction(client,work){await client.query('BEGIN');try{const result=await work();await client.query('COMMIT');return result;}catch(error){await client.query('ROLLBACK');throw error;}}
+ try{
+  await exerciseUnclassifiedMoneyWorkflow({installed174:true,createOwner:async({sandbox,target,admin,web,bootstrap})=>{
+   sandboxOwner=sandbox;
+   async function loginFor(role,prefix){const name=prefix+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');await sandbox.admin.query('CREATE ROLE "'+name+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD \''+password+'\'');logins.push(name);await sandbox.admin.query('GRANT '+role+' TO "'+name+'" WITH INHERIT FALSE,SET TRUE');const url=new URL(target);url.username=name;url.password=password;return url.toString();}
+   webIdentity=await loginFor('crest_web','crest_http174_web_0');financeIdentity=await loginFor('crest_finance_preview','crest_http174_finance_0');
+   config={connectionString:webIdentity,environment:'test'};service=await startRealAuthService(target);
+   provider=createProviderBoundary({issuer:service.issuer,publicKey:service.publicKey,environment:'test'},createLiveProviderSessionLookup(config));tokens=await createProviderTokenStore('synthetic-http174',[{id:'synthetic-http174',key:randomBytes(32)}]);
+   const lifecycle=createSessionLifecycle(config,provider,tokens),email='synthetic-http174-'+randomUUID()+'@example.com',password=randomBytes(32).toString('base64url');
+   const user=authResult(await service.admin.admin.createUser({email,password,email_confirm:true}),'http174_user').user;assert(user?.id);
+   const sdk=service.sdk();await sdk.initialize();authResult(await sdk.signInWithPassword({email,password}),'http174_password');
+   const factor=authResult(await sdk.mfa.enroll({factorType:'totp',friendlyName:'Synthetic current accounting MFA'}),'http174_enroll'),totp=URI.parse(factor.totp.uri);assert(totp instanceof TOTP);
+   authResult(await sdk.mfa.challengeAndVerify({factorId:factor.id,code:totp.generate()}),'http174_enroll_verify');
+   config={...config,loginKey:randomBytes(32),owner:{subject:user.id,factorId:factor.id}};
+   const principal=await transaction(admin,async()=>{
+    const actor=(await admin.query("INSERT INTO crest_private.actors(kind,display_label,auth_provider_issuer,auth_user_id,created_by,updated_by,origin) VALUES('owner','Synthetic current accounting owner',$1,$2,$3,$3,'manual') RETURNING id",[service.issuer,user.id,bootstrap])).rows[0].id;
+    const business=(await admin.query("INSERT INTO crest.businesses(legal_name,timezone,created_by,updated_by,origin) VALUES('Synthetic current accounting business','UTC',$1,$1,'manual') RETURNING id",[actor])).rows[0].id;
+    await admin.query("INSERT INTO crest.memberships(business_id,actor_id,role,created_by,updated_by,origin) VALUES($1,$2,'owner',$2,$2,'manual')",[business,actor]);
+    const epoch=(await admin.query("INSERT INTO crest_private.business_recovery_authorities(business_id,writes_enabled,created_by,updated_by,origin) VALUES($1,true,$2,$2,'manual') RETURNING active_epoch",[business,actor])).rows[0].active_epoch;
+    return {actor,business,epoch,subject:user.id};
+   });
+   const issued=await lifecycle.login({email,password,factorId:factor.id,code:totp.generate()},{subject:user.id},false,new AbortController().signal);
+   credential=issued.cookieValueForResponse();verified=await lifecycle.verify(credential,new AbortController().signal,'background',true);credentialHash=sessionCredentialHash(credential);
+   const csrf=createCsrfToken(verified.sessionId),hash=csrf.hashForDatabase();try{await admin.query('INSERT INTO crest_private.session_csrf_tokens(session_id,token_hash) VALUES($1,$2)',[verified.sessionId,hash]);}finally{hash.fill(0);}requestCsrf=csrf.tokenForResponse();
+   return createConfirmedBookingFixture({client:admin,web,bootstrap})({...principal,hash:credentialHash,session:verified.sessionId,provider:verified.provider.sessionId,issuer:service.issuer,deadline:new Date(verified.provider.expiresAt)});
+  },afterWorkflow:async({admin,owner})=>{
+   try{
+   const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory);
+   server=createBoundedNodeServer(await browserTestTls());await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+   const origin='https://127.0.0.1:'+server.address().port;
+   const handler=createFinanceAccountHttp({...config,origin,businessId:owner.business,ingress:{kind:'direct'}},financeIdentity,provider,tokens,{...Object.fromEntries(financeRuntimeFeatureNames.map(name=>[name,true])),syntheticOwnerWorkspace167:true,syntheticUnclassified174:true});
+   const authentication=createAuthenticationHttp({...config,origin,ingress:{kind:'direct'}},provider,tokens);
+   let dropCommittedReply=false,dropped=0,saveRequests=0;
+   server.on('request',(incoming,outgoing)=>{void(async()=>{
+    try{
+     const assetPath=new URL(incoming.url,origin).pathname;
+     if(incoming.method==='GET'){
+      const content=assetPath==='/accounting-acceptance'?assets.html:assetPath==='/workspace.js'?assets.js:assetPath==='/workspace.css'?assets.css:assetPath==='/fonts/IBMPlexSans-Regular.woff2'||assetPath==='/fonts/IBMPlexSans-SemiBold.woff2'?await readFile('public'+assetPath):null;
+      if(!content){outgoing.writeHead(404);outgoing.end();return;}
+      outgoing.writeHead(200,{'content-type':assetPath.endsWith('.js')?'text/javascript; charset=utf-8':assetPath.endsWith('.css')?'text/css; charset=utf-8':assetPath.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'});outgoing.end(content);return;
+     }
+     const controller=new AbortController();incoming.once('aborted',()=>controller.abort());const headers=new Headers();for(let i=0;i<incoming.rawHeaders.length;i+=2)headers.append(incoming.rawHeaders[i],incoming.rawHeaders[i+1]);
+     const path=new URL(incoming.url,origin),request=new Request(path,{method:incoming.method,headers,signal:controller.signal,...(!['GET','HEAD'].includes(incoming.method)?{body:Readable.toWeb(incoming),duplex:'half'}:{})});
+     if(path.pathname===financeAccountPrefix+'unclassified-outflow-save')saveRequests++;
+     const authRequest=path.pathname.startsWith('/api/auth/'),response=await(authRequest?authentication:handler)(request,transportFromIncomingMessage(incoming)),bytes=Buffer.from(await response.arrayBuffer());assert(bytes.length<=8388608);
+     if(dropCommittedReply&&path.pathname===financeAccountPrefix+'unclassified-outflow-save'&&response.status===200&&JSON.parse(bytes).state==='committed'){dropCommittedReply=false;dropped++;outgoing.destroy();return;}
+     if(authRequest){outgoing.once('finish',()=>{void settleAuthenticationResponse(response,true);});outgoing.once('close',()=>{if(!outgoing.writableFinished)void settleAuthenticationResponse(response,false);});}
+     outgoing.writeHead(response.status,Object.fromEntries(response.headers));outgoing.end(bytes);
+    }catch{outgoing.destroy();}
+   })();});
+   http=await browserRequest.newContext({ignoreHTTPSErrors:true});
+   const headers=()=>({'content-type':'application/json',origin,'sec-fetch-site':'same-origin',cookie:'__Host-crest_session='+credential,'x-crest-csrf':requestCsrf});
+   async function post(route,body,binding,extra={}){
+    try{return await http.post(origin+financeAccountPrefix+route,{headers:{...headers(),...(binding?{'x-crest-edit-binding':binding}:{}),...extra},data:JSON.stringify(body),maxRetries:0});}
+    // Playwright's raw network error can echo credential-bearing request headers.
+    catch{throw Error('SYNTHETIC_HTTP_RESPONSE_UNAVAILABLE');}
+   }
+   const context=await post('context',{});assert.equal(context.status(),200);assert.equal(context.headers()['x-crest-unclassified-outflows-174'],'1');const binding=context.headers()['x-crest-edit-binding'];assert(binding);
+   const options=await post('unclassified-outflow-options',{},binding);assert.equal(options.status(),200);assert.equal((await options.json()).ownerActorId,owner.actor);
+   const original=(await admin.query('SELECT request FROM crest.unclassified_money_items WHERE business_id=$1 ORDER BY id LIMIT 1',[owner.business])).rows[0].request;
+   const counts=async()=>(await admin.query('SELECT (SELECT count(*)::integer FROM crest.financial_events WHERE business_id=$1) AS events,(SELECT count(*)::integer FROM crest.money_movements WHERE business_id=$1) AS movements',[owner.business])).rows[0],before=await counts();assert.equal(before.events,51);
+   const draft={...structuredClone(original),reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,itemId:randomUUID(),fundingOriginId:null},externalEvidence:{...original.externalEvidence,envelopeId:randomUUID(),identity:{...original.externalEvidence.identity,id:'HTTP-'+randomUUID()},rawReference:'Synthetic genuinely observed bank movement'},resolutionTask:{...original.resolutionTask,taskId:randomUUID()},reason:'Synthetic current workspace outgoing movement; classification remains open'};delete draft.sourceSha256;
+   const review=await post('unclassified-outflow-review',{reviewEpoch:owner.epoch,request:draft},binding);assert.equal(review.status(),200);const reviewed=await review.json();assert.equal(reviewed.review.postingAuthorized,false);assert.equal(reviewed.request.kind,'outflow');assert.equal(reviewed.request.reference.itemId,draft.reference.itemId);
+   dropCommittedReply=true;await assert.rejects(()=>post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding),{message:'SYNTHETIC_HTTP_RESPONSE_UNAVAILABLE'});assert.equal(dropped,1);assert.equal(saveRequests,1);
+   const lookup=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding);assert.equal(lookup.status(),200);const saved=await lookup.json();assert.equal(saved.state,'committed');assert.deepEqual(saved.receipt.body,reviewed.request);
+   const after=await counts();assert.equal(after.events,before.events+1);assert.equal(after.movements,before.movements+1);
+   const replay=await post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding);assert.equal(replay.status(),200);assert.deepEqual(await replay.json(),saved);assert.deepEqual(await counts(),after);assert.equal(saveRequests,2);
+   const badCsrf=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding,{'x-crest-csrf':randomBytes(32).toString('base64url')});assert.equal(badCsrf.status(),400);
+   const foreign=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding,{origin:'https://foreign.invalid'});assert.equal(foreign.status(),400);
+   await admin.query('UPDATE crest_private.business_recovery_authorities SET writes_enabled=false,version=version+1 WHERE business_id=$1',[owner.business]);
+   const paused=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding);assert.equal(paused.status(),200);assert.deepEqual(await paused.json(),saved);
+   const blocked=await post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding);assert.equal(blocked.status(),409);assert.deepEqual(await blocked.json(),{state:'recovery_paused'});assert.deepEqual(await counts(),after);
+   await admin.query('UPDATE crest_private.business_recovery_authorities SET writes_enabled=true,version=version+1 WHERE business_id=$1',[owner.business]);
+   const browserResults=await exerciseUnclassified174Browser({origin,credential,original,directory:browserDirectory,counts});
+   const directory='.local/unclassified174-genuine-http-'+randomUUID();await mkdir(directory);const proof={candidateRevision:4,schemaVersion:174,genuineLocalMfa:true,actualHttpsAndSocketTransport:true,freshProviderVerification:true,actualNewSaveAfterReview:true,oneNewCashMovement:true,actualCommittedReplyLost:true,noAutomaticRetry:true,originalLookupAndExplicitReplay:true,invalidCsrfAndOriginRefused:true,pausedOriginalLookup:true,pausedWritesRefused:true,postedEvents:after.events,browserDirectory,browserResults,fullNodeComposition:false,screenAcceptance:true,normalRuntimeAdmission:false,productionActivation:false};await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({directory,...proof}));
+   }catch(error){
+    console.log(JSON.stringify({genuineHttpFailure:error.name,operator:error.operator??null,actualNumber:typeof error.actual==='number'?error.actual:null,expectedNumber:typeof error.expected==='number'?error.expected:null,sourceFrames:[...String(error.stack??'').matchAll(/([a-z0-9-]+\.mjs):(\d+):(\d+)/g)].map(match=>({file:match[1],line:Number(match[2]),column:Number(match[3])}))}));throw error;
+   }finally{
+    await http?.dispose();http=undefined;if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));server=undefined;}await service?.close();service=undefined;
+    for(const name of logins)await sandboxOwner.admin.query('DROP ROLE "'+name+'"');logins.length=0;
+   }
+  }});
+ }finally{
+  await http?.dispose();if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}await service?.close();credentialHash?.fill(0);config?.loginKey?.fill(0);
+ }
+});

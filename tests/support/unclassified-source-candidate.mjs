@@ -1,4 +1,5 @@
 import {currentUnclassified173Rehearsal,unclassified173ProposalReader} from './unclassified173-proposal-reader.mjs';
+import {unclassified174History} from '../../src/tooling/unclassified174-identity.ts';
 const current173=currentUnclassified173Rehearsal();
 const readFile=current173?unclassified173ProposalReader(originalReadFile):originalReadFile;
 import assert from 'node:assert/strict';
@@ -12,12 +13,16 @@ import {compareSourceKeys} from '../../src/security/current-business-source.ts';
 import {closingMigrationCatalogFingerprint} from './period-closing-assembly168.mjs';
 import {sheetRows} from './owner-custody-source-candidate.mjs';
 
-export async function exerciseUnclassifiedSourceCandidate({sandbox,target,admin,business}){
+export async function exerciseUnclassifiedSourceCandidate({sandbox,target,admin,business,installed174=false}){
+ assert.equal(typeof installed174,'boolean');
+ if(installed174){assert.equal(process.env.CREST_ENV,'test');assert.equal(unclassified174History((await admin.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows),true);}
  const sql=await readFile('planning/proposals/unclassified_business_sources.sql','utf8');
+ if(!installed174){
  const before=await closingMigrationCatalogFingerprint(admin);
  await assert.rejects(sandbox.applyHeldSql(admin,sql+"\nDO $abort$ BEGIN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='UNCLASSIFIED_BUSINESS_SOURCE_ABORT';END $abort$;"),error=>error.code==='P0001');
  assert.deepEqual(await closingMigrationCatalogFingerprint(admin),before);
  await sandbox.applyHeldSql(admin,sql);
+ }
  const signature='crest_commands.business_source_page_unclassified(uuid,text,text,text[],integer)';
  for(const role of ['crest_web','crest_export','crest_finance_preview'])assert.equal((await admin.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",[role,signature])).rows[0].allowed,false);
  assert.equal((await admin.query("SELECT EXISTS(SELECT FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE p.oid=$1::regprocedure AND a.grantee=0 AND a.privilege_type='EXECUTE') AS allowed",[signature])).rows[0].allowed,false);
@@ -77,5 +82,5 @@ export async function exerciseUnclassifiedSourceCandidate({sandbox,target,admin,
   }
   await assert.rejects(neutral.query(neutralSql),error=>error.code==='42P06');await neutral.query('ROLLBACK');
   return {businessSources:230,addedSources:9,extendedSources:4,records:data.recordCount,newCounts,exactCsvRows:true,exactWorkbookRows:true,independentNeutralRows:true,normalExportGranted:false,postingIntegrityVerified:false,completeBackup:false};
- }finally{await exporter?.end();await neutral?.end();}
+ }finally{await exporter?.end();await neutral?.end();if(installed174){await admin.query('REVOKE EXECUTE ON FUNCTION '+signature+' FROM crest_export');assert.equal((await admin.query("SELECT has_function_privilege('crest_export',$1,'EXECUTE') AS allowed",[signature])).rows[0].allowed,false);}}
 }

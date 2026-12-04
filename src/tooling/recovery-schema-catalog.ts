@@ -1,4 +1,5 @@
 import {unclassified173History} from './unclassified173-identity.ts';
+import {unclassified174History} from './unclassified174-identity.ts';
 import {normalizeUnclassified173SchemaPresentation} from './unclassified173-schema-normalization.ts';
 import {currentPeriodClosing172History} from './current-period-closing172-identity.ts';
 import {currentClosingExport173History} from './current-closing-export173-identity.ts';
@@ -104,8 +105,9 @@ export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapsh
    WHERE n.nspname IN('crest','crest_private','crest_commands') OR d.defaclnamespace=0 AND owner.rolname~'^crest_'
   ) SELECT kind,name,definition FROM observations ORDER BY kind COLLATE "C",name COLLATE "C",definition::text COLLATE "C" LIMIT 32769`)).rows;
   stage='shape';signal.throwIfAborted();if(!isLiveRecoveryBackupSnapshot(snapshot)||rows.length===0||rows.length>32768||rows.some(row=>typeof row.name!=='string'||!row.name||!row.definition))throw new RecoverySchemaCatalogError();
-  const closingHistory=candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.accounting_period_closes')?(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 174')).rows:undefined;
+  const closingHistory=candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.accounting_period_closes')?(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 175')).rows:undefined;
   const exactUnclassified173=unclassified173History(closingHistory);
+  const exactUnclassified174=unclassified174History(closingHistory);
   const exactCurrentClosing=currentPeriodClosing171History(closingHistory)||currentPeriodClosing172History(closingHistory)||currentClosingExport173History(closingHistory);
   let registeredOwnerMoney=false,registeredActualReturn=false,registeredWorkspace167=false;
   if(candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.owner_external_alias_actions')){
@@ -147,7 +149,7 @@ export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapsh
    indexes.forEach((index,position)=>{rows[index]=group[order[position]!-1];});
    }
   }else if(candidate!==undefined&&candidate!=='unclassifiedInflowReturn')throw new RecoverySchemaCatalogError();
-  stage='manifest';let projected=rows;if(runtimeMemberships!==undefined){const names=recoverySchemaRuntimeMembershipNames(runtimeMemberships,snapshot),excluded=new Set(names);projected=rows.filter(row=>!(row.kind==='membership'&&excluded.has(row.name)));if(rows.length-projected.length!==names.length)throw new RecoverySchemaCatalogError();}if(exactUnclassified173||candidate==='unclassifiedInflowReturn'){const normalized=await normalizeUnclassified173SchemaPresentation(snapshot,projected,signal,candidate==='unclassifiedInflowReturn'?'unclassifiedInflowReturn':undefined);return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:normalized.objectCount,sha256:normalized.sha256,completeBackup:false as const});}const source=JSON.stringify(projected);if(Buffer.byteLength(source)>16777216)throw new RecoverySchemaCatalogError();
+  stage='manifest';let projected=rows;if(runtimeMemberships!==undefined){const names=recoverySchemaRuntimeMembershipNames(runtimeMemberships,snapshot),excluded=new Set(names);projected=rows.filter(row=>!(row.kind==='membership'&&excluded.has(row.name)));if(rows.length-projected.length!==names.length)throw new RecoverySchemaCatalogError();}if(exactUnclassified173||exactUnclassified174||candidate==='unclassifiedInflowReturn'){const normalized=await normalizeUnclassified173SchemaPresentation(snapshot,projected,signal,exactUnclassified174?'unclassified174':candidate==='unclassifiedInflowReturn'?'unclassifiedInflowReturn':undefined);return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:normalized.objectCount,sha256:normalized.sha256,completeBackup:false as const});}const source=JSON.stringify(projected);if(Buffer.byteLength(source)>16777216)throw new RecoverySchemaCatalogError();
   return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:projected.length,sha256:createHash('sha256').update(source).digest('hex'),completeBackup:false as const});
  }catch{throw new RecoverySchemaCatalogError(stage);}
 }

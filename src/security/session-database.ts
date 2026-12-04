@@ -1,3 +1,4 @@
+import {knownUnclassifiedWorkspaceRefusal} from '../bookkeeping/unclassified-workspace-refusals.ts';
 import {SessionAvailabilityError} from './session-availability-error.ts';
 import {knownDuplicateReviewRefusal} from './close-duplicate-command-refusal.ts';
 import {knownCloseWorkCommandRefusal} from './close-work-command-refusal.ts';
@@ -81,7 +82,7 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
   }catch{throw new Error('SESSION_DATABASE_CONFIGURATION_REQUIRED');}
   const ssl=config.environment==='production'?{rejectUnauthorized:true}:false;
   async function connection<T>(signal:AbortSignal,profile:ConnectionProfile,work:(query:Query,signal:AbortSignal)=>Promise<T>):Promise<T>{
-    let convertedCustomerError:unknown,knownFinanceCommandError:unknown,rollbackConfirmed=false;
+    let convertedCustomerError:unknown,knownFinanceCommandError:unknown,unclassifiedWorkspaceError:unknown,rollbackConfirmed=false;
     if(signal.aborted)throw new Error('SESSION_DATABASE_FAILED');
     const transaction=profile!=='read',command=profile==='command',refresh=profile==='refresh',importWorker=profile==='contact-import';
     let diagnosticStage='connect';const diagnosticStarted=Date.now();
@@ -140,7 +141,7 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
             "SET LOCAL idle_in_transaction_session_timeout='12s'; SET LOCAL transaction_timeout='270s'":profile==='admission'?
             "SET LOCAL idle_in_transaction_session_timeout='3s'; SET LOCAL transaction_timeout='3s'":
             "SET LOCAL idle_in_transaction_session_timeout='12s'; SET LOCAL transaction_timeout='15s'");
-          const result=await work(query,combined);if(combined.aborted)throw new Error();
+          let result:T;try{result=await work(query,combined);}catch(error){if(command&&role==='crest_finance_preview'&&knownUnclassifiedWorkspaceRefusal(error))unclassifiedWorkspaceError=error;throw error;}if(combined.aborted)throw new Error();
           const completion=await client.query('COMMIT');
           // PostgreSQL answers ROLLBACK if a callback swallowed a statement
           // error and left the transaction aborted. Never confirm that result.
@@ -157,6 +158,10 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
       // Autocommit lock contention is temporary unavailability, not identity denial.
       // Command outcomes retain their existing conservative failure semantics.
       if(!transaction&&!combined.aborted&&error instanceof Error&&'code' in error&&error.code==='55P03')throw new SessionAvailabilityError();
+      if(command&&role==='crest_finance_preview'&&!combined.aborted&&rollbackConfirmed&&error instanceof Error&&unclassifiedWorkspaceError!==undefined&&error===unclassifiedWorkspaceError){
+        // eslint-disable-next-line preserve-caught-error -- A fixed callback refusal crosses only after acknowledged rollback; COMMIT failures never acquire this provenance.
+        throw new Error(error.message);
+      }
       if(command&&role==='crest_finance_preview'&&!combined.aborted&&rollbackConfirmed&&error instanceof Error&&knownFinanceCommandError!==undefined&&error===knownFinanceCommandError){
         // eslint-disable-next-line preserve-caught-error -- Exact command/code/marker provenance plus acknowledged rollback; no raw SQL, cause or private details cross.
         throw new Error(error.message);

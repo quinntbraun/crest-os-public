@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [domain, recovery, field, finance, storage]
+        partition: [domain, recovery, field, finance, storage, accounting-successor]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -174,8 +174,8 @@ jobs:
         if: matrix.partition == 'storage'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/native-storage-service.test.mjs
       - name: Verify retained accounting successor without production admission
-        if: matrix.partition == 'storage'
-        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs tests/integration/migration-catalog-maintenance.test.mjs
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs tests/integration/migration-catalog-maintenance.test.mjs tests/integration/unclassified174-catalog.test.mjs tests/integration/unclassified174-restricted-reader.test.mjs tests/integration/unclassified174-runtime-metadata.test.mjs tests/integration/unclassified174-workspace-dispatch.test.mjs tests/integration/unclassified174-populated-restoration.test.mjs
       - name: Verify native exports, capacity contention, revocation and expired cleanup
         if: matrix.partition == 'storage'
         env:
