@@ -469,6 +469,8 @@ jobs:
         run: node scripts/install-pdf-tools.mjs
       - name: Build checksum-pinned HEIC decoder and separate synthetic encoder
         run: node scripts/install-heic-tools.mjs --fixtures
+      - name: Install pinned recovery tools before their tests
+        run: node scripts/install-recovery-tools.mjs
       - name: Lint, types and regression tests
         run: |
           npm run lint
@@ -481,8 +483,6 @@ jobs:
           npm run test:image-validation
           npm run test:pdf-validation
           npm run test:heic-validation
-      - name: Install pinned recovery tools before appointment restore proof
-        run: node scripts/install-recovery-tools.mjs
       - name: Prove registered47 appointment proposals and independent restore
         run: npm run test:appointment-registered
       - name: Preserve historical appointment storage and command acceptance
