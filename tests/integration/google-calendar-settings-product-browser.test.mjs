@@ -148,6 +148,7 @@ test('Calendar refuses a page whose real appointment changes during its status r
  let fixture;
  try{
   fixture=await sourceExportBrowserFixture({product:true,workspace:true,catalog:true,quotes:true,quoteReview:true,quoteCommercial:true,scheduling:true,googleCalendar:true,calendarActivityBookings:1});
+  const activityRange='?'+new URLSearchParams({activityFrom:fixture.bookingRequest.payload.appointment.start_at.slice(0,10),activityThrough:fixture.bookingRequest.payload.appointment.end_at.slice(0,10)});
   for(const engine of [chromium,webkit]){
    const browser=await engine.launch();
    const observations=[],started=Date.now();let diagnosticPage,held=false;
@@ -155,7 +156,7 @@ test('Calendar refuses a page whose real appointment changes during its status r
     const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:900}}),page=await context.newPage();page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(20000);
     diagnosticPage=page;page.on('response',response=>{const path=new URL(response.url()).pathname;if(path.startsWith('/api/business/')||path==='/api/auth/session'){if(observations.length===40)observations.shift();observations.push({path,status:response.status(),elapsedMs:Date.now()-started});}});
     await page.goto(fixture.origin+'/sign-in');const credentials=fixture.credentials();await page.getByLabel('Email',{exact:true}).fill(credentials.email);await page.getByLabel('Password',{exact:true}).fill(credentials.password);await page.getByLabel('Authenticator code',{exact:true}).fill(credentials.code);await page.getByRole('button',{name:'Sign in',exact:true}).press('Enter');await expect(page.getByRole('status')).toContainText('Signed in');
-    await page.goto(fixture.origin+settings);const setup=page.getByRole('region',{name:'Fictional Calendar setup'});
+    await page.goto(fixture.origin+settings+activityRange);const setup=page.getByRole('region',{name:'Fictional Calendar setup'});
     if(engine===chromium){await setup.getByRole('button',{name:'Prepare fictional calendar',exact:true}).press('Enter');await setup.getByRole('button',{name:'Review shared event',exact:true}).press('Enter');for(const label of [/I reviewed the example event fields/,/I read how to check who can access/,/I read how to check notifications/])await setup.getByLabel(label).check();await setup.getByRole('button',{name:'Save Calendar consent',exact:true}).press('Enter');}
     await expect(setup.getByRole('region',{name:'Setup overview'}).getByText('Consent saved',{exact:true})).toBeVisible();
     const directory=page.getByRole('region',{name:'Appointment activity directory'}),status=directory.getByRole('status',{name:'Appointment activity status'}),rows=directory.getByRole('list',{name:'Appointments in chosen dates'}).getByRole('listitem');await expect(rows).toHaveCount(1);await expect(directory).toHaveAttribute('aria-busy','false');
