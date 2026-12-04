@@ -4,7 +4,9 @@ export async function closingMigrationCatalogFingerprint(admin){
  // Hash catalog observations in the database; never emit routine bodies or ACLs.
  return(await admin.query(`WITH namespaces AS(SELECT oid FROM pg_namespace WHERE nspname IN('crest','crest_private','crest_commands')),objects AS(
  SELECT 'namespace' AS kind,to_jsonb(n) AS value FROM pg_namespace n WHERE n.oid IN(SELECT oid FROM namespaces)
- UNION ALL SELECT 'relation',to_jsonb(c) FROM pg_class c WHERE c.relnamespace IN(SELECT oid FROM namespaces)
+ -- VACUUM/ANALYZE change physical counters during an otherwise unchanged
+ -- rollback check. Keep every structural, owner, ACL and RLS field compared.
+ UNION ALL SELECT 'relation',to_jsonb(c)-ARRAY['relpages','reltuples','relallvisible','relallfrozen','relfrozenxid','relminmxid'] FROM pg_class c WHERE c.relnamespace IN(SELECT oid FROM namespaces)
  UNION ALL SELECT 'routine',to_jsonb(p) FROM pg_proc p WHERE p.pronamespace IN(SELECT oid FROM namespaces)
  UNION ALL SELECT 'column',to_jsonb(a) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid WHERE c.relnamespace IN(SELECT oid FROM namespaces)
  UNION ALL SELECT 'constraint',to_jsonb(k) FROM pg_constraint k WHERE k.connamespace IN(SELECT oid FROM namespaces)

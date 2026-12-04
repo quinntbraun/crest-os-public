@@ -175,7 +175,7 @@ jobs:
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/native-storage-service.test.mjs
       - name: Verify retained accounting successor without production admission
         if: matrix.partition == 'storage'
-        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-assembly.test.mjs tests/integration/unclassified174-upgrade.test.mjs tests/integration/unclassified174-workflow.test.mjs tests/integration/migration-catalog-maintenance.test.mjs
       - name: Verify native exports, capacity contention, revocation and expired cleanup
         if: matrix.partition == 'storage'
         env:
