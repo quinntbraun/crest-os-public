@@ -3,12 +3,12 @@ import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
 import {expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {clickJsonResponse} from './click-json-response.mjs';
+import {clickBufferedJsonResponse} from './click-buffered-json-response.mjs';
 export async function exerciseExternalEvidenceBrowser158({page,origin,directory,context}){
  await page.goto(origin+'/owner-money');await expect(page.getByRole('heading',{name:'Account evidence',exact:true})).toBeVisible();
  const workspace=page.getByRole('region',{name:'Account evidence',exact:true});
  let lastBody,lastBinding;
- async function click(name,route){const {response,body}=await clickJsonResponse(page,response=>response.url()===origin+'/api/business/finance-accounts/'+route&&response.request().method()==='POST',()=>workspace.getByRole('button',{name,exact:true}).click());assert.equal(response.status(),200);lastBody=response.request().postDataJSON();lastBinding=response.request().headers()['x-crest-edit-binding'];return body;}
+ async function click(name,route){const {response,body}=await clickBufferedJsonResponse(page,origin+'/api/business/finance-accounts/'+route,()=>workspace.getByRole('button',{name,exact:true}).click());assert.equal(response.status(),200);lastBody=response.request().postDataJSON();lastBinding=response.request().headers()['x-crest-edit-binding'];return body;}
  await click('Load account evidence','owner-external-evidence-directory');
  await expect(workspace.getByRole('button',{name:'Add transaction evidence',exact:true})).toBeEnabled();await workspace.getByRole('button',{name:'Add transaction evidence',exact:true}).click();
  const editor=workspace.getByRole('region',{name:'Transaction evidence editor'}),id=randomUUID();
