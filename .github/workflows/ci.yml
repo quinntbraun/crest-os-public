@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [domain, recovery]
+        partition: [domain, recovery, field, finance]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -183,6 +183,24 @@ jobs:
       - name: Prove proposed atomic execution admission and mixed request concurrency
         if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-execution-admission.test.mjs
+
+      - name: Install registered-workflow system dependencies
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: |
+          bash tests/integration/ci-ubuntu-build-deps.sh
+          bash scripts/install-ci-ubuntu-build-deps.sh
+      - name: Install registered-workflow PDF inspector
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: node scripts/install-pdf-tools.mjs
+      - name: Install registered-workflow HEIC fixtures
+        if: matrix.partition == 'field' || matrix.partition == 'finance'
+        run: node scripts/install-heic-tools.mjs --fixtures
+      - name: Verify field invariants, frozen recovery and registered End Job upgrade
+        if: matrix.partition == 'field'
+        run: npm run test:field-registered
+      - name: Verify registered finance account configuration and independent restore
+        if: matrix.partition == 'finance'
+        run: npm run test:finance-registered
 
   database_provider:
     name: Provider and evidence
@@ -459,6 +477,7 @@ jobs:
           node --test tests/integration/synthetic-workspace-tls.test.mjs
           npm run test:private-files
           node --conditions=react-server --test --test-concurrency=1 tests/integration/receipt-worker-transport.test.mjs
+          node --conditions=react-server --test tests/integration/recovery-postgres-tool.test.mjs
           npm run test:image-validation
           npm run test:pdf-validation
           npm run test:heic-validation
@@ -488,10 +507,6 @@ jobs:
         run: npm run test:amendment-acceptance-storage
       - name: Verify retained53 upgrade and independent frozen52/frozen53 recovery
         run: npm run test:amendment-upgrade-registered
-      - name: Verify field invariants, frozen recovery and registered End Job upgrade
-        run: npm run test:field-registered
-      - name: Verify registered finance account configuration and independent restore
-        run: npm run test:finance-registered
       - name: Verify saved matches, import drafts, and independent import recovery
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/legacy-contact-matches.test.mjs
       - name: Verify registered contact import upgrade and restored application receipt

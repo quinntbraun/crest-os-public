@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync,spawn } from 'node:child_process';
 import {classifyAuthServiceError,classifyAuthBridgeError,authBridgeObservation} from './real-auth-diagnostics.mjs';
+import {authStartupObservation} from './auth-startup-observation.mjs';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -59,12 +60,15 @@ export async function startRealAuthService(target,{jwtExpiry=3600,diagnostic=fal
       autoRefreshToken:false,persistSession:false,detectSessionInUrl:false,debug:false});
     clients.add(client);return client;
   };
+  const healthObservation={attempts:0,probeFailures:0,lastStatus:null,expectedHealth:false};
   const waitHealthy=async()=>{
     const deadline=Date.now()+20000;let healthy=false;
     while(Date.now()<deadline&&!healthy){
-      try{const response=await fetch(`${upstream}/health`,{signal:AbortSignal.timeout(1000)});const health=await response.json();
+      healthObservation.attempts++;
+      try{const response=await fetch(`${upstream}/health`,{signal:AbortSignal.timeout(1000)});healthObservation.lastStatus=response.status;const health=await response.json();
         healthy=response.ok&&health.name==='GoTrue'&&/^v?2\.197\.0$/.test(health.version);
-      }catch{/* startup only; no raw cause */}
+        healthObservation.expectedHealth=healthy;
+      }catch{healthObservation.probeFailures++;/* startup only; no raw cause */}
       if(!healthy)await delay(100);
     }
     if(!healthy)throw new Error('SYNTHETIC_AUTH_HEALTH_REQUIRED');
@@ -102,6 +106,8 @@ export async function startRealAuthService(target,{jwtExpiry=3600,diagnostic=fal
     return {issuer,publicKey,admin,sdk:makeSdk,close:cleanup,diagnostics:()=>Object.freeze([...diagnostics]),requestDiagnostics:()=>Object.freeze([...requestDiagnostics]),
       async stop(){docker(['stop','--time','5',container]);},async restart(){docker(['start',container]);await waitHealthy();}};
   } catch {
+    let state=null;if(container)try{state=JSON.parse(docker(['inspect','--format','{{json .State}}',container]));}catch{/* No raw Docker cause crosses. */}
+    console.error(JSON.stringify(authStartupObservation(startStage,healthObservation,state)));
     await cleanup();
     // Container/SDK causes can contain synthetic private keys and credentials.
     throw new Error('SYNTHETIC_AUTH_SERVICE_START_FAILED:'+startStage);

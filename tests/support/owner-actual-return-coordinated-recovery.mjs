@@ -12,7 +12,7 @@ import {ownerReference163SourceProfile} from '../../src/tooling/owner-reference1
 import {feeOriginal162SourceProfile} from '../../src/tooling/fee-original162-catalog.ts';
 import {ownerFee161SourceProfile} from '../../src/tooling/owner-fee161-catalog.ts';
 import {spawn} from 'node:child_process';
-import {randomUUID,randomBytes} from 'node:crypto';
+import {randomBytes} from 'node:crypto';
 import {readFile,writeFile,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import pg from 'pg';
@@ -21,6 +21,7 @@ import {publishPeriodClose146Original} from './period-close146-originals.mjs';
 import {exerciseRecoveryOriginalArchive} from './recovery-original-archive-fixture.mjs';
 import {privateWorkspace,keyPair,run,recoveryCluster} from './recovery-drill.mjs';
 import {createRecoveryFileEncryption} from '../../src/tooling/recovery-database-capture.ts';
+import {startRecoveryPostgresTool} from './recovery-postgres-tool.mjs';
 import {captureRecoveryFinancialControls} from '../../src/tooling/recovery-financial-controls.ts';
 import {captureRecoveryOriginalInventory} from '../../src/tooling/recovery-original-inventory.ts';
 import {verifyRecoveryBackupReader} from '../../src/tooling/recovery-backup-reader.ts';
@@ -64,12 +65,11 @@ export async function exerciseRegisteredOwnerCoordinatedRecovery({sandbox,target
   assert.equal(controls.financial.journalBalanced,true);if(workspaceSource){assert.equal(controls.financial.ownerWorkspace167SourceConsistency.proofs[0].profile,'crest.supplied-owner-workspace167-records.v1');}else if(sourceSchemaVersion===163||sourceSchemaVersion===164||(sourceSchemaVersion===165||sourceSchemaVersion===166)){const interval=(sourceSchemaVersion===165||sourceSchemaVersion===166)?controls.financial.ownerIntervalReviewSourceConsistency.proofs[0]:undefined;if((sourceSchemaVersion===165||sourceSchemaVersion===166)){assert(interval);assert.equal(interval.reviews,1);assert.equal(interval.retirements,1);assert.equal(interval.retainedHistoricalSnapshotSourcesVerified,true);assert.equal(interval.historicalEvidenceMembershipCompletenessVerified,false);assert.equal(interval.fullHistoricalSnapshotSourceVerified,false);}const proof=interval?interval.baselineOwnerSourceProof:controls.financial.ownerAliasSourceConsistency.proofs[0];assert.equal(proof.fullOwnerSourceConsistencyVerified,true);assert.equal(proof.globalCustodyAndPersonalCapacityVerified,true);assert.equal(proof.aliases.actions,2);assert.equal(proof.aliases.retirements,1);}else if(sourceSchemaVersion===161||sourceSchemaVersion===162){assert.equal(controls.financial.ownerMixedFeeSourceConsistency.proofs[0].feeSources.ledger.mixedStandaloneFees,3);}else{assert(controls.financial.ownerActualReturnSourceConsistency);assert.equal(controls.financial.ownerActualReturnSourceConsistency.proofs[0].actualReceipts.actualReceipts,2);}
   assert.equal(controls.originals.objects.length,8);assert.equal(controls.originals.pendingCount,1);
   assert.equal(controls.businessCount,1);if(workspaceSource)assert(controls.sessionCount>=1);else assert.equal(controls.sessionCount,1);assert(controls.eventCount>2);
-  const keys=await keyPair(workspace),age=fileURLToPath(new URL('../../.local/tools/recovery/age/age'+(process.platform==='win32'?'.exe':''),import.meta.url)),pins=JSON.parse(await readFile('release/toolchain.json','utf8'));
+  const keys=await keyPair(workspace),age=fileURLToPath(new URL('../../.local/tools/recovery/age/age'+(process.platform==='win32'?'.exe':''),import.meta.url));
+  const postgresTool=await startRecoveryPostgresTool(containers);
   const launch=(name,args,environment)=>{
    if(name==='age')return spawn(age,args,{env:environment,stdio:['pipe','pipe','pipe'],windowsHide:true});
-   assert.equal(name,'pg_dump');const nameId='crest-actual-run-'+randomUUID();containers.add(nameId);
-   const env={...environment,...(process.platform==='win32'?{PGHOST:'host.docker.internal'}:{})};
-   return spawn('docker',['run','--rm','--name',nameId,...(process.platform==='win32'?[]:['--network','host']),...Object.keys(env).filter(key=>key.startsWith('PG')).flatMap(key=>['--env',key]),pins.testDatabaseImage,'pg_dump',...args],{env,stdio:['pipe','pipe','pipe'],windowsHide:true});
+   return postgresTool.launch(name,args,environment);
   };
   const proof=await exerciseRecoveryOriginalArchive({
    inventory:controls.originals,workspace,recipient:keys.recipient,bytes:originals.bytes,preview:originals.preview,
