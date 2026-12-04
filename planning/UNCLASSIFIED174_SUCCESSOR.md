@@ -1,0 +1,11 @@
+# Retained accounting successor on the current closing-export predecessor
+
+The complete closing/private-export version173 replaces the old unregistered proposal's ordinal. Successor174 therefore stages the original19 retained P33/P34 fragments on exact registered173, rather than pretending the two different173 databases are interchangeable.
+
+The new assembler verifies every173 migration byte, the original19-fragment manifest and each original fragment. Only the historical predecessor count before the first function/table changes. Every financial command body remains byte-for-byte original. The new guard checks all173 version/name rows and the complete1964-routine SQL, owner and effective-grant digest. Broader execution, altered routine text and an unknown successor are refused.
+
+Local synthetic acceptance verifies a complete late-error rollback, genuine pinned-CLI upgrade, unchanged173 history, repeated-install stability and altered-migration refusal. The existing full transaction-resolution scenario then passes on installed174 with51 genuinely posted events. Its historical167 and held173 modes retain their original assertions. A first new reporting callback incorrectly named the financial-events table; it failed after the complete workflow and is retained as failed evidence. The corrected callback uses the existing financial_events table and the complete scenario passes.
+
+This is an unregistered integration candidate. Global registry and production compatibility remain173/blocked. No normal174 runtime, financial activation, export/recovery admission or production permissions are added. Full current-version source/recovery/role qualification, owner HTTP/UI integration, the remaining P35 inflow branches and persisted customer attribution remain required coding. The successful retained workflow does not establish those missing functions or complete V1.
+
+All new assembly/upgrade/workflow cases are required in the hosted storage partition. Existing native commands, assertions and deadlines remain. Actual owner setup, zero-cost hosting, backup retention/capacity and independent restoration, production installation/import and physical-phone acceptance remain separate launch gates.

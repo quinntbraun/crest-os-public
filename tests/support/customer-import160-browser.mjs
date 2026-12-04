@@ -90,7 +90,8 @@ export async function exerciseCustomerImport160(){
   for(const [index,search,width]of [[0,rows[0][3],390],[100,rows[100][2],390],[159,rows[159][1],1440]]){
    await page.setViewportSize({width,height:1000});await page.goto(fixture.origin+'/customers');
    await page.getByLabel('Customer search',{exact:true}).fill(search);await page.getByRole('button',{name:'Search customers',exact:true}).click();
-   await page.getByRole('button',{name:rows[index][1],exact:true}).locator('.customer-contact').click();
+   const contact=page.getByRole('button',{name:rows[index][1],exact:true}).locator('..').locator('.customer-contact'),contactBox=await contact.boundingBox();assert(contactBox);
+   await page.mouse.click(contactBox.x+contactBox.width/2,contactBox.y+contactBox.height/2);
    const editor=page.getByRole('form',{name:'Customer editor',exact:true});
    await expect(editor.getByLabel('Customer name',{exact:true})).toHaveValue(rows[index][1]);
    const phone=editor.getByLabel('Phone value',{exact:true});await phone.focus();await expect(phone).toHaveValue(rows[index][2]);

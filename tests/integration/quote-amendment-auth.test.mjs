@@ -4,6 +4,7 @@
 // in Node. It does not fabricate Auth/SQL responses or prove browser cookie/TLS
 // acceptance. All accounts, businesses, ports and data are disposable synthetic.
 import assert from 'node:assert/strict';
+import {sourceExportHttpDiagnostic} from '../support/source-export-http-diagnostic.mjs';
 import {before,after,test} from 'node:test';
 import {readFile,mkdir,mkdtemp,writeFile} from 'node:fs/promises';
 import {isAbsolute,join} from 'node:path';
@@ -64,7 +65,7 @@ before(async()=>{
  assert.equal(current.history.length,schemaVersion);prior=current.history;installedRegistrySha256=current.registrySha256;
  await transaction(async()=>{for(const p of proposals)await client.query(p.body);});
  login='crest_commercial_http_'+randomBytes(8).toString('hex');const password=randomBytes(32).toString('hex');await sandbox.admin.query('CREATE ROLE '+login+" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '"+password+"'");await sandbox.admin.query('GRANT crest_web TO '+login);const url=new URL(target);url.username=login;url.password=password;config={connectionString:url.toString(),environment:'test'};
- service=await startRealAuthService(target,{diagnostic:registeredAcceptanceProfile});provider=createProviderBoundary({issuer:service.issuer,publicKey:service.publicKey,environment:'test'},createLiveProviderSessionLookup(config));tokens=await createProviderTokenStore('synthetic-commercial-http',[{id:'synthetic-commercial-http',key:randomBytes(32)}]);bootstrap=(await client.query("SELECT id FROM crest_private.actors WHERE system_key='security_bootstrap'")).rows[0].id;
+ service=await startRealAuthService(target,{diagnostic:true});provider=createProviderBoundary({issuer:service.issuer,publicKey:service.publicKey,environment:'test'},createLiveProviderSessionLookup(config));tokens=await createProviderTokenStore('synthetic-commercial-http',[{id:'synthetic-commercial-http',key:randomBytes(32)}]);bootstrap=(await client.query("SELECT id FROM crest_private.actors WHERE system_key='security_bootstrap'")).rows[0].id;
  console.log('SYNTHETIC_QUOTE_AMENDMENT_SOURCE '+JSON.stringify({...source,rootRegistrySha256,installedRegistrySha256}));
 },{timeout:240000});
 after(async()=>{try{if(registeredAcceptanceProfile)console.log('SYNTHETIC_AMENDMENT_SERVICE_DIAGNOSTIC '+JSON.stringify({events:service?.diagnostics()??[]}));await service?.close();if(login)await sandbox.admin.query('DROP ROLE '+login);}finally{await sandbox?.close();const current={sqlSha256:sha(await readFile(sqlUrl))};console.log('SYNTHETIC_QUOTE_AMENDMENT_SOURCE_AFTER '+JSON.stringify({...current,sourceUnchanged:current.sqlSha256===source.sqlSha256,registeredReleaseClaim:false}));}});
@@ -77,12 +78,12 @@ async function fixture(){
 const activeHttpServers=new Set();
 async function withHttp(f,work,{amendmentsEnabled=true,acceptanceEnabled=acceptanceProfile,businessId=f.business,authenticate=true,paceMs=0}={}){
  assert(Number.isSafeInteger(paceMs)&&paceMs>=0&&paceMs<=1000);let nextRequestAt=0;
- const realFetch=globalThis.fetch,server=createBoundedNodeServer(),jar=new Map(),requests=[],responses=[],providerFailures=[];let origin,dropNext=null,providerCalls=0;
+ const realFetch=globalThis.fetch,server=createBoundedNodeServer(),jar=new Map(),requests=[],responses=[],providerFailures=[],sessionDiagnostics=sourceExportHttpDiagnostic();let origin,dropNext=null,providerCalls=0;
  const counted=Object.freeze({...provider,verifyAccess:async(...args)=>{providerCalls++;const started=Date.now();try{return await provider.verifyAccess(...args);}catch(error){providerFailures.push({phase:'boundary',status:0,code:'rejected',elapsedMs:Date.now()-started});throw error;}}});
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});activeHttpServers.add(server);origin='http://127.0.0.1:'+server.address().port;assert.notEqual(server.address().port,4319);
  // The real login protocol pins one server key per database. Each ephemeral
  // listener shares that key; this preserves rather than resets admission.
- const settings={...config,origin,businessId,loginKey,owner:{subject:f.subject,factorId:f.factorId},ingress:{kind:'direct'}};
+ const settings={...config,testDiagnostic:sessionDiagnostics.observe,origin,businessId,loginKey,owner:{subject:f.subject,factorId:f.factorId},ingress:{kind:'direct'}};
  try{
  bindApplicationHandler(server,{origin,environment:'test',authentication:{configuration:settings,provider:counted,tokens},business:{businessId},customers:true,vehicles:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,operationResolution:true,...acceptanceProfile?{syntheticQuoteAmendments:amendmentsEnabled,syntheticQuoteAmendmentAcceptance:acceptanceEnabled,syntheticScheduling:true,associations:true}:{}},async(_request,response)=>{response.writeHead(404);response.end();});
  // This isolated construction mount exercises the real closed HTTP factory.
@@ -113,7 +114,7 @@ async function withHttp(f,work,{amendmentsEnabled=true,acceptanceEnabled=accepta
   const proof=()=>authentication.session(signal());
   const raw=async(path,body={},patch={})=>{const p=authenticate?await proof():null,headers={'content-type':'application/json',...p?{'x-crest-csrf':p.csrfToken}:{},...patch};const response=await fetch('/api/'+path,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers,body:JSON.stringify(body)});assert.match(response.headers.get('cache-control')??'',/no-store/);return {status:response.status,value:await response.json(),headers:response.headers};};
   try{await work({proof,raw,requests,responses,drop(path){dropNext=path;},providerCalls:()=>providerCalls,credential:()=>jar.get('__Host-crest_session'),configuration:settings,server});}
-  catch(error){console.log('SYNTHETIC_AMENDMENT_HTTP_DIAGNOSTIC '+JSON.stringify({name:['QuoteCommercialClientError','QuoteAmendmentClientError','AuthenticationError'].includes(error?.name)?error.name:'other',kind:['input','denied','not_submitted','unknown','unavailable','limited','recovery'].includes(error?.kind)?error.kind:'other',lastResponses:responses.slice(-4),providerFailures,serviceFailures:service.diagnostics()}));throw error;}
+  catch(error){console.log('SYNTHETIC_AMENDMENT_HTTP_DIAGNOSTIC '+JSON.stringify({name:['QuoteCommercialClientError','QuoteAmendmentClientError','AuthenticationError'].includes(error?.name)?error.name:'other',kind:['input','denied','not_submitted','unknown','unavailable','limited','recovery'].includes(error?.kind)?error.kind:'other',lastResponses:responses.slice(-4),providerFailures,serviceFailures:service.diagnostics(),sessionFailures:sessionDiagnostics.snapshot()}));throw error;}
  }finally{globalThis.fetch=realFetch;server.closeAllConnections();await new Promise(resolve=>server.close(resolve));activeHttpServers.delete(server);}
 }
 async function seed(f,http,{extreme=false,incomplete=false}={}){

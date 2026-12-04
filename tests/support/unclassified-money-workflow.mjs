@@ -1,8 +1,10 @@
 import {stageUnclassified173} from './unclassified173-candidate.mjs';
+import {stageUnclassified174,currentUnclassified174Rehearsal,unclassified174ProposalReader} from './unclassified174-candidate.mjs';
 import {assembleUnclassified173} from '../../scripts/assemble-unclassified173.mjs';
 import {currentUnclassified173Rehearsal,unclassified173ProposalReader} from './unclassified173-proposal-reader.mjs';
 const current173=currentUnclassified173Rehearsal();
-const readFile=current173?unclassified173ProposalReader(originalReadFile):originalReadFile;
+const current174=currentUnclassified174Rehearsal();
+const readFile=current174?unclassified174ProposalReader(originalReadFile):current173?unclassified173ProposalReader(originalReadFile):originalReadFile;
 // Disposable historical construction and exact installed-version workflows.
 import assert from 'node:assert/strict';
 import {readFile as originalReadFile} from 'node:fs/promises';
@@ -40,19 +42,22 @@ import {readBusinessTransferDirectory,readBusinessTransferHistory} from '../../s
 import {transferTransitControlAvailable} from '../../src/bookkeeping/transfer-transit-capability.ts';
 import {exerciseUnclassifiedSourceCandidate} from './unclassified-source-candidate.mjs';
 import {seedCloseTaxSupplier167} from './period-close-tax-supplier167.mjs';
-export async function exerciseUnclassifiedMoneyWorkflow({afterWorkflow,installed173=false}={}){
+export async function exerciseUnclassifiedMoneyWorkflow({afterWorkflow,installed173=false,installed174=false}={}){
  assert.equal(typeof installed173,'boolean');assert(!installed173||current173);
+ assert.equal(typeof installed174,'boolean');assert(!installed174||current174);assert(!current174||installed174);assert(!(installed173&&installed174));
+ // Both installed modes reuse every retained financial assertion below.
+ installed173=installed173||installed174;
  // Installed mode exercises retained commands after a genuine CLI upgrade.
  // Fragment construction/rollback and source-format tests stay in the default mode.
  let cluster,sandbox,admin,web,finance;let stage='setup';
  const finalAppendAccess=async source=>{const writes=(await admin.query("SELECT rolname,has_table_privilege(oid,$1,'INSERT') AS can_insert,has_table_privilege(oid,$1,'UPDATE,DELETE,TRUNCATE') AS can_change FROM pg_roles WHERE rolname IN('crest_web','crest_finance_preview','crest_export','crest_finance_account_owner') ORDER BY rolname",[source])).rows;assert.deepEqual(writes,['crest_export','crest_finance_account_owner','crest_finance_preview','crest_web'].map(rolname=>({rolname,can_insert:rolname==='crest_finance_account_owner',can_change:false})));};
  try{
-  cluster=await recoveryCluster();sandbox=await migrationSandbox(cluster.testDatabaseUrl);const target=await sandbox.database();admin=await sandbox.connect(target);await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target,await sandbox.prefix(current173?172:167));if(installed173){const staged=await stageUnclassified173(sandbox);await sandbox.apply(target,staged.directory);}else if(current173)await sandbox.applyHeldSql(admin,(await assembleUnclassified173()).predecessorGuardSql);else await installPeriodClosing168Assembly({sandbox,admin});
+  cluster=await recoveryCluster();sandbox=await migrationSandbox(cluster.testDatabaseUrl);const target=await sandbox.database();admin=await sandbox.connect(target);await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target,await sandbox.prefix(current174?173:current173?172:167));if(installed173){const staged=await (installed174?stageUnclassified174:stageUnclassified173)(sandbox);await sandbox.apply(target,staged.directory);}else if(current173)await sandbox.applyHeldSql(admin,(await assembleUnclassified173()).predecessorGuardSql);else await installPeriodClosing168Assembly({sandbox,admin});
   const bytes=await readFile(new URL('../../planning/proposals/unclassified_money_source.sql',import.meta.url)),sql=bytes.toString();stage='atomicity';const before=await closingMigrationCatalogFingerprint(admin);
   if(!installed173){await assert.rejects(sandbox.applyHeldSql(admin,sql+"\nDO $abort$ BEGIN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='UNCLASSIFIED_SOURCE_ATOMIC_ROLLBACK';END $abort$;"),{code:'P0001',message:'UNCLASSIFIED_SOURCE_ATOMIC_ROLLBACK'});}assert.deepEqual(await closingMigrationCatalogFingerprint(admin),before);
   stage='install';if(!installed173){await sandbox.applyHeldSql(admin,sql);}stage='security';const relation=(await admin.query("SELECT c.relrowsecurity AND c.relforcerowsecurity AND c.relowner='crest_schema_owner'::regrole AS secure FROM pg_class c WHERE c.oid='crest.unclassified_money_items'::regclass")).rows[0];assert.equal(relation.secure,true);
   if(!installed173){const blocked=(await admin.query("SELECT count(*)::int AS n FROM pg_roles WHERE rolname IN('crest_web','crest_finance_preview','crest_export','crest_finance_account_owner') AND (has_table_privilege(oid,'crest.unclassified_money_items','INSERT') OR has_table_privilege(oid,'crest.unclassified_money_items','UPDATE') OR has_table_privilege(oid,'crest.unclassified_money_items','DELETE') OR has_table_privilege(oid,'crest.unclassified_money_items','TRUNCATE'))")).rows[0];assert.equal(blocked.n,0);}else await finalAppendAccess('crest.unclassified_money_items');
-  assert.equal((await admin.query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgrelid='crest.unclassified_money_items'::regclass AND NOT tgisinternal AND tgname IN('retained_update','retained_delete','retained_truncate')")).rows[0].n,3);assert.equal((await admin.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,installed173?173:current173?172:167);
+  assert.equal((await admin.query("SELECT count(*)::int AS n FROM pg_trigger WHERE tgrelid='crest.unclassified_money_items'::regclass AND NOT tgisinternal AND tgname IN('retained_update','retained_delete','retained_truncate')")).rows[0].n,3);assert.equal((await admin.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,installed174?174:installed173?173:current173?172:167);
   await admin.query('BEGIN');try{await admin.query('SET LOCAL ROLE crest_web');await assert.rejects(admin.query('SELECT * FROM crest.unclassified_money_items'),{code:'42501'});}finally{await admin.query('ROLLBACK');}
   const baselines=(await admin.query("SELECT name,encode(sha256(convert_to(definition,'UTF8')),'hex') AS sha256 FROM (SELECT conname AS name,pg_get_constraintdef(oid,false) AS definition FROM pg_constraint WHERE (conrelid='crest.financial_events'::regclass AND conname='finance_event_typed_source') OR (conrelid='crest.journal_lines'::regclass AND conname='finance_journal_line_typed_source') UNION ALL SELECT 'verify_finance_event_posting',pg_get_functiondef('crest_private.verify_finance_event_posting(uuid,uuid)'::regprocedure)) b ORDER BY name")).rows;
   stage='contextInstall';const contextBytes=await readFile(new URL('../../planning/proposals/unclassified_money_context.sql',import.meta.url));if(!installed173){await sandbox.applyHeldSql(admin,contextBytes.toString());}

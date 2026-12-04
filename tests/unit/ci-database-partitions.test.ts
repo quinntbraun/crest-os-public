@@ -12,11 +12,11 @@ const registeredSetup=['Install registered-workflow system dependencies','Instal
 const closingChecks=['Verify complete closing business components and exact export migration rollback','Verify complete closing export through genuine MFA and scoped downloads'];
 const nativeChecks=['Qualify the pinned native Storage test component','Verify native provider schema and least-privileged authority','Verify native exports, capacity contention, revocation and expired cleanup'];
 const closingRecoveryCheck='Verify exact closing export core, restricted sources, restore and atomic installation';
-const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck]);
+const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck,'Verify retained accounting successor without production admission']);
 describe('required database partitions preserve the complete original command plan',()=>{
  it('retains every exact command in order without filtering or substitution',()=>{
   expect(commands.filter(row=>!extensions.has(row.name)).map(({name,run})=>({name,run}))).toEqual(baseline.commands.map(({name,run})=>({name,run})));
-  expect(commands).toHaveLength(39);expect(new Set(commands.map(row=>row.name)).size).toBe(39);
+  expect(commands).toHaveLength(40);expect(new Set(commands.map(row=>row.name)).size).toBe(40);
  });
  it('runs each original business check exactly once and retains original failure-handling conditions',()=>{
   expect(database).toContain('partition: [domain, recovery, field, finance, storage]');expect(database).toContain('fail-fast: false');
