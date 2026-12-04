@@ -1,3 +1,11 @@
+## Hosted173 test-harness failures reproduced and corrected locally, 2026-12-04
+
+Public3955f063/mergec1bad7b8/treee023da6b starts main47313978644, expense47313978782, commercial47313978763 and focused47313978624. Both actual application/worker recovery modes and expense pass; two commercial cases pass, while its integrity group fails the old known-version assertion. Main is not accepted: shared domain/intake migration setup and Linux native-service health fail.
+
+The sequential-fixture regression fails before correction with one retained native role and passes afterward, including refusal to adopt another operator's role. The genuine Linux native Storage case and complete normal MFA/export/quota/revocation/API-cleanup journey pass locally with unchanged health/ready/case deadlines. The exact five invalid backup-membership cases also pass. Full12,348 units/830files, types and lint pass. See HOSTED173_FIXTURE_BOUNDARIES.md for the precise source boundaries and separately retained local browser timing observation. Product input2b189c08 and all173 SQL bytes remain unchanged.
+
+Prepare one reviewed test-harness follow-up and its full exact-source gate; do not call the failed3955 main run successful. Full V1 coding roughly75%, low confidence; actual use NOT READY; real import0/160; new spend$0. Repository, live source identities, preserved failure logs and focused reproductions are sufficient to continue. Six-hour target ends12:25:06UTC (07:25Indianapolis). No routine approval is pending.
+
 ## Local173 registered for packaged recovery; production remains blocked, 2026-12-04
 
 Follows the verified unregistered checkpoint b1ea2a55. After the complete12-case native/core/source/restore/atomic-installer pass, the exact migration is appended locally as current_closing_private_exports173. All172 original migration bytes and every coverage table/column entry stay unchanged. Frozen172 registry, compatibility and coverage remain available for historical tests; the exact172 registration test now reads those frozen inputs and retains every assertion. Three reproduced historical-fixture failures are corrected without weakening checks.

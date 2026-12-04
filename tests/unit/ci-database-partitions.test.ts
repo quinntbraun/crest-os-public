@@ -53,6 +53,6 @@ describe('required database partitions preserve the complete original command pl
   for(const name of nativeChecks.slice(1)){const current=commands.find(row=>row.name===name)!;expect(current.condition).toBe("matrix.partition == 'storage'");expect(commands.indexOf(setup)).toBeLessThan(commands.indexOf(current));}
   for(const key of ['CREST_TEST_CLOSING_EXPORT173','CREST_TEST_SESSION_EXPORT_STORE','CREST_TEST_NATIVE_STORAGE','CREST_TEST_NATIVE_QUOTA','CREST_TEST_NATIVE_CLEANUP'])expect(database.slice(database.indexOf('      - name: '+nativeChecks[2]))).toContain(key+": '1'");
   const recovery=commands.find(row=>row.name===closingRecoveryCheck)!;expect(recovery.condition).toBe("matrix.partition == 'storage'");
-  for(const suffix of ['catalog','source','restoration','managed-install'])expect(recovery.run).toContain('tests/integration/current-closing-export173-'+suffix+'.test.mjs');
+  for(const suffix of ['catalog','source','restoration','managed-install','fixture-cleanup'])expect(recovery.run).toContain('tests/integration/current-closing-export173-'+suffix+'.test.mjs');
  });
 });

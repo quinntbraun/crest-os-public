@@ -169,7 +169,7 @@ jobs:
         run: node scripts/install-native-storage-test-image.mjs
       - name: Verify exact closing export core, restricted sources, restore and atomic installation
         if: matrix.partition == 'storage'
-        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-closing-export173-catalog.test.mjs tests/integration/current-closing-export173-source.test.mjs tests/integration/current-closing-export173-restoration.test.mjs tests/integration/current-closing-export173-managed-install.test.mjs
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-closing-export173-catalog.test.mjs tests/integration/current-closing-export173-source.test.mjs tests/integration/current-closing-export173-restoration.test.mjs tests/integration/current-closing-export173-managed-install.test.mjs tests/integration/current-closing-export173-fixture-cleanup.test.mjs
       - name: Verify native provider schema and least-privileged authority
         if: matrix.partition == 'storage'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/native-storage-service.test.mjs
