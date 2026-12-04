@@ -8,6 +8,9 @@ import {downloadFinanceHistory,financeAccounts} from '../../../client/finance-ac
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportReadingSummary} from './report-reading-summary';
+import {ReportPdfDownload} from '../../report-pdf-download';
+import {reportPeriod} from '../../../client/report-pdf-model';
+import type {ReportPdf} from '../../../client/report-pdf';
 
 type Report=Awaited<ReturnType<typeof financeAccounts.readRecordedIncomeStatement>>;
 const coverage='Fictional posted records only. Opening balances, reconciliations and some costs are incomplete.';
@@ -17,12 +20,12 @@ const dateFormat=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'U
 const displayDate=(date:string)=>dateFormat.format(new Date(date+'T12:00:00Z'));
 const usd=(cents:bigint)=>cents<0n?'-$'+expenseDollars(String(-cents)):'$'+expenseDollars(String(cents));
 
-export function RecordedIncomeStatement({businessId,initialFrom='',initialThrough='',onFromChange,onThroughChange,onAccessDenied}:{businessId:string;
+export function RecordedIncomeStatement({businessId,initialFrom='',initialThrough='',onFromChange,onThroughChange,onAccessDenied,pdfAvailable=false}:{businessId:string;pdfAvailable?:boolean;
  initialFrom?:string;initialThrough?:string;onFromChange?:(value:string)=>void;onThroughChange?:(value:string)=>void;onAccessDenied?:()=>void}){
  const [from,setFrom]=useState(initialFrom);
  const [through,setThrough]=useState(initialThrough);
  const [report,setReport]=useState<Report|null>(null);
- const reportCoverage=(report?.schemaVersion===3||report?.schemaVersion===4)
+ const reportCoverage=report&&'openingBalancesIncluded' in report
   ?(report.openingBalancesIncluded?'Opening balances are covered but do not count as income. ':'No effective opening entry through this date. ')+'Recorded income and expenses; reconciliation remains unverified.'
   :coverage;
  const [message,setMessage]=useState('');
@@ -64,11 +67,18 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
  }
  const sections=Object.entries(incomeSections).map(([key,label])=>{
   const rows=report?.rows.filter(row=>row.section===key)??[];
-  return {label,rows,total:rows.reduce((sum,row)=>sum+BigInt(row.incomeCents),0n)};
+  return {key,label,rows,total:rows.reduce((sum,row)=>sum+BigInt(row.incomeCents),0n)};
  });
+ function pdf(kind:'income'|'revenue'|'expenses'):ReportPdf{
+  if(!report)throw Error();
+  const title=kind==='income'?'Income statement':kind==='revenue'?'Revenue and other income':'Recorded expenses',selected=sections.filter(section=>kind==='income'||(kind==='expenses'?section.key==='expense':section.key!=='expense'));
+  const amount=(value:bigint)=>usd(kind==='expenses'?-value:value),total=selected.reduce((sum,section)=>sum+section.total,0n);
+  return {businessId,kind,title,period:reportPeriod(report.fromOn,report.throughOn),observedAt:report.observedAt,timeZone:report.timeZone,coverage:reportCoverage,basis:report.schemaVersion>=2?supplierBasis:basis,units:'USD',filename:'crest-'+kind+'-'+report.fromOn+'-to-'+report.throughOn+'.pdf',columns:[{label:'Account',weight:5},{label:kind==='income'?'Income contribution':'Amount',weight:2,numeric:true}],
+   rows:[...selected.flatMap(({label,rows,total})=>[...rows.map(row=>({cells:[row.code+' · '+row.name+(row.active?'':' (Archived)'),amount(BigInt(row.incomeCents))]})),{cells:[label+' subtotal',amount(total)],emphasis:true}]),{cells:[kind==='income'?'Recorded-book net income':'Total '+title.toLowerCase(),amount(total)],emphasis:true}]};
+ }
  function download(){
   if(!report)return;
-  downloadFinanceHistory((report.schemaVersion===3?'crest-income-':'crest-fictional-income-')+report.fromOn+'-to-'+report.throughOn+'.csv',[
+  downloadFinanceHistory((report.schemaVersion>=3?'crest-income-':'crest-fictional-income-')+report.fromOn+'-to-'+report.throughOn+'.csv',[
    ['From','Through','Currency','Timezone','Observed UTC','Report version','Coverage start','Basis','Coverage'],
    [report.fromOn,report.throughOn,report.currency,report.timeZone,report.observedAt,String(report.schemaVersion),
     report.coverageStart??'',report.schemaVersion>=2?supplierBasis:basis,reportCoverage],
@@ -90,7 +100,10 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
       timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel="Coverage incomplete"
       coverage={reportCoverage} basis={report.schemaVersion>=2?supplierBasis:basis}
       details={<>{report.coverageStart&&<p className="field-help">First recorded posting {report.coverageStart}.</p>}<p className={styles.reportAmount}><span>Recorded-book net income</span> <strong>{usd(BigInt(report.netIncomeCents))}</strong></p></>}
-      action={<button type="button" className="secondary" onClick={download}>Download income statement CSV</button>}/>}</ReportReadingSummary>
+      action={<><button type="button" className="secondary" onClick={download}>Download income statement CSV</button>
+       <ReportPdfDownload reportName="income statement" available={pdfAvailable} label="Income PDF" createReport={()=>pdf('income')}/>
+       <ReportPdfDownload reportName="revenue and other income" available={pdfAvailable} label="Revenue PDF" createReport={()=>pdf('revenue')}/>
+       <ReportPdfDownload reportName="recorded expenses" available={pdfAvailable} label="Expenses PDF" createReport={()=>pdf('expenses')}/></>}/>}</ReportReadingSummary>
       <form className={styles.incomeForm} onSubmit={event=>{event.preventDefault();void load();}}>
     <label>From date<input type="date" required value={from} disabled={busy}
      onChange={event=>{setFrom(event.target.value);onFromChange?.(event.target.value);setReport(null);setMessage('');}}/></label>

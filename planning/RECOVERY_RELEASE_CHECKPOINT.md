@@ -1,3 +1,11 @@
+## Source-bound release acceptance, 2026-12-04
+
+Public67c5b5980e99f167cde25500f3fc996b27e1441d, tested merge7c7a6de79c7e81a9420162e4f174b12208a6a129 and canonical4241ab97/delivery8ee0840b have identical tree3b73cec555759c9b7a069dd835bab35ce1e32c86. Main47371244152 passes29/29 jobs; focused47371244118, expense47371243760 and commercial47371244116 pass2/1/3. Total35/35. The real application, worker, original-file and financial recovery assertions pass without weakening their controls.
+
+Artifact15870765972 is267415933bytes, SHA-256e02ac01d5035e6f96fd147ee89f1406151b36e7e5b7ad59396e712553f12e95e. Its downloaded ZIP and nested source/image archives independently pass hashes and CRC. Image archive1083475456bytes SHA-2569f13b28efe89f9146a487f5f67da65a5c03703f05e2c2c1c030eca87f5db0ebc; source archive80496640bytes SHA-2566425e0fee29ee08a6e8536e070d2d289e262f768109449045ed63a9c1136e26d. Application source-content identity31c1649a9e338de3d77b7c979849ee421dc20309b71a32235ff5b46a1d9adbdd. Worker metadata is present; its archive is not. This is not a complete business backup or production authorization.
+
+The next protected PDF extension has separate local evidence and requires its own hosted acceptance and normal migration/source/recovery admission. Registered schema stays173. Full V1 remains incomplete, production remains blocked, real import0/160 and new spend$0. The workflow matrix preserves all remaining requirements. The older evidence below remains specific to its recorded source.
+
 # Current release recovery checkpoint
 
 Current execution,2026-12-04: registered173 remains the normal candidate and activation stays blocked. Publicdc4324e3 has all27 prerequisites and six supporting jobs passing; its final Foundation check is still running. The separate unregistered174 revision4 preserves all252 sources through actual same-cluster database restoration and adds a genuine authenticated owner component, but normal full financial interpretation/runtime/installer recovery and independent-host complete backup acceptance remain open. Use [the current working state](WORKING_STATE.md), [the full workflow matrix](V1_WORKFLOW_RELEASE_MATRIX_20261204.md) and [the scoped174 acceptance](UNCLASSIFIED174_WORKSPACE_ACCEPTANCE.md). Historical accepted packages below keep their original source identities and do not qualify a later source.

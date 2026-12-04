@@ -7,13 +7,14 @@ import {journalSourceLabel,openingKindLabels,openingBalanceCsvRows,openingJourna
 import {FinancialAccessRecovery} from '../../financial-access-recovery';
 import {FinancialReportHeader} from './financial-report-header';
 import {RecordedBalanceSheet} from './recorded-balance-sheet';
+import {ReportPdfDownload} from '../../report-pdf-download';
 import styles from './opening-ledger.module.css';
 type Balance=Awaited<ReturnType<typeof financeAccounts.readOpeningTrialBalance>>;
 type Journal=Awaited<ReturnType<typeof financeAccounts.readOpeningJournal>>;
 type Source=Extract<Awaited<ReturnType<typeof financeAccounts.readOpeningLedgerSource>>,{state:'ready'}>;
 function checkedTime(value:string,timeZone:string){try{return new Intl.DateTimeFormat('en-US',{timeStyle:'short',timeZone}).format(new Date(value));}catch{return value;}}
 
-export function OpeningLedger({businessId,initialThrough='',onThroughChange,onAccessDenied}:{businessId:string;
+export function OpeningLedger({businessId,initialThrough='',onThroughChange,onAccessDenied,pdfAvailable=false}:{businessId:string;pdfAvailable?:boolean;
  initialThrough?:string;onThroughChange?:(date:string)=>void;onAccessDenied:()=>void}){
  const [through,setThrough]=useState(initialThrough),[balance,setBalance]=useState<Balance|null>(null);
  const [journal,setJournal]=useState<Journal|null>(null),[source,setSource]=useState<Source|null>(null);
@@ -85,7 +86,9 @@ export function OpeningLedger({businessId,initialThrough='',onThroughChange,onAc
     <FinancialReportHeader sticky={false} period={<>Ledger · Through <time dateTime={balance.throughOn}>{balance.throughOn}</time></>}
      timeZone={balance.timeZone} observedAt={balance.observedAt} scopeLabel="Coverage incomplete"
      coverage={balance.coverage.openingBalancesIncluded?'Includes recorded transactions and verified opening entries. Account reconciliation and remaining setup must still be completed.':'Recorded transactions only; there is no effective opening entry through this date.'}
-     action={<button className="secondary" type="button" disabled={busy} onClick={()=>downloadFinanceHistory('crest-account-balances-'+balance.throughOn+'.csv',openingBalanceCsvRows(balance))}>Download account balances</button>}/>
+     action={<><button className="secondary" type="button" disabled={busy} onClick={()=>downloadFinanceHistory('crest-account-balances-'+balance.throughOn+'.csv',openingBalanceCsvRows(balance))}>Download account balances</button>
+      <ReportPdfDownload reportName="ledger balances" available={pdfAvailable} disabled={busy} createReport={()=>({businessId,kind:'ledger_balances',title:'Ledger balances',period:'Through '+balance.throughOn,observedAt:balance.observedAt,timeZone:balance.timeZone,coverage:balance.coverage.openingBalancesIncluded?'Includes recorded transactions and verified opening entries. Reconciliation remains unverified.':'Recorded transactions only; there is no effective opening entry through this date. Reconciliation remains unverified.',basis:'Recorded ledger · account balances in USD',units:'USD',filename:'crest-ledger-balances-'+balance.throughOn+'.pdf',
+       columns:[{label:'Account',weight:4},{label:'Debits',weight:3,numeric:true},{label:'Credits',weight:3,numeric:true},{label:'Balance',weight:3,numeric:true}],rows:[...balance.rows.map(row=>({cells:[row.code+' · '+row.name,usd(row.debitCents),usd(row.creditCents),usd(row.balanceCents)]})),{cells:['Total',usd(balance.totals.debitCents),usd(balance.totals.creditCents),''],emphasis:true}]})}/></>}/>
     <div className={styles.totals}><div><span>Total debits</span><strong>{usd(balance.totals.debitCents)}</strong></div><div><span>Total credits</span><strong>{usd(balance.totals.creditCents)}</strong></div></div>
     <div className={styles.accounts} aria-label="Recorded account balances">
      {balance.rows.map(row=><button className={styles.account} type="button" key={row.accountId} disabled={busy}
@@ -93,7 +96,7 @@ export function OpeningLedger({businessId,initialThrough='',onThroughChange,onAc
       <span className={styles.code}>{row.code}</span><span>{row.name}</span><strong>{usd(row.balanceCents)}</strong><span aria-hidden="true">↗</span>
      </button>)}
     </div>
-    <RecordedBalanceSheet balance={balance} journalBusy={busy} selectJournalAccount={id=>loadJournal(id)} stickyHeader={false}/>
+    <RecordedBalanceSheet balance={balance} journalBusy={busy} selectJournalAccount={id=>loadJournal(id)} stickyHeader={false} pdfAvailable={pdfAvailable}/>
     <form className={styles.filters} onSubmit={event=>{event.preventDefault();loadJournal();}}>
      <label>Transactions for<select value={account} disabled={busy} onChange={event=>{setAccount(event.target.value);setJournal(null);setSource(null);}}>
       <option value="">All accounts</option>{balance.rows.map(row=><option key={row.accountId} value={row.accountId}>{row.code} · {row.name}</option>)}
@@ -102,7 +105,9 @@ export function OpeningLedger({businessId,initialThrough='',onThroughChange,onAc
    </>}
    {journal&&<section ref={journalPanel} tabIndex={-1} className={styles.journal} aria-label="Checked journal page">
     <header className={styles.sectionTitle}><div><h3>Transaction history</h3><p>{journal.rows.length} lines on this page · {journal.timeZone}</p></div>
-     <button className="secondary" type="button" disabled={busy} onClick={()=>downloadFinanceHistory('crest-journal-page-'+journal.throughOn+'.csv',openingJournalCsvRows(journal))}>Download this page</button></header>
+     <button className="secondary" type="button" disabled={busy} onClick={()=>downloadFinanceHistory('crest-journal-page-'+journal.throughOn+'.csv',openingJournalCsvRows(journal))}>Download this page</button>
+     <ReportPdfDownload reportName="loaded journal page" available={pdfAvailable} disabled={busy} createReport={()=>({businessId,kind:'journal_page',title:'Journal entries · loaded page',period:'Through '+journal.throughOn,observedAt:journal.observedAt,timeZone:journal.timeZone,coverage:'Only the loaded journal page. '+(journal.hasMore?'More entries exist; this is not the complete ledger.':'This is the final page; earlier pages are not included.')+' Reconciliation remains unverified.',basis:'Source snapshot '+journal.sourceSha256,units:'USD',filename:'crest-journal-page-'+journal.throughOn+'.pdf',
+      columns:[{label:'Date / source',weight:3},{label:'Account',weight:4},{label:'Debit',weight:3,numeric:true},{label:'Credit',weight:3,numeric:true}],rows:journal.rows.map(row=>({cells:[row.effectiveOn+' · '+journalSourceLabel(row.source)+'\n'+row.source.id,row.code+' · '+row.name,usd(row.debitCents),usd(row.creditCents)]}))})}/></header>
     <p className="field-help">Opening entries appear first on their date. Running balances include earlier pages. This page was checked at <time dateTime={journal.observedAt}>{checkedTime(journal.observedAt,journal.timeZone)}</time>.</p>
     <ol className={styles.lines}>{journal.rows.map(row=><li key={row.lineId} className={styles.line}>
      <div><time dateTime={row.effectiveOn}>{row.effectiveOn}</time><h4>{journalSourceLabel(row.source)}</h4><p>{row.code} · {row.name}</p></div>

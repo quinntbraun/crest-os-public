@@ -1,4 +1,6 @@
 import {selectOwnerCapitalReturnSources} from '../../src/bookkeeping/owner-capital-return-selection.ts';
+import {assembleReportDownloadAccess} from '../../scripts/assemble-report-download-access.mjs';
+import {reportDownloadAccessAvailable} from '../../src/bookkeeping/report-download-capability.ts';
 import {prepareOwnerActualReturn} from '../../src/bookkeeping/owner-actual-return-contract.ts';
 import {exerciseAuthenticatedMonthEnd156} from './authenticated-month-end156.mjs';
 import {createSyntheticCurrentFinancePreview} from '../../src/server/synthetic-current-finance.ts';
@@ -27,7 +29,7 @@ import {exerciseAuthenticatedExternalEvidence158} from './owner-external-evidenc
 import {createOwnerExternalEvidence158FinanceSourceCollector,createOwnerActualReturn157FinanceSourceCollector} from '../../src/security/business-foundation-collector.ts';
 import {verifyFinanceSourceExport} from '../../src/tooling/verify-finance-source-export.ts';
 async function transaction(client,work){await client.query('BEGIN');try{const result=await work();await client.query('COMMIT');return result;}catch(error){await client.query('ROLLBACK');throw error;}}
-export async function exerciseActualReturnHttpScenario({schemaVersion=157}={}){
+export async function exerciseActualReturnHttpScenario({schemaVersion=157,browserEngine='chromium'}={}){
  assert([157,158].includes(schemaVersion));
  const cluster=await recoveryCluster(),sandbox=await migrationSandbox(cluster.testDatabaseUrl);let service,server,webLogin,exportLogin,financeLogin,credentialHash,http,browserBoundary;
  try{
@@ -45,10 +47,10 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157}={}){
 
   await transaction(finance,()=>command(finance,'configure_fictional_invoice_setup',[...owner.auth(),owner.epoch,randomUUID(),{kind:'accounting_period',startsOn:'2026-07-01',reason:'Synthetic owner workspace period'}]));
   const csrf=createCsrfToken(verified.sessionId),csrfHash=csrf.hashForDatabase();try{await admin.query('INSERT INTO crest_private.session_csrf_tokens(session_id,token_hash) VALUES($1,$2)',[verified.sessionId,csrfHash]);}finally{csrfHash.fill(0);}
-  let requestCsrf=csrf.tokenForResponse(),requestCredential=credential;http=await request.newContext({ignoreHTTPSErrors:true});browserBoundary=await preparePostedFinanceLiveBrowser157(schemaVersion);server=createBoundedNodeServer(browserBoundary.tls);
+  let requestCsrf=csrf.tokenForResponse(),requestCredential=credential;http=await request.newContext({ignoreHTTPSErrors:true});browserBoundary=await preparePostedFinanceLiveBrowser157(schemaVersion,browserEngine);server=createBoundedNodeServer(browserBoundary.tls);
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});const origin='https://127.0.0.1:'+server.address().port;
   const registryForServer=JSON.parse(await readFile(schemaVersion===158?'tests/support/registered158-migration-checksums.json':'tests/support/registered157-migration-checksums.json','utf8'));
-  bindApplicationHandler(server,{origin,environment:'test',authentication:{configuration:{...config,ingress:{kind:'direct'},loginKey:randomBytes(32),owner:{subject:user.id,factorId:factor.id}},provider,tokens},business:{businessId:owner.business},customers:true,vehicles:true,associations:true,operationResolution:true,syntheticCatalog:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,syntheticQuoteAmendments:true,syntheticQuoteAmendmentAcceptance:true,syntheticScheduling:true,syntheticFieldSessions:true,syntheticJobCompletion:true,syntheticExpenses:true,syntheticPostedFinanceExport:{connectionString:exportIdentity.url,appReleaseId:'a'.repeat(40),sourceSchemaVersion:schemaVersion,syntheticMigrationIdentity:registryForServer.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}))},syntheticFinanceAccounts:createSyntheticCurrentFinancePreview(webIdentity.url,financeIdentity.url,{appReleaseId:'a'.repeat(40),sourceSchemaVersion:schemaVersion,syntheticMigrationIdentity:registryForServer.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}))},true)},browserBoundary.pages);
+  bindApplicationHandler(server,{origin,environment:'test',syntheticReportPdfDownloads:true,authentication:{configuration:{...config,ingress:{kind:'direct'},loginKey:randomBytes(32),owner:{subject:user.id,factorId:factor.id}},provider,tokens},business:{businessId:owner.business},customers:true,vehicles:true,associations:true,operationResolution:true,syntheticCatalog:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,syntheticQuoteAmendments:true,syntheticQuoteAmendmentAcceptance:true,syntheticScheduling:true,syntheticFieldSessions:true,syntheticJobCompletion:true,syntheticExpenses:true,syntheticPostedFinanceExport:{connectionString:exportIdentity.url,appReleaseId:'a'.repeat(40),sourceSchemaVersion:schemaVersion,syntheticMigrationIdentity:registryForServer.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}))},syntheticFinanceAccounts:createSyntheticCurrentFinancePreview(webIdentity.url,financeIdentity.url,{appReleaseId:'a'.repeat(40),sourceSchemaVersion:schemaVersion,syntheticMigrationIdentity:registryForServer.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}))},true)},browserBoundary.pages);
   const headers=()=>({'content-type':'application/json',origin,'sec-fetch-site':'same-origin',cookie:'__Host-crest_session='+requestCredential,'x-crest-csrf':requestCsrf});
   const post=async(path,data,extra={})=>{const response=await http.post(origin+'/api/business/finance-accounts/'+path,{headers:{...headers(),...extra},data:JSON.stringify(data)});return {status:response.status(),headers:response.headers(),json:()=>response.json()};};
   // The registered migration supplies all private owner permissions; no fixture grants.
@@ -75,7 +77,43 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157}={}){
   // Each independent browser journey receives its own genuine recent-MFA
   // session. The API adversarial sequence must not spend its request allowance.
   const browserLogin=await lifecycle.login({email,password,factorId:factor.id,code:totp.generate()},{subject:user.id},false,new AbortController().signal);
-  const browserProof=await browserBoundary.exercise(origin,browserLogin.cookieValueForResponse(),{rootId:browserOriginal.root.id,eventId:browserOriginal.receipt.eventId,channelId:browserOriginal.channel.id,transactionId:randomUUID()});assert.equal(await count(),before+2);
+  const browserProof=await browserBoundary.exercise(origin,browserLogin.cookieValueForResponse(),{rootId:browserOriginal.root.id,eventId:browserOriginal.receipt.eventId,channelId:browserOriginal.channel.id,transactionId:randomUUID()},async()=>{
+   console.log(JSON.stringify({reportAccessStage:'install',at:new Date().toISOString()}));const sql=await assembleReportDownloadAccess();
+   const grantsSql="SELECT has_column_privilege('crest_command_owner','supabase_migrations.schema_migrations','version','SELECT') AS version,has_column_privilege('crest_command_owner','supabase_migrations.schema_migrations','name','SELECT') AS name,has_column_privilege('crest_command_owner','supabase_migrations.schema_migrations','statements','SELECT') AS statements";
+   const grantsBefore=(await admin.query(grantsSql)).rows;
+   await assert.rejects(sandbox.applyHeldSql(admin,sql+"\nDO $abort$ BEGIN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='REPORT_ACCESS_ATOMIC_ABORT';END $abort$;"),{code:'P0001',message:'REPORT_ACCESS_ATOMIC_ABORT'});
+   assert.deepEqual((await admin.query(grantsSql)).rows,grantsBefore);
+   assert.equal((await admin.query("SELECT to_regprocedure('crest_commands.record_financial_report_download_access(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)') IS NULL AS absent")).rows[0].absent,true);
+   await sandbox.applyHeldSql(admin,sql);
+   assert.deepEqual((await admin.query(grantsSql)).rows,[{version:true,name:true,statements:false}]);
+   assert.equal((await admin.query("SELECT has_function_privilege('crest_web','crest_commands.record_financial_report_download_access(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)','EXECUTE') AS allowed")).rows[0].allowed,false);
+   console.log(JSON.stringify({reportAccessStage:'authority',at:new Date().toISOString()}));const cookie=browserLogin.cookieValueForResponse(),verified=await lifecycle.verify(cookie,new AbortController().signal,'background',true),hash=sessionCredentialHash(cookie);
+   const observation=(await admin.query("SELECT to_char(clock_timestamp()-interval '1 second','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS observed,(SELECT timezone FROM crest.businesses WHERE id=$1) AS timezone",[owner.business])).rows[0];
+   await admin.query('BEGIN');try{
+    await admin.query('SET LOCAL ROLE crest_finance_preview');
+    const available=await reportDownloadAccessAvailable(async(sql,args)=>(await admin.query(sql,args)).rows[0].result);
+    if(!available)console.log(JSON.stringify({reportCapabilityObservation:(await admin.query("SELECT current_user AS role,p.proowner::regrole::text AS owner,p.prosecdef AS definer,p.proconfig AS configuration,has_function_privilege('crest_web',p.oid,'EXECUTE') AS web,has_function_privilege('crest_export',p.oid,'EXECUTE') AS exporter,has_function_privilege(current_user,p.oid,'EXECUTE') AS finance FROM pg_proc p WHERE p.oid=to_regprocedure('crest_commands.record_financial_report_download_access(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)')")).rows}));
+    assert.equal(available,true);
+    const callSql='SELECT crest_commands.record_financial_report_download_access($1,$2,$3,$4,$5,$6,$7,$8,$9::uuid,$10::jsonb) AS result',args=[hash,verified.sessionId,verified.actorId,verified.provider.issuer,verified.provider.subject,verified.provider.sessionId,new Date(verified.provider.expiresAt),owner.business,owner.epoch];
+    const metadata={businessId:owner.business,kind:'ledger_balances',period:'Synthetic rollback probe',observedAt:observation.observed,timeZone:observation.timezone,filename:'crest-report-probe.pdf',sha256:'1'.repeat(64),byteSize:1024,units:'USD'};
+    for(const invalid of [null,{...metadata,businessId:randomUUID()},{...metadata,kind:null},{...metadata,kind:'unknown'},{...metadata,byteSize:0},{...metadata,byteSize:16777217},{...metadata,sha256:'bad'},{...metadata,filename:'../private.pdf'},{...metadata,units:'Miles'},{...metadata,unexpected:true}]){
+     await admin.query('SAVEPOINT invalid_metadata');await assert.rejects(admin.query(callSql,[...args,JSON.stringify(invalid)]),{code:'22023'});await admin.query('ROLLBACK TO SAVEPOINT invalid_metadata');
+    }
+    await admin.query('SAVEPOINT unknown_source');await admin.query('RESET ROLE');await admin.query("INSERT INTO supabase_migrations.schema_migrations(version,name,statements) VALUES('99991231235959','unexpected_report_source',ARRAY[]::text[])");await admin.query('SET LOCAL ROLE crest_finance_preview');
+    await assert.rejects(admin.query(callSql,[...args,JSON.stringify(metadata)]),{code:'42501'});await admin.query('ROLLBACK TO SAVEPOINT unknown_source');
+    assert.equal((await admin.query('SELECT current_user AS role')).rows[0].role,'crest_finance_preview');
+    const result=(await admin.query(callSql,[...args,JSON.stringify(metadata)])).rows[0].result;
+    assert.equal(result.state,'authorized_handoff');
+    console.log(JSON.stringify({reportAccessStage:'native-rollback-probe-passed',at:new Date().toISOString()}));
+   // eslint-disable-next-line preserve-caught-error -- Database messages may contain credentials or private rows.
+   }catch(error){console.log(JSON.stringify({reportAccessProbeCode:error.code??null,reportAccessProbeName:error.name,permissionResource:/permission denied for (?:schema|table|function) ([a-z0-9_]+)/.exec(error.message??'')?.[1]??null,sourceFrames:[...String(error.where??'').matchAll(/PL\/pgSQL function ([a-z_][a-z0-9_.]*)\([^)]*\) line ([0-9]+)/g)].map(match=>({routine:match[1],line:Number(match[2])}))}));throw Error('REPORT_ACCESS_NATIVE_PROBE_FAILED');}
+   finally{await admin.query('ROLLBACK');hash.fill(0);}
+   return async pdfs=>{
+    const rows=(await admin.query("SELECT actor_id,business_id,delta->'after' AS scope FROM crest_private.audit_events WHERE delta->'after'->>'profile'='crest.financial-report-download.v1' ORDER BY recorded_at,id")).rows;
+    assert.equal(rows.length,pdfs.length);assert.equal(rows.length,6);
+    for(const pdf of pdfs){const row=rows.find(row=>row.scope.sha256===pdf.sha256);assert(row);assert.equal(row.actor_id,owner.actor);assert.equal(row.business_id,owner.business);assert.equal(row.scope.byteSize,pdf.bytes);assert.equal(row.scope.sourceSchemaVersion,schemaVersion);}
+   };
+  });assert.equal(await count(),before+2);
   const directory='.local/owner-money-http'+schemaVersion+'-'+randomUUID();await mkdir(directory);await writeFile(directory+'/result.json',JSON.stringify({genuineMfa:true,ordinaryHttps:true,sourceSchemaVersion:schemaVersion,actualReceiptRecordedExactlyOnce:true,pausedOriginalLookup:true,absentRetirementBlocksDelayedSave:true,csrfRefusal:true,v2DirectoryProvenance:true,financeExportProfile:(schemaVersion===158?'crest.posted-finance-source.v30':'crest.posted-finance-source.v29'),...actions.proof,evidenceProof,browserProof,productionActivation:false},null,2)+'\n');console.log(JSON.stringify({directory}));
  }finally{await browserBoundary?.close();await http?.dispose();credentialHash?.fill(0);if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}await service?.close();for(const name of[webLogin,exportLogin,financeLogin])if(name)await sandbox.admin.query('DROP ROLE "'+name+'"');await sandbox.close();await cluster.close();}
 }

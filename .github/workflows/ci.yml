@@ -405,6 +405,9 @@ jobs:
           name: settings-review-${{ matrix.suite }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             .local/ci-browser/${{ matrix.suite }}.json
+            .local/posted-finance-live/**/income-*.png
+            .local/posted-finance-live/**/crest-*.pdf
+            .local/owner-money-http*/result.json
             .local/review/opening-suppliers-*.png
             .local/review/opening-allocations-*.png
             .local/review/settings-*.png

@@ -1,28 +1,30 @@
 import {exerciseExternalEvidenceBrowser158} from './owner-external-evidence-browser158.mjs';
+import {verifyReportPdfDownload} from './report-pdf-download.mjs';
 // Actual export React/client against genuine local MFA/HTTPS; no response mocks.
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {build} from 'vite';
-import {chromium,expect} from '@playwright/test';
+import {chromium,webkit,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {createHash} from 'node:crypto';
 import {unzipSync,strFromU8} from 'fflate';
 import {browserTestTls} from './browser-test-tls.mjs';
-export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVersion=157){
+export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVersion=157,browserEngine='chromium'){
  assert([157,158].includes(expectedSourceSchemaVersion));
+ assert(['chromium','webkit'].includes(browserEngine));
  await mkdir('.local/posted-finance-live',{recursive:true});const directory=await mkdtemp(resolve('.local/posted-finance-live/case-')),path=value=>resolve(value).replaceAll('\\','/');
  const reportsEntry=[157,158].includes(expectedSourceSchemaVersion)?`import {AccountingReports} from '${path('src/app/settings/accounts/accounting-reports')}';import {PeriodCloseCounts} from '${path('src/app/settings/accounts/period-close-counts')}';import {financeAccounts} from '${path('src/client/finance-accounts')}';import {OwnerMoney} from '${path('src/app/settings/accounts/owner-money')}';function OwnerWorkspace(){const [context,setContext]=React.useState(null);React.useEffect(()=>{const c=new AbortController();financeAccounts.context(c.signal).then(setContext);return()=>c.abort();},[]);return context?<OwnerMoney context={context} onAccessDenied={()=>{throw Error('OWNER_ACCESS_LOST')}}/>:<p role="status">Loading owner money…</p>;}function Reports(){const [context,setContext]=React.useState(null);const [navigation,setNavigation]=React.useState({view:'reports',report:'ledger',ledgerThrough:'2026-07-31',incomeFrom:'2026-07-01',incomeThrough:'2026-07-31',fundsThrough:'2026-07-31',receivablesThrough:'2026-07-31',accountHistory:'',accountsArchived:false});React.useEffect(()=>{const controller=new AbortController();financeAccounts.context(controller.signal).then(setContext);return()=>controller.abort();},[]);return context?<><AccountingReports context={context} navigation={navigation} onNavigate={change=>setNavigation(value=>({...value,...change}))} onAccessDenied={()=>{throw Error('REPORT_ACCESS_LOST')}}/><PeriodCloseCounts context={context}/></>:<p role="status">Loading reports…</p>;}`:'';
  await writeFile(join(directory,'entry.tsx'),`import React from 'react';import{createRoot}from'react-dom/client';import{PostedFinanceExport}from'${path('src/app/export-files/posted-finance-export')}';import'${path('src/app/globals.css')}';import'${path('src/app/workspace-design.css')}';${reportsEntry}createRoot(document.getElementById('root')).render(${[157,158].includes(expectedSourceSchemaVersion)?"location.pathname==='/owner-money'?<OwnerWorkspace/>:location.pathname==='/owner-reports'?<Reports/>:<PostedFinanceExport/>":'<PostedFinanceExport/>'});`);
- await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{outDir:join(directory,'bundle'),lib:{entry:join(directory,'entry.tsx'),formats:['iife'],name:'PostedFinanceLive',fileName:()=> 'app.js',cssFileName:'app'},minify:false}});
+ await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{outDir:join(directory,'bundle'),lib:{entry:join(directory,'entry.tsx'),formats:['es'],fileName:()=> 'app.js',cssFileName:'app'},minify:false}});
  let browser;
  return {directory,tls:await browserTestTls(),async pages(req,res){
-  if(/^\/fonts\/[a-zA-Z0-9_.-]+[.]woff2$/.test(req.url??'')){res.setHeader('content-type','font/woff2');res.end(await readFile(join('public',req.url)));return;}
-  if(req.url==='/app.js'||req.url==='/app.css'){res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':'text/css');res.end(await readFile(join(directory,'bundle',req.url.slice(1))));return;}
+  if(/^\/fonts\/[a-zA-Z0-9_.-]+[.]woff2$/.test(req.url??'')||/^\/fonts\/CrestReportSans-(Regular|SemiBold)[.]ttf$/.test(req.url??'')){res.setHeader('content-type',req.url.endsWith('.ttf')?'font/ttf':'font/woff2');res.end(await readFile(join('public',req.url)));return;}
+  if(/^\/[a-zA-Z0-9_.-]+[.]js$/.test(req.url??'')||req.url==='/app.css'){res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':'text/css');res.end(await readFile(join(directory,'bundle',req.url.slice(1))));return;}
   if(req.url!=='/'&&!([157,158].includes(expectedSourceSchemaVersion)&&(req.url==='/owner-reports'||req.url==='/owner-money'))){res.writeHead(404);res.end();return;}
-  res.setHeader('content-type','text/html; charset=utf-8');res.setHeader('cache-control','no-store');res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crest financial records</title><style>body{max-width:1100px;margin:auto;padding:20px}*{box-sizing:border-box}</style><link rel="stylesheet" href="/app.css"><main><h1>Data &amp; exports</h1><div id="root"></div></main><script src="/app.js"></script></html>');
- },async exercise(origin,credential,ownerAction){
-  browser=await chromium.launch({headless:true,...process.env.CREST_TEST_BROWSER_EXECUTABLE?{executablePath:process.env.CREST_TEST_BROWSER_EXECUTABLE}:{}});
+  res.setHeader('content-type','text/html; charset=utf-8');res.setHeader('cache-control','no-store');res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crest financial records</title><style>body{max-width:1100px;margin:auto;padding:20px}*{box-sizing:border-box}</style><link rel="stylesheet" href="/app.css"><main><h1>Data &amp; exports</h1><div id="root"></div></main><script type="module" src="/app.js"></script></html>');
+ },async exercise(origin,credential,ownerAction,preparePdfAccess){
+  browser=await (browserEngine==='webkit'?webkit:chromium).launch({headless:true,...browserEngine==='chromium'&&process.env.CREST_TEST_BROWSER_EXECUTABLE?{executablePath:process.env.CREST_TEST_BROWSER_EXECUTABLE}:{}});
   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},acceptDownloads:true});await context.addCookies([{name:'__Host-crest_session',value:credential,url:origin,httpOnly:true,secure:true,sameSite:'Strict'}]);
   const page=await context.newPage(),errors=[],refusals=[];page.on('pageerror',error=>errors.push(error.name));page.on('response',response=>{if(response.status()>=400&&refusals.length<30){const path=new URL(response.url()).pathname;if(/^\/api\/[a-z/-]+$/.test(path))refusals.push({path,status:response.status()});}});await page.goto(origin);
   await expect(page.getByRole('heading',{name:'Finance records',exact:true})).toBeVisible();await expect(page.getByText('CSV + Excel in one ZIP',{exact:true})).toBeVisible();
@@ -36,19 +38,35 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
   const files=unzipSync(saved),manifest=JSON.parse(strFromU8(files['manifest.json']));assert.equal(manifest.sourceSchemaVersion,expectedSourceSchemaVersion);assert.equal(manifest.schemaVersion,expectedSourceSchemaVersion===158?30:29);assert(files['business_records.xlsx']&&files['workbook_coverage.json']);assert.deepEqual(errors,[]);
   let ownerReportBrowserProof={};
   if([157,158].includes(expectedSourceSchemaVersion)){
+   assert.equal(typeof preparePdfAccess,'function');const verifyPdfAccess=await preparePdfAccess();
    await page.setViewportSize({width:390,height:844});await page.goto(origin+'/owner-reports');
    await expect(page.getByRole('navigation',{name:'Report navigation'})).toBeVisible();
    async function load(button,route){try{const pending=page.waitForResponse(response=>response.url()===origin+'/api/business/finance-accounts/'+route&&response.request().method()==='POST',{timeout:10000});await page.getByRole('button',{name:button,exact:true}).click();assert.equal((await pending).status(),200);}catch(error){await page.screenshot({path:join(directory,'report-load-failed.png'),fullPage:true});await writeFile(join(directory,'report-load-failed.json'),JSON.stringify({route,errors,refusals,snapshot:await page.locator('main').ariaSnapshot()},null,2));throw error;}}
    await load('Load balances','opening-report-trial-balance');await expect(page.getByRole('button',{name:'Download account balances',exact:true})).toBeVisible();
+   const pdfs=[];pdfs.push(await verifyReportPdfDownload(page,directory,'ledger balances',['Ledger balances','2026-07-31','Reconciliation remains unverified',...await page.locator('[aria-label="Recorded account balances"] strong').allTextContents()]));
+   await page.getByText('Balance sheet',{exact:true}).click();pdfs.push(await verifyReportPdfDownload(page,directory,'balance sheet',['Balance sheet','2026-07-31','Total liabilities and equity']));
    await load('Load journal','opening-report-journal');await expect(page.getByRole('heading',{name:'Transaction history',exact:true})).toBeVisible();
+   pdfs.push(await verifyReportPdfDownload(page,directory,'loaded journal page',['Journal entries','Only the loaded journal page','2026-07-31']));
    await page.getByRole('button',{name:'Income',exact:true}).click();await load('Load income statement','opening-report-income');await expect(page.getByRole('button',{name:'Download income statement CSV',exact:true})).toBeVisible();
+   const netIncome=await page.getByRole('region',{name:'Income and expense totals'}).locator('tfoot td').innerText();
+   pdfs.push(await verifyReportPdfDownload(page,directory,'income statement',['Income statement','Recorded-book net income',netIncome]));
+   pdfs.push(await verifyReportPdfDownload(page,directory,'revenue and other income',['Revenue and other income','2026-07-01 to 2026-07-31']));
+   pdfs.push(await verifyReportPdfDownload(page,directory,'recorded expenses',['Recorded expenses','2026-07-01 to 2026-07-31']));
+   await verifyPdfAccess(pdfs);
+   for(const [label,width,height]of [['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
+    await page.setViewportSize({width,height});await page.evaluate(()=>window.scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:join(directory,'income-'+label+'-top.png')});
+    await page.getByRole('button',{name:'Download income statement PDF',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:join(directory,'income-'+label+'-actions.png')});
+   }
+   const reportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(reportAxe.violations.map(violation=>violation.id),[]);
+   await page.setViewportSize({width:390,height:844});
    await page.getByRole('button',{name:'Customer funds',exact:true}).click();await load('Load customer funds','customer-funds-report');
    await page.getByRole('button',{name:'Receivables',exact:true}).click();await load('Load outstanding balances','receivable-aging');
    await page.getByLabel('Month',{exact:true}).fill('2026-07');await load('Load month','period-close-workspace');
    await expect(page.getByText('Closing this month remains unavailable while required reviews are unfinished.',{exact:true})).toBeAttached();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await page.screenshot({path:join(directory,'owner-reports-phone.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'owner-reports-desktop.png'),fullPage:true});
-   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true};
+   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true,pdfDownloads:pdfs,pdfBrowserEngine:browserEngine,pdfReportAxeViolations:0,pdfReportWidths:[390,768,1440]};
   }
   let receiptBrowserProof={};
   if(ownerAction){

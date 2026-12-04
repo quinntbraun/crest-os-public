@@ -1,5 +1,7 @@
 'use client';
 import {SignInLink} from "../../sign-in-link";
+import {ReportPdfDownload} from '../../report-pdf-download';
+import {mileageHistoryPdf} from '../../../client/mileage-report-pdf';
 
 import {ScheduleLink} from '../navigation';
 
@@ -316,6 +318,7 @@ export function MileageScreen({jobId,legId,initialTrip}:{jobId:string;legId:stri
     <div className="mileage-history-actions">
      {saved.afterVersion!=='0'&&<button className="secondary" type="button" disabled={view.busy} onClick={handleEarlierVersions}>Load earlier versions</button>}
      {saved.evidence.length>0&&<button className="secondary" type="button" disabled={view.busy} onClick={()=>void downloadHistory()}>Download loaded history (CSV + JSON)</button>}
+     {saved.evidence.length>0&&<ReportPdfDownload reportName="loaded mileage history" disabled={view.busy} createReport={()=>mileageHistoryPdf(saved,view.timezone)}/>}
     </div>
     {saved.evidence.length>0&&<p className="field-help">Includes the versions shown here, with their allocation and audit records.</p>}
     {downloadMessage&&<p role="status" aria-label="Mileage download status">{downloadMessage}</p>}

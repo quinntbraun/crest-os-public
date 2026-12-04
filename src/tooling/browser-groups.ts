@@ -13,7 +13,7 @@ export const browserGroups = Object.freeze({
   'workspace-records': group('workspace-journey-browser','owner-expenses-product-browser'),
   'workspace-exports': group('source-export-browser','source-export-product-browser'),
   'workspace-layout': group('task-entry-layout-browser'),
-  'accounting-settings': group('finance-account-settings-browser','finance-mapping-settings-browser','finance-tax-profiles-browser','finance-expense-category-browser','finance-money-channel-browser','opening-funds-http-auth','unclassified174-http-auth'),
+  'accounting-settings': group('finance-account-settings-browser','finance-mapping-settings-browser','finance-tax-profiles-browser','finance-expense-category-browser','finance-money-channel-browser','opening-funds-http-auth','unclassified174-http-auth','report-pdf-browser'),
   records: group('finance-invoice-issue-product-browser','finance-expense-posting-browser','google-calendar-settings-product-browser')
 });
 export const recordBrowserGroupNames=Object.freeze(['workspace-records','workspace-exports','workspace-layout','accounting-settings','records']);
