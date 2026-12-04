@@ -695,7 +695,7 @@ jobs:
           CREST_EXPENSE_RECEIPT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
           test -n "$CREST_EXPENSE_RECEIPT_IMAGE_ID"
           export CREST_EXPENSE_RECEIPT_IMAGE_ID
-          node --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='attaches and previews' tests/integration/finance-expense-posting-browser.test.mjs \
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 --test-name-pattern='attaches and previews' tests/integration/finance-expense-posting-browser.test.mjs \
             | tee .local/receipt-isolated-decoder.log
           grep -Fx '# tests 2' .local/receipt-isolated-decoder.log
           grep -Fx '# pass 2' .local/receipt-isolated-decoder.log
