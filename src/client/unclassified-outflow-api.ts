@@ -1,3 +1,4 @@
+import {createManualCapitalRecognitionApi} from './capital-recognition-api';
 import {parseUnclassifiedClassificationSource} from '../bookkeeping/unclassified-classification-source.ts';
 import {parseUnclassifiedCapitalReviewSource} from './unclassified-capital-review-source.ts';
 import {parseUnclassifiedPayableSource} from './unclassified-payable-source.ts';
@@ -15,6 +16,7 @@ function require(value:unknown):asserts value{if(!value)throw Error('UNCLASSIFIE
 export function createUnclassifiedOutflowApi(post:Post){
  function enabled(context:FinanceAccountContext){require(context.unclassifiedOutflows174&&customerUuid(context.businessId));}
  return {
+  ...createManualCapitalRecognitionApi(post),
   async unclassifiedClassificationSource(context:FinanceAccountContext,resolutionId:string,signal:AbortSignal){
    enabled(context);require(context.unclassifiedResolutionSources176&&context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(resolutionId));
    const {status,value}=await post('unclassified-resolution-source',{reviewEpoch:context.recoveryEpoch,family:'classification',targetId:resolutionId},signal,context.binding);require(status===200);

@@ -1,12 +1,12 @@
 {
   "sourceSchemaVersion": 176,
-  "candidateRevision": 5,
-  "migrationRegistrySha256": "e41738e80578cfda65b08f83c6d104fb0bda00c88168f330cc679ed66ba6cae1",
-  "migrationSha256": "5f45fd8c39fe86d1a72577cd5f4086c46113331453f94964ef1190e22a156c3c",
+  "candidateRevision": 6,
+  "migrationRegistrySha256": "aac0705d6857526a9a602f91a5b1fb99380be872eb0bd589f909a1303f62cb81",
+  "migrationSha256": "39b197678861840de417d9d13098b191dd2f5955801c17c2819ff45580c6dc33",
   "searchPath": "pg_catalog",
-  "routineCount": 2098,
-  "routineSqlSha256": "616d7ff21e744a2bdae890eee3b35029913ec3dd5e71b60e743901893108779a",
-  "evidence": "classification-source176-prototype-r1.log",
+  "routineCount": 2100,
+  "routineSqlSha256": "fbb9e1c3ca60a83374a1a73837ca18a267f6a0bd3fd2ab7b9ed7214e4dec47f9",
+  "evidence": "manual-recognition-r6-catalog-r1.log",
   "registered": false,
   "productionActivation": false
 }

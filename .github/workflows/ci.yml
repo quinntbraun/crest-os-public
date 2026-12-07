@@ -522,6 +522,10 @@ jobs:
         if: matrix.partition == 'classifications'
         timeout-minutes: 8
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-capital-http.test.mjs
+      - name: Verify held176 manual depreciation, prepaid recognition and exact correction recovery
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 10
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-recognition-http.test.mjs
       - name: Verify held176 full and partial cost corrections with original recovery
         if: matrix.partition == 'corrections'
         timeout-minutes: 12
@@ -846,6 +850,18 @@ jobs:
           grep -Fx '# pass 1' .local/release/current170-application-recovery.log
           grep -Fx '# fail 0' .local/release/current170-application-recovery.log
           grep -Fx '# skipped 0' .local/release/current170-application-recovery.log
+      - name: Recover actual application and worker through reused signed software
+        timeout-minutes: 10
+        env:
+          CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION: ${{ github.workspace }}/.local/release/build-manifest.json
+        run: |
+          set -o pipefail
+          export CREST_TEST_RECOVERY_ACTUAL_FILE_WORKER_DISTRIBUTION="$(node --input-type=module -e "import {readFileSync} from 'node:fs'; import {join} from 'node:path'; process.stdout.write(join(JSON.parse(readFileSync('.local/release/current170-worker-package.json','utf8')).directory,'manifest.json'))")"
+          node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-shared-software-application.test.mjs | tee .local/release/shared-software-application-recovery.log
+          grep -Fx '# tests 1' .local/release/shared-software-application-recovery.log
+          grep -Fx '# pass 1' .local/release/shared-software-application-recovery.log
+          grep -Fx '# fail 0' .local/release/shared-software-application-recovery.log
+          grep -Fx '# skipped 0' .local/release/shared-software-application-recovery.log
       - name: Build and rehearse isolated pinned recovery tools
         timeout-minutes: 5
         run: |
@@ -857,6 +873,15 @@ jobs:
           grep -Fx '# pass 2' .local/release/recovery-tool-image.log
           grep -Fx '# fail 0' .local/release/recovery-tool-image.log
           grep -Fx '# skipped 0' .local/release/recovery-tool-image.log
+      - name: Verify signed software reuse and offline byte authentication
+        timeout-minutes: 2
+        run: |
+          CREST_SHARED_RECOVERY_IMAGE="$(cat .local/release/recovery-tool-image-id.txt)"
+          docker run --rm --network none --read-only --user node --cap-drop ALL --security-opt no-new-privileges --pids-limit 96 --memory 1g --tmpfs /tmp:rw,nosuid,nodev,noexec,size=256m --mount "type=bind,source=$PWD,target=/source,readonly" --workdir /source --env CREST_ENV=test --env CREST_TEST_RECOVERY_AGE_DIRECTORY=/opt/crest-age --entrypoint node "$CREST_SHARED_RECOVERY_IMAGE" --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/recovery-capture-command.test.mjs tests/integration/recovery-shared-software-command.test.mjs tests/integration/recovery-shared-software-roundtrip.test.mjs | tee .local/release/shared-software-recovery.log
+          grep -Fx '# tests 11' .local/release/shared-software-recovery.log
+          grep -Fx '# pass 11' .local/release/shared-software-recovery.log
+          grep -Fx '# fail 0' .local/release/shared-software-recovery.log
+          grep -Fx '# skipped 0' .local/release/shared-software-recovery.log
       - name: Signed-in custody photo journeys with isolated decoder
         timeout-minutes: 6
         shell: bash
@@ -990,6 +1015,8 @@ jobs:
             playwright-report/
             test-results/
             .local/release/recovery-tool-image.log
+            .local/release/shared-software-recovery.log
+            .local/release/shared-software-application-recovery.log
             .local/release/current170-application-recovery.log
             .local/release/build-manifest.json
             .local/release/recovery-tool-image-id.txt

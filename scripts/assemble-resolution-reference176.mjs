@@ -1,3 +1,4 @@
+import {assembleCapitalRecognitionReference176} from './assemble-capital-recognition-reference176.mjs';
 import {assembleClassificationReview176} from './assemble-classification-review176.mjs';
 import {assembleResolutionSources176} from './assemble-resolution-sources176.mjs';
 import {assembleUnclassifiedReports176} from './assemble-unclassified-reports176.mjs';
@@ -45,8 +46,14 @@ export async function assembleResolutionReference176Revision4(){
  return Object.freeze({...prior,candidateRevision:4,sql,sha256});
 }
 
-export async function assembleResolutionReference176(){
+export async function assembleResolutionReference176Revision5(){
  const prior=await assembleResolutionReference176Revision4(),retained=await readFile(new URL('../planning/qualified/resolution_reference176_revision4.sql',import.meta.url),'utf8');assert.equal(prior.sql,retained);
- const fragment=await assembleClassificationReview176(),sql=retained+fragment.sql,sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,resolutionReference176SourceProfile.migrationSha256,'REFERENCE176_CLASSIFICATION_AMENDMENT_REQUIRED');
+ const fragment=await assembleClassificationReview176(),sql=retained+fragment.sql,sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,'5f45fd8c39fe86d1a72577cd5f4086c46113331453f94964ef1190e22a156c3c','REFERENCE176_CLASSIFICATION_AMENDMENT_REQUIRED');
+ return Object.freeze({...prior,candidateRevision:5,sql,sha256});
+}
+
+export async function assembleResolutionReference176(){
+ const prior=await assembleResolutionReference176Revision5(),retained=await readFile(new URL('../planning/qualified/resolution_reference176_revision5.sql',import.meta.url),'utf8');assert.equal(prior.sql,retained);
+ const fragment=await assembleCapitalRecognitionReference176(),sql=retained+fragment.sql,sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,resolutionReference176SourceProfile.migrationSha256,'REFERENCE176_RECOGNITION_AMENDMENT_REQUIRED');
  return Object.freeze({...prior,candidateRevision:resolutionReference176SourceProfile.candidateRevision,sql,sha256});
 }

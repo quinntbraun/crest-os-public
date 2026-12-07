@@ -4,11 +4,13 @@ type Query=(sql:string,args:unknown[])=>Promise<unknown>;
 export const unclassifiedResolutionReferenceSignatures=Object.freeze([
  'crest_commands.lookup_unclassified_resolution_reference(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,text,uuid,uuid,uuid,uuid)',
  'crest_commands.retire_unclassified_resolution_reference(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,text,uuid,uuid,uuid,uuid,text)',
+ 'crest_commands.lookup_capital_recognition_reference176(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid)',
+ 'crest_commands.retire_capital_recognition_reference176(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)',
  'crest_commands.read_unclassified_resolution_period(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,date)'
 ]);
 export async function unclassifiedResolutionReferenceRights(query:Query){
  const result=await query(`SELECT current_user='crest_finance_preview' AND
- (SELECT count(*)=3 AND coalesce(bool_and(p.prokind='f' AND p.prosecdef AND p.proowner='crest_finance_account_owner'::regrole
+ (SELECT count(*)=5 AND coalesce(bool_and(p.prokind='f' AND p.prosecdef AND p.proowner='crest_finance_account_owner'::regrole
  AND p.proconfig @> ARRAY['search_path=pg_catalog, pg_temp','row_security=on'] AND has_function_privilege(current_user,p.oid,'EXECUTE')
  AND NOT has_function_privilege('crest_web',p.oid,'EXECUTE') AND NOT has_function_privilege('crest_export',p.oid,'EXECUTE')
  AND NOT has_function_privilege('crest_backup_reader',p.oid,'EXECUTE')

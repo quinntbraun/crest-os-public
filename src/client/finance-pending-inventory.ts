@@ -3,6 +3,7 @@ import {customerUuid} from '../customer/customer-contract';
 // Discovery only. Never parse/display stored values, resolve a save, clear a
 // reference or bypass a domain's fresh authentication and exact receipt checks.
 const entries=[
+ ['capital-recognition','Depreciation or prepaid expense recognition','/settings/accounts?view=unclassified'],
  ['unclassified-outflow','Unclassified outgoing money','/settings/accounts?view=unclassified'],
  ['unclassified-resolution','Unclassified money classification','/settings/accounts?view=unclassified'],
  ['period-closing','Month closing','/settings/accounts?view=reports'],

@@ -11,6 +11,7 @@ import {readRecoveryCaptureProfile} from './recovery-capture-profile.ts';
 import {readRecoveryReleaseManifest} from './recovery-release-distribution.ts';
 import {readRecoveryFileWorkerManifest} from './recovery-file-worker-distribution.ts';
 import {readRecoveryConfiguration} from './recovery-configuration.ts';
+import {createPinnedSharedSoftwareRecoveryRun} from './recovery-shared-software-command.ts';
 import {createPinnedRecoveryRun} from './recovery-run.ts';
 import {createRecoveryAttempt} from './recovery-attempt.ts';
 import {createR2RecoveryPrimaryStore} from './recovery-primary-store.ts';
@@ -22,7 +23,7 @@ import {readRecoveryCaptureRegistry} from './recovery-capture-registry.ts';
 type Profile=ReturnType<ReturnType<typeof readRecoveryCaptureProfile>['forRecoveryTools']>;
 type Stage='input'|'profile'|'journal'|'files'|'tools'|'attempt'|'connections'|'capture'|'cleanup';
 export class RecoveryCaptureCommandError extends Error{readonly stage:Stage;constructor(stage:Stage){super('RECOVERY_CAPTURE_COMMAND_REVIEW_REQUIRED');this.name='RecoveryCaptureCommandError';this.stage=stage;}}
-type Dependencies=Readonly<{makeRun:typeof createPinnedRecoveryRun;makeClient:(configuration:pg.ClientConfig)=>pg.Client;makeAttempt:typeof createRecoveryAttempt;makePrimary:typeof createR2RecoveryPrimaryStore;makeMonitor:typeof createRecoveryMonitorAttempt;makeVault:(configuration:Profile['vault'])=>Readonly<{vault:ReturnType<typeof createRecoveryVault>;close:()=>void}>}>;
+type Dependencies=Readonly<{makeRun:typeof createPinnedRecoveryRun;makeSharedRun?:typeof createPinnedSharedSoftwareRecoveryRun;makeClient:(configuration:pg.ClientConfig)=>pg.Client;makeAttempt:typeof createRecoveryAttempt;makePrimary:typeof createR2RecoveryPrimaryStore;makeMonitor:typeof createRecoveryMonitorAttempt;makeVault:(configuration:Profile['vault'])=>Readonly<{vault:ReturnType<typeof createRecoveryVault>;close:()=>void}>}>;
 function require(value:unknown):asserts value{if(!value)throw Error('REVIEW_REQUIRED');}
 async function directorySync(path:string){const file=await open(path,'r');try{await file.sync();}finally{await file.close();}}
 async function privateDirectory(path:string){const info=await lstat(path);require(info.isDirectory()&&!info.isSymbolicLink()&&(info.mode&0o077)===0&&info.uid===process.getuid!());}
@@ -48,7 +49,7 @@ export function createRecoveryCaptureCommand(dependencies:Dependencies){
    if(workerFiles)readRecoveryFileWorkerManifest(workerManifest,distribution);
    const {sourceSchemaVersion,registrySha256,migrations}=readRecoveryCaptureRegistry(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url)));require(release.migrationRegistrySha256===registrySha256&&release.sourceSchemaVersion===sourceSchemaVersion);
    const expected={businessId:profile.businessId,appReleaseId:release.appReleaseId,migrationRegistrySha256:release.migrationRegistrySha256,sourceSchemaVersion,referenceDirectoryId:profile.referenceDirectoryId},recipeSource=await readPrivateToolText(profile.recipeFile,262144,signal);readRecoveryConfiguration(recipeSource,expected);
-   stage='tools';const run=await dependencies.makeRun(profile.tools);signal.throwIfAborted();
+   stage='tools';let run:Awaited<ReturnType<typeof createPinnedRecoveryRun>>;if(profile.schemaVersion===3){require(dependencies.makeSharedRun);const shared=await dependencies.makeSharedRun(profile,signal);closers.push(shared.close);run=shared.run;}else run=await dependencies.makeRun(profile.tools);signal.throwIfAborted();
    stage='attempt';attempt=await dependencies.makeAttempt(profile.stateDirectory,{formatVersion:1,pointId,businessId:profile.businessId,startedAt,appReleaseId:release.appReleaseId,migrationRegistrySha256:release.migrationRegistrySha256,sourceSchemaVersion});
    stage='connections';client=dependencies.makeClient({connectionString:profile.databaseUrl,options:'-c role=crest_backup_reader',connectionTimeoutMillis:5000,query_timeout:15000,statement_timeout:5000,ssl:{ca:rootCertificate,rejectUnauthorized:true}});require(client instanceof pg.Client);client.on('error',()=>{});
    const domains=['expense_receipt','supplier_document','condition_photo'] as const,sources={} as Record<typeof domains[number],ReturnType<typeof createR2RecoveryPrimaryStore>['store']>;
@@ -73,7 +74,7 @@ export function createRecoveryCaptureCommand(dependencies:Dependencies){
  };
 }
 export const runRecoveryCaptureCommand=createRecoveryCaptureCommand({
- makeRun:createPinnedRecoveryRun,makeClient:configuration=>new pg.Client(configuration),makeAttempt:createRecoveryAttempt,makePrimary:createR2RecoveryPrimaryStore,makeMonitor:createRecoveryMonitorAttempt,
+ makeRun:createPinnedRecoveryRun,makeSharedRun:createPinnedSharedSoftwareRecoveryRun,makeClient:configuration=>new pg.Client(configuration),makeAttempt:createRecoveryAttempt,makePrimary:createR2RecoveryPrimaryStore,makeMonitor:createRecoveryMonitorAttempt,
  makeVault(configuration){
   const client=new S3Client({region:configuration.region,endpoint:configuration.endpoint,forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:configuration.accessKeyId,secretAccessKey:configuration.secretAccessKey},requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED',requestHandler:{connectionTimeout:5000,requestTimeout:60000,throwOnRequestTimeout:true},logger:{debug(){},info(){},warn(){},error(){}}});
   try{return Object.freeze({vault:createRecoveryVault(client,configuration.bucket),close:()=>client.destroy()});}catch(error){client.destroy();throw error;}

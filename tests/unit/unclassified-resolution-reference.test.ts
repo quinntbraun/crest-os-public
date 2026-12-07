@@ -57,10 +57,10 @@ it('refuses invalid retirement metadata before marking a possible financial subm
  await expect(dispatchUnclassifiedOutflow('unclassified-resolution-reference-retire',query,f.args,f.business,f.epoch,{reviewEpoch:f.epoch,original:{...f.original,businessId:id()},reason:f.reason},mark)).rejects.toThrow();expect(mark).not.toHaveBeenCalled();expect(query).not.toHaveBeenCalled();
  expect(await dispatchUnclassifiedOutflow('unclassified-resolution-reference-retire',query,f.args,f.business,f.epoch,{reviewEpoch:f.epoch,original:f.original,reason:f.reason},mark)).toEqual(f.retired);expect(mark).toHaveBeenCalledTimes(1);expect(query).toHaveBeenCalledTimes(1);
 });
-it('requires the exact176 history and all three restricted functions, refusing earlier and unknown databases',async()=>{
+it('requires the exact176 history and all five restricted functions, refusing earlier and unknown databases',async()=>{
  const registry=JSON.parse(readFileSync(new URL('../support/registered173-migration-checksums.json',import.meta.url),'utf8')) as {migrations:{version:string;file:string}[]};
  const history=[...registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),unclassified174Identity,currentAccounting175Identity,resolutionReference176Identity];
- const query=vi.fn(async(sql:string)=>sql.startsWith('SELECT current_user=')?true:history);expect(await unclassifiedResolutionReferencesAvailable(query)).toBe(true);expect(query.mock.calls[0]![0]).toContain('count(*)=3');expect(query.mock.calls[0]![0]).toContain("NOT has_function_privilege('crest_web'");
+ const query=vi.fn(async(sql:string)=>sql.startsWith('SELECT current_user=')?true:history);expect(await unclassifiedResolutionReferencesAvailable(query)).toBe(true);expect(query.mock.calls[0]![0]).toContain('count(*)=5');expect(query.mock.calls[0]![0]).toContain("NOT has_function_privilege('crest_web'");
  for(const rows of [history.slice(0,-1),[...history,{version:'20270601185600',name:'unknown'}],[...history.slice(0,-1),{...resolutionReference176Identity,name:'altered'}]])expect(await unclassifiedResolutionReferencesAvailable(async sql=>sql.startsWith('SELECT current_user=')?true:rows)).toBe(false);
  const denied=vi.fn(async()=>false);expect(await unclassifiedResolutionReferencesAvailable(denied)).toBe(false);expect(denied).toHaveBeenCalledTimes(1);
 });

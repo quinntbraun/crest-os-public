@@ -782,7 +782,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
 
    if(route.startsWith('unclassified-')){
     if(!await database.commandTransaction(unclassifiedOutflowsAvailable,signal))return financeAccountFailure(404);
-    if(route.startsWith('unclassified-resolution-reference-')&&!await database.commandTransaction(unclassifiedResolutionReferencesAvailable,signal))return financeAccountFailure(404);
+    if((route.startsWith('unclassified-resolution-reference-')||route.startsWith('unclassified-capital-recognition-reference-'))&&!await database.commandTransaction(unclassifiedResolutionReferencesAvailable,signal))return financeAccountFailure(404);
     if(route==='unclassified-resolution-source'&&!await database.commandTransaction(unclassifiedResolutionSourcesAvailable,signal))return financeAccountFailure(404);
     if(route==='unclassified-outflow-directory')return privateJsonResponse(await database.commandTransaction(query=>readUnclassifiedOutflowDirectory(query,args,businessId,input.afterItem),signal));
     if(route==='unclassified-outflow-options'){

@@ -1,3 +1,4 @@
+import {recoverCapitalRecognitionReference,retireCapitalRecognitionReference} from './capital-recognition-reference-command.ts';
 import {readUnclassifiedResolutionSource} from './unclassified-resolution-source.ts';
 import 'server-only';
 import {customerUuid,customerDate,exactCustomerObject as exact} from '../customer/customer-contract.ts';
@@ -44,6 +45,8 @@ export const unclassifiedOutflowRouteFields={
  'unclassified-resolution-lookup':['reviewEpoch','family','save'],
  'unclassified-resolution-retire':['reviewEpoch','family','save','reason'],
  'unclassified-transfer-capacity':['reviewEpoch','transferId'],
+ 'unclassified-capital-recognition-reference-lookup':['reviewEpoch','original'],
+ 'unclassified-capital-recognition-reference-retire':['reviewEpoch','original','reason'],
  'unclassified-capital-recognition-save':['reviewEpoch','save'],
  'unclassified-capital-recognition-lookup':['reviewEpoch','save']
 } as const;
@@ -93,6 +96,8 @@ export async function dispatchUnclassifiedOutflow(route:string,query:Query,args:
  }
  if(selected==='unclassified-resolution-history'){require(customerUuid(input.itemId));return readUnclassifiedTransferHistory(query,args,business,epoch,input.itemId);}
  if(selected==='unclassified-transfer-capacity'){require(customerUuid(input.transferId));return readUnclassifiedTransferCapacity(query,args,business,epoch,input.transferId);}
+ if(selected==='unclassified-capital-recognition-reference-lookup')return recoverCapitalRecognitionReference(query,args,business,epoch,input.original);
+ if(selected==='unclassified-capital-recognition-reference-retire'){require(financeAccountReviewReason(input.reason));markSubmitted();return retireCapitalRecognitionReference(query,args,business,epoch,input.original,input.reason);}
  if(selected==='unclassified-capital-recognition-save'||selected==='unclassified-capital-recognition-lookup'){
   const save=parseCapitalRecognitionRequest(input.save,business);
   if(selected==='unclassified-capital-recognition-save'){require(save.reference.recoveryEpoch===epoch);markSubmitted();return saveCapitalRecognition(query,args,business,epoch,save);}
