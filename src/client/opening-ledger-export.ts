@@ -10,7 +10,7 @@ import type {parseFictionalTrialBalanceV12} from '../bookkeeping/opening-posted-
 import type {parseFictionalJournalV17} from '../bookkeeping/opening-journal-report-contract.ts';
 import type {parseOpeningLedgerSource} from '../bookkeeping/opening-ledger-source-contract.ts';
 import {expenseDollars} from '../bookkeeping/expenses/expense-contract.ts';
-import {unresolvedReportWarning} from './unclassified-report-warning';
+import {unresolvedReportWarning} from './unclassified-report-warning.ts';
 export function openingLedgerMoney(cents:string){
  if(!/^(0|-?[1-9][0-9]*)$/.test(cents))throw Error('LEDGER_AMOUNT_REQUIRED');
  const negative=cents.startsWith('-');return(negative?'−$':'$')+expenseDollars(negative?cents.slice(1):cents);

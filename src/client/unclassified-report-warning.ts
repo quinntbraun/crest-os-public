@@ -1,5 +1,5 @@
-import {parseUnclassifiedSuspense} from '../bookkeeping/unclassified-report-shared';
-import {expenseDollars} from '../bookkeeping/expenses/expense-contract';
+import {parseUnclassifiedSuspense} from '../bookkeeping/unclassified-report-shared.ts';
+import {expenseDollars} from '../bookkeeping/expenses/expense-contract.ts';
 
 export function unresolvedReportWarning(report:object):string{
  if(!('suspense' in report))return '';
