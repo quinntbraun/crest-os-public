@@ -1,12 +1,12 @@
 {
   "sourceSchemaVersion": 176,
-  "candidateRevision": 2,
-  "migrationRegistrySha256": "46b8dc1703c8063e829d022ba210fe3ce3853f0651db49a4c0a255e78c2f983b",
-  "migrationSha256": "ee1a7d0f65ac46aa8a45ae7d3067b21b1c74d14b4e830a8246c1449ec7521856",
+  "candidateRevision": 3,
+  "migrationRegistrySha256": "b0053fa2d8248bc7bfa82062296e80d6e92e51370e3c17e47245a660f4696dc5",
+  "migrationSha256": "e3ea79081305e8f016a95c357023850614554db58f14a4d4fc9390d54ebf8ea6",
   "searchPath": "pg_catalog",
-  "routineCount": 2091,
-  "routineSqlSha256": "1c6fc5d601d3b8a3ed24b24be3d8ea4a4fa21bf0719d5f5a3725ee82ea9bf428",
-  "evidence": "reference176-r2-native-20261207-r4.log",
+  "routineCount": 2097,
+  "routineSqlSha256": "275f0bd5b96473cb117dad93e1f175fece1c80ad3c24c0578affee0a52a01aa1",
+  "evidence": "report176-normal-native-r8.log",
   "registered": false,
   "productionActivation": false
 }

@@ -1,3 +1,4 @@
+import {assembleUnclassifiedReports176} from './assemble-unclassified-reports176.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -8,7 +9,7 @@ import {resolutionReference176Identity,resolutionReference176SourceProfile} from
 
 import {assembleResolutionReference176Adoption} from './assemble-resolution-reference176-adoption.mjs';
 
-export async function assembleResolutionReference176(){
+export async function assembleResolutionReference176Revision2(){
  const frozen=JSON.parse(await readFile(new URL('../tests/support/registered173-migration-checksums.json',import.meta.url)));
  const history=[...frozen.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),unclassified174Identity,currentAccounting175Identity];
  assert(currentAccounting175History(history));
@@ -25,6 +26,13 @@ END $reference176_predecessor$;
 ${proposal}`;
  const retained=await readFile(new URL('../planning/qualified/resolution_reference176_revision1.sql',import.meta.url),'utf8');assert.equal(revision1,retained);assert.equal(createHash('sha256').update(retained).digest('hex'),'c82dc091e19b7d41b1e5ff18978a4012e2eaca8495d08da818efe5dfb93dd304');
  const adoption=await assembleResolutionReference176Adoption(),sql=revision1+adoption.sql;
- const sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,resolutionReference176SourceProfile.migrationSha256,'REFERENCE176_SOURCE_AMENDMENT_REQUIRED');
- return Object.freeze({sourceSchemaVersion:176,candidateRevision:resolutionReference176SourceProfile.candidateRevision,migrationVersion:resolutionReference176Identity.version,migrationName:resolutionReference176Identity.name,sql,sha256,registered:false,productionActivation:false});
+ const sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,'ee1a7d0f65ac46aa8a45ae7d3067b21b1c74d14b4e830a8246c1449ec7521856','REFERENCE176_FROZEN_REVISION2_REQUIRED');
+ return Object.freeze({sourceSchemaVersion:176,candidateRevision:2,migrationVersion:resolutionReference176Identity.version,migrationName:resolutionReference176Identity.name,sql,sha256,registered:false,productionActivation:false});
+}
+
+export async function assembleResolutionReference176(){
+ const prior=await assembleResolutionReference176Revision2();
+ const retained=await readFile(new URL('../planning/qualified/resolution_reference176_revision2.sql',import.meta.url),'utf8');assert.equal(prior.sql,retained);
+ const report=await assembleUnclassifiedReports176(),sql=retained+report.sql,sha256=createHash('sha256').update(sql).digest('hex');assert.equal(sha256,resolutionReference176SourceProfile.migrationSha256,'REFERENCE176_SOURCE_AMENDMENT_REQUIRED');
+ return Object.freeze({...prior,candidateRevision:resolutionReference176SourceProfile.candidateRevision,sql,sha256});
 }

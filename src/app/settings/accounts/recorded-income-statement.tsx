@@ -5,6 +5,7 @@ import {AuthenticationError} from '../../../client/authentication';
 import {expenseDollars} from '../../../bookkeeping/expenses/expense-contract';
 import {incomeSections} from '../../../bookkeeping/recorded-income-statement';
 import {downloadFinanceHistory,financeAccounts} from '../../../client/finance-accounts';
+import {unresolvedReportWarning} from '../../../client/unclassified-report-warning';
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportReadingSummary} from './report-reading-summary';
@@ -26,9 +27,9 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
  const [from,setFrom]=useState(initialFrom);
  const [through,setThrough]=useState(initialThrough);
  const [report,setReport]=useState<Report|null>(null);
- const reportCoverage=report&&'openingBalancesIncluded' in report
+ const reportCoverage=(report&&'openingBalancesIncluded' in report
   ?(report.openingBalancesIncluded?'Opening balances are covered but do not count as income. ':'No effective opening entry through this date. ')+'Recorded income and expenses; reconciliation remains unverified.'
-  :coverage;
+  :coverage)+(report?' '+unresolvedReportWarning(report):'');
  const [message,setMessage]=useState('');
  const [busy,setBusy]=useState(false);
  const active=useRef<AbortController|null>(null);

@@ -1,3 +1,7 @@
+# Current held176 revision3 report amendment
+
+The active unregistered candidate now appends the new normal report readers. Read UNCLASSIFIED176_NORMAL_REPORTS_20261207.md for exact identities, executed scope and unfinished checks. Qualified revision2 SQL/catalog identity is retained under planning/qualified/resolution_reference176_revision2.*. The revision2 results below remain historical evidence and do not certify revision3.
+
 # Held176 revision2: complete export protocol integration
 
 Revision1 qualified opaque six-family recovery and the first owner-distribution screen, but did not advance the normal protected business-export/download protocol. Revision2 closes that integration gap on the same unregistered candidate. No176 database has been activated or imported into production. A separate177 adoption migration would add another incomplete version boundary without preserving additional registered history. The exact qualified revision1 SQL and catalog are retained under planning/qualified/resolution_reference176_revision1.*, with canonical checkpoint6d4a5d9c and the original c82dc091 migration hash. Registered173 and both174/175 predecessor migration bytes remain unchanged. This is an explicit candidate amendment, not regeneration of original baseline hashes.

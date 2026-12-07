@@ -1,0 +1,215 @@
+{
+  "rows": [
+    {
+      "code": "1000",
+      "name": "Synthetic bank for a distinct supplier payment",
+      "active": true,
+      "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+      "debitCents": "6",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "90",
+      "balanceCents": "-84"
+    },
+    {
+      "code": "1030",
+      "name": "Synthetic suspense transfer 1030",
+      "active": true,
+      "accountId": "6f76def1-fe8d-47a2-add1-e221fe07cfad",
+      "debitCents": "2",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "0",
+      "balanceCents": "2"
+    },
+    {
+      "code": "1060",
+      "name": "Synthetic suspense transfer 1060",
+      "active": true,
+      "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+      "debitCents": "6",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "6",
+      "balanceCents": "0"
+    },
+    {
+      "code": "1150",
+      "name": "Synthetic reviewed prepaid",
+      "active": true,
+      "accountId": "16914204-191b-496e-8e8f-ae46470279bc",
+      "debitCents": "12",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "6",
+      "balanceCents": "6"
+    },
+    {
+      "code": "1190",
+      "name": "Synthetic active clearing for resolution",
+      "active": true,
+      "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+      "debitCents": "234",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "232",
+      "balanceCents": "2"
+    },
+    {
+      "code": "1500",
+      "name": "Synthetic reviewed fixed_asset",
+      "active": true,
+      "accountId": "73379d99-34b7-4124-b4f1-ecec0726f4c3",
+      "debitCents": "40",
+      "normalSide": "debit",
+      "accountType": "asset",
+      "creditCents": "20",
+      "balanceCents": "20"
+    },
+    {
+      "code": "1590",
+      "name": "Synthetic reviewed accumulated_depreciation",
+      "active": true,
+      "accountId": "0a35947b-b511-4195-b805-31bfe7c5330b",
+      "debitCents": "4",
+      "normalSide": "credit",
+      "accountType": "asset",
+      "creditCents": "9",
+      "balanceCents": "-5"
+    },
+    {
+      "code": "2000",
+      "name": "Synthetic unknown-money 2000",
+      "active": true,
+      "accountId": "280a27fb-eede-4172-baba-8a130660755f",
+      "debitCents": "0",
+      "normalSide": "credit",
+      "accountType": "liability",
+      "creditCents": "100",
+      "balanceCents": "-100"
+    },
+    {
+      "code": "2200",
+      "name": "Synthetic reviewed supplier control",
+      "active": true,
+      "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+      "debitCents": "46",
+      "normalSide": "credit",
+      "accountType": "liability",
+      "creditCents": "46",
+      "balanceCents": "0"
+    },
+    {
+      "code": "3200",
+      "name": "Synthetic owner distributions",
+      "active": true,
+      "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+      "debitCents": "101",
+      "normalSide": "debit",
+      "accountType": "equity",
+      "creditCents": "101",
+      "balanceCents": "0"
+    },
+    {
+      "code": "5000",
+      "name": "Synthetic ordinary supplies cost",
+      "active": true,
+      "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+      "debitCents": "95",
+      "normalSide": "debit",
+      "accountType": "expense",
+      "creditCents": "41",
+      "balanceCents": "54"
+    },
+    {
+      "code": "5300",
+      "name": "Synthetic unknown-money 5300",
+      "active": true,
+      "accountId": "f6ab3399-696b-45d6-b786-5f243176d6e5",
+      "debitCents": "100",
+      "normalSide": "debit",
+      "accountType": "expense",
+      "creditCents": "0",
+      "balanceCents": "100"
+    },
+    {
+      "code": "6200",
+      "name": "Synthetic reviewed depreciation_expense",
+      "active": true,
+      "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+      "debitCents": "9",
+      "normalSide": "debit",
+      "accountType": "expense",
+      "creditCents": "4",
+      "balanceCents": "5"
+    }
+  ],
+  "totals": {
+    "debitCents": "655",
+    "creditCents": "655",
+    "debitBalanceCents": "189",
+    "creditBalanceCents": "189"
+  },
+  "controls": {
+    "feeSourcesTie": true,
+    "taxPayableTie": true,
+    "ledgerBalanced": true,
+    "receivablesTie": true,
+    "ownerSourcesTie": true,
+    "customerFundsTie": true,
+    "moneyMovementsTie": true,
+    "openingSourcesTie": true,
+    "supplierPayablesTie": true,
+    "unclassifiedSourcesTie": true,
+    "capitalRecognitionSourcesTie": true
+  },
+  "coverage": {
+    "complete": false,
+    "templates": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P14",
+      "P15",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P31",
+      "P25",
+      "P32",
+      "P33",
+      "P34",
+      "P27"
+    ],
+    "reconciliationVerified": false,
+    "openingBalancesIncluded": false
+  },
+  "currency": "USD",
+  "suspense": {
+    "unresolvedOutflowCents": "2",
+    "unresolvedOutflowCount": "1"
+  },
+  "timeZone": "UTC",
+  "refundDue": {
+    "rows": [],
+    "count": "0",
+    "totalCents": "0"
+  },
+  "throughOn": "2026-11-30",
+  "businessId": "629c846a-4afd-4a3d-a8d0-903431b3657e",
+  "observedAt": "2026-12-07T11:03:15.606628Z",
+  "coverageStart": "2026-11-01",
+  "schemaVersion": 16,
+  "postedEventCount": "51"
+}

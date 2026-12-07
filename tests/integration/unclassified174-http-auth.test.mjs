@@ -1,3 +1,5 @@
+import {resolutionReference176SourceProfile} from '../../src/tooling/resolution-reference176-identity.ts';
+import {waitForSessionAdmissionCapacity} from '../support/session-admission-capacity.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -22,6 +24,7 @@ import {createAuthenticationHttp,settleAuthenticationResponse} from '../../src/s
 import {buildUnclassified174Browser,exerciseUnclassified174Browser} from '../support/unclassified174-browser.mjs';
 import {readFile} from 'node:fs/promises';
 import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {exerciseUnclassifiedReports176} from '../support/unclassified-report-browser176.mjs';
 import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
 
 assert.equal(process.env.CREST_ENV,'test');assert.equal(process.env.CREST_TEST_UNCLASSIFIED_CURRENT,undefined);assert.equal(process.env.CREST_TEST_UNCLASSIFIED_FORWARD,undefined);
@@ -29,6 +32,10 @@ process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
 const {exerciseUnclassifiedMoneyWorkflow}=await import('../support/unclassified-money-workflow.mjs');
 assert(process.env.CREST_TEST_ACCOUNTING175_HTTP===undefined||process.env.CREST_TEST_ACCOUNTING175_HTTP==='1');
 assert(process.env.CREST_TEST_RESOLUTION176_HTTP===undefined||process.env.CREST_TEST_RESOLUTION176_HTTP==='1');
+assert(process.env.CREST_TEST_BANK_RETURN176_HTTP===undefined||process.env.CREST_TEST_BANK_RETURN176_HTTP==='1');
+assert(process.env.CREST_TEST_REPORTS176_HTTP===undefined||process.env.CREST_TEST_REPORTS176_HTTP==='1');
+const reports176=process.env.CREST_TEST_REPORTS176_HTTP==='1';
+const bankReturnMode=process.env.CREST_TEST_BANK_RETURN176_HTTP==='1';
 const resolution176=process.env.CREST_TEST_RESOLUTION176_HTTP==='1',current175=resolution176||process.env.CREST_TEST_ACCOUNTING175_HTTP==='1';
 
 test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:300000},async()=>{
@@ -65,17 +72,17 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
    try{
    if(current175){const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baselinePermissions.size);for(const row of permissions){assert(baselinePermissions.has(row.signature));if(!baselinePermissions.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}const next=await assembleCurrentAccounting175();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');");}
    if(resolution176){const next=await assembleResolutionReference176();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');" );}
-   const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory);
+   const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory,{reports176});
    server=createBoundedNodeServer(await browserTestTls());await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
    const origin='https://127.0.0.1:'+server.address().port;
-   const handler=createFinanceAccountHttp({...config,origin,businessId:owner.business,ingress:{kind:'direct'}},financeIdentity,provider,tokens,{...Object.fromEntries(financeRuntimeFeatureNames.map(name=>[name,true])),syntheticOwnerWorkspace167:true,syntheticUnclassified174:true});
+   const handler=createFinanceAccountHttp({...config,origin,businessId:owner.business,ingress:{kind:'direct'}},financeIdentity,provider,tokens,{...Object.fromEntries(financeRuntimeFeatureNames.map(name=>[name,true])),syntheticOwnerWorkspace167:true,syntheticUnclassified174:true,...(reports176?{diagnostic:detail=>console.log(JSON.stringify({reportHttpDiagnostic:detail}))}:{})});
    const authentication=createAuthenticationHttp({...config,origin,ingress:{kind:'direct'}},provider,tokens);
    let dropCommittedReply=false,dropped=0,saveRequests=0,classificationRequests=0,classificationRepliesLost=0;
    server.on('request',(incoming,outgoing)=>{void(async()=>{
     try{
      const assetPath=new URL(incoming.url,origin).pathname;
      if(incoming.method==='GET'){
-      const content=assetPath==='/accounting-acceptance'?assets.html:assetPath==='/workspace.js'?assets.js:assetPath==='/workspace.css'?assets.css:assetPath==='/fonts/IBMPlexSans-Regular.woff2'||assetPath==='/fonts/IBMPlexSans-SemiBold.woff2'?await readFile('public'+assetPath):null;
+      const content=assetPath==='/accounting-acceptance'?assets.html:assetPath==='/workspace.js'?assets.js:assetPath==='/workspace.css'?assets.css:assets.chunks.has(assetPath)?assets.chunks.get(assetPath):assetPath==='/fonts/IBMPlexSans-Regular.woff2'||assetPath==='/fonts/IBMPlexSans-SemiBold.woff2'?await readFile('public'+assetPath):null;
       if(!content){outgoing.writeHead(404);outgoing.end();return;}
       outgoing.writeHead(200,{'content-type':assetPath.endsWith('.js')?'text/javascript; charset=utf-8':assetPath.endsWith('.css')?'text/css; charset=utf-8':assetPath.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'});outgoing.end(content);return;
      }
@@ -97,10 +104,10 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
     // Playwright's raw network error can echo credential-bearing request headers.
     catch{throw Error('SYNTHETIC_HTTP_RESPONSE_UNAVAILABLE');}
    }
-   const context=await post('context',{});assert.equal(context.status(),200);assert.equal(context.headers()['x-crest-unclassified-outflows-174'],'1');const binding=context.headers()['x-crest-edit-binding'];assert(binding);
+   const context=await post('context',{});assert.equal(context.status(),200);assert.equal(context.headers()['x-crest-unclassified-outflows-174'],'1');if(reports176)assert.equal(context.headers()['x-crest-unclassified-reports-176'],'1');const binding=context.headers()['x-crest-edit-binding'];assert(binding);
    const options=await post('unclassified-outflow-options',{},binding);assert.equal(options.status(),200);assert.equal((await options.json()).ownerActorId,owner.actor);
    const original=(await admin.query('SELECT request FROM crest.unclassified_money_items WHERE business_id=$1 ORDER BY id LIMIT 1',[owner.business])).rows[0].request;
-   const counts=async()=>(await admin.query('SELECT (SELECT count(*)::integer FROM crest.financial_events WHERE business_id=$1) AS events,(SELECT count(*)::integer FROM crest.money_movements WHERE business_id=$1) AS movements',[owner.business])).rows[0],before=await counts();assert.equal(before.events,51);
+   const counts=async()=>(await admin.query('SELECT (SELECT count(*)::integer FROM crest.financial_events WHERE business_id=$1) AS events,(SELECT count(*)::integer FROM crest.money_movements WHERE business_id=$1) AS movements,(SELECT coalesce(sum(debit_cents),0)::text FROM crest.journal_lines WHERE business_id=$1) AS debits,(SELECT coalesce(sum(credit_cents),0)::text FROM crest.journal_lines WHERE business_id=$1) AS credits',[owner.business])).rows[0],before=await counts();assert.equal(before.events,51);
    const draft={...structuredClone(original),reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,itemId:randomUUID(),fundingOriginId:null},externalEvidence:{...original.externalEvidence,envelopeId:randomUUID(),identity:{...original.externalEvidence.identity,id:'HTTP-'+randomUUID()},rawReference:'Synthetic genuinely observed bank movement'},resolutionTask:{...original.resolutionTask,taskId:randomUUID()},reason:'Synthetic current workspace outgoing movement; classification remains open'};delete draft.sourceSha256;
    const review=await post('unclassified-outflow-review',{reviewEpoch:owner.epoch,request:draft},binding);assert.equal(review.status(),200);const reviewed=await review.json();assert.equal(reviewed.review.postingAuthorized,false);assert.equal(reviewed.request.kind,'outflow');assert.equal(reviewed.request.reference.itemId,draft.reference.itemId);
    dropCommittedReply=true;await assert.rejects(()=>post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding),{message:'SYNTHETIC_HTTP_RESPONSE_UNAVAILABLE'});assert.equal(dropped,1);assert.equal(saveRequests,1);
@@ -113,9 +120,10 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
    const paused=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding);assert.equal(paused.status(),200);assert.deepEqual(await paused.json(),saved);
    const blocked=await post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding);assert.equal(blocked.status(),409);assert.deepEqual(await blocked.json(),{state:'recovery_paused'});assert.deepEqual(await counts(),after);
    await admin.query('UPDATE crest_private.business_recovery_authorities SET writes_enabled=true,version=version+1 WHERE business_id=$1',[owner.business]);
-   const browserResults=await exerciseUnclassified174Browser({origin,credential,original,directory:browserDirectory,counts,classifyOwnerDistribution:resolution176,classificationDropCount:()=>classificationRepliesLost});
-   if(resolution176){assert.equal(classificationRequests,2);assert.equal(classificationRepliesLost,2);}
-   const directory='.local/unclassified174-genuine-http-'+randomUUID();await mkdir(directory);assert.equal(Number((await admin.query('SELECT count(*) AS n FROM supabase_migrations.schema_migrations')).rows[0].n),resolution176?176:current175?175:174);const proof={candidateRevision:4,schemaVersion:resolution176?176:current175?175:174,genuineLocalMfa:true,actualHttpsAndSocketTransport:true,freshProviderVerification:true,actualNewSaveAfterReview:true,oneNewCashMovement:true,actualCommittedReplyLost:true,noAutomaticRetry:true,originalLookupAndExplicitReplay:true,invalidCsrfAndOriginRefused:true,pausedOriginalLookup:true,pausedWritesRefused:true,postedEvents:after.events,browserDirectory,browserResults,fullNodeComposition:false,screenAcceptance:true,normalRuntimeAdmission:false,productionActivation:false};await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({directory,...proof}));
+   const reportDates=reports176?(await admin.query('SELECT min(effective_on)::text AS first,max(effective_on)::text AS last FROM crest.financial_events WHERE business_id=$1',[owner.business])).rows[0]:null;
+   const browserResults=await exerciseUnclassified174Browser({...(reports176?{verifyReports:args=>exerciseUnclassifiedReports176({...args,dates:reportDates})}:{}),origin,credential,original,directory:browserDirectory,counts,classifyOwnerDistribution:resolution176&&!bankReturnMode,classifyBankReturn:resolution176&&bankReturnMode,classificationDropCount:()=>classificationRepliesLost,prepareOwnerAccess:()=>waitForSessionAdmissionCapacity({client:admin,actor:owner.auth()[2]},{reserve:80}),prepareExpenseAccess:()=>waitForSessionAdmissionCapacity({client:admin,actor:owner.auth()[2]},{reserve:40})});
+   if(resolution176){assert.equal(classificationRequests,bankReturnMode?2:4);assert.equal(classificationRepliesLost,bankReturnMode?2:4);}
+   const directory='.local/unclassified174-genuine-http-'+randomUUID();await mkdir(directory);assert.equal(Number((await admin.query('SELECT count(*) AS n FROM supabase_migrations.schema_migrations')).rows[0].n),resolution176?176:current175?175:174);const proof={candidateRevision:resolution176?resolutionReference176SourceProfile.candidateRevision:4,schemaVersion:resolution176?176:current175?175:174,genuineLocalMfa:true,actualHttpsAndSocketTransport:true,freshProviderVerification:true,actualNewSaveAfterReview:true,oneNewCashMovement:true,actualCommittedReplyLost:true,noAutomaticRetry:true,originalLookupAndExplicitReplay:true,invalidCsrfAndOriginRefused:true,pausedOriginalLookup:true,pausedWritesRefused:true,postedEvents:after.events,browserDirectory,browserResults,fullNodeComposition:false,screenAcceptance:true,normalRuntimeAdmission:false,productionActivation:false};await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({directory,...proof}));
    }catch(error){
     console.log(JSON.stringify({genuineHttpFailure:error.name,operator:error.operator??null,actualNumber:typeof error.actual==='number'?error.actual:null,expectedNumber:typeof error.expected==='number'?error.expected:null,sourceFrames:[...String(error.stack??'').matchAll(/([a-z0-9-]+\.mjs):(\d+):(\d+)/g)].map(match=>({file:match[1],line:Number(match[2]),column:Number(match[3])}))}));throw error;
    }finally{

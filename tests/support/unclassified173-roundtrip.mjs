@@ -50,7 +50,7 @@ export async function verifyUnclassified173RoundTrip({sandbox,target,successor17
    const schema=await normalizeUnclassified173SchemaPresentation(snapshot,rawSchema,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined);
    assert.equal(schema.registeredHistoryVersion,resolutionReference176?176:currentAccounting175?175:successor174?174:172);assert.equal(schema.heldTargetVersion,resolutionReference176?176:currentAccounting175?175:successor174?174:173);
    phase='observe_inventory';const allTables=await inventory(snapshot);
-   assert.equal(routines.routineCount,resolutionReference176?2091:currentAccounting175?2087:successor174?2085:2079);assert.equal(schema.objectCount,resolutionReference176?20813:currentAccounting175?20813:successor174?20813:20803);
+   assert.equal(routines.routineCount,resolutionReference176?2097:currentAccounting175?2087:successor174?2085:2079);assert.equal(schema.objectCount,resolutionReference176?20813:currentAccounting175?20813:successor174?20813:20803);
    if(createDump){phase='observe_presentation_tampering';
     const targetConstraint=rows=>rows.find(row=>row.kind==='constraint'&&row.name.startsWith('crest.unclassified_expense_resolutions.')&&String(row.definition.definition).includes('char_length(description)'));
     const changedLimit=structuredClone(rawSchema);targetConstraint(changedLimit).definition.definition=targetConstraint(changedLimit).definition.definition.replace('500','501');

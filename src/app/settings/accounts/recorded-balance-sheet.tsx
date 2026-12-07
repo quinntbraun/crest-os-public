@@ -4,6 +4,8 @@ import type { parseFictionalTrialBalance } from '../../../bookkeeping/trial-bala
 import type {parseFictionalTrialBalanceV12} from '../../../bookkeeping/opening-posted-report-contract';
 import type {parseFictionalTrialBalanceV11} from '../../../bookkeeping/supplier-payable-report-contract';
 import { downloadFinanceHistory } from '../../../client/finance-accounts';
+import {unresolvedReportWarning} from '../../../client/unclassified-report-warning';
+import type {parseUnclassifiedTrialBalanceV16} from '../../../bookkeeping/unclassified-report-contract';
 import styles from './screen.module.css';
 import {FinancialReportHeader} from './financial-report-header';
 import {ReportPdfDownload} from '../../report-pdf-download';
@@ -16,7 +18,7 @@ const supplierBasis = 'Operational books · revenue at invoice issue and supplie
 const labels = { assets: 'Assets', liabilities: 'Liabilities', equity: 'Posted equity' } as const;
 
 export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccount,stickyHeader=true,pdfAvailable=false }: {
-  balance: ReturnType<typeof parseFictionalTrialBalance>|ReturnType<typeof parseFictionalTrialBalanceV11>|ReturnType<typeof parseFictionalTrialBalanceV12>;
+  balance: ReturnType<typeof parseFictionalTrialBalance>|ReturnType<typeof parseFictionalTrialBalanceV11>|ReturnType<typeof parseFictionalTrialBalanceV12>|ReturnType<typeof parseUnclassifiedTrialBalanceV16>;
   journalBusy: boolean;
   selectJournalAccount: (id: string) => void;
   stickyHeader?:boolean;
@@ -25,7 +27,7 @@ export function RecordedBalanceSheet({ balance, journalBusy, selectJournalAccoun
   const sheet = recordedBalanceSheet(balance);
   const openingAware='controls' in balance&&'openingSourcesTie' in balance.controls&&balance.controls.openingSourcesTie===true;
   const openingIncluded='coverage' in balance&&balance.coverage.openingBalancesIncluded;
-  const coverage=openingAware?(openingIncluded?'Includes opening balances and later recorded transactions. Recorded earnings are added to posted equity once. Reconciliation remains unverified.':'Recorded accounts through this date; no effective opening entry. Reconciliation remains unverified.'):legacyCoverage;
+  const coverage=(openingAware?(openingIncluded?'Includes opening balances and later recorded transactions. Recorded earnings are added to posted equity once. Reconciliation remains unverified.':'Recorded accounts through this date; no effective opening entry. Reconciliation remains unverified.'):legacyCoverage)+' '+unresolvedReportWarning(balance);
   const reportBasis = 'schemaVersion' in balance && typeof balance.schemaVersion==='number'&&balance.schemaVersion>=11 ? supplierBasis : basis;
   const sections = (Object.keys(labels) as (keyof typeof labels)[]).map(key => ({
     label: labels[key], ...sheet.sections[key],

@@ -1,3 +1,4 @@
+import {parseUnclassifiedSuspense,unclassifiedReportControls,unclassifiedReportTemplates,unclassifiedJournalSourceTemplates,unclassifiedJournalSourcePurposes} from './unclassified-report-shared.ts';
 import {feeReportTemplates} from './fee-report-contract.ts';
 import {ownerMoneyReportControls,ownerMoneyReportTemplates} from './owner-money-report-contract.ts';
 import {customerDate,customerUuid,exactCustomerObject as exact} from '../customer/customer-contract.ts';
@@ -38,9 +39,12 @@ const ownerReferenceKinds=new Set([...referenceKinds,...Object.keys(ownerSourceT
 const actualReturnSourceTemplates={...ownerSourceTemplates,owner_actual_capital_return:['P21']};
 const actualReturnSourcePurposes={...ownerSourcePurposes,owner_actual_capital_return:['owner_actual_return_capital','owner_actual_return_custody']};
 const actualReturnReferenceKinds=new Set([...ownerReferenceKinds,'owner_actual_capital_return']);
+const unclassifiedSourceTemplates={...actualReturnSourceTemplates,...unclassifiedJournalSourceTemplates};
+const unclassifiedSourcePurposes={...actualReturnSourcePurposes,...unclassifiedJournalSourcePurposes};
+const unclassifiedReferenceKinds=new Set([...actualReturnReferenceKinds,...Object.keys(unclassifiedJournalSourceTemplates),'unclassified_resolution','external_money_event']);
 
-function parseSource(input:unknown,template:string,purpose:string,ownerMoney:boolean,actualReturn=false){
- const supportedTemplates:Record<string,string[]>=actualReturn?actualReturnSourceTemplates:ownerMoney?ownerSourceTemplates:sourceTemplates,supportedPurposes:Record<string,string[]>=actualReturn?actualReturnSourcePurposes:ownerMoney?ownerSourcePurposes:sourcePurposes;
+function parseSource(input:unknown,template:string,purpose:string,ownerMoney:boolean,actualReturn=false,unclassified=false){
+ const supportedTemplates:Record<string,string[]>=unclassified?unclassifiedSourceTemplates:actualReturn?actualReturnSourceTemplates:ownerMoney?ownerSourceTemplates:sourceTemplates,supportedPurposes:Record<string,string[]>=unclassified?unclassifiedSourcePurposes:actualReturn?actualReturnSourcePurposes:ownerMoney?ownerSourcePurposes:sourcePurposes;
  check(input!==null&&typeof input==='object'&&!Array.isArray(input));
  const value=input as Record<string,unknown>;
  check(typeof value.kind==='string');
@@ -60,12 +64,12 @@ function parseSource(input:unknown,template:string,purpose:string,ownerMoney:boo
 }
 
 function parseJournal(value:unknown,businessId:string,throughOn:string,accountId:string|null,
- afterLineId:string|null,expectedSourceSha256:string|null,pageSize:number,ownerMoney:boolean,actualReturn=false){
- const templates=ownerMoney?ownerMoneyReportTemplates:feeReportTemplates,requiredControls=ownerMoney?ownerMoneyReportControls:controls;
+ afterLineId:string|null,expectedSourceSha256:string|null,pageSize:number,ownerMoney:boolean,actualReturn=false,unclassified=false){
+ const templates=unclassified?unclassifiedReportTemplates:ownerMoney?ownerMoneyReportTemplates:feeReportTemplates,requiredControls=unclassified?unclassifiedReportControls:ownerMoney?ownerMoneyReportControls:controls;
  check(Number.isInteger(pageSize)&&pageSize>=1&&pageSize<=100&&(accountId===null||customerUuid(accountId))
   &&(afterLineId===null||customerUuid(afterLineId))&&(afterLineId===null)===(expectedSourceSha256===null)
   &&(expectedSourceSha256===null||sha(expectedSourceSha256)));
- check(exact(value,[...contextFields,'rows','hasMore','nextAfterLineId','sourceSha256'])&&value.schemaVersion===(actualReturn?20:ownerMoney?19:18)
+ check(exact(value,[...contextFields,...(unclassified?['suspense']:[]),'rows','hasMore','nextAfterLineId','sourceSha256'])&&value.schemaVersion===(unclassified?21:actualReturn?20:ownerMoney?19:18)
   &&customerUuid(businessId)&&value.businessId===businessId&&value.currency==='USD'&&customerDate(throughOn)&&value.throughOn===throughOn
   &&typeof value.observedAt==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(value.observedAt)&&Number.isFinite(Date.parse(value.observedAt))
   &&typeof value.timeZone==='string'&&/^[A-Za-z_0-9+\-/]{1,80}$/.test(value.timeZone)&&amount(value.postedEventCount)
@@ -79,6 +83,7 @@ function parseJournal(value:unknown,businessId:string,throughOn:string,accountId
   &&Array.isArray(value.rows)&&value.rows.length<=pageSize&&typeof value.hasMore==='boolean'
   &&(value.nextAfterLineId===null||customerUuid(value.nextAfterLineId))&&value.hasMore===(value.nextAfterLineId!==null)
   &&sha(value.sourceSha256)&&(expectedSourceSha256===null||expectedSourceSha256===value.sourceSha256));
+ const suspense=unclassified?parseUnclassifiedSuspense(value.suspense):undefined;
  const coverageStart=value.coverageStart,refundDue=parseRefundDue(value.refundDue,throughOn),openingIncluded=value.coverage.openingBalancesIncluded;
  const lines=new Set<string>(),components=new Set<string>(),running=new Map<string,bigint>();
  let prior:readonly(string|bigint)[]|undefined;
@@ -91,10 +96,10 @@ function parseJournal(value:unknown,businessId:string,throughOn:string,accountId
    &&customerUuid(row.accountId)&&(accountId===null||row.accountId===accountId)&&financeAccountCode(row.code)&&financeAccountReviewReason(row.name)
    &&amount(row.debitCents)&&amount(row.creditCents)&&(row.debitCents==='0')!==(row.creditCents==='0')&&signed(row.runningBalanceCents)
    &&Array.isArray(row.references)&&row.references.length>0&&row.references.length<=40);
-  const source=parseSource(row.source,row.template,row.purpose,ownerMoney,actualReturn);
+  const source=parseSource(row.source,row.template,row.purpose,ownerMoney,actualReturn,unclassified);
   let refPrevious='';
   const references=row.references.map((reference:unknown)=>{
-   check(exact(reference,['kind','id'])&&typeof reference.kind==='string'&&(actualReturn?actualReturnReferenceKinds:ownerMoney?ownerReferenceKinds:referenceKinds).has(reference.kind)&&customerUuid(reference.id));
+   check(exact(reference,['kind','id'])&&typeof reference.kind==='string'&&(unclassified?unclassifiedReferenceKinds:actualReturn?actualReturnReferenceKinds:ownerMoney?ownerReferenceKinds:referenceKinds).has(reference.kind)&&customerUuid(reference.id));
    const position=reference.kind+'\0'+reference.id;check(position>refPrevious);refPrevious=position;
    return {kind:reference.kind,id:reference.id};
   });
@@ -119,7 +124,7 @@ function parseJournal(value:unknown,businessId:string,throughOn:string,accountId
  });
  check(!value.hasMore||rows.length===pageSize&&rows.at(-1)?.lineId===value.nextAfterLineId);
  return {schemaVersion:18 as const,businessId,currency:'USD' as const,throughOn,observedAt:value.observedAt,timeZone:value.timeZone,
-  coverageStart,postedEventCount:value.postedEventCount,coverage:value.coverage,controls:value.controls,refundDue,
+  ...(suspense?{suspense}:{}),coverageStart,postedEventCount:value.postedEventCount,coverage:value.coverage,controls:value.controls,refundDue,
   rows,hasMore:value.hasMore,nextAfterLineId:value.nextAfterLineId,sourceSha256:value.sourceSha256};
 }
 export function parseFeeJournalV18(value:unknown,businessId:string,throughOn:string,accountId:string|null,afterLineId:string|null,expectedSourceSha256:string|null,pageSize=40){
@@ -130,4 +135,9 @@ export function parseOwnerMoneyJournalV19(value:unknown,businessId:string,throug
 }
 export function parseOwnerActualReturnJournalV20(value:unknown,businessId:string,throughOn:string,accountId:string|null,afterLineId:string|null,expectedSourceSha256:string|null,pageSize=40){
  return {...parseJournal(value,businessId,throughOn,accountId,afterLineId,expectedSourceSha256,pageSize,true,true),schemaVersion:20 as const};
+}
+
+export function parseUnclassifiedJournalV21(value:unknown,businessId:string,throughOn:string,accountId:string|null,afterLineId:string|null,expectedSourceSha256:string|null,pageSize=40){
+ const parsed=parseJournal(value,businessId,throughOn,accountId,afterLineId,expectedSourceSha256,pageSize,true,true,true);
+ check(parsed.suspense!==undefined);return {...parsed,schemaVersion:21 as const,suspense:parsed.suspense};
 }

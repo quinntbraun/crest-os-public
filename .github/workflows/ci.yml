@@ -506,6 +506,17 @@ jobs:
         env:
           CREST_TEST_RESOLUTION176_HTTP: '1'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-http-auth.test.mjs
+      - name: Verify held176 confirmed bank return, lost response and reload on phone and desktop
+        if: matrix.partition == 'accounting'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-bank-return-http.test.mjs
+      - name: Verify held176 normal reports, exact controls and unknown-version refusal
+        if: matrix.partition == 'accounting'
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-normal-reports.test.mjs
+      - name: Verify held176 normal report screens through real MFA and HTTPS
+        if: matrix.partition == 'accounting'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-normal-reports-http.test.mjs
       - name: Verify complete accounting175 sources and actual restoration
         if: matrix.partition == 'managed'
         env:
@@ -547,6 +558,19 @@ jobs:
           CREST_TEST_NATIVE_QUOTA: '1'
           CREST_TEST_NATIVE_CLEANUP: '1'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
+
+      - name: Retain synthetic current accounting report evidence
+        if: always() && matrix.partition == 'accounting'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: accounting-reports-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            .local/unclassified174-browser-*/*normal-reports.png
+            .local/unclassified174-browser-*/*normal-report-accessibility.json
+            .local/report176-reports/catalog.json
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: warn
 
   foundation:
     name: Foundation checks

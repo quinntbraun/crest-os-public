@@ -3,6 +3,9 @@ import {recordReportDownloadAccess} from './report-download-access.ts';
 import {reportDownloadAccessAvailable} from './report-download-capability.ts';
 import {registeredUnclassifiedOutflowRuntimeBuild} from './unclassified-outflow-runtime-build.ts';
 import {unclassifiedOutflowsAvailable} from './unclassified-outflow-capability.ts';
+import {unclassifiedReportsAvailable} from './unclassified-report-capability.ts';
+import {parseUnclassifiedTrialBalanceV16,parseUnclassifiedRecordedIncomeV7} from './unclassified-report-contract.ts';
+import {parseUnclassifiedJournalV21} from './fee-journal-report-contract.ts';
 import {unclassifiedResolutionReferencesAvailable} from './unclassified-resolution-reference-capability.ts';
 import {dispatchUnclassifiedOutflow,unclassifiedOutflowRouteFields,unclassifiedOutflowRefusals} from './unclassified-outflow-workspace.ts';
 import {SessionAvailabilityError} from '../security/session-availability-error.ts';
@@ -494,6 +497,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
  const periodClosingRuntime=syntheticPeriodClosing168||periodClosing;
  check(typeof syntheticUnclassified174==='boolean'&&(!syntheticUnclassified174||config.environment==='test'&&workspace167&&ownerMoney&&moneyChannels&&fixedMappings));
  const unclassifiedOutflowRuntime=syntheticUnclassified174||config.environment==='production'&&workspace167&&ownerMoney&&moneyChannels&&fixedMappings&&registeredUnclassifiedOutflowRuntimeBuild(getServerBuildIdentity());
+ const unclassifiedReportsRuntime=unclassifiedOutflowRuntime&&ownerActualReturns&&ownerMoneyReports&&feeReports&&openingPostedReports;
  // Reuse the negotiated wire contract; normal release selection is source-bound.
  const heldTaxClassifications167=workspace167||heldTaxClassificationsTest167,heldDuplicateReviews167=workspace167||heldDuplicateReviewsTest167;
  check((config.environment==='test'||productionCapability(config,'finance'))&&customerUuid(config.businessId)&&(!categoryMappings||fixedMappings)&&(!invoiceDrafts||invoicePreparation)&&(!invoiceIssueTaxReview||invoiceDrafts&&taxProfiles)&&(!invoiceIssue||invoiceIssueTaxReview&&fixedMappings)&&(!directReceipts||invoiceIssue&&moneyChannels));
@@ -702,6 +706,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
     if(unclassifiedOutflowRuntime&&await contextCapability('unclassifiedOutflowsAvailable',unclassifiedOutflowsAvailable)){
      response.headers.set('X-Crest-Unclassified-Outflows-174','1');
      if(await contextCapability('unclassifiedResolutionReferencesAvailable',unclassifiedResolutionReferencesAvailable))response.headers.set('X-Crest-Unclassified-Resolution-References-176','1');
+     if(unclassifiedReportsRuntime&&await contextCapability('unclassifiedReportsAvailable',unclassifiedReportsAvailable))response.headers.set('X-Crest-Unclassified-Reports-176','1');
     }
     if(periodClosingRuntime&&await contextCapability('periodClosingAvailable',periodClosingAvailable))response.headers.set('X-Crest-Period-Closing-168','1');
     if(workspace167&&periodCloseControls&&await contextCapability('periodReopeningAvailable',periodReopeningAvailable))response.headers.set('X-Crest-Period-Reopening-167','1');
@@ -1228,27 +1233,32 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      ',$9::date,$10::uuid) AS result',[...args,throughOn,afterPayable],signal);
     return privateJsonResponse(parseSupplierPayableRegister(value,businessId,throughOn,afterPayable));
    }
+   const currentUnclassifiedReport=unclassifiedReportsRuntime&&['opening-report-trial-balance','opening-report-income','opening-report-journal'].includes(route)&&await database.commandTransaction(unclassifiedReportsAvailable,signal);
+   // Full source verification uses the existing bounded financial-review lease.
+   // Ordinary lookups retain their shorter budget; reads gain no new grants.
+   const reportDatabase=(sql:string,values:unknown[])=>currentUnclassifiedReport
+    ?database.commandTransaction(query=>query(sql,values),signal):database(sql,values,signal);
    if(route==='opening-report-trial-balance'){
     check(input.throughOn===null||customerDate(input.throughOn));
-    const value=await database('SELECT crest_commands.'+(ownerActualReturns?'read_fictional_trial_balance_v15':ownerMoneyReports?'read_fictional_trial_balance_v14':feeReports?'read_fictional_trial_balance_v13':'read_fictional_trial_balance_v12')+'('+authority+',$9::date) AS result',[...args,input.throughOn],signal);
-    if(ownerActualReturns)parseOwnerActualReturnTrialBalanceV15(value,businessId,input.throughOn);else if(ownerMoneyReports)parseOwnerMoneyTrialBalanceV14(value,businessId,input.throughOn);else if(feeReports)parseFeeTrialBalanceV13(value,businessId,input.throughOn);else parseFictionalTrialBalanceV12(value,businessId,input.throughOn);
+    const value=await reportDatabase('SELECT crest_commands.'+(currentUnclassifiedReport?'read_fictional_trial_balance_v16':ownerActualReturns?'read_fictional_trial_balance_v15':ownerMoneyReports?'read_fictional_trial_balance_v14':feeReports?'read_fictional_trial_balance_v13':'read_fictional_trial_balance_v12')+'('+authority+',$9::date) AS result',[...args,input.throughOn]);
+    if(currentUnclassifiedReport)parseUnclassifiedTrialBalanceV16(value,businessId,input.throughOn);else if(ownerActualReturns)parseOwnerActualReturnTrialBalanceV15(value,businessId,input.throughOn);else if(ownerMoneyReports)parseOwnerMoneyTrialBalanceV14(value,businessId,input.throughOn);else if(feeReports)parseFeeTrialBalanceV13(value,businessId,input.throughOn);else parseFictionalTrialBalanceV12(value,businessId,input.throughOn);
     return privateJsonResponse(value as object);
    }
    if(route==='opening-report-income'){
     const {fromOn,throughOn}=input;
     check(customerDate(fromOn)&&customerDate(throughOn)&&fromOn<=throughOn);
-    const value=await database('SELECT crest_commands.'+(ownerActualReturns?'read_fictional_recorded_income_statement_v6':ownerMoneyReports?'read_fictional_recorded_income_statement_v5':feeReports?'read_fictional_recorded_income_statement_v4':'read_fictional_recorded_income_statement_v3')+'('+authority+
-     ',$9::date,$10::date) AS result',[...args,fromOn,throughOn],signal);
-    if(ownerActualReturns)parseOwnerActualReturnRecordedIncomeV6(value,businessId,fromOn,throughOn);else if(ownerMoneyReports)parseOwnerMoneyRecordedIncomeV5(value,businessId,fromOn,throughOn);else if(feeReports)parseFeeRecordedIncomeV4(value,businessId,fromOn,throughOn);else parseRecordedIncomeStatementV3(value,businessId,fromOn,throughOn);
+    const value=await reportDatabase('SELECT crest_commands.'+(currentUnclassifiedReport?'read_fictional_recorded_income_statement_v7':ownerActualReturns?'read_fictional_recorded_income_statement_v6':ownerMoneyReports?'read_fictional_recorded_income_statement_v5':feeReports?'read_fictional_recorded_income_statement_v4':'read_fictional_recorded_income_statement_v3')+'('+authority+
+     ',$9::date,$10::date) AS result',[...args,fromOn,throughOn]);
+    if(currentUnclassifiedReport)parseUnclassifiedRecordedIncomeV7(value,businessId,fromOn,throughOn);else if(ownerActualReturns)parseOwnerActualReturnRecordedIncomeV6(value,businessId,fromOn,throughOn);else if(ownerMoneyReports)parseOwnerMoneyRecordedIncomeV5(value,businessId,fromOn,throughOn);else if(feeReports)parseFeeRecordedIncomeV4(value,businessId,fromOn,throughOn);else parseRecordedIncomeStatementV3(value,businessId,fromOn,throughOn);
     return privateJsonResponse(value as object);
    }
    if(route==='opening-report-journal'){
     const {throughOn,accountId,afterLineId,sourceSha256}=input;
     check(customerDate(throughOn)&&(accountId===null||customerUuid(accountId))&&(afterLineId===null||customerUuid(afterLineId))
      &&(afterLineId===null)===(sourceSha256===null)&&(sourceSha256===null||typeof sourceSha256==='string'&&/^[a-f0-9]{64}$/.test(sourceSha256)));
-    const value=await database('SELECT crest_commands.'+(ownerActualReturns?'read_fictional_journal_v20':ownerMoneyReports?'read_fictional_journal_v19':feeReports?'read_fictional_journal_v18':'read_fictional_journal_v17')+'('+authority+
-     ',$9::date,$10::uuid,$11::uuid,$12::integer,$13::text) AS result',[...args,throughOn,accountId,afterLineId,40,sourceSha256],signal);
-    if(ownerActualReturns)parseOwnerActualReturnJournalV20(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else if(ownerMoneyReports)parseOwnerMoneyJournalV19(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else if(feeReports)parseFeeJournalV18(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else parseFictionalJournalV17(value,businessId,throughOn,accountId,afterLineId,sourceSha256);
+    const value=await reportDatabase('SELECT crest_commands.'+(currentUnclassifiedReport?'read_fictional_journal_v21':ownerActualReturns?'read_fictional_journal_v20':ownerMoneyReports?'read_fictional_journal_v19':feeReports?'read_fictional_journal_v18':'read_fictional_journal_v17')+'('+authority+
+     ',$9::date,$10::uuid,$11::uuid,$12::integer,$13::text) AS result',[...args,throughOn,accountId,afterLineId,40,sourceSha256]);
+    if(currentUnclassifiedReport)parseUnclassifiedJournalV21(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else if(ownerActualReturns)parseOwnerActualReturnJournalV20(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else if(ownerMoneyReports)parseOwnerMoneyJournalV19(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else if(feeReports)parseFeeJournalV18(value,businessId,throughOn,accountId,afterLineId,sourceSha256);else parseFictionalJournalV17(value,businessId,throughOn,accountId,afterLineId,sourceSha256);
     return privateJsonResponse(value as object);
    }
    if(route==='opening-report-source'){

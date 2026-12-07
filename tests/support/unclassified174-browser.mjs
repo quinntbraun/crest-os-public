@@ -5,23 +5,27 @@ import {build} from 'vite';
 import {chromium,webkit,expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {randomUUID} from 'node:crypto';
+import {exerciseUnclassifiedBankReturn176} from './unclassified-bank-return-browser176.mjs';
+import {exerciseUnclassifiedExpense176} from './unclassified-expense-browser176.mjs';
 
-export async function buildUnclassified174Browser(directory){
+export async function buildUnclassified174Browser(directory,{reports176=false}={}){
  assert.equal(process.env.CREST_ENV,'test');await mkdir(directory,{recursive:true});
- await build({configFile:false,root:process.cwd(),publicDir:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production'),'process.env':'{}'},build:{outDir:resolve(directory),emptyOutDir:false,lib:{entry:resolve('tests/support/unclassified174-browser-entry.tsx'),formats:['iife'],name:'CrestAccountingAcceptance',fileName:()=> 'workspace.js',cssFileName:'workspace'},sourcemap:false,minify:true,reportCompressedSize:false,rolldownOptions:{onwarn(w){if(w.code!=='MODULE_LEVEL_DIRECTIVE')throw Error('WORKSPACE_BUILD_FAILED:'+w.code);}}}});
- const js=await readFile(join(directory,'workspace.js')),css=Buffer.concat([await readFile('src/app/globals.css'),await readFile('src/app/workspace-design.css'),await readFile(join(directory,'workspace.css'))]);
+ const built=await build({configFile:false,root:process.cwd(),publicDir:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production'),'process.env':'{}'},build:{outDir:resolve(directory),emptyOutDir:false,lib:{entry:resolve(reports176?'tests/support/unclassified176-report-browser-entry.tsx':'tests/support/unclassified174-browser-entry.tsx'),formats:[reports176?'es':'iife'],name:'CrestAccountingAcceptance',fileName:()=> 'workspace.js',cssFileName:'workspace'},sourcemap:false,minify:true,reportCompressedSize:false,rolldownOptions:{onwarn(w){if(w.code!=='MODULE_LEVEL_DIRECTIVE')throw Error('WORKSPACE_BUILD_FAILED:'+w.code);}}}});
+ const js=await readFile(join(directory,'workspace.js')),css=reports176?await readFile(join(directory,'workspace.css')):Buffer.concat([await readFile('src/app/globals.css'),await readFile('src/app/workspace-design.css'),await readFile(join(directory,'workspace.css'))]);
  assert(js.length<=2097152);assert(css.length<=262144);for(const text of ['crest_commands.','AUTHENTICATION_RUNTIME_PRIVATE','CREST_TEST_DATABASE_URL'])assert(!js.includes(text));
- return {js,css,html:Buffer.from('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crest OS accounting acceptance</title><link rel="stylesheet" href="/workspace.css"></head><body><div id="review-root"></div><script src="/workspace.js" defer></script></body></html>')};
+ const chunks=new Map();if(reports176){const outputs=Array.isArray(built)?built:[built];for(const output of outputs)for(const file of output.output){if(file.type!=='chunk'||file.fileName==='workspace.js')continue;assert(/^[a-zA-Z0-9_-]+\.js$/.test(file.fileName));const bytes=Buffer.from(file.code);assert(bytes.length<=2097152);for(const text of ['crest_commands.','AUTHENTICATION_RUNTIME_PRIVATE','CREST_TEST_DATABASE_URL'])assert(!bytes.includes(text));chunks.set('/'+file.fileName,bytes);}assert(chunks.size<=8);}
+ return {js,css,chunks,html:Buffer.from('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crest OS accounting acceptance</title><link rel="stylesheet" href="/workspace.css"></head><body><div id="review-root"></div><script'+(reports176?' type="module"':'')+' src="/workspace.js" defer></script></body></html>')};
 }
 
-export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts,classifyOwnerDistribution=false,classificationDropCount}){
+export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts,classifyOwnerDistribution=false,classificationDropCount,prepareExpenseAccess,prepareOwnerAccess,classifyBankReturn=false,verifyReports}){
  const results=[];
  for(const [name,engine,width,height]of [['chromium',chromium,1365,1000],['webkit',webkit,390,844]]){
-  const browser=await engine.launch({headless:true});
+  if(classifyOwnerDistribution||classifyBankReturn){assert.equal(typeof prepareOwnerAccess,'function');await prepareOwnerAccess();}
+  const browser=await engine.launch({headless:true}),observations={responses:[],errors:[]};
   try{
    const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height},reducedMotion:'reduce'});
    await context.addCookies([{name:'__Host-crest_session',value:credential,url:origin,httpOnly:true,secure:true,sameSite:'Lax'}]);
-   const page=await context.newPage(),errors=[],responses=[];page.on('pageerror',error=>errors.push(error.name));
+   const page=await context.newPage(),errors=observations.errors,responses=observations.responses;page.on('pageerror',error=>errors.push(error.name));
    page.on('response',response=>{const path=new URL(response.url()).pathname;if(path.startsWith('/api/'))responses.push({path,status:response.status()});});
    await page.goto(origin+'/accounting-acceptance');await expect(page.getByRole('heading',{name:'Unclassified money',exact:true})).toBeVisible();
    await page.screenshot({path:join(directory,name+'-initial-viewport.png'),fullPage:false});
@@ -71,7 +75,7 @@ export async function exerciseUnclassified174Browser({origin,credential,original
     await page.getByLabel('Supporting file',{exact:true}).setInputFiles({name:'synthetic-owner-distribution.txt',mimeType:'text/plain',buffer:Buffer.from('Synthetic personal-use evidence '+name)});
     await page.screenshot({path:join(directory,name+'-classification-entry.png'),fullPage:true});
     await page.getByRole('button',{name:'Review owner distribution',exact:true}).click();
-    await expect(page.getByRole('heading',{name:'Review owner distribution',exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Record owner distribution',exact:true})).toBeDisabled();
+    try{await expect(page.getByRole('heading',{name:'Review owner distribution',exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Record owner distribution',exact:true})).toBeDisabled();}catch(error){await page.screenshot({path:join(directory,name+'-owner-review-failure.png'),fullPage:false});console.log(JSON.stringify({browserStage:'owner-classification-review',engine:name,responses:observations.responses.slice(-12),errors:observations.errors}));throw error;}
     const classificationHeading=await page.getByRole('heading',{name:'Review owner distribution',exact:true}).boundingBox(),classificationButton=await page.getByRole('button',{name:'Record owner distribution',exact:true}).boundingBox(),classificationAcknowledgment=await page.getByRole('checkbox',{name:'I confirm this was for my personal use and the amount is correct.',exact:true}).boundingBox();assert(classificationHeading&&classificationHeading.y>=0&&classificationButton&&classificationButton.y+classificationButton.height<=height&&classificationAcknowledgment&&classificationAcknowledgment.y+classificationAcknowledgment.height<=height);
     assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
     await page.screenshot({path:join(directory,name+'-classification-review.png'),fullPage:true});await page.screenshot({path:join(directory,name+'-classification-review-viewport.png'),fullPage:false});
@@ -92,11 +96,14 @@ export async function exerciseUnclassified174Browser({origin,credential,original
     await page.screenshot({path:join(directory,name+'-classification-recovered.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
    }
+   if(classifyOwnerDistribution){assert.equal(typeof prepareExpenseAccess,'function');await prepareExpenseAccess();finalCounts=await exerciseUnclassifiedExpense176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height});}
+   if(classifyBankReturn)finalCounts=await exerciseUnclassifiedBankReturn176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height});
    const retained=await page.evaluate(()=>Object.fromEntries(Object.keys(sessionStorage).map(key=>[key,sessionStorage.getItem(key)])));assert(!JSON.stringify(retained).includes(reference));
    await page.reload();await expect(page.getByRole('heading',{name:'Unclassified money',exact:true})).toBeVisible();assert.deepEqual(await counts(),finalCounts);assert.deepEqual(errors,[]);
-   results.push({engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,...(classifyOwnerDistribution?{ownerDistributionEvents:1,classificationDoesNotRepeatWithdrawal:true,classificationLostReplyAndReloadRecovered:true,classificationOpaqueReferenceOnly:true}:{}),directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
+   const reportProof=verifyReports?await verifyReports({page,name,directory,counts,height}):null;
+   results.push({...reportProof,engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,...(classifyOwnerDistribution?{ownerDistributionEvents:1,businessExpenseEvents:1,purchaseTaxInsideGross:true,classificationDoesNotRepeatWithdrawal:true,classificationLostReplyAndReloadRecovered:true,classificationOpaqueReferenceOnly:true}:{}),...(classifyBankReturn?{bankReturnEvents:1,confirmedIncomingBankReturnMovements:1,bankReturnLostReplyAndReloadRecovered:true}:{}),directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
    await context.close();
-  }finally{await browser.close();}
+  }catch(error){console.log(JSON.stringify({browserFailureStage:classifyBankReturn?'bank-return':'existing-classification',engine:name,responses:observations.responses.slice(-12),errors:observations.errors}));throw error;}finally{await browser.close();}
  }
  return results;
 }
