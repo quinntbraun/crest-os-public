@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {unclassified173SchemaPresentationRules} from '../../src/tooling/unclassified173-schema-presentation-rules.ts';
 
 export function normalizedSchema(bytes,policyRoleSets=[]){
   // PG17's psql restriction nonce is intentionally random; retain every other
@@ -79,6 +80,36 @@ function knownAliasPolicyPresentation(sql){
  return {sql:sql.slice(0,matches[0].index)+canonical+sql.slice(matches[0].index+original.length),seen:count===1};
 }
 
+// Reuse the exact published expression pairs already checked by the catalog
+// verifier. Scope each replacement to its unique owned TABLE/POLICY statement;
+// all roles, surrounding predicates, grants and other bytes remain compared.
+function knownUnclassifiedPresentation(sql){
+ const seen=[];
+ for(const rule of unclassified173SchemaPresentationRules){
+  const policy=rule.kind==='policy',identity=rule.table+(policy?' '+rule.name:''),type=policy?'POLICY':'TABLE';
+  const start='^-- Name: '+identity+'; Type: '+type+'; Schema: '+rule.schema+'; Owner: crest_schema_owner\\r?\\n--\\r?\\n\\r?\\n';
+  const statement=policy?'CREATE POLICY '+rule.name+' ON '+rule.schema+'\\.'+rule.table+'[\\s\\S]*?;':'CREATE TABLE '+rule.schema+'\\.'+rule.table+' \\(\\r?\\n[\\s\\S]*?^\\);';
+  const matches=[...sql.matchAll(new RegExp(start+statement,'gm'))];assert(matches.length<=1,'duplicate known unclassified object');
+  if(!matches.length)continue;
+  const original=matches[0][0];let count=0,canonical;
+  if(policy){
+   canonical=original;
+   for(const expression of [rule.original,rule.restored]){
+    const occurrences=original.split(expression).length-1;count+=occurrences;
+    if(occurrences===1)canonical=original.replace(expression,rule.original);
+   }
+  }else canonical=original.split('\n').map(line=>{
+   const cr=line.endsWith('\r')?'\r':'',body=cr?line.slice(0,-1):line,suffix=body.endsWith(',')?',':'',value=suffix?body.slice(0,-1):body,prefix='    CONSTRAINT '+rule.name+' ';
+   if(value!==prefix+rule.original&&value!==prefix+rule.restored)return line;
+   count++;return prefix+rule.original+suffix+cr;
+  }).join('\n');
+  assert(count<=1,'duplicate known unclassified expression');
+  if(!count)continue;
+  seen.push(rule.id);sql=sql.slice(0,matches[0].index)+canonical+sql.slice(matches[0].index+original.length);
+ }
+ return {sql,seen};
+}
+
 export function knownRecoveryPresentationMatches(authenticatedSchema,restoredSchema,expectedDigest,policyRoles){
  const original=normalizedSchema(authenticatedSchema,policyRoles),restored=normalizedSchema(restoredSchema,policyRoles);
  assert.equal(createHash('sha256').update(original).digest('hex'),expectedDigest,'authenticated original schema differs');
@@ -86,5 +117,7 @@ export function knownRecoveryPresentationMatches(authenticatedSchema,restoredSch
  assert.deepEqual(before.seen,after.seen,'known constraint table set differs');
  const sourcePolicy=knownAliasPolicyPresentation(before.sql),restoredPolicy=knownAliasPolicyPresentation(after.sql);
  assert.equal(sourcePolicy.seen,restoredPolicy.seen,'known alias policy coverage differs');
- return (before.seen.length>0||sourcePolicy.seen)&&sourcePolicy.sql===restoredPolicy.sql;
+ const sourceUnclassified=knownUnclassifiedPresentation(sourcePolicy.sql),restoredUnclassified=knownUnclassifiedPresentation(restoredPolicy.sql);
+ assert.deepEqual(sourceUnclassified.seen,restoredUnclassified.seen,'known unclassified object coverage differs');
+ return (before.seen.length>0||sourcePolicy.seen||sourceUnclassified.seen.length>0)&&sourceUnclassified.sql===restoredUnclassified.sql;
 }
