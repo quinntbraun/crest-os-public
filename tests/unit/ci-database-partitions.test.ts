@@ -40,7 +40,7 @@ describe('required database partitions preserve the complete original command pl
  it('retains both original deadlines and the final dependency on all database matrix entries',()=>{
   expect(database).toContain('timeout-minutes: 45');
   const browser=workflow.slice(workflow.indexOf('  browser_workflows:'),workflow.indexOf('  checks:'));
-  expect(browser).toContain('timeout-minutes: 35');expect(workflow).toContain('needs: [database_foundation, database_provider, authentication, browser_workflows]');
+  expect(browser).toContain('timeout-minutes: 35');expect(workflow).toContain('needs: [database_foundation, database_provider, authentication, browser_workflows, current_accounting175]');
  });
  it('requires both additional closing checks without changing the historical export mode',()=>{
   const runs=['        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/closing-business-export-components.test.mjs','        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs'];

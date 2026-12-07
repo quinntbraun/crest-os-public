@@ -6,6 +6,7 @@ import {normalizeOwnerOpeningReasonDefinition} from './owner-opening-reason-defi
 import {normalizeOwnerExternalAliasAppendPolicy} from './owner-external-alias-policy-definition.ts';
 import {unclassified173History} from './unclassified173-identity.ts';
 import {unclassified174History} from './unclassified174-identity.ts';
+import {currentAccounting175History} from './current-accounting175-identity.ts';
 import {currentPeriodClosing172History} from './current-period-closing172-identity.ts';
 import {normalizeUnclassified173Expression,unclassified173SchemaPresentationRules} from './unclassified173-schema-presentation-rules.ts';
 
@@ -19,10 +20,10 @@ const targets:readonly Target[]=Object.freeze([
  {id:'crest.owner_external_alias_actions.external_alias_append',kind:'policy',schema:'crest',table:'owner_external_alias_actions',name:'external_alias_append',field:'check',normalize:normalizeOwnerExternalAliasAppendPolicy}
 ]);
 
-export async function normalizeUnclassified173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal,heldExtension?:'unclassifiedInflowReturn'|'unclassified174'){
- require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();require(source.length===(heldExtension==='unclassified174'?20813:heldExtension==='unclassifiedInflowReturn'?20976:20803));
- const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 175')).rows;
- require(heldExtension==='unclassified174'?unclassified174History(history):heldExtension==='unclassifiedInflowReturn'?unclassified173History(history):currentPeriodClosing172History(history)||unclassified173History(history));
+export async function normalizeUnclassified173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal,heldExtension?:'unclassifiedInflowReturn'|'unclassified174'|'currentAccounting175'){
+ require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();require(source.length===(heldExtension==='unclassified174'||heldExtension==='currentAccounting175'?20813:heldExtension==='unclassifiedInflowReturn'?20976:20803));
+ const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 176')).rows;
+ require(heldExtension==='currentAccounting175'?currentAccounting175History(history):heldExtension==='unclassified174'?unclassified174History(history):heldExtension==='unclassifiedInflowReturn'?unclassified173History(history):currentPeriodClosing172History(history)||unclassified173History(history));
  const rows=structuredClone(source) as Row[],groups=new Set<string>();
  const selectedTargets:readonly Target[]=heldExtension==='unclassifiedInflowReturn'?[...targets,...unclassified173SchemaPresentationRules.filter(rule=>rule.id.includes('.unclassified_outflow_retire_audit_')).map(rule=>({id:rule.id.replaceAll('unclassified_outflow','unclassified_inflow'),kind:rule.kind,schema:rule.schema,table:rule.table,name:rule.name.replaceAll('unclassified_outflow','unclassified_inflow'),field:rule.field,normalize:(value:unknown)=>{const original=rule.original.replaceAll('unclassified_outflow','unclassified_inflow'),restored=rule.restored.replaceAll('unclassified_outflow','unclassified_inflow');require(value===original||value===restored);return original;}}))]:targets;
  for(const rule of selectedTargets){
@@ -45,5 +46,5 @@ export async function normalizeUnclassified173SchemaPresentation(snapshot:Recove
   indexes.forEach((index,position)=>{rows[index]=group[order[position]!-1]!;});
  }
  signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));const encoded=JSON.stringify(rows);require(Buffer.byteLength(encoded)<=16777216);
- return Object.freeze({profile:heldExtension==='unclassified174'?'crest.held-unclassified174-schema-presentation.v1' as const:heldExtension==='unclassifiedInflowReturn'?'crest.held-unclassified-inflow-return-schema-presentation.v1' as const:'crest.held-unclassified173-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),registeredHistoryVersion:history.length as 172|173|174,heldTargetVersion:heldExtension==='unclassified174'?174 as const:173 as const,recognizedAdditionalPairs:heldExtension==='unclassifiedInflowReturn'?12 as const:10 as const,normalRecoveryAdmission:false as const,completeBackup:false as const});
+ return Object.freeze({profile:heldExtension==='currentAccounting175'?'crest.held-current-accounting175-schema-presentation.v1' as const:heldExtension==='unclassified174'?'crest.held-unclassified174-schema-presentation.v1' as const:heldExtension==='unclassifiedInflowReturn'?'crest.held-unclassified-inflow-return-schema-presentation.v1' as const:'crest.held-unclassified173-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),registeredHistoryVersion:history.length as 172|173|174|175,heldTargetVersion:heldExtension==='currentAccounting175'?175 as const:heldExtension==='unclassified174'?174 as const:173 as const,recognizedAdditionalPairs:heldExtension==='unclassifiedInflowReturn'?12 as const:10 as const,normalRecoveryAdmission:false as const,completeBackup:false as const});
 }

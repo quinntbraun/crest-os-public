@@ -3,6 +3,9 @@ import {currentBusinessExport170History,currentBusinessExport170SourceProfile} f
 import {createCandidate170BusinessSourceCollector} from '../security/business-foundation-collector.ts';
 import {createClosingBusinessSourceCollector,createRegisteredClosingBusinessSourceCollector} from '../security/business-foundation-collector.ts';
 import {currentClosingExport173History,currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
+import {currentAccounting175History,currentAccounting175SourceProfile} from '../tooling/current-accounting175-identity.ts';
+import {createCandidateAccounting175BusinessSourceCollector} from '../security/business-foundation-collector.ts';
+import type {UnclassifiedBusinessSourceCapture} from '../security/unclassified-business-export-components.ts';
 import type {ClosingBusinessSourceCapture} from '../security/closing-business-export-components.ts';
 import {openingTransfer148SourceProfile} from '../tooling/opening-transfer148-catalog.ts';
 import {businessTransfer147SourceProfile} from '../tooling/business-transfer147-catalog.ts';
@@ -41,6 +44,11 @@ type Authentication=NonNullable<NodeConfiguration['authentication']>;
 type Store=Awaited<ReturnType<typeof createEncryptedExportPartStore>>;
 type SessionStore=Awaited<ReturnType<typeof createSessionSourceExportStore>>;
 type RuntimeStore=Store|SessionStore;
+export function openCandidate175SourceExportRuntime(input:Readonly<{environment:'test';connectionString:string;migrationRegistrySha256:string;migrationIdentity:readonly Readonly<{version:string;name:string}>[];appReleaseId:string}>,businessId:string,authentication:Authentication,store:RuntimeStore){
+ require(input.environment==='test'&&input.migrationRegistrySha256===currentAccounting175SourceProfile.migrationRegistrySha256&&currentAccounting175History(input.migrationIdentity)&&/^[a-f0-9]{40}$/.test(input.appReleaseId));
+ const config={...authentication.configuration,environment:'test' as const},collector=createCandidateAccounting175BusinessSourceCollector({...input,businessId});
+ return createAuthenticatedSourceExportRuntime(businessId,input.appReleaseId,175,config,authentication,collector,store,()=>{});
+}
 export function openCandidate173SourceExportRuntime(input:Readonly<{environment:'test';connectionString:string;migrationRegistrySha256:string;migrationIdentity:readonly Readonly<{version:string;name:string}>[];appReleaseId:string}>,businessId:string,authentication:Authentication,store:RuntimeStore,registeredClosing=false){
  require(typeof registeredClosing==='boolean'&&input.environment==='test'&&input.migrationRegistrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256&&currentClosingExport173History(input.migrationIdentity)&&/^[a-f0-9]{40}$/.test(input.appReleaseId));
  const config={...authentication.configuration,environment:'test' as const},collector=(registeredClosing?createRegisteredClosingBusinessSourceCollector:createClosingBusinessSourceCollector)({...input,businessId});
@@ -54,9 +62,9 @@ export function openCandidate170SourceExportRuntime(input:Readonly<{environment:
 type Execution=ReturnType<typeof createSourceExportExecutionAccess>;
 function require(value:unknown):asserts value{if(!value)throw Error('PRODUCTION_SOURCE_EXPORT_CONFIGURATION_REQUIRED');}
 class GrantedSourceExportRuntime{
- readonly environment:'production'|'test';readonly appReleaseId:string;readonly sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173;readonly profile='crest.current-business-source-bundle.v1';
+ readonly environment:'production'|'test';readonly appReleaseId:string;readonly sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173|175;readonly profile='crest.current-business-source-bundle.v1';
  #businessId:string;#store:RuntimeStore;#execution:Execution;#schedule:(admission:unknown,credential:string)=>void;#close:()=>Promise<void>;#cancel:(jobId:string)=>void;#closed=false;
- constructor(environment:'production'|'test',businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173,store:RuntimeStore,execution:Execution,schedule:(admission:unknown,credential:string)=>void,cancel:(jobId:string)=>void,close:()=>Promise<void>){this.environment=environment;this.#businessId=businessId;this.appReleaseId=appReleaseId;this.sourceSchemaVersion=sourceSchemaVersion;this.#store=store;this.#execution=execution;this.#schedule=schedule;this.#cancel=cancel;this.#close=close;Object.freeze(this);}
+ constructor(environment:'production'|'test',businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173|175,store:RuntimeStore,execution:Execution,schedule:(admission:unknown,credential:string)=>void,cancel:(jobId:string)=>void,close:()=>Promise<void>){this.environment=environment;this.#businessId=businessId;this.appReleaseId=appReleaseId;this.sourceSchemaVersion=sourceSchemaVersion;this.#store=store;this.#execution=execution;this.#schedule=schedule;this.#cancel=cancel;this.#close=close;Object.freeze(this);}
  belongsTo(businessId:string,appReleaseId:string){return !this.#closed&&this.#businessId===businessId&&this.appReleaseId===appReleaseId;}
  forDownloads(){const store=this.#store;return 'forSession' in store?Object.freeze({readVerifiedForSession:store.readVerifiedForSession.bind(store)}):Object.freeze({readVerified:store.readVerified.bind(store)});}
  request(...args:Parameters<Execution['request']>){require(!this.#closed);return this.#execution.request(...args);}
@@ -101,7 +109,7 @@ export function openCandidate147SourceExportRuntime(input:Readonly<{environment:
  const config={...authentication.configuration,environment:'test' as const},collector=createBusinessTransferBusinessSourceCollector({environment:'test',businessId,connectionString:input.connectionString,migrationIdentity:input.migrationIdentity});
  return createAuthenticatedSourceExportRuntime(businessId,input.appReleaseId,147,config,authentication,collector,store,()=>{});
 }
-function createAuthenticatedSourceExportRuntime(businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173,sessionConfiguration:SessionDatabaseConfiguration,authentication:Authentication,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture|ClosingBusinessSourceCapture>,store:RuntimeStore,closeStore:()=>void){
+function createAuthenticatedSourceExportRuntime(businessId:string,appReleaseId:string,sourceSchemaVersion:138|140|141|142|143|144|145|146|147|148|149|170|173|175,sessionConfiguration:SessionDatabaseConfiguration,authentication:Authentication,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture|ClosingBusinessSourceCapture|UnclassifiedBusinessSourceCapture>,store:RuntimeStore,closeStore:()=>void){
  const database=sessionDatabase(sessionConfiguration),sessions=createSessionLifecycle(sessionConfiguration,authentication.provider,authentication.tokens),execution=createSourceExportExecutionAccess(sessionConfiguration,authentication.provider,authentication.tokens,businessId,appReleaseId,true,sourceSchemaVersion);
   const stop=new AbortController(),tasks=new Map<string,AbortController>();let closed=false,pending=0,tail:Promise<void>=Promise.resolve();
   async function run(work:ReturnType<typeof consumeSourceExportExecutionAdmission>,credential:string,local:AbortSignal){

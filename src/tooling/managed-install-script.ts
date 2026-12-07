@@ -1,6 +1,7 @@
 import {currentPeriodClosing172Identity} from './current-period-closing172-identity.ts';
 import {currentClosingExport173Identity} from './current-closing-export173-identity.ts';
 import {unclassified174Identity} from './unclassified174-identity.ts';
+import {currentAccounting175Identity} from './current-accounting175-identity.ts';
 import {currentPeriodClosing171Identity} from './current-period-closing171-identity.ts';
 // Trusted operator compiler for an empty application baseline made by the pinned
 // CLI. SQL sections are pg_restore output, never browser/profile input. Execute
@@ -40,7 +41,7 @@ export function managedInstallArchiveSelection(listing:string,kind:'application'
  return kept.join('\n');
 }
 
-function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,expectedCount:169|170|171|172|173|174,identity:Readonly<{version:string;name:string}>){
+function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,expectedCount:169|170|171|172|173|174|175,identity:Readonly<{version:string;name:string}>){
  try{
   require(input&&Object.keys(input).sort().join(',')==='applicationSql,database,extensionUsers,historySql,namespaces,privilegesSql,roles,temporaryCreates');
   require(/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/.test(input.database)&&Array.isArray(input.roles)&&input.roles.length>=5&&input.roles.length<=256);
@@ -75,7 +76,7 @@ function compileManagedInstallScriptForSource(input:ManagedInstallScriptInput,ex
   add('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');
   add('GRANT SELECT(id,user_id,not_after,aal) ON auth.sessions TO crest_auth_reader');
   add('CREATE POLICY crest_auth_reader_sessions ON auth.sessions FOR SELECT TO crest_auth_reader USING(true)');
-  if(expectedCount===173||expectedCount===174){
+  if(expectedCount===173||expectedCount===174||expectedCount===175){
    require(roles.has('crest_native_export_owner'));
    add('GRANT SELECT(factor_id) ON auth.sessions TO crest_auth_reader');
    add('GRANT SELECT(id,user_id,status,factor_type) ON auth.mfa_factors TO crest_auth_reader');
@@ -102,3 +103,4 @@ export function compileCurrentPeriodClosing172ManagedInstallScript(input:Managed
 export function compileCurrentClosingExport173ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,173,currentClosingExport173Identity);}
 
 export function compileUnclassified174ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,174,unclassified174Identity);}
+export function compileCurrentAccounting175ManagedInstallScript(input:ManagedInstallScriptInput){return compileManagedInstallScriptForSource(input,175,currentAccounting175Identity);}

@@ -3,7 +3,12 @@ import {test} from 'node:test';
 import {createHash,randomBytes} from 'node:crypto';
 import pg from 'pg';
 import {captureManagedProviderInstanceSources} from '../../src/tooling/managed-provider-instance-source.ts';
-import {captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
+import {captureCandidateInstanceSources175,formatCandidateInstanceSourceExport175,captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
+import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
+import {verifyRecoveryFinancialSources} from '../../src/tooling/recovery-financial-sources.ts';
+import {verifyUnclassified173Journal} from '../../src/tooling/recovery-unclassified-journal.ts';
+import {captureUnclassifiedResolutionHistories} from '../../src/tooling/recovery-unclassified-resolution-history.ts';
 import {readCurrentBusinessCsv} from '../../src/security/current-business-source-csv.ts';
 import {compareSourceKeys} from '../../src/security/current-business-source.ts';
 import {verifyUnclassified173RoundTrip} from '../support/unclassified173-roundtrip.mjs';
@@ -13,14 +18,17 @@ assert.equal(process.env.CREST_TEST_UNCLASSIFIED_CURRENT,undefined);
 assert.equal(process.env.CREST_TEST_UNCLASSIFIED_FORWARD,undefined);
 process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
 const {exerciseUnclassifiedMoneyWorkflow}=await import('../support/unclassified-money-workflow.mjs');
+assert(process.env.CREST_TEST_ACCOUNTING175_MANAGED===undefined||process.env.CREST_TEST_ACCOUNTING175_MANAGED==='1');
+const current175=process.env.CREST_TEST_ACCOUNTING175_MANAGED==='1',sourceVersion=current175?175:174,captureCandidate=current175?captureCandidateInstanceSources175:captureCandidateInstanceSources174,formatCandidate=current175?formatCandidateInstanceSourceExport175:formatCandidateInstanceSourceExport174;
 
-test('the exact held174 managed collector preserves every source and financial/original/database check through restore',{timeout:300000},async()=>{
+test('the exact held'+sourceVersion+' managed collector preserves every source and financial/original/database check through restore',{timeout:300000},async()=>{
  let baseline;
  const permissionsSql="SELECT p.oid::regprocedure::text AS signature,has_function_privilege('crest_finance_preview',p.oid,'EXECUTE') AS allowed FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN('crest','crest_private','crest_commands') ORDER BY p.oid::regprocedure::text COLLATE \"C\"";
  await exerciseUnclassifiedMoneyWorkflow({installed174:true,afterBaseInstalled:async({admin})=>{baseline=new Map((await admin.query(permissionsSql)).rows.map(row=>[row.signature,row.allowed]));},afterWorkflow:async({admin,target,owner,sandbox})=>{
   const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baseline.size);
   for(const row of permissions){assert(baseline.has(row.signature));if(!baseline.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}
   assert.deepEqual((await admin.query(permissionsSql)).rows,permissions.map(row=>({...row,allowed:baseline.get(row.signature)})));
+  if(current175){const next=await assembleCurrentAccounting175();await sandbox.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');");}
   const login='managed174_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');
   await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD \''+password+'\'');
   await admin.query('GRANT crest_backup_reader TO "'+login+'" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE');
@@ -30,17 +38,24 @@ test('the exact held174 managed collector preserves every source and financial/o
    const client=makeClient(destination);await client.connect();
    await assert.rejects(client.query('UPDATE crest.customers SET id=id WHERE false'),{code:'42501'});
    let result;
-   try{result=await captureCandidateInstanceSources174({client,leaseBusinessId:owner.business,migrations:history},AbortSignal.timeout(120000));}
-   catch(error){console.log(JSON.stringify({managedSourceStage:error.stage??null,financialStage:error.checkStage??null}));throw error;}
+   try{result=await captureCandidate({client,leaseBusinessId:owner.business,migrations:history},AbortSignal.timeout(120000));}
+   catch(error){
+    console.log(JSON.stringify({managedSourceStage:error.stage??null,financialStage:error.checkStage??null}));
+    const diagnostic=makeClient(destination);await diagnostic.connect();let diagnosticStage='source';
+    try{await withRecoveryBackupLease(diagnostic,owner.business,AbortSignal.timeout(120000),lease=>lease.capture(async(snapshot,signal)=>{
+     diagnosticStage='journal';await verifyUnclassified173Journal(snapshot,signal);diagnosticStage='resolution-history';await captureUnclassifiedResolutionHistories(snapshot,signal);diagnosticStage='source';try{await verifyRecoveryFinancialSources(snapshot,signal,'workspace167');}catch(failure){console.log(JSON.stringify({financialSourceStage:failure.stage??null,errorName:failure.name}));throw failure;}
+    }));}catch(failure){console.log(JSON.stringify({managedDiagnostic:diagnosticStage,stage:failure.stage??null,name:failure.name}));}finally{await diagnostic.end().catch(()=>{});}
+    throw error;
+   }
    assert.throws(()=>JSON.stringify(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
-   assert.throws(()=>formatCandidateInstanceSourceExport174({...result}),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
+   assert.throws(()=>formatCandidate({...result}),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
    assert.throws(()=>formatInstanceSourceExport173(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
-   const data=result.forManagedProviderRecoveryTools();assert.equal(data.sourceSchemaVersion,174);assert.equal(data.registered,false);assert.equal(data.normalRecoveryAdmission,false);assert.equal(data.completeBackup,false);
+   const data=result.forManagedProviderRecoveryTools();assert.equal(data.sourceSchemaVersion,sourceVersion);assert.equal(data.registered,false);assert.equal(data.normalRecoveryAdmission,false);assert.equal(data.completeBackup,false);
    assert.equal(data.sources.length,252);assert.equal(data.references.length,1085);assert(data.references.every(row=>row.verification==='snapshot_no_orphans'));
-   assert.equal(data.routines.routineCount,2085);assert.equal(data.schema.objectCount,20813);assert(data.recordCount>0);
+   assert.equal(data.routines.routineCount,current175?2087:2085);assert.equal(data.schema.objectCount,20813);assert(data.recordCount>0);
    assert.equal(data.originals.originalBytesIncluded,false);assert.equal(data.database.completeBackup,false);
-   const files=formatCandidateInstanceSourceExport174(result),manifest=JSON.parse(Buffer.from(files['instance_manifest.json']).toString());
-   assert.equal(manifest.profile,'crest.private-instance-csv174-candidate.v1');assert.equal(manifest.sourceSchemaVersion,174);assert.equal(manifest.sourceCount,252);assert.equal(manifest.catalogRegistered,false);assert.equal(manifest.completeBackup,false);assert.equal(manifest.completePortableExport,false);
+   const files=formatCandidate(result),manifest=JSON.parse(Buffer.from(files['instance_manifest.json']).toString());
+   assert.equal(manifest.profile,'crest.private-instance-csv'+sourceVersion+'-candidate.v1');assert.equal(manifest.sourceSchemaVersion,sourceVersion);assert.equal(manifest.sourceCount,252);assert.equal(manifest.catalogRegistered,false);assert.equal(manifest.completeBackup,false);assert.equal(manifest.completePortableExport,false);
    const escapes=JSON.parse(Buffer.from(files['instance_escape_map.json']).toString()),dictionary=JSON.parse(Buffer.from(files['instance_dictionary.json']).toString());assert.equal(Object.keys(dictionary).length,252);
    for(const file of manifest.files){assert.equal(files[file.name].byteLength,file.byteSize);assert.equal(createHash('sha256').update(files[file.name]).digest('hex'),file.sha256);}
    for(const source of data.sources){const name=source.source.replace('.','_')+'.csv';assert.deepEqual(readCurrentBusinessCsv(Buffer.from(files[name]).toString(),source.columns,escapes[name]),source.rows,source.source);}
@@ -56,10 +71,10 @@ test('the exact held174 managed collector preserves every source and financial/o
    return data;
   }
   try{
-   await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:history},AbortSignal.timeout(120000),174),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
-   await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:[...history,{version:'20990101000000',name:'unknown_future'}]},AbortSignal.timeout(120000),174,'candidate'),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
+   await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:history},AbortSignal.timeout(120000),sourceVersion),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
+   await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:[...history,{version:'20990101000000',name:'unknown_future'}]},AbortSignal.timeout(120000),sourceVersion,'candidate'),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
    const before=await collect(target,true);
-   const proof=await verifyUnclassified173RoundTrip({sandbox,target,successor174:true,afterRestore:async destination=>{
+   const proof=await verifyUnclassified173RoundTrip({sandbox,target,successor174:!current175,currentAccounting175:current175,afterRestore:async destination=>{
     const after=await collect(destination);
     for(const key of ['sources','recordCount','references','routines','schema'])assert.deepEqual(after[key],before[key]);
     for(const key of ['centTotals','entries','trialBalance','journalDebitCents','journalCreditCents'])assert.deepEqual(after.financial[key],before.financial[key]);

@@ -5,17 +5,19 @@ import {startNativeStorageService} from './native-storage-service.mjs';
 import {createSupabaseNativeEncryptedExportPartStore} from '../../src/files/supabase-native-export-part-store.ts';
 import {verifyNativeExportCapacity} from './native-export-capacity.mjs';
 import {assembleNativeExportStorage173} from '../../scripts/assemble-native-export-storage173.mjs';
+import {assembleNativeExportStorage175} from '../../scripts/assemble-native-export-storage175.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Genuine Storage API + SQL policies. Only the fixed test origin is forwarded;
 // original response status, headers and encrypted bytes remain untouched.
-export async function nativeExportCustody({target,admin,service,lifecycle,credential,businessId,actorId}){
+export async function nativeExportCustody({target,admin,service,lifecycle,credential,businessId,actorId,sourceSchemaVersion=173}){
+ assert(sourceSchemaVersion===173||sourceSchemaVersion===175);
  const storage=await startNativeStorageService(target,service.issuer,admin),bucket='crest-os-private-exports',projectRef='n'.repeat(20),objects=new Map(),requests=[],key=randomBytes(32);let native,probeToken,capacityChecked=false;
  const authorize=async signal=>{const access=await lifecycle.privateExportStorageAccess(credential,signal),evidence=access.evidenceForServer();assert.equal(evidence.actorId,actorId);assert.equal(evidence.provider.issuer,service.issuer);return access.takeTokenForStorageRequest();};
  try{
   const created=await fetch(storage.origin+'/bucket',{method:'POST',headers:{authorization:'Bearer '+storage.adminToken,'content-type':'application/json'},body:JSON.stringify({id:bucket,name:bucket,public:false,file_size_limit:16777216,allowed_mime_types:['application/jose+json']})});assert.equal(created.status,200);
-  const adapter=await assembleNativeExportStorage173();
-  const policy=await readFile(new URL('../../'+adapter.proposal,import.meta.url),'utf8');
+  const adapter=await (sourceSchemaVersion===175?assembleNativeExportStorage175:assembleNativeExportStorage173)();
+  const policy=sourceSchemaVersion===175?adapter.sql:await readFile(new URL('../../'+adapter.proposal,import.meta.url),'utf8');
   await admin.query('BEGIN');try{await admin.query(policy);await admin.query('COMMIT');}catch(error){await admin.query('ROLLBACK');throw error;}
   const forward=async(input,init)=>{
    const url=new URL(input);assert.equal(url.origin,'https://'+projectRef+'.supabase.co');assert(url.pathname.startsWith('/storage/v1/object/'+bucket+'/'));assert(!url.search&&!url.hash);
