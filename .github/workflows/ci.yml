@@ -403,6 +403,10 @@ jobs:
         env:
           CREST_BROWSER_JOB_TOTAL: ${{ strategy.job-total }}
         run: node scripts/run-browser-group.mjs ${{ matrix.suite }}
+      - name: Reconcile all160 fictional customers through the current176 import and CRM
+        if: matrix.suite == 'crm'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap tests/integration/current-customer-import176-browser.test.mjs
       - name: Prove opening supplier and document evidence through genuine sign-in and phone layout
         if: matrix.suite == 'opening-worksheet'
         timeout-minutes: 8
@@ -414,6 +418,7 @@ jobs:
           name: settings-review-${{ matrix.suite }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             .local/ci-browser/${{ matrix.suite }}.json
+            .local/review/customer-import160-*/**
             .local/posted-finance-live/**/income-*.png
             .local/posted-finance-live/**/crest-*.pdf
             .local/owner-money-http*/result.json
@@ -448,7 +453,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [accounting, managed, storage]
+        partition: [accounting, classifications, managed, storage]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -488,7 +493,7 @@ jobs:
         if: matrix.partition == 'accounting'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-accounting175-adoption.test.mjs tests/integration/unclassified174-catalog.test.mjs
       - name: Install verified browsers for accounting175 owner acceptance
-        if: matrix.partition == 'accounting'
+        if: matrix.partition == 'accounting' || matrix.partition == 'classifications'
         timeout-minutes: 18
         run: |
           bash tests/integration/ci-ubuntu-browser-deps.sh
@@ -510,6 +515,37 @@ jobs:
         if: matrix.partition == 'accounting'
         timeout-minutes: 8
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-bank-return-http.test.mjs
+      - name: Verify held176 restricted payable and recognition sources
+        if: matrix.partition == 'classifications'
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-resolution-sources.test.mjs tests/integration/unclassified176-classification-source.test.mjs
+      - name: Verify held176 equipment and prepaid costs through real MFA and HTTPS
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-capital-http.test.mjs
+      - name: Verify held176 full and partial cost corrections with original recovery
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-capital-correction-http.test.mjs
+      - name: Verify held176 owner distribution correction with original recovery
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-distribution-correction-http.test.mjs
+      - name: Verify held176 expense classification correction with original recovery
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-expense-correction-http.test.mjs
+      - name: Verify held176 vendor bill application through real MFA and HTTPS
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-payable-http.test.mjs
+      - name: Verify held176 transfer identification through real MFA and HTTPS
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-transfer-http.test.mjs
+      - name: Verify held176 complete selected journal CSV and audited download
+        if: matrix.partition == 'classifications'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-complete-journal-http.test.mjs
       - name: Verify held176 normal reports, exact controls and unknown-version refusal
         if: matrix.partition == 'accounting'
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-normal-reports.test.mjs
@@ -568,6 +604,21 @@ jobs:
             .local/unclassified174-browser-*/*normal-reports.png
             .local/unclassified174-browser-*/*normal-report-accessibility.json
             .local/report176-reports/catalog.json
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: warn
+
+      - name: Retain synthetic classification and complete-journal evidence
+        if: always() && matrix.partition == 'classifications'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: classification-reports-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: |
+            .local/unclassified174-browser-*/*.png
+            .local/unclassified174-browser-*/*accessibility.json
+            .local/unclassified174-genuine-http-*/result.json
+            .local/resolution-source176/catalog.json
+            .local/classification-source176/catalog.json
           include-hidden-files: true
           retention-days: 3
           if-no-files-found: warn
@@ -714,7 +765,7 @@ jobs:
         # Kept after browser installation: this genuine MFA journey uses the
         # actual transfer component and drops a response after a real commit.
         run: |
-          node --test tests/integration/click-json-response.test.mjs
+          node --test tests/integration/click-json-response.test.mjs tests/integration/click-buffered-json-response.test.mjs
           npm run test:business-transfer-workspace
           npm run test:opening-transfer-workspace
           npm run test:owner-evidence-registered

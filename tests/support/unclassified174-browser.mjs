@@ -1,3 +1,8 @@
+import {exerciseUnclassifiedExpenseCorrection176} from './unclassified-expense-correction-browser176.mjs';
+import {exerciseUnclassifiedDistributionCorrection176} from './unclassified-distribution-correction-browser176.mjs';
+import {exerciseUnclassifiedTransfer176} from './unclassified-transfer-browser176.mjs';
+import {exerciseUnclassifiedPayable176} from './unclassified-payable-browser176.mjs';
+import {exerciseUnclassifiedCapital176} from './unclassified-capital-browser176.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -17,10 +22,10 @@ export async function buildUnclassified174Browser(directory,{reports176=false}={
  return {js,css,chunks,html:Buffer.from('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crest OS accounting acceptance</title><link rel="stylesheet" href="/workspace.css"></head><body><div id="review-root"></div><script'+(reports176?' type="module"':'')+' src="/workspace.js" defer></script></body></html>')};
 }
 
-export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts,classifyOwnerDistribution=false,classificationDropCount,prepareExpenseAccess,prepareOwnerAccess,classifyBankReturn=false,verifyReports}){
+export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts,classifyOwnerDistribution=false,classificationDropCount,prepareExpenseAccess,prepareOwnerAccess,classifyBankReturn=false,classifyCapital=false,correctCapital=false,correctDistribution=false,correctExpense=false,classifyPayable=false,classifyTransfer=false,verifyReports}){
  const results=[];
  for(const [name,engine,width,height]of [['chromium',chromium,1365,1000],['webkit',webkit,390,844]]){
-  if(classifyOwnerDistribution||classifyBankReturn){assert.equal(typeof prepareOwnerAccess,'function');await prepareOwnerAccess();}
+  if(classifyOwnerDistribution||classifyBankReturn||classifyCapital||classifyPayable||classifyTransfer){assert.equal(typeof prepareOwnerAccess,'function');await prepareOwnerAccess();}
   const browser=await engine.launch({headless:true}),observations={responses:[],errors:[]};
   try{
    const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height},reducedMotion:'reduce'});
@@ -70,7 +75,7 @@ export async function exerciseUnclassified174Browser({origin,credential,original
    let finalCounts=after;
    if(classifyOwnerDistribution){
     await expect(page.getByRole('heading',{name:'Record an owner distribution',exact:true})).toBeVisible();
-    await page.getByLabel('Personal-use amount ($)',{exact:true}).fill('1.23');await page.getByLabel('Classification date',{exact:true}).fill(original.actualOn);
+    await page.getByLabel('Personal-use amount ($)',{exact:true}).fill(correctDistribution?'12.34':'1.23');await page.getByLabel('Classification date',{exact:true}).fill(original.actualOn);
     await page.getByLabel('Why was this a personal withdrawal?',{exact:true}).fill('Synthetic owner confirms this portion was for personal use');
     await page.getByLabel('Supporting file',{exact:true}).setInputFiles({name:'synthetic-owner-distribution.txt',mimeType:'text/plain',buffer:Buffer.from('Synthetic personal-use evidence '+name)});
     await page.screenshot({path:join(directory,name+'-classification-entry.png'),fullPage:true});
@@ -79,7 +84,7 @@ export async function exerciseUnclassified174Browser({origin,credential,original
     const classificationHeading=await page.getByRole('heading',{name:'Review owner distribution',exact:true}).boundingBox(),classificationButton=await page.getByRole('button',{name:'Record owner distribution',exact:true}).boundingBox(),classificationAcknowledgment=await page.getByRole('checkbox',{name:'I confirm this was for my personal use and the amount is correct.',exact:true}).boundingBox();assert(classificationHeading&&classificationHeading.y>=0&&classificationButton&&classificationButton.y+classificationButton.height<=height&&classificationAcknowledgment&&classificationAcknowledgment.y+classificationAcknowledgment.height<=height);
     assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
     await page.screenshot({path:join(directory,name+'-classification-review.png'),fullPage:true});await page.screenshot({path:join(directory,name+'-classification-review-viewport.png'),fullPage:false});
-    await page.getByRole('button',{name:'Back to distribution details',exact:true}).click();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toBeFocused();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toHaveValue('1.23');
+    await page.getByRole('button',{name:'Back to distribution details',exact:true}).click();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toBeFocused();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toHaveValue(correctDistribution?'12.34':'1.23');
     await expect(page.getByLabel('Why was this a personal withdrawal?',{exact:true})).toHaveValue('Synthetic owner confirms this portion was for personal use');
     await page.getByRole('button',{name:'Review owner distribution',exact:true}).click();await expect(page.getByRole('heading',{name:'Review owner distribution',exact:true})).toBeFocused();
     await page.getByRole('checkbox',{name:'I confirm this was for my personal use and the amount is correct.',exact:true}).check();
@@ -96,12 +101,17 @@ export async function exerciseUnclassified174Browser({origin,credential,original
     await page.screenshot({path:join(directory,name+'-classification-recovered.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
    }
-   if(classifyOwnerDistribution){assert.equal(typeof prepareExpenseAccess,'function');await prepareExpenseAccess();finalCounts=await exerciseUnclassifiedExpense176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height});}
+   if(correctDistribution)finalCounts=await exerciseUnclassifiedDistributionCorrection176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height,prepareAccess:prepareOwnerAccess});
+   if(classifyOwnerDistribution&&!correctDistribution){assert.equal(typeof prepareExpenseAccess,'function');await prepareExpenseAccess();finalCounts=await exerciseUnclassifiedExpense176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height});}
+   if(correctExpense)finalCounts=await exerciseUnclassifiedExpenseCorrection176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height,prepareAccess:prepareOwnerAccess});
    if(classifyBankReturn)finalCounts=await exerciseUnclassifiedBankReturn176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height});
+   if(classifyCapital)finalCounts=await exerciseUnclassifiedCapital176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height,prepareAccess:prepareExpenseAccess,correct:correctCapital});
+   if(classifyPayable)finalCounts=await exerciseUnclassifiedPayable176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height,prepareAccess:prepareOwnerAccess});
+   if(classifyTransfer)finalCounts=await exerciseUnclassifiedTransfer176({page,reference,original,name,directory,counts,before:finalCounts,classificationDropCount,height,prepareAccess:prepareExpenseAccess});
    const retained=await page.evaluate(()=>Object.fromEntries(Object.keys(sessionStorage).map(key=>[key,sessionStorage.getItem(key)])));assert(!JSON.stringify(retained).includes(reference));
    await page.reload();await expect(page.getByRole('heading',{name:'Unclassified money',exact:true})).toBeVisible();assert.deepEqual(await counts(),finalCounts);assert.deepEqual(errors,[]);
    const reportProof=verifyReports?await verifyReports({page,name,directory,counts,height}):null;
-   results.push({...reportProof,engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,...(classifyOwnerDistribution?{ownerDistributionEvents:1,businessExpenseEvents:1,purchaseTaxInsideGross:true,classificationDoesNotRepeatWithdrawal:true,classificationLostReplyAndReloadRecovered:true,classificationOpaqueReferenceOnly:true}:{}),...(classifyBankReturn?{bankReturnEvents:1,confirmedIncomingBankReturnMovements:1,bankReturnLostReplyAndReloadRecovered:true}:{}),directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
+   results.push({...reportProof,engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,...(correctExpense?{expenseCorrectionEvents:1,originalCostCategoryTaxAndVendorPreserved:true,expenseCorrectionLostReplyAndReloadRecovered:true}:{}),...(correctDistribution?{ownerDistributionCorrectionEvents:1,fullyClassifiedCorrectionAvailable:true,originalOwnerAccountPreserved:true,correctionLostReplyAndReloadRecovered:true}:{}),...(classifyOwnerDistribution&&!correctDistribution?{ownerDistributionEvents:1,businessExpenseEvents:1,purchaseTaxInsideGross:true,classificationDoesNotRepeatWithdrawal:true,classificationLostReplyAndReloadRecovered:true,classificationOpaqueReferenceOnly:true}:{}),...(classifyBankReturn?{bankReturnEvents:1,confirmedIncomingBankReturnMovements:1,bankReturnLostReplyAndReloadRecovered:true}:{}),...(classifyCapital?{equipmentAndPrepaidEvents:2,capitalDoesNotRepeatPayment:true,capitalLostReplyAndReloadRecovered:true,capitalEvidenceAndPolicyRetained:true,noAutomaticDepreciationOrRelease:true}:{}),...(classifyPayable?{vendorBillApplicationEvents:1,payableDoesNotRepeatPayment:true,payableOverpaymentRefused:true,payableLostReplyAndReloadRecovered:true}:{}),...(classifyTransfer?{transferIdentificationEvents:1,noRepeatedWithdrawalOrInferredArrival:true,transferLostReplyAndReloadRecovered:true}:{}),...(correctCapital?{equipmentAndPrepaidCorrectionEvents:2,originalPolicyAndCostPreserved:true,correctionLostReplyAndReloadRecovered:true}:{}),directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
    await context.close();
   }catch(error){console.log(JSON.stringify({browserFailureStage:classifyBankReturn?'bank-return':'existing-classification',engine:name,responses:observations.responses.slice(-12),errors:observations.errors}));throw error;}finally{await browser.close();}
  }

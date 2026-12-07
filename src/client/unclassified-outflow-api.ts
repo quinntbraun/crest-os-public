@@ -1,3 +1,6 @@
+import {parseUnclassifiedClassificationSource} from '../bookkeeping/unclassified-classification-source.ts';
+import {parseUnclassifiedCapitalReviewSource} from './unclassified-capital-review-source.ts';
+import {parseUnclassifiedPayableSource} from './unclassified-payable-source.ts';
 import {customerUuid,customerDate,exactCustomerObject as exact} from '../customer/customer-contract';
 import {parseUnclassifiedMoneyRequest,parseUnclassifiedOutflowOperation,parseUnclassifiedOutflowOutcome} from '../bookkeeping/unclassified-money-contract';
 import {financeAccountReviewReason} from '../bookkeeping/finance-account-contract';
@@ -12,6 +15,21 @@ function require(value:unknown):asserts value{if(!value)throw Error('UNCLASSIFIE
 export function createUnclassifiedOutflowApi(post:Post){
  function enabled(context:FinanceAccountContext){require(context.unclassifiedOutflows174&&customerUuid(context.businessId));}
  return {
+  async unclassifiedClassificationSource(context:FinanceAccountContext,resolutionId:string,signal:AbortSignal){
+   enabled(context);require(context.unclassifiedResolutionSources176&&context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(resolutionId));
+   const {status,value}=await post('unclassified-resolution-source',{reviewEpoch:context.recoveryEpoch,family:'classification',targetId:resolutionId},signal,context.binding);require(status===200);
+   return parseUnclassifiedClassificationSource(value,context.businessId,context.recoveryEpoch,resolutionId);
+  },
+  async unclassifiedCapitalReviewSource(context:FinanceAccountContext,originId:string,signal:AbortSignal){
+   enabled(context);require(context.unclassifiedResolutionSources176&&context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(originId));
+   const {status,value}=await post('unclassified-resolution-source',{reviewEpoch:context.recoveryEpoch,family:'capital_recognition',targetId:originId},signal,context.binding);require(status===200);
+   return parseUnclassifiedCapitalReviewSource(value,context.businessId,context.recoveryEpoch,originId);
+  },
+  async unclassifiedPayableSource(context:FinanceAccountContext,payableId:string,signal:AbortSignal){
+   enabled(context);require(context.unclassifiedResolutionSources176&&context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(payableId));
+   const {status,value}=await post('unclassified-resolution-source',{reviewEpoch:context.recoveryEpoch,family:'payable',targetId:payableId},signal,context.binding);require(status===200);
+   return parseUnclassifiedPayableSource(value,context.businessId,context.recoveryEpoch,payableId);
+  },
   async unclassifiedResolutionPeriod(context:FinanceAccountContext,itemId:string,effectiveOn:string,signal:AbortSignal){
    enabled(context);require(context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(itemId)&&customerDate(effectiveOn));
    const {status,value}=await post('unclassified-resolution-reference-period',{reviewEpoch:context.recoveryEpoch,itemId,effectiveOn},signal,context.binding);

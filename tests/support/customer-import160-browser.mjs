@@ -9,7 +9,8 @@ import {sourceExportBrowserFixture} from './source-export-browser-fixture.mjs';
 
 // Fictional data only. Source addresses are retained as notes, not asserted as
 // verified addresses; creating a vehicle does not assert current ownership.
-export async function exerciseCustomerImport160(){
+export async function exerciseCustomerImport160({current176=false}={}){
+ assert.equal(typeof current176,'boolean');
  const rows=Array.from({length:160},(_,i)=>[
   'synthetic-'+String(i+1).padStart(3,'0'),'Synthetic rehearsal customer '+(i+1),
   i<159?(i<100?'317':'463')+'555'+String(100+i%100).padStart(4,'0'):'',
@@ -25,8 +26,8 @@ export async function exerciseCustomerImport160(){
  try{
   fixture=await sourceExportBrowserFixture({product:true,workspace:true,legacyContactMatches:true,legacyContactBatches:true,
    legacyContactEffects:true,legacyContactTargets:true,legacyContactDecisions:true,legacyContactApprovals:true,
-   legacyContactApplications:'background',automaticContactImport:true,legacyContactDownloads:true,legacyImport172:true});
-  assert.equal((await fixture.client.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,172);
+   legacyContactApplications:'background',automaticContactImport:true,legacyContactDownloads:true,legacyImport172:true,legacyImport176:current176});
+  assert.equal((await fixture.client.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,current176?176:172);
   const counts=async()=>(await fixture.client.query(`SELECT
    (SELECT count(*)::int FROM crest.customers WHERE business_id=$1) AS customers,
    (SELECT count(*)::int FROM crest.vehicles WHERE business_id=$1) AS vehicles,
@@ -125,7 +126,8 @@ export async function exerciseCustomerImport160(){
    await editor.screenshot({path:directory+'/crm-'+index+'-'+width+'.png'});
   }
   assert.deepEqual(await customerFacts(),savedCustomers);assert.deepEqual(await counts(),after);assert.deepEqual(errors,[]);
-  await writeFile(directory+'/proof.json',JSON.stringify({syntheticOnly:true,sourceSchemaVersion:172,genuineProviderMfa:true,actualReactHttps:true,customers:160,phones:159,emails:4,vehicles:42,sourceNotes:76,stableIdentities:202,uiDecisionSample:1,additionalDecisionsPreparedByVerifiedFixtureCommands:159,approvalAndApplicationThroughUi:true,backgroundQueue:true,reloadDoesNotDuplicate:true,noInferredCustomerSince:true,noOwnershipInferred:true,noFinancialEvents:true,viewportWidths:[390,1440],axeViolations:0,realCustomersImported:0,productionActivation:false},null,2)+'\n');
+  const typography=await page.evaluate(()=>({root:getComputedStyle(document.documentElement).fontFamily,body:getComputedStyle(document.body).fontFamily,label:getComputedStyle(document.querySelector('label')).fontFamily,bundledFontLoaded:document.fonts.check('16px "IBM Plex Sans"')}));assert([typography.root,typography.body,typography.label].every(family=>family.includes('IBM Plex Sans')));assert.equal(typography.bundledFontLoaded,true);
+  await writeFile(directory+'/proof.json',JSON.stringify({syntheticOnly:true,sourceSchemaVersion:current176?176:172,genuineProviderMfa:true,actualReactHttps:true,customers:160,phones:159,emails:4,vehicles:42,sourceNotes:76,stableIdentities:202,uiDecisionSample:1,additionalDecisionsPreparedByVerifiedFixtureCommands:159,approvalAndApplicationThroughUi:true,backgroundQueue:true,reloadDoesNotDuplicate:true,noInferredCustomerSince:true,noOwnershipInferred:true,noFinancialEvents:true,viewportWidths:[390,1440],axeViolations:0,realCustomersImported:0,productionActivation:false},null,2)+'\n');
   console.log(JSON.stringify({directory,syntheticCustomersImported:160,realCustomersImported:0}));
  }catch(error){
   if(page){await page.screenshot({path:directory+'/failure.png',fullPage:true});await writeFile(directory+'/failure-status.json',JSON.stringify({statuses:await page.locator('[role=status],[role=alert]').allTextContents()},null,2)+'\n');}

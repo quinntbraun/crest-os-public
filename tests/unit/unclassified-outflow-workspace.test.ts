@@ -48,3 +48,8 @@ it('rejects unknown routes, inherited family names, malformed families and inval
  for(const family of ['__proto__','constructor','distribution','expense','capital','bank_return','payable','transfer'])await expect(dispatch('unclassified-resolution-save',query,args,f.input.businessId,f.context.recoveryEpoch,{reviewEpoch:f.context.recoveryEpoch,family,save:{}},submitted)).rejects.toThrow();
  await expect(dispatch('unclassified-outflow-retire',query,args,f.input.businessId,f.context.recoveryEpoch,{reviewEpoch:f.context.recoveryEpoch,reference:f.input.reference,reason:''},submitted)).rejects.toThrow();expect(query).not.toHaveBeenCalled();expect(submitted).not.toHaveBeenCalled();
 });
+it('rejects stale, foreign and unknown resolution-source requests before I/O or submission',async()=>{
+ const {f,args,submitted}=setup(),query=vi.fn();
+ for(const input of [{reviewEpoch:id(),family:'payable',targetId:id()},{reviewEpoch:f.context.recoveryEpoch,family:'__proto__',targetId:id()},{reviewEpoch:f.context.recoveryEpoch,family:'payable',targetId:'invalid'},{reviewEpoch:f.context.recoveryEpoch,family:'payable',targetId:id(),businessId:id()}])await expect(dispatch('unclassified-resolution-source',query,args,f.input.businessId,f.context.recoveryEpoch,input,submitted)).rejects.toThrow();
+ expect(query).not.toHaveBeenCalled();expect(submitted).not.toHaveBeenCalled();
+});

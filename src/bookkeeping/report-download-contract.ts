@@ -13,7 +13,7 @@ export function parseReportDownloadMetadata(value:unknown){
 }
 export function parseReportDownloadAccess(value:unknown,expected:ReturnType<typeof parseReportDownloadMetadata>){
  require(exact(value,['schemaVersion','state','operationId','auditEventId','recordedAt','scope'])&&value.schemaVersion===1&&value.state==='authorized_handoff'&&customerUuid(value.operationId)&&customerUuid(value.auditEventId)&&customerInstant(value.recordedAt));
- const scope=value.scope;require(exact(scope,[...keys,'profile','sourceSchemaVersion','actorId','recoveryEpoch'])&&scope.profile==='crest.financial-report-download.v1'&&[157,158,173,174].includes(Number(scope.sourceSchemaVersion))&&Number.isInteger(scope.sourceSchemaVersion)&&customerUuid(scope.actorId)&&customerUuid(scope.recoveryEpoch));
+ const scope=value.scope;require(exact(scope,[...keys,'profile','sourceSchemaVersion','actorId','recoveryEpoch'])&&scope.profile==='crest.financial-report-download.v1'&&[157,158,173,174,175,176].includes(Number(scope.sourceSchemaVersion))&&Number.isInteger(scope.sourceSchemaVersion)&&customerUuid(scope.actorId)&&customerUuid(scope.recoveryEpoch));
  const metadata=parseReportDownloadMetadata(Object.fromEntries(keys.map(key=>[key,scope[key]])));require(JSON.stringify(metadata)===JSON.stringify(expected));
  return Object.freeze({schemaVersion:1 as const,state:'authorized_handoff' as const,operationId:value.operationId,auditEventId:value.auditEventId,recordedAt:value.recordedAt,scope:Object.freeze({...metadata,profile:scope.profile,sourceSchemaVersion:scope.sourceSchemaVersion,actorId:scope.actorId,recoveryEpoch:scope.recoveryEpoch})});
 }

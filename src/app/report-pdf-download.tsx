@@ -4,7 +4,7 @@ import type {ReportPdf} from '../client/report-pdf';
 import {financeAccounts} from '../client/finance-accounts';
 import styles from './report-pdf-download.module.css';
 
-export function ReportPdfDownload({reportName,createReport,disabled=false,available,label='Download PDF'}:{reportName:string;createReport:()=>ReportPdf;disabled?:boolean;available?:boolean;label?:string}){
+export function ReportPdfDownload({reportName,createReport,disabled=false,available,label='Download '+reportName+' PDF'}:{reportName:string;createReport:()=>ReportPdf;disabled?:boolean;available?:boolean;label?:string}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[discovered,setDiscovered]=useState(false);
  const active=useRef<AbortController|null>(null),downloadUrl=useRef<string|null>(null);
  useEffect(()=>{
@@ -33,5 +33,5 @@ export function ReportPdfDownload({reportName,createReport,disabled=false,availa
   finally{if(active.current===controller){active.current=null;setBusy(false);}}
  }
  if(!(available??discovered))return null;
- return <span className={styles.control}><button className="secondary" type="button" disabled={busy||disabled} onClick={()=>void download()} aria-label={'Download '+reportName+' PDF'}>{busy?'Preparing PDF…':label}</button>{message&&<small className={styles.feedback} role="status">{message}</small>}</span>;
+ return <span className={styles.control}><button className="secondary" type="button" disabled={busy||disabled} onClick={()=>void download()} aria-label={busy?undefined:label}>{busy?'Preparing PDF…':label}</button>{message&&<small className={styles.feedback} role="status">{message}</small>}</span>;
 }

@@ -1,3 +1,5 @@
+Current December7 checkpoint: public8e38c67c has all38 required hosted jobs successful and independently verified exact-tree/source/image archives. The newer held176 revision5 continuation adds original-classification reads and owner/expense corrections, passes12,720 local units and the documented native installer/restore/export/correction checks, and rehearses all160 fictional customers through current176 CRM. Complete-journal's first combined browser run has a response-observer timeout; its smallest repeat passes, but fresh combined and exact-source hosted gates remain required. Other corrections/manual recognition, small-tax correction limits, opening-balance payables, debt/tax settlement, incoming/customer lineage, full P16/P17 reporting, production originals/worker and complete independent operational backups still need engineering. Real use NOT READY;0/160 real customers imported;$0 spent. Read WORKING_STATE.md and RESOLUTION176_REVISION5_20261207.md; older dated observations below are historical.
+
 # V1 workflow release assessment — December 4, 2026
 
 ## December7 execution update

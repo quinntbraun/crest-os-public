@@ -4,7 +4,7 @@ import {financeAccounts} from '../client/finance-accounts';
 import {prepareReportCsv,type ReportCsv} from '../client/report-csv';
 import styles from './report-pdf-download.module.css';
 
-export function ReportCsvDownload({reportName,createReport,disabled=false,label='Download CSV'}:{reportName:string;createReport:()=>ReportCsv;disabled?:boolean;label?:string}){
+export function ReportCsvDownload({reportName,createReport,disabled=false,label='Download '+reportName+' CSV'}:{reportName:string;createReport:(signal:AbortSignal)=>ReportCsv|Promise<ReportCsv>;disabled?:boolean;label?:string}){
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const active=useRef<AbortController|null>(null),downloadUrl=useRef<string|null>(null);
  useEffect(()=>{
@@ -15,7 +15,8 @@ export function ReportCsvDownload({reportName,createReport,disabled=false,label=
  async function download(){
   if(active.current||disabled)return;const controller=new AbortController();active.current=controller;setBusy(true);setMessage('Preparing your CSV…');
   try{
-   const sealed=await prepareReportCsv(createReport(),controller.signal),context=await financeAccounts.context(controller.signal);
+   const report=createReport(controller.signal);
+   const sealed=report instanceof Promise?await prepareReportCsv(await report,controller.signal):await prepareReportCsv(report,controller.signal),context=await financeAccounts.context(controller.signal);
    if(context.businessId!==sealed.metadata.businessId||context.reportPdfDownloads!==true)throw Error('REPORT_CSV_ACCESS_REQUIRED');
    await financeAccounts.authorizeReportPdfDownload(context,sealed.metadata,controller.signal);controller.signal.throwIfAborted();
    if(downloadUrl.current)URL.revokeObjectURL(downloadUrl.current);
@@ -25,5 +26,5 @@ export function ReportCsvDownload({reportName,createReport,disabled=false,label=
   }catch{if(!controller.signal.aborted)setMessage('The CSV could not be authorized. Nothing was downloaded. Try again or reload the report.');}
   finally{if(active.current===controller){active.current=null;setBusy(false);}}
  }
- return <span className={styles.control}><button className="secondary" type="button" disabled={busy||disabled} onClick={()=>void download()} aria-label={'Download '+reportName+' CSV'}>{busy?'Preparing CSV…':label}</button>{message&&<small className={styles.feedback} role="status">{message}</small>}</span>;
+ return <span className={styles.control}><button className="secondary" type="button" disabled={busy||disabled} onClick={()=>void download()} aria-label={busy?undefined:label}>{busy?'Preparing CSV…':label}</button>{message&&<small className={styles.feedback} role="status">{message}</small>}</span>;
 }

@@ -10,7 +10,7 @@ describe('financial report access binding',()=>{
  it('requires the exact committed handoff scope and rejects changed or unknown source versions',()=>{
   const expected=parseReportDownloadMetadata(metadata()),receipt={schemaVersion:1,state:'authorized_handoff',operationId:actor,auditEventId:epoch,recordedAt:'2026-12-04T15:00:01.000000Z',scope:{...expected,profile:'crest.financial-report-download.v1',sourceSchemaVersion:173,actorId:actor,recoveryEpoch:epoch}};
   expect(parseReportDownloadAccess(receipt,expected).scope.sha256).toBe(expected.sha256);
-  for(const scope of [{...receipt.scope,sha256:'b'.repeat(64)},{...receipt.scope,byteSize:14001},{...receipt.scope,sourceSchemaVersion:175},{...receipt.scope,businessId:actor},{...receipt.scope,unexpected:true}])expect(()=>parseReportDownloadAccess({...receipt,scope},expected)).toThrow();
+  for(const scope of [{...receipt.scope,sha256:'b'.repeat(64)},{...receipt.scope,byteSize:14001},{...receipt.scope,sourceSchemaVersion:177},{...receipt.scope,businessId:actor},{...receipt.scope,unexpected:true}])expect(()=>parseReportDownloadAccess({...receipt,scope},expected)).toThrow();
   expect(()=>parseReportDownloadAccess({...receipt,state:'pending'},expected)).toThrow();
  });
 });

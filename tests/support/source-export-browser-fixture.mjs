@@ -1,3 +1,6 @@
+import {assembleUnclassified174} from '../../scripts/assemble-unclassified174.mjs';
+import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
 // Disposable real Auth/SQL/SigV4/JWE/TLS fixture. It serves compiled
 // actual React controls, or an explicit actual Next test application. No hosted
 // provider or production activation. The default retains the compiled-control fixture.
@@ -27,7 +30,7 @@ import {installProviderSchema} from './provider-schema.mjs';
 import {startRealAuthService,authResult} from './real-auth-service.mjs';
 import {buildSourceExportBrowserFixture} from './source-export-browser-build.mjs';
 const signal=()=>new AbortController().signal,sha=value=>createHash('sha256').update(value).digest('hex'),release='a'.repeat(40);
-export async function sourceExportBrowserFixture({product=false,workspace=false,leadFollowUps=false,leadMatchReview=false,legacyContactMatches=false,legacyContactBatches=false,legacyContactEffects=false,legacyContactTargets=false,legacyContactDecisions=false,legacyContactApprovals=false,legacyContactApplications=false,automaticContactImport=false,legacyContactDownloads=false,legacyImport172=false,catalog=false,quotes=false,quoteReview=false,quoteCommercial=false,appointmentHolds=false,expenses=false,expenseReceipts=false,scheduling=false,recordJobHistory=false,customerProfileFixture=false,bookingConflictReview=false,additionalSchedulingAgreement=false,combinedSchedulingAgreements=false,amendments=false,amendmentAcceptance=false,fieldSessions=false,jobCompletion=false,jobMileage=false,supportTrips=false,unfulfilledCancellation=false,workTime=false,workBoundary=false,workStart=false,workEnd=false,mobileDeparture=false,reviewOutcome=false,reviewHistory=false,maintenanceFollowUp=false,dropoffCustody=false,dropoffPolicyRevision=false,pickupTrips=false,pickupCollection=false,pickupPolicy=false,pickupPhotos=false,pickupReturnWorkflow=false,financeAccounts=false,financeMappings=false,financeMappingHistory=false,financeHistoryEvidence=false,financeTaxProfiles=false,financeCategoryMappings=false,financeMoneyChannels=false,openingWorksheet=false,openingFunds=false,openingPayables=false,openingBalanceDetails=false,statementStaging=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,googleCalendar=false,googleCalendarAutomatic=false,calendarActivityBookings=0,calendarActivityOverlap=false,postedFinanceExport=false,photoFixture}={}){
+export async function sourceExportBrowserFixture({product=false,workspace=false,leadFollowUps=false,leadMatchReview=false,legacyContactMatches=false,legacyContactBatches=false,legacyContactEffects=false,legacyContactTargets=false,legacyContactDecisions=false,legacyContactApprovals=false,legacyContactApplications=false,automaticContactImport=false,legacyContactDownloads=false,legacyImport172=false,legacyImport176=false,catalog=false,quotes=false,quoteReview=false,quoteCommercial=false,appointmentHolds=false,expenses=false,expenseReceipts=false,scheduling=false,recordJobHistory=false,customerProfileFixture=false,bookingConflictReview=false,additionalSchedulingAgreement=false,combinedSchedulingAgreements=false,amendments=false,amendmentAcceptance=false,fieldSessions=false,jobCompletion=false,jobMileage=false,supportTrips=false,unfulfilledCancellation=false,workTime=false,workBoundary=false,workStart=false,workEnd=false,mobileDeparture=false,reviewOutcome=false,reviewHistory=false,maintenanceFollowUp=false,dropoffCustody=false,dropoffPolicyRevision=false,pickupTrips=false,pickupCollection=false,pickupPolicy=false,pickupPhotos=false,pickupReturnWorkflow=false,financeAccounts=false,financeMappings=false,financeMappingHistory=false,financeHistoryEvidence=false,financeTaxProfiles=false,financeCategoryMappings=false,financeMoneyChannels=false,openingWorksheet=false,openingFunds=false,openingPayables=false,openingBalanceDetails=false,statementStaging=false,invoicePreparation=false,invoiceDrafts=false,invoiceIssueTaxReview=false,invoiceIssue=false,invoiceOutstanding=false,directReceipts=false,sameDayExpenses=false,trialBalance=false,paymentCorrections=false,fundApplications=false,heldTips=false,invoiceCredits=false,paidInvoiceCredits=false,serviceRefunds=false,googleCalendar=false,googleCalendarAutomatic=false,calendarActivityBookings=0,calendarActivityOverlap=false,postedFinanceExport=false,photoFixture}={}){
  assert((typeof legacyContactApplications==='boolean'||legacyContactApplications==='background')&&(!legacyContactApplications||legacyContactApprovals));
  assert(typeof leadFollowUps==='boolean'&&(!leadFollowUps||product&&workspace));
  assert(typeof customerProfileFixture==='boolean'&&(!customerProfileFixture||recordJobHistory));
@@ -304,7 +307,7 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
   }
   if(financeMappingHistory)assert.equal((await sandbox.apply(target,await sandbox.prefix(123))).history.length,123);
   if(financeHistoryEvidence)assert.equal((await sandbox.apply(target,await sandbox.prefix(124))).history.length,124);
-  assert.equal(typeof legacyImport172,'boolean');
+  assert.equal(typeof legacyImport172,'boolean');assert.equal(typeof legacyImport176,'boolean');assert(!legacyImport176||legacyImport172);
   if(legacyImport172){
    assert(product&&legacyContactApplications==='background'&&legacyContactDownloads&&!financeAccounts);
    const frozen=await readFile(new URL('./registered172-migration-checksums.json',import.meta.url));
@@ -313,6 +316,13 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
    assert.deepEqual(JSON.parse(await readFile(join(current,'supabase/migration-checksums.json'),'utf8')),JSON.parse(frozen));
    await writeFile(join(current,'supabase/migration-checksums.json'),frozen);
    assert.equal((await sandbox.apply(target,current)).history.length,172);
+  }
+  if(legacyImport176){
+   assert.equal((await sandbox.apply(target,await sandbox.prefix(173))).history.length,173);
+   for(const compile of [assembleUnclassified174,assembleCurrentAccounting175,assembleResolutionReference176]){
+    const candidate=await compile();await sandbox.applyHeldSql(client,candidate.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+candidate.migrationVersion+"','"+candidate.migrationName+"');");
+   }
+   assert.equal((await client.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,176);
   }
   login='crest_export_browser_'+randomBytes(8).toString('hex');const secret=randomBytes(32).toString('hex');await sandbox.admin.query('CREATE ROLE '+login+" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '"+secret+"'");owned=true;await sandbox.admin.query('GRANT crest_web TO '+login);const url=new URL(target);url.username=login;url.password=secret;const config={connectionString:url.toString(),environment:'test'};
   service=await startRealAuthService(target,{diagnostic:amendmentAcceptance||quotes||fieldSessions||expenses||financeMappings||financeTaxProfiles||legacyContactBatches||legacyContactApplications});const email='synthetic-browser-export-'+randomUUID()+'@example.com',password=randomBytes(32).toString('base64url'),user=authResult(await service.admin.admin.createUser({email,password,email_confirm:true}),'export_browser_user').user;assert(user?.id);

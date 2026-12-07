@@ -1,3 +1,11 @@
+# Active unregistered candidate: revision5
+
+Read [revision5 original sources and corrections](RESOLUTION176_REVISION5_20261207.md). Qualified revision4 is frozen separately; the earlier revision records below are historical, not current acceptance. Global173 and production blocking remain unchanged. Final report/browser and hosted checks are pending.
+
+# Frozen revision4 record
+
+Read [the revision4 source and qualification record](RESOLUTION176_REVISION4_20261207.md). It adds one restricted source reader and preserves the frozen revision3 package. The revision3 report evidence below remains valid only for its exact source; it does not certify revision4. Global173 remains unchanged and production is blocked.
+
 # Current held176 revision3 report amendment
 
 The active unregistered candidate now appends the new normal report readers. Read UNCLASSIFIED176_NORMAL_REPORTS_20261207.md for exact identities, executed scope and unfinished checks. Qualified revision2 SQL/catalog identity is retained under planning/qualified/resolution_reference176_revision2.*. The revision2 results below remain historical evidence and do not certify revision3.

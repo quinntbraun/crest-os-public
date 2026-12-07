@@ -4,7 +4,7 @@ export async function clickBufferedJsonResponse(page,endpoint,click){
  const target=new URL(endpoint);
  if(target.origin!==new URL(page.url()).origin)throw Error('Same-origin endpoint required');
  const matches=url=>url.href===target.href;
- let resolve,reject,claimed=false,timer;
+ let resolve,reject,claimed=false,timer,stage='waiting-request';
  const captured=new Promise((yes,no)=>{resolve=yes;reject=no;});
  // Attach a rejection observer before route installation or a synchronous click failure.
  void captured.catch(()=>{});
@@ -14,20 +14,20 @@ export async function clickBufferedJsonResponse(page,endpoint,click){
   claimed=true;
   let original;
   try{
-   original=await route.fetch({maxRetries:0,maxRedirects:0,timeout:30000});
-   const bytes=await original.body();
+   stage='server-fetch';original=await route.fetch({maxRetries:0,maxRedirects:0,timeout:30000});
+   stage='server-body';const bytes=await original.body();
    if(bytes.length>1024*1024)throw Error('JSON receipt exceeds test capture limit');
    const body=JSON.parse(bytes.toString('utf8'));
-   await route.fulfill({response:original});
-   const response=await route.request().response();
+   stage='browser-fulfill';await route.fulfill({response:original});
+   stage='browser-response';const response=await route.request().response();
    if(!response)throw Error('Original browser request failed');
-   resolve({response,body});
+   stage='captured';resolve({response,body});
   }catch(error){reject(error);await route.abort().catch(()=>{});}
   finally{await original?.dispose();}
  };
  await page.route(matches,handler);
  try{
-  timer=setTimeout(()=>reject(Error('No completed POST response within 30 seconds')),30000);
+  timer=setTimeout(()=>{console.log(JSON.stringify({bufferedReceiptTimeout:stage,endpoint:target.pathname}));reject(Error('No completed POST response within 30 seconds'));},30000);
   const [result]=await Promise.all([captured,Promise.resolve().then(click)]);
   return result;
  }finally{

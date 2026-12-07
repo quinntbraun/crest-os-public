@@ -1,3 +1,4 @@
+import {unclassifiedResolutionSourcesAvailable} from './unclassified-resolution-source-capability.ts';
 import {registeredPeriodClosingRuntimeBuild} from './period-closing-runtime-build.ts';
 import {recordReportDownloadAccess} from './report-download-access.ts';
 import {reportDownloadAccessAvailable} from './report-download-capability.ts';
@@ -707,6 +708,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
      response.headers.set('X-Crest-Unclassified-Outflows-174','1');
      if(await contextCapability('unclassifiedResolutionReferencesAvailable',unclassifiedResolutionReferencesAvailable))response.headers.set('X-Crest-Unclassified-Resolution-References-176','1');
      if(unclassifiedReportsRuntime&&await contextCapability('unclassifiedReportsAvailable',unclassifiedReportsAvailable))response.headers.set('X-Crest-Unclassified-Reports-176','1');
+     if(unclassifiedOutflowRuntime&&await contextCapability('unclassifiedResolutionSourcesAvailable',unclassifiedResolutionSourcesAvailable))response.headers.set('X-Crest-Unclassified-Resolution-Sources-176','1');
     }
     if(periodClosingRuntime&&await contextCapability('periodClosingAvailable',periodClosingAvailable))response.headers.set('X-Crest-Period-Closing-168','1');
     if(workspace167&&periodCloseControls&&await contextCapability('periodReopeningAvailable',periodReopeningAvailable))response.headers.set('X-Crest-Period-Reopening-167','1');
@@ -781,6 +783,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
    if(route.startsWith('unclassified-')){
     if(!await database.commandTransaction(unclassifiedOutflowsAvailable,signal))return financeAccountFailure(404);
     if(route.startsWith('unclassified-resolution-reference-')&&!await database.commandTransaction(unclassifiedResolutionReferencesAvailable,signal))return financeAccountFailure(404);
+    if(route==='unclassified-resolution-source'&&!await database.commandTransaction(unclassifiedResolutionSourcesAvailable,signal))return financeAccountFailure(404);
     if(route==='unclassified-outflow-directory')return privateJsonResponse(await database.commandTransaction(query=>readUnclassifiedOutflowDirectory(query,args,businessId,input.afterItem),signal));
     if(route==='unclassified-outflow-options'){
      const current=(await context(cookie,businessId,signal)).forServer();

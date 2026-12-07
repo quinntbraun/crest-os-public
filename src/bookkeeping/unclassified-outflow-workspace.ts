@@ -1,3 +1,4 @@
+import {readUnclassifiedResolutionSource} from './unclassified-resolution-source.ts';
 import 'server-only';
 import {customerUuid,customerDate,exactCustomerObject as exact} from '../customer/customer-contract.ts';
 import {financeAccountReviewReason} from './finance-account-contract.ts';
@@ -29,6 +30,7 @@ import {parseUnclassifiedResolutionReference} from './unclassified-resolution-re
 export {unclassifiedOutflowRefusals} from './unclassified-workspace-refusals.ts';
 
 export const unclassifiedOutflowRouteFields={
+ 'unclassified-resolution-source':['reviewEpoch','family','targetId'],
  'unclassified-outflow-directory':['afterItem'],
  'unclassified-outflow-review':['reviewEpoch','request'],
  'unclassified-outflow-save':['reviewEpoch','save'],
@@ -63,6 +65,7 @@ export async function dispatchUnclassifiedOutflow(route:string,query:Query,args:
  require(Object.hasOwn(unclassifiedOutflowRouteFields,route)&&customerUuid(business)&&customerUuid(epoch)&&args.length===8&&args[7]===business&&customerUuid(args[2])&&typeof markSubmitted==='function');
  const actor=args[2];args=[...args];const serialized=JSON.stringify(input);require(typeof serialized==='string'&&Buffer.byteLength(serialized)<=131072);
  input=JSON.parse(serialized);const selected=route as Route;require(exact(input,unclassifiedOutflowRouteFields[selected])&&input.reviewEpoch===epoch);
+ if(selected==='unclassified-resolution-source'){require((input.family==='payable'||input.family==='capital_recognition'||input.family==='classification')&&customerUuid(input.targetId));return readUnclassifiedResolutionSource(query,args,business,epoch,input.family,input.targetId);}
  if(selected==='unclassified-outflow-review'){
   require(input.request&&typeof input.request==='object'&&!Array.isArray(input.request)&&'kind' in input.request&&input.request.kind==='outflow');
   const review=await reviewUnclassifiedMoney(query,args,business,epoch,input.request);

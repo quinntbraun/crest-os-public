@@ -42,7 +42,7 @@ describe('protected report CSV bytes',()=>{
   const {metadata}=await prepareReportCsv(fixture(),AbortSignal.timeout(10000));expect(parseReportDownloadMetadata(metadata)).toEqual(metadata);
   const receipt={schemaVersion:1,state:'authorized_handoff',operationId:actor,auditEventId:epoch,recordedAt:'2026-12-04T15:00:01.000000Z',scope:{...metadata,profile:'crest.financial-report-download.v1',sourceSchemaVersion:173,actorId:actor,recoveryEpoch:epoch}};
   expect(parseReportDownloadAccess(receipt,metadata).scope.filename).toBe(metadata.filename);
-  for(const patch of [{filename:'crest-income-2026-11.pdf'},{sha256:'b'.repeat(64)},{byteSize:metadata.byteSize+1},{sourceSchemaVersion:175}])expect(()=>parseReportDownloadAccess({...receipt,scope:{...receipt.scope,...patch}},metadata)).toThrow();
+  for(const patch of [{filename:'crest-income-2026-11.pdf'},{sha256:'b'.repeat(64)},{byteSize:metadata.byteSize+1},{sourceSchemaVersion:177}])expect(()=>parseReportDownloadAccess({...receipt,scope:{...receipt.scope,...patch}},metadata)).toThrow();
  });
  it.each(['customer_funds','receivable_aging'] as const)('retains the explicit loaded scope and currency for %s',async kind=>{
   const value=fixture(),result=await prepareReportCsv({...value,scope:{...value.scope,kind,period:'Through 2026-11-30 · listed entries'}},AbortSignal.timeout(10000));
