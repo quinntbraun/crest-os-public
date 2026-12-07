@@ -1,3 +1,4 @@
+import {assembleCapitalRecognitionReference176} from '../../scripts/assemble-capital-recognition-reference176.mjs';
 import {assembleClassificationReview176} from '../../scripts/assemble-classification-review176.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
@@ -25,8 +26,8 @@ test('exact owner wrapper verifies payable and capital sources while direct read
   const query=async(sql,values)=>(await finance.query(sql,values)).rows[0].result,capable=()=>unclassifiedResolutionSourcesAvailable(query);
   assert.equal(await capable(),false);const proposal=await assembleResolutionSources176(),before=await closingMigrationCatalogFingerprint(admin);
   stage='atomic-wrapper';await assert.rejects(sandbox.applyHeldSql(admin,proposal.sql+"\nDO $abort$ BEGIN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='RESOLUTION_SOURCE176_LATE_ABORT';END $abort$;"),{code:'P0001',message:'RESOLUTION_SOURCE176_LATE_ABORT'});assert.deepEqual(await closingMigrationCatalogFingerprint(admin),before);await sandbox.applyHeldSql(admin,proposal.sql);assert.equal(await capable(),false);
-  // Frozen revision4 remains intact; current admission requires the exact revision5 body.
-  await sandbox.applyHeldSql(admin,(await assembleClassificationReview176()).sql);assert.equal(await capable(),true);
+  // Frozen revisions4 and5 remain intact; current admission also requires the complete revision6 recovery boundary.
+  await sandbox.applyHeldSql(admin,(await assembleClassificationReview176()).sql);assert.equal(await capable(),false);await sandbox.applyHeldSql(admin,(await assembleCapitalRecognitionReference176()).sql);assert.equal(await capable(),true);
   const payable=(await admin.query('SELECT id::text FROM crest.supplier_payables WHERE business_id=$1 ORDER BY id LIMIT 1',[owner.business])).rows[0].id,capital=(await admin.query("SELECT id::text FROM crest.unclassified_outflow_resolutions WHERE business_id=$1 AND action='classify' AND cause IN('fixed_asset','prepaid') ORDER BY id LIMIT 1",[owner.business])).rows[0].id;
   stage='verified-sources';const payableSource=await readUnclassifiedResolutionSource(query,owner.auth(),owner.business,owner.epoch,'payable',payable),capitalSource=await readUnclassifiedResolutionSource(query,owner.auth(),owner.business,owner.epoch,'capital_recognition',capital);
   assert.equal(payableSource.family,'payable');assert.equal(payableSource.postingAuthorized,false);assert.equal(capitalSource.family,'capital_recognition');assert.equal(capitalSource.capacity.verifiedCarryingValue,false);assert.equal(capitalSource.postingAuthorized,false);

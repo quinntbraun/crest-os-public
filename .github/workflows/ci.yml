@@ -569,6 +569,10 @@ jobs:
         if: matrix.partition == 'accounting'
         timeout-minutes: 8
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-normal-reports-http.test.mjs
+      - name: Verify held176 opening supplier applications, corrections and original recovery
+        if: matrix.partition == 'accounting'
+        timeout-minutes: 10
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-opening-payable-http.test.mjs
       - name: Verify complete accounting175 sources and actual restoration
         if: matrix.partition == 'managed'
         env:
@@ -584,6 +588,10 @@ jobs:
         env:
           CREST_TEST_RESOLUTION176_MANAGED: '1'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs
+      - name: Restore held176 posted opening supplier applications and corrections
+        if: matrix.partition == 'managed'
+        timeout-minutes: 6
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-opening-payable-restore.test.mjs
       - name: Verify held176 atomic installation, rollback and restricted reader
         if: matrix.partition == 'managed'
         env:
