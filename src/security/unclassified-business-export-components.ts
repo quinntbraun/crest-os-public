@@ -1,0 +1,58 @@
+import 'server-only';
+import {createHash} from 'node:crypto';
+import {customerUuid} from '../customer/customer-contract.ts';
+import {unclassified174History,unclassified174SourceProfile} from '../tooling/unclassified174-identity.ts';
+import {captureHeldOwnerCandidateSource,formatHeldOwnerCandidateSource} from '../bookkeeping/held-owner-source.ts';
+import {retainUnclassifiedSourceContext,unclassifiedSourceContext} from '../bookkeeping/unclassified-source-context.ts';
+import {verifyUnclassifiedOutflowSourceIntegrity} from '../bookkeeping/unclassified-outflow-source-integrity.ts';
+import {verifyUnclassifiedClassificationSourceIntegrity} from '../bookkeeping/unclassified-classification-source-integrity.ts';
+import {verifyUnclassifiedPayableSourceIntegrity} from '../bookkeeping/unclassified-payable-source-integrity.ts';
+import {verifyCapitalRecognitionSourceIntegrity} from '../bookkeeping/capital-recognition-source-integrity.ts';
+import {verifyUnclassifiedEventClosure} from '../bookkeeping/unclassified-event-closure.ts';
+import {verifyPeriodClosingCandidateSource} from '../bookkeeping/period-closing-source.ts';
+import {periodClosingBusinessSourceInventory,periodClosingSource} from '../bookkeeping/period-closing-source-columns.ts';
+import {captureCurrentIdentitySource,formatCurrentIdentitySource} from './current-business-identity-source.ts';
+import {captureCurrentSessionSource,formatCurrentSessionSource} from './current-business-session-source.ts';
+import {captureCurrentProviderSource,formatCurrentProviderSource} from './current-business-provider-source.ts';
+import {formatCurrentAttachmentInventory} from './current-attachment-inventory.ts';
+import {createExportOriginalIndex} from './source-export-original-index.ts';
+
+type Query=(sql:string,args:unknown[])=>Promise<unknown[]>;
+const sha=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+function require(value:unknown):asserts value{if(!value)throw Error('UNCLASSIFIED_BUSINESS_EXPORT_COMPONENTS_REQUIRED');}
+
+// The caller owns one restricted, read-only repeatable-read connection. This
+// composes existing readers and retains every financial row; it grants nothing.
+export async function captureUnclassifiedBusinessExportComponents(businessId:string,appReleaseId:string,query:Query,check:()=>void,normalRuntimeAdmission=false){
+ let stage='input';
+ try{
+  require(customerUuid(businessId)&&/^[a-f0-9]{40}$/.test(appReleaseId)&&typeof normalRuntimeAdmission==='boolean'&&(!normalRuntimeAdmission||unclassified174SourceProfile.registered));check();
+  stage='history';const history=await query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 175',[]);
+  require(unclassified174History(history as {version:string;name:string}[]));check();
+  stage='business';const envelope=await captureHeldOwnerCandidateSource('unclassified',businessId,query,check),source=envelope.forRecoveryTools();
+  const legacy=retainUnclassifiedSourceContext(source,periodClosingBusinessSourceInventory),complete=unclassifiedSourceContext(legacy);require(complete);
+  stage='financial';const originals=verifyUnclassifiedOutflowSourceIntegrity(complete),classifications=verifyUnclassifiedClassificationSourceIntegrity(complete),payables=verifyUnclassifiedPayableSourceIntegrity(complete),capital=verifyCapitalRecognitionSourceIntegrity(complete);
+  const eventClosure=verifyUnclassifiedEventClosure(complete);
+  stage='closing';const closing=await verifyPeriodClosingCandidateSource({...legacy,profile:'crest.period-closing-business-candidate.v1'});check();
+  stage='identity';const identity=await captureCurrentIdentitySource(source,query,check);
+  stage='sessions';const sessions=await captureCurrentSessionSource(identity,source,query,check);
+  stage='provider';const provider=await captureCurrentProviderSource(identity,source,query,check);check();
+  stage='formats';
+  const business=formatHeldOwnerCandidateSource('unclassified',envelope,appReleaseId),identityFiles=formatCurrentIdentitySource(identity,source),sessionFiles=formatCurrentSessionSource(sessions,identity,source),providerFiles=formatCurrentProviderSource(provider,identity,source);
+  stage='attachments';const priorSources=legacy.sources.filter(row=>row.source!==periodClosingSource.source),prior={...legacy,sources:priorSources,recordCount:priorSources.reduce((sum,row)=>sum+row.rows.length,0)},attachments=formatCurrentAttachmentInventory(prior);
+  const files:Record<string,Uint8Array>={};
+  for(const component of [business.files,identityFiles.files,sessionFiles.files,providerFiles.files,attachments.files])for(const [rawName,bytes]of Object.entries(component)){
+   const name=rawName==='neutral_reimport.sql'?'neutral_reimport.txt':rawName;
+   require(/^[a-z][a-z0-9_]{0,79}\.(csv|json|txt|xlsx)$/.test(name)&&!Object.hasOwn(files,name)&&bytes.byteLength>0&&bytes.byteLength<=33554432);files[name]=bytes;
+  }
+  files['unclassified_business_component_manifest.json']=Buffer.from(business.manifest);
+  const descriptors=Object.entries(files).map(([name,bytes])=>({name,bytes:bytes.byteLength,sha256:sha(bytes)}));
+  stage='manifest';const manifest=JSON.stringify({schemaVersion:1,profile:'crest.unclassified-business-export-components.v1',businessId,appReleaseId,snapshotToken:source.snapshotToken,observedAt:source.observedAt,businessSourceCount:source.sources.length,businessRecordCount:source.recordCount,identitySources:identity.sources.map(row=>row.source),identityRecordCount:identity.recordCount,sessionSource:sessions.source.source,sessionRecordCount:sessions.recordCount,providerSources:provider.sources.map(row=>row.source),providerRecordCount:provider.recordCount,files:descriptors,scope:'All declared unclassified and closing business sources plus business-scoped identity/session/provider records. Original bytes require separate authorized retrieval. Neutral SQL retains its original bytes in neutral_reimport.txt.',financialHistoryVerified:true,normalRuntimeAdmission,completePortableExport:false,completeBackup:false})+'\n';
+  require(descriptors.reduce((sum,file)=>sum+file.bytes,Buffer.byteLength(manifest))<=67108864);check();
+  const proof=Object.freeze({originals,classifications,payables,capital,eventClosure,closing,completeBackup:false as const});
+  const value=Object.freeze({businessId,observedAt:source.observedAt,manifest,files:Object.freeze(files),originalIndex:createExportOriginalIndex(attachments.inventory,attachments.files['attachment_inventory.json']),proof});
+  return Object.freeze({forUnclassifiedBusinessServer:()=>value,toJSON():never{throw Error('UNCLASSIFIED_BUSINESS_EXPORT_COMPONENTS_PRIVATE');}});
+ }catch{throw Object.assign(Error('UNCLASSIFIED_BUSINESS_EXPORT_COMPONENTS_REQUIRED'),{stage});}
+}
+
+export type UnclassifiedBusinessSourceCapture=Awaited<ReturnType<typeof captureUnclassifiedBusinessExportComponents>>;

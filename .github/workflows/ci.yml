@@ -182,6 +182,9 @@ jobs:
       - name: Verify complete successor operator CSV reimport and atomic managed installation
         if: matrix.partition == 'accounting-successor'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs tests/integration/unclassified174-managed-install.test.mjs
+      - name: Verify complete successor business security and original metadata composition
+        if: matrix.partition == 'accounting-successor'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-business-components.test.mjs
       - name: Verify native exports, capacity contention, revocation and expired cleanup
         if: matrix.partition == 'storage'
         env:
