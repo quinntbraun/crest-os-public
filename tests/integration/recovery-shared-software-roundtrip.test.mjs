@@ -1,0 +1,68 @@
+// Actual age encryption, archive hashing and immutable-version HTTP checks.
+// Small fictional archives only: no application-image, SQL-restore or live-provider acceptance.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {spawn,execFileSync} from 'node:child_process';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {join,resolve,dirname,basename} from 'node:path';
+import {tmpdir} from 'node:os';
+import {createHash,randomUUID} from 'node:crypto';
+import {S3Client} from '@aws-sdk/client-s3';
+import {sharedSoftwareFixture} from '../support/shared-software-fixture.ts';
+import {recoveryConfigurationFixture} from '../support/recovery-configuration-fixture.ts';
+import {createRecoveryFileEncryption,verifiedRecoveryReleaseFile} from '../../src/tooling/recovery-database-capture.ts';
+import {createRecoveryReleaseDistribution} from '../../src/tooling/recovery-release-distribution.ts';
+import {createRecoverySharedSoftwareDistribution} from '../../src/tooling/recovery-shared-software-distribution.ts';
+import {recoverySharedSoftwareReference} from '../../src/tooling/recovery-shared-software-reference.ts';
+import {createRecoveryAttempt} from '../../src/tooling/recovery-attempt.ts';
+import {createRecoveryRunRestore,preparedRecoveryDatabase,preparedRecoveryApplication,preparedRecoveryFileWorker} from '../../src/tooling/recovery-run-restore.ts';
+const sha=value=>createHash('sha256').update(value).digest('hex');
+test('signed software is reused across points and every byte is authenticated during offline preparation',{timeout:120000},async()=>{
+ assert.equal(process.env.CREST_ENV,'test');
+ const workspace=await mkdtemp(join(tmpdir(),'crest-shared-software-roundtrip-')),f=sharedSoftwareFixture(),objects=new Map(),requests=[];
+ let client,server,attempt;
+ try{
+  const ageDirectory=process.env.CREST_TEST_RECOVERY_AGE_DIRECTORY??resolve('.local/tools/recovery/age'),age=join(ageDirectory,'age'+(process.platform==='win32'?'.exe':'')),keygen=join(ageDirectory,'age-keygen'+(process.platform==='win32'?'.exe':'')),identityFile=join(workspace,'offline-test-identity.txt');
+  execFileSync(keygen,['-o',identityFile],{stdio:'pipe',windowsHide:true});const recipient=execFileSync(keygen,['-y',identityFile],{encoding:'utf8',windowsHide:true}).trim();
+  const launch=(command,args,env)=>{assert.equal(command,'age');return spawn(age,args,{env,stdio:['pipe','pipe','pipe'],windowsHide:true});},seal=createRecoveryFileEncryption(launch);
+  server=createServer((request,response)=>{const url=new URL(request.url,'http://localhost'),key=decodeURIComponent(url.pathname.slice('/synthetic-bucket/'.length)),item=objects.get(key);requests.push({method:request.method,key,retention:url.searchParams.has('retention')});
+   if(!item||url.searchParams.get('versionId')!==item.versionId){response.writeHead(404);response.end();return;}
+   if(request.method==='HEAD'){response.writeHead(200,{'content-length':item.byteSize,'content-type':'application/octet-stream','x-amz-version-id':item.versionId});response.end();return;}
+   if(request.method==='GET'&&url.searchParams.has('retention')){response.writeHead(200,{'content-type':'application/xml'});response.end('<Retention><Mode>COMPLIANCE</Mode><RetainUntilDate>'+item.retainUntil+'</RetainUntilDate></Retention>');return;}
+   response.writeHead(500);response.end();
+  });await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  client=new S3Client({region:'us-east-1',endpoint:`http://127.0.0.1:${server.address().port}`,forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:'synthetic-only-access-key',secretAccessKey:'synthetic-only-secret-key'}});
+  const vault={async publishEncryptedFile(input){const bytes=await readFile(input.path);assert(!objects.has(input.key));const artifact={key:input.key,versionId:'synthetic-'+randomUUID(),byteSize:bytes.length,sha256:sha(bytes),retainUntil:input.retainUntil};objects.set(input.key,{...artifact,bytes});return artifact;},async retrieveEncryptedFile(artifact,path){const item=objects.get(artifact.key);assert(item);for(const name of ['versionId','byteSize','sha256','retainUntil'])assert.equal(artifact[name],item[name]);await writeFile(path,item.bytes,{flag:'wx',mode:0o600});return artifact;}};
+  const source=Buffer.alloc(120,1),image=Buffer.alloc(100,2),workerSource=Buffer.alloc(120,3),workerImage=Buffer.alloc(100,4),paths=['source','image','worker-source','worker-image'].map(name=>join(workspace,name+'.tar'));
+  for(const [index,bytes]of [source,image,workerSource,workerImage].entries())await writeFile(paths[index],bytes,{mode:0o600});
+  const manifest={...f.input.buildManifest,sourceArchive:{...f.input.buildManifest.sourceArchive,sha256:sha(source)},imageArchive:{...f.input.buildManifest.imageArchive,sha256:sha(image)},distributionDigest:'sha256:'+sha(image)},workerManifest={...f.input.workerManifest,sourceArchive:{...f.input.workerManifest.sourceArchive,sha256:sha(workerSource)},archive:{...f.input.workerManifest.archive,sha256:sha(workerImage)}};
+  const registry=join(workspace,'software-registry');await mkdir(registry,{mode:0o700});
+  const distributor=()=>createRecoverySharedSoftwareDistribution(createRecoveryReleaseDistribution(launch),{businessId:f.scope.businessId,referenceDirectoryId:f.scope.referenceDirectoryId,registryDirectory:registry,privateKey:f.keys.privateKey,publicKey:f.keys.publicKey,client,bucket:'synthetic-bucket'});
+  let pointId=randomUUID(),artifacts=[];const startedAt=new Date().toISOString(),until=new Date(Date.now()+402*86400000).toISOString(),snapshotId='00000001-00000002-1';
+  const header=()=>({formatVersion:1,pointId,businessId:f.scope.businessId,startedAt,appReleaseId:f.scope.release.appReleaseId,migrationRegistrySha256:f.scope.release.migrationRegistrySha256,sourceSchemaVersion:138});
+  const simulatedAttempt={view:()=>({header:header(),artifacts,reviewRequired:false,completeBackup:false}),async publish(reservation,path,vault,signal){signal.throwIfAborted();const artifact=await vault.publishEncryptedFile({key:`recovery/${pointId}/artifacts/${reservation.artifactId}.age`,path,retainUntil:reservation.retainUntil},signal);artifacts.push({reservation,state:'verified',artifact});return artifact;}};
+  const journal=join(workspace,'journal');await mkdir(journal,{mode:0o700});attempt=process.platform==='linux'?await createRecoveryAttempt(journal,header()):simulatedAttempt;
+  const input={manifest,workspace,recipient,retainUntil:new Date(Date.now()+35*86400000).toISOString(),partByteSize:1048576,sourcePath:paths[0],imagePath:paths[1],fileWorker:{manifest:workerManifest,sourcePath:paths[2],imagePath:paths[3]}},ports={get attempt(){return attempt;},vault,assertLease:async()=>{}};
+  const original=(await distributor()(input,ports,new AbortController().signal)).forRecoveryTools();assert.equal(objects.size,5);const originalPoint=pointId,softwareObjects=objects.size;
+  await attempt.close?.();pointId=randomUUID();artifacts=[];attempt=process.platform==='linux'?await createRecoveryAttempt(journal,header()):simulatedAttempt;const reused=(await distributor()(input,ports,new AbortController().signal)).forRecoveryTools();assert.equal(reused.software.originPointId,originalPoint);assert.equal(reused.pointId,pointId);assert.equal(objects.size,softwareObjects);assert.equal(attempt.view().artifacts?.length??artifacts.length,0);assert.equal(requests.length,20);assert(requests.every(call=>call.method==='HEAD'||call.method==='GET'&&call.retention));
+  const expected={pointId,businessId:f.scope.businessId,referenceDirectoryId:f.scope.referenceDirectoryId,appReleaseId:f.scope.release.appReleaseId,migrationRegistrySha256:f.scope.release.migrationRegistrySha256,sourceSchemaVersion:138};
+  // The recipe's binding has no point ID; keep it identical to the trusted expectation.
+  const {pointId:_point,...binding}=expected;void _point;const configuration=recoveryConfigurationFixture(binding);
+  async function encrypted(value,purpose='metadata'){
+   const bytes=Buffer.isBuffer(value)?value:Buffer.from(JSON.stringify(value)),encrypted=(await seal({workspace,recipient,bytes},new AbortController().signal)).forRecoveryTools(),artifact=await vault.publishEncryptedFile({key:`recovery/${pointId}/artifacts/${randomUUID()}.age`,path:encrypted.path,retainUntil:until});return{artifact,plaintext:encrypted.plaintext,purpose};
+  }
+  const dates={requested:new Date(Date.parse(startedAt)+7*86400000).toISOString(),data:new Date(Date.parse(startedAt)+8*86400000).toISOString(),originals:new Date(Date.parse(startedAt)+401*86400000).toISOString()},database=await encrypted(Buffer.from('PGDMP Fictional bytes, never applied to SQL.'));
+  const metadata=await encrypted({profile:'crest.private-database-recovery-metadata.v2',databaseInventory:{profile:'crest.private-database-inventory.v1',snapshotId,database:'synthetic',capturedAt:startedAt,completeBackup:false},originalInventory:{profile:'crest.private-original-inventory.v1',snapshotId,objects:[],pendingCount:0,completeBackup:false},financialControls:{profile:'crest.private-financial-recovery-controls.v1',snapshotId,journalBalanced:true,journalDebitCents:'0',journalCreditCents:'0',fullBusinessReconciliationVerified:false,completeBackup:false}});
+  const dataIndex={profile:'crest.private-business-data-archive.v1',header:header(),snapshot:{id:snapshotId,capturedAt:startedAt,database:'synthetic',databaseRole:'crest_backup_reader',backendPid:1234},retention:dates,database:{artifact:database.artifact,plaintext:database.plaintext,tools:{}},metadata:{profile:'crest.private-database-recovery-metadata.v2',artifact:metadata.artifact,plaintext:metadata.plaintext},financialSummary:{journalBalanced:true,debitCents:'0',creditCents:'0',fullBusinessReconciliationVerified:false},sources:['expense_receipt','supplier_document','condition_photo'].map(domain=>({profile:'crest.private-retained-bucket-archive.v1',pointId,snapshotId,domain,observedAt:startedAt,stability:{verification:'two-matching-listings',verifiedAt:startedAt,atomicSnapshot:false},entries:[],publishedCount:0,quarantineCount:0,quarantineRendered:false,primaryAtomicSnapshot:false,completeBackup:false})),publishedObjectCount:0,quarantineObjectCount:0,pendingAttachmentCount:0,primaryAtomicSnapshot:false,completeBackup:false};
+  const data=await encrypted(dataIndex),settings=await encrypted(JSON.parse(configuration.source)),top={profile:'crest.private-recovery-run-candidate.v2',header:header(),retention:dates,data:{profile:'crest.verified-business-data-archive.v1',pointId,snapshotId,manifest:data.artifact,manifestPlaintext:data.plaintext,publishedObjectCount:0,quarantineObjectCount:0,retention:dates,completeBackup:false},application:reused,configuration:{profile:'crest.verified-configuration-archive.v1',pointId,binding,artifact:settings.artifact,plaintext:settings.plaintext,externalMaterialAvailabilityVerified:false,applicationStarted:false,completeBackup:false},requiredAcceptance:['external_configuration_files_and_secrets','offline_age_key_custody','actual_provider_scope_and_retention','full_business_reconciliation','independent_full_restore'],completeBackup:false};
+  async function request(value=top){const sealed=await encrypted(value);return{candidateSource:JSON.stringify({profile:'crest.verified-recovery-run-candidate.v1',pointId,snapshotId,manifest:sealed.artifact,manifestPlaintext:sealed.plaintext,completeBackup:false}),expected,workspace,identityFile,sharedSoftware:{recipient,verificationKey:f.keys.publicKey}};}
+  const restore=createRecoveryRunRestore(launch),base=await request(),restored=await restore(base,vault,new AbortController().signal);assert.equal(restored.forRecoveryTools().completeBackup,false);assert.equal(preparedRecoveryDatabase(restored).database.sha256,database.plaintext.sha256);assert.equal(verifiedRecoveryReleaseFile(preparedRecoveryApplication(restored).archive).sha256,sha(image));assert.equal(verifiedRecoveryReleaseFile(preparedRecoveryFileWorker(restored).imageArchive).sha256,sha(workerImage));assert.throws(()=>preparedRecoveryDatabase({...restored}));
+  await assert.rejects(restore({...base,sharedSoftware:undefined},vault,new AbortController().signal),{stage:'indexes'});
+  const forged=structuredClone(top);forged.application.software.artifacts[0].sha256='0'.repeat(64);await assert.rejects(restore(await request(forged),vault,new AbortController().signal),{stage:'indexes'});
+  const foreignData=structuredClone(top);foreignData.data.manifest=reused.software.distribution.manifest;await assert.rejects(restore(await request(foreignData),vault,new AbortController().signal),{stage:'indexes'});
+  const disguised=structuredClone(top);disguised.profile='crest.private-recovery-run-candidate.v1';await assert.rejects(restore(await request(disguised),vault,new AbortController().signal),{stage:'indexes'});
+  const corrupted=objects.get(reused.software.artifacts.find(item=>item.key!==reused.software.distribution.manifest.key).key),before=Buffer.from(corrupted.bytes);corrupted.bytes[corrupted.bytes.length-1]^=1;await assert.rejects(restore(base,vault,new AbortController().signal));corrupted.bytes=before;
+  assert.equal(objects.size,softwareObjects+8);assert.equal(recoverySharedSoftwareReference(pointId,original.software).completeBackup,false);
+ }finally{await attempt?.close?.();client?.destroy();if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}assert.equal(dirname(workspace),tmpdir());assert(basename(workspace).startsWith('crest-shared-software-roundtrip-'));await rm(workspace,{recursive:true,force:true});}
+});

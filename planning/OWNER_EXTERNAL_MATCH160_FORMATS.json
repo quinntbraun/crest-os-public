@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 159,
+  "proposalSha256": "faf21e4fe30f6f4f8e634880b3933fde0eb6e8a5c0f6188702022199916a0f3f",
+  "coreSha256": "c35c018ba89f8f75686a0f0cf29794496e62b5e994e0d8655b1e00610ebfe5b7",
+  "nativeSession": 68536,
+  "nativeArtifact": ".local/owner-matching-http159-140dca20-3502-4a7c-865c-64d2d92c116b",
+  "sourceArtifact": ".local/owner-matching-correction-sources160-c1d9f9c5-09ab-4585-8965-3327297ce9b4",
+  "formats": {
+    "dictionaryVersion": 18,
+    "businessSources": 214,
+    "workbookSheets": 217,
+    "allCsvAndWorkbookRowsExact": true,
+    "neutralReimportRowsAndCorrectionProofExact": true,
+    "manifestHashesExact": true,
+    "olderFormatterRefusesNewEnvelope": true,
+    "crossProfileSnapshotTokenRefused": true,
+    "newRoutineOwnersAndClosedGrantsVerified": true,
+    "finance32HandoffPendingRegistration": true,
+    "catalogRegistered": false,
+    "completeBackup": false
+  },
+  "restore": {
+    "restored": {
+      "profile": "crest.held-owner-external-match-corrections-database-restore-rehearsal.v1",
+      "proposals": [
+        {
+          "name": "owner_external_match160.sql",
+          "bytes": 47046,
+          "sha256": "faf21e4fe30f6f4f8e634880b3933fde0eb6e8a5c0f6188702022199916a0f3f"
+        }
+      ],
+      "candidateSha256": "faf21e4fe30f6f4f8e634880b3933fde0eb6e8a5c0f6188702022199916a0f3f",
+      "tableCount": 264,
+      "schemaSha256": "f82ff6658ca7314b71393a1da68b0dfcdaabb1c1ddd8fbee9773275486db36bd",
+      "dumpSha256": "1fa30d6ef87d23bf010ef00985bcedfb2db41ffd71dc241136b38252aa71c9ad",
+      "encryptedDumpBytes": 13895838,
+      "rolesRecreated": 72,
+      "independentCluster": true,
+      "registered": false,
+      "completeBackup": false,
+      "productionReopenAccepted": false
+    },
+    "sourceRowsExact": true,
+    "restrictedFinancialOriginalRoutineAndSchemaControlsExact": true,
+    "originalReceiptsExact": true,
+    "all214BusinessSourcesExact": true,
+    "wrongKeyAndDamagedCiphertextRefused": true,
+    "registered160": false,
+    "normalRecoveryAdmission": false,
+    "coordinatedImageAndObjectsPending": true,
+    "offLaptopDrillPending": true,
+    "completeBackup": false
+  },
+  "sourceDictionaryVersion": 18,
+  "normalFinanceFormatVersion": 32,
+  "positiveFinance32HttpHandoffPending": true,
+  "normalSourceAdoptionPending": true,
+  "productionActivation": false
+}

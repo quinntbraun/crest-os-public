@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-28",
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "scope": "Held local-midnight one-day/multi-day initial source and independent full-source reconstruction; no saved initial review or closing admission",
+  "sqlFile": "planning/proposals/owner_custody_initial_interval167_v2.sql",
+  "sqlSha256": "34badd18eabcb0ee6bdc95b6734f9c001274e8cc5375cb4203f89ba7d47c9b5c",
+  "preservedAcceptedSql": [
+    {
+      "file": "planning/proposals/owner_custody_cutover167.sql",
+      "sha256": "bc19d64f44db1efc36f3f04a43a8bff58255cfc26e7dc756b1a32e20110aba26"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_interval167.sql",
+      "sha256": "e07daada246ceae9dee4d813a757eb02836bd55622710a733d9392abfd6b60fd"
+    }
+  ],
+  "native": {
+    "session": 11309,
+    "exitCode": 0,
+    "durationMs": 157921.5875,
+    "directory": ".local/owner-fee161-runtime-aefd2f85-1ead-4807-bbd8-897300548519",
+    "proofFile": "held167-cutover-proof.json",
+    "oneDayInitialSourceAndDecisionsVerified": true,
+    "multiDayInitialSourceAndDecisionsVerified": true,
+    "independentOpeningAndFullHistoryReconstructed": true,
+    "priorSavedReviewsReconstructed": true,
+    "resealedWrongOpeningCutoffRefused": true,
+    "firstSyntheticPostingRolledBack": true,
+    "secondFeeCommittedOnlyDisposableSyntheticDatabase": true,
+    "temporaryFunctionsRemovedAndRoutineDefinitionsOwnersAclsRestored": true
+  },
+  "legacyContracts": {
+    "defaultEmptyCalendarIntervalStillRefused": true,
+    "existingSnapshotControlsAndSourceHashesUnchanged": true,
+    "normal166RegistryRuntimeAdmissionUnchanged": true
+  },
+  "focusedUnitCases": 43,
+  "focusedUnitFiles": 6,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "remaining": [
+    "Intraday pre/post transaction roster",
+    "Immutable initial review persistence and original recovery",
+    "Normal migration/catalog/export/recovery admission",
+    "Complete close inventory and authoritative lock/reopen"
+  ],
+  "sourceCompletenessVerified": false,
+  "closeAuthorized": false,
+  "realUseReady": false,
+  "spend": 0
+}

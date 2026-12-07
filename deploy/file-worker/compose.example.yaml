@@ -1,0 +1,51 @@
+# Separate trusted operator services. Never add these mounts to the web service.
+# Supply immutable image identity and one private configuration directory per worker.
+x-worker: &worker
+  image: ${CREST_FILE_WORKER_IMAGE:?verified immutable worker image required}
+  user: "1000:1000"
+  group_add:
+    - "${CREST_DOCKER_SOCKET_GID:?Linux Docker socket group required}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  mem_limit: 1g
+  cpus: 1
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+  restart: "no"
+  # Worker cleanup has a 10-second deadline; allow time to report its result.
+  stop_grace_period: 15s
+  # No published ports. Only the private application network reaches worker mTLS.
+  networks: [crest-private]
+
+services:
+  receipt-worker:
+    <<: *worker
+    command: [receipt, /run/crest/profiles/worker.json]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${CREST_RECEIPT_PROFILE_DIRECTORY:?private receipt configuration required}:/run/crest/profiles:ro
+  supplier-worker:
+    <<: *worker
+    command: [supplier, /run/crest/profiles/worker.json]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${CREST_SUPPLIER_PROFILE_DIRECTORY:?private supplier configuration required}:/run/crest/profiles:ro
+  photo-worker:
+    <<: *worker
+    command: [photo, /run/crest/profiles/worker.json]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${CREST_PHOTO_PROFILE_DIRECTORY:?private photo configuration required}:/run/crest/profiles:ro
+  opening-document-worker:
+    <<: *worker
+    command: [opening-document, /run/crest/profiles/worker.json]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ${CREST_OPENING_PROFILE_DIRECTORY:?private opening-document configuration required}:/run/crest/profiles:ro
+
+networks:
+  crest-private:
+    external: true
+    name: ${CREST_PRIVATE_NETWORK:?existing private application network required}

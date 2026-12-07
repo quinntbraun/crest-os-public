@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "frozenSourceSchemaVersion": 159,
+  "sourceMigrationBytesChanged": false,
+  "registered160": false,
+  "files": [
+    {
+      "source": "supabase/migration-checksums.json",
+      "file": "tests/support/registered159-migration-checksums.json",
+      "bytes": 30703,
+      "sha256": "fea4f25ca03879bb4b3dc248e8f7ff02f2176e706075fa8333f06aa86364324e"
+    },
+    {
+      "source": "planning/SECURITY_EXPORT_COVERAGE.json",
+      "file": "tests/support/registered159-security-export-coverage.json",
+      "bytes": 114621,
+      "sha256": "d914d08a762d6c898c92f9bd689df157a09ba9a1a902096fe86e093a9c2ae871"
+    },
+    {
+      "source": "release/compatibility.json",
+      "file": "tests/support/registered159-compatibility.json",
+      "bytes": 201,
+      "sha256": "cb290494750e896fc76e683e08ec7568ab10ba4583a1dcd5dbc8e94771f7dd09"
+    }
+  ]
+}

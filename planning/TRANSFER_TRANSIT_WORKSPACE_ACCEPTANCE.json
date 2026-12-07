@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.transfer-transit-workspace-transport-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "files": [
+    {
+      "path": "src/bookkeeping/transfer-transit-capability.ts",
+      "byteSize": 2860,
+      "sha256": "9cc265166df09bf58405f552bbb2ebf5af223b24aa5616ce1a6f66cf51b00099"
+    },
+    {
+      "path": "src/bookkeeping/transfer-transit-contract.ts",
+      "byteSize": 2747,
+      "sha256": "8d427fe71f18ed22ff7fb2b6be8df8d75fe7b1c17c5735ce83991046e73e4529"
+    },
+    {
+      "path": "src/bookkeeping/transfer-transit-control.ts",
+      "byteSize": 1201,
+      "sha256": "bf9b51453f505476100a7757530f202be17b1202599c15bbd87c89d2444f7b44"
+    },
+    {
+      "path": "src/client/transfer-transit-control.ts",
+      "byteSize": 626,
+      "sha256": "eccae6ffeea1eeb772d9001121d0d7f8f5e0344c6433465c0392ba8626da16fe"
+    },
+    {
+      "path": "tests/integration/unclassified-money-source.test.mjs",
+      "byteSize": 124482,
+      "sha256": "28c2c6d11e4a9c471f4ec2288bacbed59f5c481b38068bd4d34e90cf079e36b7"
+    },
+    {
+      "path": "tests/integration/transfer-transit-control-browser.test.mjs",
+      "byteSize": 10575,
+      "sha256": "db9c7e17d495889e6e70b45a2c0afe3ffc1fbc896ec3d6599fa2b03e2936f9fe"
+    }
+  ],
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "caseMilliseconds": 94587.2385,
+    "totalMilliseconds": 95353.7796,
+    "missingReportCapabilityFalse": true,
+    "ungrantedReportCapabilityFalse": true,
+    "properGrantCapabilityTrue": true,
+    "broadWebGrantCapabilityFalse": true,
+    "alteredFunctionSettingsCapabilityFalse": true,
+    "permissionAndSettingProbesRolledBack": true,
+    "privateSchemaUsageNotBroadened": true,
+    "historicalTransitChecks": 5,
+    "sourceLedgerComponents": 9,
+    "finalTransitCents": "0"
+  },
+  "focusedUnits": {
+    "passed": 14,
+    "failed": 0,
+    "files": 3
+  },
+  "browser": {
+    "test": "tests/integration/transfer-transit-control-browser.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "caseMilliseconds": 2263.8081,
+    "totalMilliseconds": 2780.8292,
+    "actualComponentAndClient": true,
+    "mockReadTransport": true,
+    "phoneWidth": 360,
+    "desktopWidth": 1440,
+    "noHorizontalOverflow": true,
+    "phoneAccountRouteReadable": true,
+    "reportHashVerified": true,
+    "correctionHistoryAndWithdrawalDateVisible": true,
+    "hiddenPageClearsReportAndHistory": true,
+    "legacyCapabilityAvoidsReportRequest": true,
+    "directory": ".local/transfer-control-browser-ede0af92-f825-4cef-828e-3a0bda843ee0",
+    "phoneScreenshot": ".local/transfer-control-browser-ede0af92-f825-4cef-828e-3a0bda843ee0/phone.png",
+    "desktopScreenshot": ".local/transfer-control-browser-ede0af92-f825-4cef-828e-3a0bda843ee0/desktop.png"
+  },
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "whitespacePassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "debdbecaa3d72c4ad17ad06e0f9359c165d1cf3cd7b6195a057bec63a194a24d",
+  "builtIdentityMatches": true,
+  "httpRouteAndClientImplemented": true,
+  "componentUsesReportWhenCapabilityAdvertised": true,
+  "genuineCombinedProviderHttpAcceptance": false,
+  "fullNextLayoutVisualAcceptance": false,
+  "physicalIPhoneAcceptance": false,
+  "acceptedProposalBytesChanged": false,
+  "registered": false,
+  "productionActivation": false,
+  "completeFinanceReportAdmission": false,
+  "completeSourceExportRecoveryAccepted": false,
+  "realUseReady": false
+}

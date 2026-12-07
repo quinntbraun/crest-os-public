@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSchemaVersion": 157,
+  "baseRegistrySha256": "b7ab270e4bbbc334badee152136a36758776d4143e388e7f2cbf9ab3311ef2ec",
+  "file": "planning/proposals/20270518185000_owner_external_evidence.sql",
+  "sha256": "007614decb0eac0588cac2fe8a7fa2a5fc6f7c5ee6000cdd2d2451f58f90b4c5",
+  "parts": [
+    {
+      "file": "planning/proposals/owner_external_evidence158_core.sql",
+      "sha256": "a9c042a78094ddb854daaf4fc5472d24ee94add6e48782b1bfb2afe31042d688"
+    },
+    {
+      "file": "planning/proposals/owner_external_evidence158_workspace.sql",
+      "sha256": "31c3513d0d0cd63559e17f63f5a3819fa0d1fb280495f3df65be178a85f1b987"
+    },
+    {
+      "file": "planning/proposals/owner_external_evidence158_source.sql",
+      "sha256": "2be5b17a2c2d75c802623d0d085363ba0837a458e8053f29aa55f19ee662b2f1"
+    },
+    {
+      "file": "planning/proposals/owner_external_evidence158_runtime.sql",
+      "sha256": "770bbaea16694603803a75595375edf4fbb94247b64603cc0aa831fe01d86a4d"
+    }
+  ],
+  "sourceCount": 235,
+  "businessSourceCount": 213,
+  "sourceTables": [
+    "crest.owner_external_envelopes",
+    "crest.owner_external_evidence_revisions"
+  ],
+  "financialPostingAuthorized": false,
+  "ownerRuntimeAdmitted": false,
+  "productionActivation": false,
+  "coreEvidence": {
+    "sqlSha256": "19fe1fec31fc575a280e95fe47ddc1a9ecdb2955fffa83b547870a76b79656f0",
+    "nativeSession": 55823,
+    "nativePassCount": 1,
+    "nativeDurationMs": 18138.7608,
+    "artifact": ".local/owner-external-evidence158-1cac2ecc-d748-4423-90e1-709558353a76",
+    "unitCases": 12,
+    "typecheck": true,
+    "affectedLint": true,
+    "exportAccepted": false,
+    "independentRestoreAccepted": false
+  },
+  "previousAcceptedEvidence": {
+    "sqlSha256": "49fbb39fee2c5a1bda2f5e86edf4383dc7caf3a30ce3f51f6223104edf838802",
+    "nativeAccepted": true,
+    "nativeSession": 42278,
+    "nativePassCount": 1,
+    "nativeDurationMs": 60170.9685,
+    "artifact": ".local/owner-external-evidence158-0c26bf69-4622-4f21-9267-d02a2b8cd045",
+    "unitCases": 12,
+    "typecheck": true,
+    "affectedLint": true,
+    "instanceSourceInventory": 235,
+    "businessSources": 213,
+    "workbookSheets": 216,
+    "exportAccepted": true,
+    "businessSourceExportAccepted": true,
+    "neutralReimportAccepted": true,
+    "independentRestoreAccepted": true,
+    "restoredTableCount": 263,
+    "restoredRoles": 72,
+    "sourceMutationsRefused": 20,
+    "clockRegressionAncestryCase": true,
+    "workspaceAccepted": true,
+    "directoryRows": 42,
+    "directoryPages": 2,
+    "historyVersions": 12,
+    "historyPages": 2,
+    "investigationEnvelopes": 3,
+    "originalSaveRetirementAccepted": true,
+    "retirements": 1,
+    "saveRetireRace": "save",
+    "forgedWorkspaceResponsesRefused": 7,
+    "fullInstanceCsvAccepted": false,
+    "completeBackup": false
+  },
+  "evidence": {
+    "nativeAccepted": true,
+    "nativeSession": 22034,
+    "nativePassCount": 1,
+    "nativeDurationMs": 71414.839,
+    "artifact": ".local/owner-external-evidence158-049372e1-e4a4-4f75-a0ea-aa3f7bd62b2f",
+    "focusedUnitRuns": [
+      {
+        "tests": 55,
+        "files": 8
+      },
+      {
+        "tests": 98,
+        "files": 7
+      }
+    ],
+    "typecheck": true,
+    "affectedLint": true,
+    "instanceSourceInventory": 235,
+    "businessSources": 213,
+    "workbookSheets": 216,
+    "normalBusinessFormat": 16,
+    "financeFormat": 30,
+    "exportAccepted": true,
+    "businessSourceExportAccepted": true,
+    "neutralReimportAccepted": true,
+    "auditedV30Handoff": true,
+    "independentRestoreAccepted": true,
+    "restoredTableCount": 263,
+    "restoredRoles": 72,
+    "sourceMutationsRefused": 20,
+    "workspaceAccepted": true,
+    "temporaryTestGrants": false,
+    "runtimeGrantsApplied": true,
+    "routineCount": 1707,
+    "routineSha256": "2b21522fc85817ffcf4bdcf610be573af2981c3c0c29b867459bb646778ccf73",
+    "schemaObjectCount": 19181,
+    "schemaSha256": "777befb1134e90eced70d5dda0d3cbf0bc9218c9f0a75ac6215354c00bf08466",
+    "fullInstanceCsvAccepted": false,
+    "httpCollectorAdmitted": false,
+    "completeBackup": false
+  }
+}

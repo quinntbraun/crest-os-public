@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "registeredSourceOnly": true,
+  "productionActivation": "blocked",
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "previousRegistrySha256": "208e6d0294e2475a58b463c462eef0f0f9991ba9467b36a0641b4f434a3e74ba",
+  "sourceSchemaVersion": 157,
+  "migrationRegistrySha256": "b7ab270e4bbbc334badee152136a36758776d4143e388e7f2cbf9ab3311ef2ec",
+  "migrationSha256": "78849e9f489e0b021150cab8b3f76bcadcdf75bb54d7a01c53de9b66ce142f6f",
+  "migrationVersion": "20270517185000",
+  "migrationName": "owner_actual_capital_return",
+  "sourceCount": 233,
+  "registered": true,
+  "routineCount": 1695,
+  "routineSha256": "581ab462caca430f6ca61224138062e06ca8236fcad3ebbc3c5d59411b9b3790",
+  "schemaObjectCount": 19048,
+  "schemaSha256": "aceee12b3e7b5e672223df862f833f983db79fc35f3cb523b90eaee7447908e3",
+  "evidence": {
+    "proposalSourceCommit": "0f82174e",
+    "proposalDirectory": ".local/owner-actual-return157-source-63cb973a-06c4-4c13-9dce-aba2f15043d2",
+    "registeredAcceptancePending": false,
+    "genuineHttpPending": false,
+    "normalRecoveryPending": true,
+    "runtimeAdmissionPending": true,
+    "registeredAcceptanceSourceCommit": "1db15289",
+    "registeredAcceptanceSession": 45682,
+    "registeredAcceptanceDirectory": ".local/owner-actual-return157-registered-ef7c29bf-80b3-477e-90fe-6670e606facc",
+    "normalDatabaseRecoveryAccepted": true,
+    "genuineHttpSourceCommit": "a2c61063",
+    "genuineHttpSession": 15768,
+    "genuineHttpDirectory": ".local/owner-actual-return157-http-54b9d955-f41b-4dec-8b14-0bfcbaf06872",
+    "phoneDesktopBrowserAccepted": true,
+    "physicalIphoneAccepted": false,
+    "runtimeHttpClientAccepted": true,
+    "fullUnits": {
+      "sourceCommit": "ce90862d",
+      "session": 38686,
+      "passed": 10840,
+      "files": 604
+    },
+    "productionBuild": {
+      "sourceCommit": "ce90862d",
+      "session": 80758,
+      "nextAndServerWorkers": true,
+      "installed": false
+    }
+  }
+}

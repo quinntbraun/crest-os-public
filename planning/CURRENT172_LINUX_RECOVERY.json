@@ -1,0 +1,32 @@
+{
+  "profile": "crest.current172-linux-recovery.v1",
+  "checkedAt": "2026-12-03T15:54:46.723Z",
+  "source": "6b9981c652a696a1b37f0bf1db67ea3ab9b457ce",
+  "sourceSchemaVersion": 172,
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "imageId": "sha256:4cc83dc46ddb583f4e72d1639ec90632092efb3f54fd14e15689753e9e2c0c14",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 167816.00069,
+  "linuxCaptureController": true,
+  "actualApplicationAndWorker": true,
+  "normalRegisteredRecoveryPathVerified": true,
+  "ownerAccountingAndOriginalAssertionsPreserved": true,
+  "proofSha256": "d84387a0335fd81cdf8b5989d084002e177e1da6ac705bc461115b6db5d6ef80",
+  "manifestSha256": "ababa49219844fed28763c95a07f64018f2ca8a0eb45491fd54244e4d9b767bf",
+  "logSha256": "177a739edb9a936ecba9b6d86b30f83ef6c4179c0368d3e399c60df73c7d35f3",
+  "existingPinnedHarnessReused": true,
+  "currentProductionDependenciesCopied": true,
+  "productionActivated": false,
+  "completeProductionBackup": false,
+  "realUseReady": false,
+  "customersImported": 0,
+  "newSpend": 0
+}

@@ -1,0 +1,20 @@
+{
+  "tool": "fonttools[woff]==4.69.1",
+  "license": "SIL OFL 1.1; original copyright and licensing metadata retained",
+  "fonts": [
+    {
+      "source": "public/fonts/IBMPlexSans-Regular.woff2",
+      "sourceSha256": "ba711a3085ff9f27440b6b9c4550cfc47c97bf36591d5da958b975bb3add8c1a",
+      "target": "public/fonts/CrestReportSans-Regular.ttf",
+      "sha256": "e3b38c88396fd4a5e39d316b40977aa514e4999d125c79a4a52cdb0ea4edbebd",
+      "bytes": 199532
+    },
+    {
+      "source": "public/fonts/IBMPlexSans-SemiBold.woff2",
+      "sourceSha256": "f78048030eab62e860efa39a0df79e2e5581bf122eb95b9bc42c0b8a4988d205",
+      "target": "public/fonts/CrestReportSans-SemiBold.ttf",
+      "sha256": "5a6cfa74ab4e44f05187b8c2826aa5fb0bc4b9de4a896d185c661b3353c82e1f",
+      "bytes": 201568
+    }
+  ]
+}

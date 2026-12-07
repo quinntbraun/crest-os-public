@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "nativeSourceCommit": "c197fe59",
+  "nativeSession": 75695,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 242832.1956,
+  "artifactDirectory": ".local/owner-fee161-runtime-3ebb9d58-c428-4b68-8c24-390a8d18f92f",
+  "rawProofSha256": "ef727942ec51ed15930c63b9e64c97df9ecc07d612a16cf0507d8986796a24c1",
+  "registered": false,
+  "registeredBaseSchemaVersion": 165,
+  "candidateSha256": "03366a92fd3f7bd5c300e139a0361d5fb1637646db10e80158a7338aa81b926b",
+  "restrictedReadOnlyCommandVerified": true,
+  "noWebExportBackupExecute": true,
+  "foreignAndExpiredAccessRefused": true,
+  "all27RowsPagedWithoutDuplication": true,
+  "concurrentAppendDoesNotDisplaceOlderCursor": true,
+  "syntheticRevisionsRolledBack": true,
+  "actualAuthenticatedHttpHistory": true,
+  "browser": {
+    "actualDatabaseHistorySelected": true,
+    "originalReceiptVerified": true,
+    "noBrowserSaveReferenceNeeded": true,
+    "noNewReviewWritten": true,
+    "noHorizontalOverflow": true,
+    "axeViolations": 0,
+    "physicalPhoneVerified": false
+  },
+  "productionActivation": false,
+  "normal166RecoveryAccepted": false,
+  "routineAndSchemaAclRestored": true,
+  "captures": [
+    {
+      "width": 390,
+      "file": ".local/owner-fee161-runtime-3ebb9d58-c428-4b68-8c24-390a8d18f92f/custody-review-history-390.png",
+      "sha256": "90df21292bb0b299e3cb0abf20d964637a2b820594ec829f2008baa0e5fe6e21",
+      "visuallyInspected": true
+    },
+    {
+      "width": 1440,
+      "file": ".local/owner-fee161-runtime-3ebb9d58-c428-4b68-8c24-390a8d18f92f/custody-review-history-1440.png",
+      "sha256": "27341e82a31e989358ba9288d75702a06b5d22b2f6bf40cf9b00683967bcb25a",
+      "visuallyInspected": true
+    }
+  ],
+  "testedSqlBytesPreservedInGit": true,
+  "finalTypecheckAndLintPassed": true,
+  "focusedCases": 9,
+  "focusedFiles": 3,
+  "normalSourceAdoptionPending": true,
+  "productionHistoryEnabled": false,
+  "authoritativeCloseReopenPending": true,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false
+}

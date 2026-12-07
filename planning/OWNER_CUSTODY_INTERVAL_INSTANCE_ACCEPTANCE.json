@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-28",
+  "session": 5354,
+  "durationMs": 104899.5784,
+  "evidenceDirectory": ".local/owner-fee161-runtime-45f3cab4-3fd7-400e-84f5-1cefe0a98374",
+  "backupSql": {
+    "file": "planning/proposals/owner_custody_interval165_backup.sql",
+    "sha256": "fd6d8f85d73aa46fb8701a2be647f5f1a9ba6bdd05bb27af24c6f4c000185953"
+  },
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "databaseTables": 266,
+  "databaseRoles": 72,
+  "databaseRowCount": "915",
+  "privateDatabaseMultisetFingerprintsCaptured": true,
+  "observedCandidateCatalogOnly": true,
+  "fixtureCommandGrantsStillPresentDuringObservation": true,
+  "ordinaryRegisteredCatalogUnchanged": true,
+  "priorFailures": [
+    {
+      "session": 71198,
+      "durationMs": 105284.8759,
+      "reason": "Restricted backup preflight refuses new table without SELECT. Separate held backup SQL explicitly grants read only; accepted core/retirement/business-source bytes stay unchanged."
+    },
+    {
+      "session": 9635,
+      "durationMs": 105239.4066,
+      "reason": "Timestamp formats differ: PostgreSQL instance text versus fixed-six-microsecond ISO business text. Normalize comparison only, preserving exact instants and both original formats."
+    }
+  ],
+  "restrictedBackupReader": true,
+  "leasedReadOnlySnapshot": true,
+  "instanceSources": 238,
+  "reviewRows": 5,
+  "reviewColumns": 17,
+  "newForeignKeys": 6,
+  "allNewForeignKeysValidatedAndWithoutOrphans": true,
+  "allBusinessSourceValuesEqual": true,
+  "timestampFormatsComparedWithoutPrecisionLoss": true,
+  "credentialExclusionsPreserved": true,
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1811,
+    "sha256": "f6907032fff110029d2ec1e079b8c65d30db59baf4bff5888a17843b30c75cb0",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19556,
+    "sha256": "c2d692b8a205160afbd231e6353145c9baeaad1175d950d5d91fbc1aa76da7d1",
+    "completeBackup": false
+  },
+  "registered": false,
+  "fullHistoricalSnapshotAdmission": false,
+  "independentApplicationRestoreVerified": false,
+  "productionActivation": false
+}

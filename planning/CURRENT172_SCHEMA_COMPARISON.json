@@ -1,0 +1,95 @@
+{
+  "profile": "crest.current172-schema-comparison.v1",
+  "checkedAt": "2026-12-03T18:36:52.537Z",
+  "baseLocalSource": "36872de66fc84de500ab29f96772d3f116eb3791",
+  "publicCandidate": "c877623c9d4b96c319b7924970f1bef655a66c35",
+  "publicTree": "c3088e7fb9671a1f88de520d5ea9249e2f6575ee",
+  "affectedHostedJobs": [
+    144481189448,
+    144481189713,
+    144481189628,
+    144481192159
+  ],
+  "sourceSchemaVersion": 172,
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "exactObservedClosingReasonPair": true,
+  "allOtherSchemaBytesCompared": true,
+  "authenticatedSourceDigestRequired": true,
+  "allFiveUnsafeMembershipCasesRefused": true,
+  "recognizedManagedVersions": [
+    169,
+    170,
+    171,
+    172
+  ],
+  "focusedUnitsPassed": 15,
+  "typesPassed": true,
+  "lintPassed": true,
+  "records": [
+    {
+      "path": ".local/current172-expense-schema-observation.log",
+      "sha256": "ab837249e49b9073678cd8ff707c9f694f7173f489f9de4c385a4a328292a43d",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0,
+      "durationMs": 116934.9723
+    },
+    {
+      "path": ".local/current172-expense-schema-corrected.log",
+      "sha256": "2c16e92ddced9761051b90a68f93ba6a4bafc14c9d1a80aef4d2b885c3e04895",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 115130.1535
+    },
+    {
+      "path": ".local/current172-recovery-schema-focused.log",
+      "sha256": "f578f41b647c2d0d55948129d2a27a52a790a56fb0fe5002be91cc9831bf34a0",
+      "tests": 3,
+      "pass": 2,
+      "fail": 1,
+      "skipped": 0,
+      "durationMs": 74903.5477
+    },
+    {
+      "path": ".local/current172-recovery-schema-focused-corrected.log",
+      "sha256": "e34ebd0c4e78d2585d0da04df1752f286905afcd95111caa548d20d8f1acb3f1",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 58687.6138
+    }
+  ],
+  "sources": [
+    {
+      "path": "tests/support/recovery-schema-comparison.mjs",
+      "sha256": "b3f6bc012e4147fe4feb53f90182e4de52a69fe6b44e4cffd6d7f85b8cb32524"
+    },
+    {
+      "path": "tests/unit/recovery-range-schema-comparison.test.ts",
+      "sha256": "d9535eb34ce895af135bb43d343ccbbea4e93c3afa2d1bcc59cd24055ee34b87"
+    },
+    {
+      "path": "tests/fixtures/recovery-period-closing-table.json",
+      "sha256": "88b0e61b66f3c00a8e1b32ca26f2fb3388f117375b367f962405b48f05e95a32"
+    },
+    {
+      "path": "tests/integration/recovery-drill.test.mjs",
+      "sha256": "078e9b3e1230fda593e9293ad9bd3472fe724dc14be48b746d376a9c72a0496a"
+    }
+  ],
+  "publishedFix": false,
+  "fullHostedAcceptance": false,
+  "productionActivated": false,
+  "realCustomersImported": 0,
+  "newSpend": 0
+}

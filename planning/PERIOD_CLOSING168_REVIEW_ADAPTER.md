@@ -1,0 +1,9 @@
+# Candidate168 server review adapter
+
+`reviewPeriodClosing` provides the server-side preparation for the owner close editor. Within a caller-owned transaction it captures all known sources through the authoritative reader and applies the existing source parser. Without a source-inventory declaration it returns the typed workspace and source hash with no plan. With a strict, source-bound declaration it returns the prepared owner plan. A changed source hash returns a source conflict rather than silently applying the declaration to new records.
+
+The binding and declaration are captured before awaiting the reader. The full raw snapshot, source capability and plan capability remain on the server. The response grants no lock authority and performs no close. Save still independently recaptures and rechecks the original bound request under its finance fence.
+
+Native session8012 passed 1/1, 64329.3579ms (65978.9596ms total), artifact directory `.local/period-close-source-snapshot168-2ea125ad-a397-4341-8f70-053508e699a6`. The populated fixture verifies inspection, exact blocked-plan agreement, stale-source conflict and rejection of an extra override flag before a database call. The zero, owner-funded and dedicated-bank fixtures verify exact ready-plan agreement before their actual close cycles. Existing concurrency, reopening, retirement, original recovery and conservation checks also pass. Affected lint, TypeScript and whitespace checks pass.
+
+This adds no HTTP route, normal role grant or production feature admission. Browser response validation, editor integration, full export/recovery coverage, schema registration and a fresh release build remain required. Registered167 artifacts are unchanged and must not be relabeled for these source changes. No installation, publication, real business data or spend occurred.

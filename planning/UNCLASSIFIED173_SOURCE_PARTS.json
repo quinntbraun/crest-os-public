@@ -1,0 +1,107 @@
+{
+  "formatVersion": 1,
+  "status": "unregistered_forward_assembly_inputs",
+  "predecessorSchemaVersion": 172,
+  "targetSchemaVersion": 173,
+  "parts": [
+    {
+      "path": "planning/proposals/unclassified_money_source.sql",
+      "byteSize": 5069,
+      "sha256": "a286343453ed22e013cf3e5e750c5472a1a3ace8d63d3a99c46d62138f155526"
+    },
+    {
+      "path": "planning/proposals/unclassified_money_context.sql",
+      "byteSize": 6926,
+      "sha256": "0b710939640880cf94cc58e9f6ef306d1e37230c85fef99154ee0d91da8f45e1"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_posting.sql",
+      "byteSize": 35099,
+      "sha256": "bd3f5adc637b2eb154e8d39b3ca630223b99cfdb5024882a3e9a2d921daf4c96"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_history.sql",
+      "byteSize": 8393,
+      "sha256": "db2d22d339a77ac0eb57ae77c3eb06ba0d823aedae503be1be652ee63f8f71da"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_identity_history.sql",
+      "byteSize": 4430,
+      "sha256": "e9d37483b9be2651d8083adb395ca3f3fdd216666bce29c66714c1742855c269"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_retirement.sql",
+      "byteSize": 10726,
+      "sha256": "49479833429e0295e0ff5d4f8352a7413dddd78a2e2436ecae4a05507fdd63b6"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_resolution_source.sql",
+      "byteSize": 8459,
+      "sha256": "32c11b7c20f060dd0960f93c405b5366c09c643900b148069504d6f6eb3619c5"
+    },
+    {
+      "path": "planning/proposals/unclassified_outflow_resolution_capacity.sql",
+      "byteSize": 6514,
+      "sha256": "28872f7afb9264674ac7379a31ee46afe7ea795cd30ef388764804490e186051"
+    },
+    {
+      "path": "planning/proposals/unclassified_owner_distribution.sql",
+      "byteSize": 48582,
+      "sha256": "9dc2d12090e760e85dac587ceba3e6fafdea1f8d52bb69fd79d2a89b6b0b6d38"
+    },
+    {
+      "path": "planning/proposals/unclassified_expense_resolution.sql",
+      "byteSize": 23711,
+      "sha256": "2679b70f92f8257953a4d7d7a93c71724cd38f924784591dcf5b570b0f984cd6"
+    },
+    {
+      "path": "planning/proposals/unclassified_capital_resolution.sql",
+      "byteSize": 24022,
+      "sha256": "d7a73e0d78b7b38aab7dcd088e712fcb4635aed7a307aa61a0fc6b27d268e25c"
+    },
+    {
+      "path": "planning/proposals/capital_recognition.sql",
+      "byteSize": 54563,
+      "sha256": "3f47046b485cb4d52bf88d6c576b52dac8a7b4b49e57ff2ed80ae7e659a4c21e"
+    },
+    {
+      "path": "planning/proposals/unclassified_bank_return.sql",
+      "byteSize": 38014,
+      "sha256": "0b62325f3d89db958e3b55fa324fa1a0986de5ed41f700f92b028fbd754863ff"
+    },
+    {
+      "path": "planning/proposals/unclassified_payable_capacity.sql",
+      "byteSize": 19311,
+      "sha256": "422d83e06b29c6ce3823a00e8152ec1956bf085281a35cb47a91a1402841847e"
+    },
+    {
+      "path": "planning/proposals/unclassified_payable_posting.sql",
+      "byteSize": 21284,
+      "sha256": "7eb22a71d611216a137d484a14da938869a5e5fa54c53c82b5f97630fd92080e"
+    },
+    {
+      "path": "planning/proposals/unclassified_resolution_retirement.sql",
+      "byteSize": 17289,
+      "sha256": "f1ae7b5c4222281a59c9e350e765861afae41ae443f12347e42fb77398547277"
+    },
+    {
+      "path": "planning/proposals/unclassified_transfer_dispatch.sql",
+      "byteSize": 46622,
+      "sha256": "60ea947df0d020667b907c93d37b84df4fde464c89fc5711b94dd7e50bea3fd9"
+    },
+    {
+      "path": "planning/proposals/unclassified_transfer_reporting.sql",
+      "byteSize": 20193,
+      "sha256": "ea726c2174a07f5a91f9104cb1dc1d28976321b194fec973b222d3ec02ce3563"
+    },
+    {
+      "path": "planning/proposals/unclassified_business_sources.sql",
+      "byteSize": 12050,
+      "sha256": "f8848403fc44ebd039bf2cac5117b267d6d1473386444aa23a39fc8cae0681ff"
+    }
+  ],
+  "originalFilesReadOnly": true,
+  "inputRevision": 2,
+  "previousManifestSha256": "462518c3d8cdb0ed4c462e35cb77008aeb8a01096d4faccddf4f1dc8e2f93b5e",
+  "changeReason": "Include the two payable parts loaded dynamically by the retained native scenario, in its original order."
+}

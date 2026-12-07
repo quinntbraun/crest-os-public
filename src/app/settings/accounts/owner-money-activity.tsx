@@ -1,0 +1,43 @@
+'use client';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {financeAccounts,downloadFinanceHistory} from '../../../client/finance-accounts';
+import type {FinanceAccountContext} from '../../../client/finance-accounts';
+import type {OwnerMoneyKind} from '../../../bookkeeping/owner-money-workspace-contract';
+import type {OwnerMoneyActivityKind} from '../../../bookkeeping/owner-money-activity-contract';
+import {AuthenticationError} from '../../../client/authentication';
+import {dollars} from './opening-worksheet-fields';
+import styles from './owner-money.module.css';
+type History=Awaited<ReturnType<typeof financeAccounts.ownerMoneyHistory>>;
+const labels:Readonly<Record<OwnerMoneyActivityKind,string>>={origin:'Original amount recorded',capital_return:'Capital returned',conversion:'Reclassified as money owed',conversion_restore:'Contribution restored',capital_return_restore:'Capital-return correction',repayment:'Owner repayment',correction:'Reclassified as a contribution',consume:'Business money used',restore:'Business money restored',actual_return_received:'Received into a new contribution'};
+export function OwnerMoneyActivity({context,kind,rootId,actualOn,timeZone,financeSequence,originalCents,availableCents,onReviewReturn,onReceiveReturn,ownerActionBusy,onStale,onAccessDenied,onClose}:{context:FinanceAccountContext;kind:OwnerMoneyKind;rootId:string;actualOn:string;timeZone:string;financeSequence:string;originalCents:string;availableCents:string;onReviewReturn?:(settlementId:string,buttonId:string)=>void;onReceiveReturn?:(settlementId:string,buttonId:string)=>void;ownerActionBusy?:boolean;onStale:()=>void;onAccessDenied:()=>void;onClose:()=>void}){
+ const [history,setHistory]=useState<History|null>(null),[busy,setBusy]=useState(true),[message,setMessage]=useState('Loading the original activity…');
+ const request=useRef<AbortController|null>(null),current=useRef<History|null>(null),heading=useRef<HTMLHeadingElement>(null),status=useRef<HTMLParagraphElement>(null);
+ const clear=useCallback(()=>{request.current?.abort();request.current=null;current.current=null;setHistory(null);setBusy(false);setMessage('Reload activity to view these private records.');},[]);
+ const load=useCallback(async(more=false)=>{
+  if(request.current)return;const controller=new AbortController();request.current=controller;setBusy(true);
+  const beforeCursor=more?current.current?.nextCursor??null:null;if(!more){current.current=null;setHistory(null);}
+  try{
+   const result=await financeAccounts.ownerMoneyHistory(context,{kind,rootId,actualOn,beforeCursor},controller.signal);controller.signal.throwIfAborted();
+   if(result.financeSequence!==financeSequence||result.originalCents!==originalCents||result.availableCents!==availableCents){clear();onStale();return;}
+   const next=more&&current.current?{...result,rows:[...current.current.rows,...result.rows]}:result;current.current=next;setHistory(next);setMessage('Saved activity loaded. Most recently recorded entries appear first.');
+  }catch(error){if(!controller.signal.aborted){current.current=null;setHistory(null);if(error instanceof AuthenticationError){clear();onAccessDenied();}else setMessage('Activity could not be loaded. Your saved records have not changed.');}}
+  finally{if(request.current===controller){request.current=null;setBusy(false);status.current?.focus();}}
+ },[context,kind,rootId,actualOn,financeSequence,originalCents,availableCents,clear,onStale,onAccessDenied]);
+ useEffect(()=>{heading.current?.focus();const frame=requestAnimationFrame(()=>void load());return()=>{cancelAnimationFrame(frame);request.current?.abort();};},[load]);
+ useEffect(()=>{const hide=()=>{if(document.visibilityState==='hidden')clear();},restore=(event:PageTransitionEvent)=>{if(event.persisted)clear();};document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',clear);window.addEventListener('pageshow',restore);return()=>{document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',restore);};},[clear]);
+ function recorded(value:string){return new Intl.DateTimeFormat('en-US',{timeZone,year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(value));}
+ function exportLoaded(){if(!history)return;const actualReceipts=history.rows.some(row=>row.sourceKind==='actual_capital_return');downloadFinanceHistory('crest-owner-activity-'+actualOn+'.csv',[
+  ['Business reference','Origin reference','Through date','Event reference','Activity','Effect','Cents from this origin','Business date','Recorded commit sequence','Event sequence','Recorded in Crest (UTC)','Recorded by reference','Source kind','Source reference','Reason','Evidence reference','Evidence SHA256',...(actualReceipts?['Original capital return reference','New contribution reference','New custody reference']:[])],
+  ...history.rows.map(row=>[history.businessId,history.rootId,history.actualOn,row.eventId,labels[row.kind],row.effect,row.cents,row.effectiveOn,row.commitSequence,row.eventSequence,row.recordedAt,row.actorId,row.sourceKind,row.sourceId,row.reason??'',row.evidence?.reference??'',row.evidence?.sha256??'',...(actualReceipts?[row.originalSettlementId??'',row.contributionLotId??'',row.custodyLotId??'']:[])]),
+ ]);}
+ return <section className={styles.activity} aria-labelledby={'owner-activity-'+rootId} aria-busy={busy}>
+  <header><h5 id={'owner-activity-'+rootId} ref={heading} tabIndex={-1}>Activity for this original amount</h5><button type="button" className="secondary" onClick={onClose}>Close activity</button></header>
+  <p ref={status} role="status" tabIndex={-1}>{message}</p>
+  {!history&&!busy&&<button type="button" onClick={()=>void load()}>Reload activity</button>}
+  {busy&&!history&&<div className={styles.loading} aria-hidden="true"><span className="workspace-skeleton"/><span className="workspace-skeleton"/></div>}
+  {history&&<><p className={styles.scope}>Amounts below apply to this original record. Business dates and recording times are shown separately. Through {actualOn}.</p><button type="button" className="secondary" disabled={busy} onClick={exportLoaded}>Export loaded activity</button>
+   <ol className={styles.timeline}>{history.rows.map(row=><li key={row.eventId}><div className={styles.activityLine}><strong>{row.kind==='consume'&&row.sourceKind==='expense'?'Business expense paid':row.kind==='origin'&&row.sourceKind==='actual_capital_return'?'Capital received back':labels[row.kind]}</strong><span className={styles.activityAmount}>{row.effect==='new_contribution'?'':row.effect==='used'?'−':'+'}${dollars(row.cents)}</span></div><p className={styles.activityDates}>Business date {row.effectiveOn}<br/>Recorded in Crest {recorded(row.recordedAt)}</p>{row.effect==='new_contribution'&&<p className={styles.scope}>Recorded in a separate contribution.</p>}{row.reason&&<p>{row.reason}</p>}{row.evidence&&<p className={styles.scope}>Evidence: {row.evidence.reference}</p>}{onReviewReturn&&context.ownerReturnReversals&&row.kind==='capital_return'&&<button id={'owner-return-review-button-'+row.eventId} type="button" className="secondary" disabled={busy||ownerActionBusy||context.writeState!=='ready'} onClick={()=>onReviewReturn(row.sourceId,'owner-return-review-button-'+row.eventId)}>Correct recorded return</button>}{onReceiveReturn&&context.ownerActualReturns&&row.kind==='capital_return'&&<button id={'owner-receive-return-button-'+row.eventId} type="button" className="secondary" disabled={busy||ownerActionBusy||context.writeState!=='ready'} onClick={()=>onReceiveReturn(row.sourceId,'owner-receive-return-button-'+row.eventId)}>Record money received back</button>}<details className={styles.references}><summary>Saved references</summary><dl className={styles.facts}><div><dt>Event</dt><dd>{row.eventId}</dd></div><div><dt>Source</dt><dd>{row.sourceId}</dd></div><div><dt>Recorded by reference</dt><dd>{row.actorId}</dd></div><div><dt>Recorded in Crest (UTC)</dt><dd>{row.recordedAt}</dd></div>{row.sourceKind==='actual_capital_return'&&<><div><dt>Original capital return</dt><dd>{row.originalSettlementId}</dd></div><div><dt>New contribution</dt><dd>{row.contributionLotId}</dd></div><div><dt>New custody record</dt><dd>{row.custodyLotId}</dd></div></>}{row.evidence&&<div><dt>Evidence fingerprint</dt><dd>{row.evidence.sha256}</dd></div>}</dl></details></li>)}</ol>
+   {!history.rows.length&&<p>No activity is recorded through this date.</p>}{history.nextCursor&&<button type="button" className="secondary" disabled={busy} onClick={()=>void load(true)}>Load older activity</button>}
+  </>}
+ </section>;
+}

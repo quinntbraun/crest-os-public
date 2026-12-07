@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "sourceSchemaVersion": 162,
+  "nativeSession": 28913,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 220176.3518,
+  "artifactDirectory": ".local/owner-fee161-runtime-5be0ff41-737d-4e2c-9162-c591b35fb07c",
+  "rawProofSha256": "40e6f0cf95e50124eba9668a813cf166870a50219462fbf0edd1d3a083b08c6d",
+  "sourceCommit": "0e83178957575a1ba506679bf3c45345221ae9f0",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "d54cd87ddacce0ac236d460bc0fa4c676ec0fd10",
+    "sourceContentSha256": "d54cd87ddacce0ac236d460bc0fa4c676ec0fd1028fd378470a947ab8d501687",
+    "migrationRegistrySha256": "c9082944aff8fa5b1aee5702e94d8b8d354e7a78b926972fefa18d5d1b61a7e9",
+    "sourceSchemaVersion": 162
+  },
+  "containerImageId": "sha256:01182616070101e361709cb8e51e1f3a5446aacfc5c06d2a60761765e24e5e71",
+  "distributionDirectory": ".local/registered162-0e831789-distribution",
+  "imageArchive": {
+    "file": "crest-os-image.tar",
+    "byteSize": 246431232,
+    "sha256": "46490f60716deca53c41fef4922a80b099089ede01eda13f77dbbd0a9f7bdbd4"
+  },
+  "sourceArchive": {
+    "file": "crest-os-source.tar",
+    "byteSize": 63856640,
+    "sha256": "2054a2c91ff8809308133f293862fb5689c58e76bbee2433f2e3c5ad14605a31"
+  },
+  "businessCsvSources": 214,
+  "excelSheets": 217,
+  "instanceSources": 236,
+  "allSourceRowsAndNeutralReimportExact": true,
+  "genuineMfaHttpFinanceDownloadVerified": true,
+  "independentDatabaseRestoreVerified": true,
+  "tableCount": 264,
+  "roleCount": 72,
+  "financialEventCount": 12,
+  "normalCoordinatedRecoveryVerified": true,
+  "actualImageIdentityVerified": true,
+  "applicationActivated": false,
+  "publishedObjectsRestored": 8,
+  "quarantineObjectsRetained": 2,
+  "existingDestinationsRefused": true,
+  "uncertainObjectWriteRetained": true,
+  "localWriteFence": {
+    "profile": "crest.restored-write-fence.v1",
+    "incidentId": "d73b947c-b1c2-49bf-967c-143d88a8c139",
+    "operationId": "ac624c8f-72a5-4037-8a3d-aae7240d2532",
+    "pointId": "172cfed7-d4fa-409d-9f50-58690a7dee1d",
+    "businessCount": 1,
+    "ownerCount": 1,
+    "revokedSessionCount": 1,
+    "localSessionsInvalidated": true,
+    "businessWritesDisabled": true,
+    "securityAndRecoveryEpochsRotated": true,
+    "providerSessionsRevoked": false,
+    "oldRuntimeCredentialsFenced": false,
+    "externalIncidentLogVerified": false,
+    "applicationStarted": false,
+    "reopenAuthorized": false
+  },
+  "linux": {
+    "artifactDirectory": ".local/registered162-linux-18b7bf44-5045-4e39-a675-b946fb787180",
+    "sourceCommit": "2cc6d060b0d4667af96e30424ba5ab0942699319",
+    "checks": {
+      "formats": 10,
+      "isolation": 103
+    },
+    "sourceStable": true,
+    "exactApplicationImage": true,
+    "outerTrustedOperatorHasDockerSocket": true,
+    "decoderHasDockerSocket": false,
+    "workspaceMountedInDecoder": false
+  },
+  "limitations": {
+    "syntheticData": true,
+    "sameHostLoopbackVault": true,
+    "windowsPublicationAndJournalFixtureSeams": true,
+    "linuxOperatorDurabilityVerified": false,
+    "independentHostVerified": false,
+    "productionVaultRetentionVerified": false,
+    "physicalIphoneVerified": false,
+    "providerSessionsRevoked": false,
+    "oldRuntimeCredentialsFenced": false,
+    "externalIncidentLogVerified": false,
+    "fullBusinessReconciliationVerified": false
+  },
+  "ownerDatabaseApplied": false,
+  "publicUpload": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "completeBackup": false
+}

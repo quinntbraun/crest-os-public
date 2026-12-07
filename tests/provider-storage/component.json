@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "upstreamImage": "supabase/storage-api:v1.104.2@sha256:a8744caf180e649286576ff833e9b2ebeff037c5d8b747720d2ad3d10d0d04ab",
+  "scannerImage": "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+  "compiledSourceSha256": "8a1f8c589200476b9511fc1a5338b4f3e15aa14adbc52d80dda03c8f1f794831",
+  "files": {
+    "Dockerfile": "a41d535b26bf1a6a88e23cec822b6147fc355117366f2c34bee173e494bdf2f1",
+    "package.json": "f90c437fd30aa96ddc5bd8a97cc042dbef1302b05a5f3e516af342c682d43f62",
+    "package-lock.json": "ca5f5bbdefbefc175466861980f97a45c4580c454f9b4bf08e59fa8c0d63b9da",
+    "UPSTREAM-LICENSE": "87420ad3debbb44af3e5aac29f5bafd4427eef7a28c6e5eae199bdde1ad7c2e2"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "registered": true,
+  "productionActivation": false,
+  "file": "planning/proposals/20270516185000_owner_money_report_coverage.sql",
+  "sha256": "f502d82d07664fcfc03b51e1fc6944858bbc958cf31b5954f0f4a25fcaf212c3",
+  "baseRegistrySha256": "2a3c7253cd8f2d27ce58f891e8acd8ba687d6b0b48871ac81ea54809f31fb879",
+  "routineBodies": [
+    {
+      "signature": "crest_private.fictional_fee_report_context(uuid,date,text)",
+      "owner": "crest_schema_owner",
+      "sha256": "33bb818033876f0423e9426f4f6607cc492ac53049f93b251a3bd1982d17d56d"
+    },
+    {
+      "signature": "crest_commands.read_fictional_trial_balance_v13(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "5e47d68363f5b214a3ef7eb8a336ecd6608720fda9aae2bffb3d25e9a1ba76a8"
+    },
+    {
+      "signature": "crest_commands.read_fictional_recorded_income_statement_v4(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "6b7e3e76488a2174eb191739dfff26d8f4c3c53c2f9c98f08e2df558db587b03"
+    },
+    {
+      "signature": "crest_private.fictional_journal_body_v18(uuid,date,uuid,uuid,integer,text)",
+      "owner": "crest_schema_owner",
+      "sha256": "075d05bba656f72d0aa5996291c125eb8fdfa780a8c25c38d0a0e3850ee8be2f"
+    },
+    {
+      "signature": "crest_commands.read_fictional_journal_v18(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "91cf4439669a7a649a5ccdcc5cc1dcf4170bb47945b21d9a1110ad57daa13af2"
+    },
+    {
+      "signature": "crest_commands.read_fictional_receivable_aging_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "0a8db8b79eebd366f4007b8f79666541f3ae2490de8d29599d939816625e7129"
+    },
+    {
+      "signature": "crest_commands.read_fictional_customer_funds_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "29246f4345b34b00d75afedda132918537d871336d2b335853681eb4a5791016"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_controls_v3(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "bc53d9decef8423b1707377905d53a0b5d7407666b4053a3c4537ac04f7033b5"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_physical_count_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "b575e6c0e4e2a4d247cd3afc0e548db007218335114c2243d947b356639b60a7"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_counts_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "35dd72e65d8bc49fd823af922794f4fe2a71d1c3505095ddfc15d2d865da90d0"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_count_history_with_fees(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "020ccde3c92b3be6c1a79ea25380b60c07426dfec840a2e3db8457a3ea53954e"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_work_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "8534e1a130a726872c2c2d5dbd0b4b944f4552a98dac9e72630a4bc3940d19f8"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_work_review_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "35ac9c7bdde60dbe5c643e0c1e60b808e0c4222a130331ee9471fb66ffed9d60"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "owner": "crest_finance_account_owner",
+      "sha256": "f797371b8d7ecd30d63330b6d4603f5916362188e7eef2e1f13e3832805f88c0"
+    },
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v155(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "owner": "crest_command_owner",
+      "sha256": "c3afa267361eda8b87685b7b9b9e0437c95d9b990e660f43126db50fa87f77d4"
+    }
+  ],
+  "nativeAcceptancePending": false,
+  "runtimeAdoptionPending": false,
+  "nativeAcceptance": {
+    "source": "a2ff8f6f",
+    "session": 18958,
+    "directory": ".local/owner-report156-source-b88f8b23-d31f-4a28-94f7-28dfc2b2ba89",
+    "scope": "registered_16_routine_reports_and_month_end_readers"
+  },
+  "genuineHttpSource": "10e2d4eb",
+  "genuineHttpDirectory": ".local/owner-money156-auth-a624c137-46fd-45d7-b84b-27edaaa651e7"
+}

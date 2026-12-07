@@ -1,21 +1,22 @@
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 import {EventEmitter} from 'node:events';
 import {PassThrough} from 'node:stream';
-const mocks=vi.hoisted(()=>({spawn:vi.fn(),mkdir:vi.fn(),rmdir:vi.fn()}));
+const mocks=vi.hoisted(()=>({spawn:vi.fn(),mkdir:vi.fn(),rmdir:vi.fn(),write:vi.fn(),unlink:vi.fn()}));
 vi.mock('server-only',()=>({}));
 vi.mock('node:child_process',()=>({spawn:mocks.spawn}));
-vi.mock('node:fs/promises',()=>({mkdtemp:mocks.mkdir,rmdir:mocks.rmdir}));
+vi.mock('node:fs/promises',()=>({mkdtemp:mocks.mkdir,rmdir:mocks.rmdir,writeFile:mocks.write,unlink:mocks.unlink}));
 vi.mock('node:os',()=>({platform:()=> 'linux',tmpdir:()=>'/tmp'}));
 import {createLocalSandboxValidator} from '../../src/files/local-sandbox-validator.ts';
 import {fileHash} from '../../src/files/validation-reply.ts';
 import {imageValidationVersion} from '../../src/files/validation-contract.ts';
+import {workerSeccompProfileText} from '../../src/files/worker-seccomp-profile.ts';
 const imageId='sha256:'+'d'.repeat(64),container='c'.repeat(64),dispatch='11111111-2222-4333-8444-555555555555';
 const bytes=Buffer.from('synthetic file'),jpeg=Buffer.from([255,216,1,2,255,217]);
 let mode='',label='',body:Buffer,argsHistory:string[][];
 const validation=()=>({status:'Validated',validationVersion:imageValidationVersion,source:{sha256:fileHash(bytes),byteSize:bytes.length,detectedType:'image/png',width:10,height:5},
   preview:{bytes:jpeg.toString('base64'),sha256:fileHash(jpeg),byteSize:jpeg.length,contentType:'image/jpeg',width:10,height:5}});
 beforeEach(()=>{
-  mode='';label='';body=Buffer.alloc(0);argsHistory=[];mocks.mkdir.mockResolvedValue('/tmp/crest-file-dispatch-owned');mocks.rmdir.mockResolvedValue(undefined);
+  mode='';label='';body=Buffer.alloc(0);argsHistory=[];mocks.mkdir.mockResolvedValue('/tmp/crest-file-dispatch-owned');mocks.rmdir.mockResolvedValue(undefined);mocks.write.mockResolvedValue(undefined);mocks.unlink.mockResolvedValue(undefined);
   mocks.spawn.mockImplementation((executable:string,argv:string[],options:{env:Record<string,string>})=>{
     expect(executable).toBe('/usr/bin/docker');expect(argv.slice(0,4)).toEqual(['--host','unix:///var/run/docker.sock','--config','/tmp/crest-file-dispatch-owned']);
     expect(Object.keys(options.env).sort()).toEqual(['LANG','LC_ALL','NODE_ENV','PATH']);
@@ -25,7 +26,10 @@ beforeEach(()=>{
     child.stdin.once('finish',()=>queueMicrotask(()=>{
       const send=(v:unknown,exit=0)=>{child.stdout.end(typeof v==='string'?v:JSON.stringify(v));child.emit('close',exit);};
       if(args[0]==='create'){label=args[args.indexOf('--label')+1]!.split('=')[1]!;send(mode==='create-unknown'?'not-an-id':container);}
-      else if(args[0]==='inspect'&&args[2]==='{{json .}}')send({Id:container,Image:imageId,Config:{Labels:{'crest.file.dispatch':mode==='wrong-owner'?'other':label}}});
+      else if(args[0]==='inspect'&&args[2]==='{{json .}}')send({Id:container,Image:imageId,Config:{Labels:{'crest.file.dispatch':mode==='wrong-owner'?'other':label}},
+        HostConfig:{SecurityOpt:mode==='seccomp-unconfined'?['no-new-privileges','seccomp=unconfined']:
+          mode==='missing-security'?null:mode==='missing-privilege-guard'?[]:
+          mode==='custom-seccomp'?['no-new-privileges','seccomp=/unreviewed.json']:mode==='marker-only'?['no-new-privileges','seccomp='+JSON.stringify({defaultAction:'SCMP_ACT_ALLOW',syscalls:[{names:['getpriority'],action:'SCMP_ACT_ERRNO',errnoRet:131}]})]:['no-new-privileges','seccomp='+workerSeccompProfileText]}});
       else if(args[0]==='inspect')send({Running:false,OOMKilled:mode==='oom',ExitCode:mode==='quarantine'?1:0});
       else if(args[0]==='rm')send(container,mode==='cleanup-failed'?1:0);
       else if(args[0]==='start'){
@@ -48,15 +52,25 @@ it('pins the local image, fixed isolation, no pulls/log retention/host mounts, a
   expect((await run()).source.sha256).toBe(fileHash(bytes));expect(body).toEqual(bytes);
   const create=argsHistory[0]!;for(const pair of [['--pull','never'],['--network','none'],['--memory','512m'],['--memory-swap','512m'],['--cpus','1'],['--pids-limit','32'],['--user','node'],['--log-driver','none'],['--entrypoint','/usr/local/bin/node']])expect(create[create.indexOf(pair[0]!)+1]).toBe(pair[1]);
   expect(create).toContain('--read-only');expect(create).toContain('no-new-privileges');expect(create).toContain(imageId);expect(create).not.toContain('--volume');
+  expect(mocks.write).toHaveBeenCalledWith(expect.stringMatching(/seccomp[.]json$/),workerSeccompProfileText,{flag:'wx',mode:0o600});expect(mocks.unlink).toHaveBeenCalledOnce();
   expect(argsHistory.at(-1)).toEqual(['rm','--force',container]);expect(mocks.rmdir).toHaveBeenCalledOnce();
 });
 it('seals caller bytes before any asynchronous work',async()=>{const input=Buffer.from(bytes),pending=client().validate(input,'image/png',dispatch);input.fill(0);await pending;expect(body).toEqual(bytes);});
+it.each(['seccomp-unconfined','missing-security','missing-privilege-guard','custom-seccomp','marker-only'])('refuses the inspected security profile before passing bytes, then removes only its verified container: %s',async failure=>{
+  mode=failure;await expect(run()).rejects.toMatchObject({code:'SANDBOX_PROTOCOL_INVALID'});
+  expect(argsHistory.some(args=>args[0]==='start')).toBe(false);expect(body).toHaveLength(0);
+  expect(argsHistory.at(-1)).toEqual(['rm','--force',container]);
+});
 it.each(['wrong-hash','bad-json','overflow','oom','quarantine'])('withholds invalid/failed output and removes the exact owned container: %s',async failure=>{
   mode=failure;await expect(run()).rejects.toMatchObject({code:failure==='oom'?'SANDBOX_EXECUTION_FAILED':failure==='quarantine'?'FILE_QUARANTINED':'SANDBOX_PROTOCOL_INVALID'});
   expect(argsHistory.at(-1)).toEqual(['rm','--force',container]);
 });
 it('withholds success when cleanup cannot be confirmed',async()=>{mode='cleanup-failed';const c=client();await expect(c.validate(bytes,'image/png',dispatch)).rejects.toMatchObject({code:'SANDBOX_CLEANUP_UNCERTAIN'});
   const calls=mocks.spawn.mock.calls.length;mode='';await expect(c.validate(bytes,'image/png',dispatch)).rejects.toThrow('SANDBOX_UNAVAILABLE');expect(mocks.spawn.mock.calls.length).toBe(calls);});
+it('withholds decoded output when its temporary policy cannot be removed',async()=>{
+ mocks.unlink.mockRejectedValueOnce(Object.assign(new Error('redacted'),{code:'EACCES'}));const c=client();await expect(c.validate(bytes,'image/png',dispatch)).rejects.toMatchObject({code:'SANDBOX_CLEANUP_UNCERTAIN'});
+ const calls=mocks.spawn.mock.calls.length;await expect(c.validate(bytes,'image/png',dispatch)).rejects.toThrow('SANDBOX_UNAVAILABLE');expect(mocks.spawn.mock.calls.length).toBe(calls);
+});
 it.each(['create-unknown','wrong-owner'])('does not start or delete an unverified container: %s',async failure=>{mode=failure;const c=client();await expect(c.validate(bytes,'image/png',dispatch)).rejects.toThrow(/SANDBOX_(CREATE|CLEANUP)_UNCERTAIN/);expect(argsHistory.some(a=>a[0]==='start'||a[0]==='rm')).toBe(false);
   const calls=mocks.spawn.mock.calls.length;mode='';await expect(c.validate(bytes,'image/png',dispatch)).rejects.toThrow('SANDBOX_UNAVAILABLE');expect(mocks.spawn.mock.calls.length).toBe(calls);});
 it('bounds stdout waiting and kills/removes its owned container on deadline',async()=>{

@@ -1,0 +1,59 @@
+{
+  "profile": "crest.current172-release-workflow.v1",
+  "checkedAt": "2026-12-03T17:59:26.921Z",
+  "deliveryLocalBaseline": "03c123039aa78ee8c5ea08330fe4fe9497431fd4",
+  "accountingBase": "f3fd8488ab8a3b0462662fc35fd80fb9f4a6892d",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "prior170MigrationEntriesAndBytesPreserved": true,
+  "all172RegisteredMigrationBytesVerified": true,
+  "dependenciesAndRuntimeUnchanged": true,
+  "noTrackedFileDeleted": true,
+  "deliveredDiagnosticWorkflowPreserved": true,
+  "held173Registered": false,
+  "newNativeCases": {
+    "passed": 12,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 401463.9452,
+    "logPath": ".local/current172-required-release-group.log",
+    "logSha256": "4a56959ea44ab810155a454ef8d8766f6e56c212864d43c5cc0c1a6b50ca359d"
+  },
+  "focusedUnitsPassed": 25,
+  "archiveBoundaryNativePassed": 1,
+  "typesPassed": true,
+  "lintPassed": true,
+  "actionlintPassed": true,
+  "sources": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "73de9627ad901606c7021bb4a86ab70468da92d2dbc5b20ee649d5e38c021443"
+    },
+    {
+      "path": ".github/workflows/recovery-capture-diagnostic.yml",
+      "sha256": "b05fdff048d8d622d1ed75e7c82e006e8ab48846e890379a0e8b0c4cd20b425e"
+    },
+    {
+      "path": "tests/unit/current172-ci-acceptance.test.ts",
+      "sha256": "4369aeef1370dd29f74c08573e540a6e17d7d05b7fc99b39950ce39cac773597"
+    },
+    {
+      "path": "tests/unit/recovery-tools-ci-condition.test.ts",
+      "sha256": "f6410153e4f37195037b79608c521e06e2dc97aadcb9e3e8691409785466eb50"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b2889b34802cb3cbfbd5dbaf2a6f883f552d0e64dede8fa9ca84cb46b4eae4ff"
+    }
+  ],
+  "fullHosted172Acceptance": false,
+  "productionActivated": false,
+  "realCustomersImported": 0,
+  "newSpend": 0
+}

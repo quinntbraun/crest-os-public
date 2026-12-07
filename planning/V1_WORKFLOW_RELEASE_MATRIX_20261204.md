@@ -1,0 +1,51 @@
+# Full V1 workflow release matrix — December 7, 2026
+
+Authority: [PRODUCT](../docs/PRODUCT.md), [ACCOUNTING](../docs/ACCOUNTING.md), [TESTING](../docs/TESTING.md), the immutable migration register and [current execution checkpoint](WORKING_STATE.md). This execution matrix does not amend those contracts. Earlier dated observations remain in Git history and WORKING_STATE.
+
+## Current verified scope
+
+Development source e428a7dacf431e39073157153d23911303dd6b2f and published candidate9d565eb17310392a7adf62db3342d23357683199/PR180 share tree22f1d926b9f29987b7c938cae0779d15b1fe8bf4. The exact176 register preserves all173 older migration bytes,252 source tables and production activation blocked. Its complete local12843-unit/build/type/lint/audit gate passes; actual application/isolated-worker/original recovery passes161312.3521ms, and signed software reuse plus independent-process restoration passes167351.6063ms. Normal/candidate populated source restoration and atomic installer rollback pass for the documented registration scope. The160-fictional-customer rehearsal passes with stable identities and no financial postings. These are synthetic local proofs, not a live deployment, a complete operational backup or physical-phone acceptance.
+
+The published9d hosted gate has reproduced historical-assembly and recovery-helper failures. The predecessorbe gate separately reproduced a disposable Chromium response-body race. A grouped test-only correction is under verification: frozen173 assembly input, the exact176 backup-reader membership, existing exact PostgreSQL expression pairs scoped to owned objects, and the one-request response reader. All assertions remain. Do not transfer a predecessor's successful jobs to a changed source. Accepted78ba7e82 remains the completed downloaded software fallback until a newer complete hosted gate/artifact is verified. Read [registered176 evidence](REGISTERED176_RELEASE_CANDIDATE_20261207.md), [income CSV evidence](INCOME_DETAIL_CSV_20261207.md), [opening supplier evidence](OPENING_PAYABLE176_20261207.md) and [shared software scope](SHARED_SOFTWARE_RECOVERY_V1.md).
+
+## Required workflows
+
+| Workflow | Implemented and locally exercised | Remaining release work |
+|---|---|---|
+| P01 Access/setup | Password/TOTP, session/CSRF/revocation, provider policy; owner reports signups off and custom SMTP saved | Deployed recovery URL/delivery, real owner session and business setup acceptance |
+| P02 Leads/follow-up | Intake, status, follow-up, matching and conversion | Exact final-source and live qualification |
+| P03 Customers/history/vehicles/addresses | Import preview/mapping/reconciliation, search, scoped history, relationships and edits;160 fictional imports | Approved real160 import after live/recovery gates; reload/export and customer-to-booking acceptance |
+| P04 Catalog/quotes | Editable catalog, reviewed pricing and quote worksheet | Final source acceptance and verified owner catalog |
+| P05 Agreements/amendments | Immutable accepted scope, revisions and manual/external acceptance | Final source/live acceptance; no unsupported delivery claim |
+| P06 Scheduling | Booking, conflicts, reschedule/cancel, day/week/month and navigation | Hosted deployment and actual-phone client-to-booking acceptance |
+| P07 Mobile travel/work | Travel/ETA, timer, pauses, boundaries and completion | Final source and physical-phone acceptance |
+| P08 Fulfillment/custody | Mobile/drop-off/pickup/return and custody workflows | Production originals/worker composition; explicit pickup activation prerequisites |
+| P09 Photos/work completion | Intake/original/format/isolation engines and actual worker recovery | Qualified primary originals transport and isolated worker hosting under no-spend constraint |
+| P10 Review/maintenance | Native/manual communication preparation and maintenance queues | Final source/live acceptance; opened messaging is not delivered messaging |
+| P11 Invoice/collection/tips/excess | Invoice posting, splits, funding and ordinary collection controls | Remaining P35 incoming-money lineage; verified tax/opening facts and live acceptance |
+| P12 Refund/reversal/reconciliation | Exact range/descendant restoration, corrections, actual bank returns and interrupted-save recovery | Remaining P35 lineage integration and final-source/live qualification |
+| P13 Expenses/receipts/purchasing | Expense/supplier/owner funding, reviewed outflow classification, asset/prepaid creation and manual recognition/correction | Debt/tax settlement branches, primary originals transport and verified owner facts |
+| P14 Mileage/travel history | Mileage, trips/support trips, interruptions and source history | Full report/export coverage and final source/device acceptance |
+| P15 Books/accountant handoff | Ledger/trial/income/balance sheet, openings/transfers, owner controls, closing/reopening; normal176 source/installer/recovery admission locally qualifies | Debt/tax and P35 integration, full reporting coverage, final exact hosted gate and financial activation facts |
+| P16 Dashboard/operational reports | Today/work/proposal/follow-up queues and qualified financial views | Every required metric/filter/date basis/drill-through and cross-report reconciliation; see checklist below |
+| P17 Import/export/recover | Contact/vehicle import, statement staging, protected loaded-report PDFs/CSVs, separate revenue/expense CSVs, complete-source transport and actual app/worker rehearsals | Generic nonposting reference-history acceptance; complete business-wide history/mileage/workbook/PDF coverage; primary originals; complete retained operational backups and independent-host/offline-key drill |
+| P18 Phone | Responsive accessible journeys, manifest/icons, genuine Chromium/WebKit evidence | Trusted deployed origin, actual iPhone sign-in/home-screen installation, persistence and interrupted-session acceptance |
+| P19 Desktop/performance | Desktop workspace, forms, tables, calendar, review and layout checks | Final deployed acceptance; declared phone/network95th-percentile benchmark and10000-customer/50000-job capacity evidence |
+| P20 Google Calendar | Settings, derived outbound projection, privacy controls and synthetic workflows | Actual owner OAuth/provider acceptance before activation; disconnected internal scheduling stays usable |
+
+## Genuine unfinished engineering and unrun acceptance
+
+1. Complete named debt-principal and jurisdiction tax-payable settlement branches under ACCOUNTING section24.3/P34. Enum labels are not engines, source interpretation, screens or acceptance. Complete P35 incoming identification/customer-funding lineage, including exact root/range/descendant conservation, persistence, recovery and UI. Do not fabricate customers or duplicate cash/receipt roots.
+2. Finish P16 common today/week/month/year-to-date/custom filters, documented date basis and source drill-through for net service revenue, tips, receipts/refunds, receivables, expenses/net income, scheduled contracted value, completed jobs/average ticket, discounts, cancellations/reschedules, leads/conversion, new/repeat customers, customer revenue, service/category/geography, active/travel time and confirmed/estimated miles. Job contribution and revenue/hour must follow BR14 allocation/completeness rules. Dashboard/report totals must reconcile; missing allocation is unavailable/qualified, not zero cost.
+3. Finish P17 business-wide journal/history/mileage and useful workbook/PDF coverage, plus generic nonposting reference-history staging acceptance. Loaded-report protected exports already implemented are not proof of complete business-wide coverage.
+4. Qualify primary photo/receipt/supplier-original transport and the actual isolated document worker on an authorized no-spend host. Native encrypted-export qualification does not prove primary-original qualification. Do not activate R2 overage billing or weaken isolation/security to fit a free plan.
+5. Complete operational backup publication, verified complete-point catalog, backup_runs/status UI, success heartbeat, outside failure escalation and retained capacity. Preserve at least30 daily plus12 month-end complete points,35-day daily/400-day month-end deletion protection, six-hour UTC00:20/06:20/12:20/18:20 cadence and7-day extra intraday points. Preserve/extend every referenced original/software object through all protected points. Warn8h/critical12h/breach24h, alert immediate failures and require independent-host/offline-key/provider/full-reconciliation acceptance before success. A software reuse test or staged candidate with completeBackup=false is not a completed operational backup. Preserve quarterly/material-change and annual month-end/emergency-kit/neutral-Postgres/S3 drills.
+6. Execute the declared mid-range phone/throttled-network ordinary-navigation/save95th-percentile target of3 seconds, plus10000-customer/50000-job capacity tests. Retain exact device/network/dataset evidence. Optimize failures or document an approved capacity limit; responsive screenshots are not performance evidence.
+
+## Launch sequence and owner actions
+
+Qualify one exact source through every applicable hosted job and verify its source/image/worker artifacts. Then qualify hosting/originals/complete operational backups, install that exact app/database, verify owner/business mappings and provider policies, import all160 real customers idempotently and reconcile reload/export/booking. Perform physical-phone sign-in/home-screen and interrupted-session acceptance. Verified tax/cutover/opening facts gate financial activation; unknown treatment is not zero.
+
+Owner participation remains genuine live MFA, verified business/tax/cutover/opening facts, the offline recovery key already kept outside the laptop, optional Calendar consent and the actual phone. Do not request already-saved database credentials or recreate completed accounts. Independent engineering above still remains.
+
+Actual Crest readiness: **NOT READY**. Real customer import: **0/160**. New spend:**$0**. Rough V1 coding estimate:**80–85%, low confidence**; not a release percentage. The renewed six-hour target ends22:19:49UTC/5:19PM Indianapolis on December7. Repository, live-provider and exact-source CI evidence are sufficient to continue; complete V1 and “only owner actions remain” are not established.
