@@ -4,6 +4,7 @@ import {isLiveRecoveryBackupSnapshot,type RecoveryBackupSnapshot} from './recove
 import {unclassified173History} from './unclassified173-identity.ts';
 import {unclassified174History} from './unclassified174-identity.ts';
 import {currentAccounting175History} from './current-accounting175-identity.ts';
+import {resolutionReference176History} from './resolution-reference176-identity.ts';
 
 export const unclassified173FinancialRootsSql=`WITH roots AS (
  SELECT business_id,event_id,id AS source_id,'P33'::text AS template FROM crest.unclassified_money_items WHERE kind='outflow'
@@ -33,8 +34,8 @@ export const unclassified173FinancialRootsSql=`WITH roots AS (
 export async function verifyRecoveryUnclassified173Sources(snapshot:RecoveryBackupSnapshot,signal:AbortSignal){
  try{
   if(!isLiveRecoveryBackupSnapshot(snapshot))throw Error();signal.throwIfAborted();
-  const rows=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 176')).rows;
-  if(!unclassified173History(rows)&&!unclassified174History(rows)&&!currentAccounting175History(rows))throw Error();
+  const rows=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 177')).rows;
+  if(!unclassified173History(rows)&&!unclassified174History(rows)&&!currentAccounting175History(rows)&&!resolutionReference176History(rows))throw Error();
   const mode=(await snapshot.query("SELECT current_setting('transaction_read_only') AS read_only,current_setting('transaction_isolation') AS isolation")).rows[0];
   if(mode?.read_only!=='on'||mode.isolation!=='repeatable read')throw Error();
   const result=(await snapshot.query(unclassified173FinancialRootsSql)).rows;

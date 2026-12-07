@@ -3,6 +3,7 @@ import {recordReportDownloadAccess} from './report-download-access.ts';
 import {reportDownloadAccessAvailable} from './report-download-capability.ts';
 import {registeredUnclassifiedOutflowRuntimeBuild} from './unclassified-outflow-runtime-build.ts';
 import {unclassifiedOutflowsAvailable} from './unclassified-outflow-capability.ts';
+import {unclassifiedResolutionReferencesAvailable} from './unclassified-resolution-reference-capability.ts';
 import {dispatchUnclassifiedOutflow,unclassifiedOutflowRouteFields,unclassifiedOutflowRefusals} from './unclassified-outflow-workspace.ts';
 import {SessionAvailabilityError} from '../security/session-availability-error.ts';
 import {readTransferTransitControl} from './transfer-transit-control.ts';
@@ -698,7 +699,10 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
     if(feeAttribution||heldTaxClassifications167||heldDuplicateReviews167||closeWorkReviews||embeddedRefundFees||embeddedReceiptFees||custodyIntervalRuntime||custodyReceiptRuntime||embeddedTransferFees||moneyAccountFees||ownerExternalMatching||ownerExternalEvidence||ownerMoneyReports||feeReports||openingTransferSettlements||ownerMoney||businessTransfers||periodCloseControls||syntheticReportPdfDownloads)await database.commandTransaction(async(query,capabilitySignal)=>{
      const contextCapability=async(name:string,reader:Parameters<typeof database.commandTransaction<boolean>>[0])=>{diagnosticStage='context-capability-'+name;return reader(query,capabilitySignal);};
      if(syntheticReportPdfDownloads&&await contextCapability('reportDownloadAccessAvailable',reportDownloadAccessAvailable))response.headers.set('X-Crest-Report-Pdf-Downloads','1');
-    if(unclassifiedOutflowRuntime&&await contextCapability('unclassifiedOutflowsAvailable',unclassifiedOutflowsAvailable))response.headers.set('X-Crest-Unclassified-Outflows-174','1');
+    if(unclassifiedOutflowRuntime&&await contextCapability('unclassifiedOutflowsAvailable',unclassifiedOutflowsAvailable)){
+     response.headers.set('X-Crest-Unclassified-Outflows-174','1');
+     if(await contextCapability('unclassifiedResolutionReferencesAvailable',unclassifiedResolutionReferencesAvailable))response.headers.set('X-Crest-Unclassified-Resolution-References-176','1');
+    }
     if(periodClosingRuntime&&await contextCapability('periodClosingAvailable',periodClosingAvailable))response.headers.set('X-Crest-Period-Closing-168','1');
     if(workspace167&&periodCloseControls&&await contextCapability('periodReopeningAvailable',periodReopeningAvailable))response.headers.set('X-Crest-Period-Reopening-167','1');
     if(feeAttribution&&await contextCapability('feeAttributionAvailable',feeAttributionAvailable))response.headers.set('X-Crest-Fee-Attribution','1');
@@ -771,6 +775,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
 
    if(route.startsWith('unclassified-')){
     if(!await database.commandTransaction(unclassifiedOutflowsAvailable,signal))return financeAccountFailure(404);
+    if(route.startsWith('unclassified-resolution-reference-')&&!await database.commandTransaction(unclassifiedResolutionReferencesAvailable,signal))return financeAccountFailure(404);
     if(route==='unclassified-outflow-directory')return privateJsonResponse(await database.commandTransaction(query=>readUnclassifiedOutflowDirectory(query,args,businessId,input.afterItem),signal));
     if(route==='unclassified-outflow-options'){
      const current=(await context(cookie,businessId,signal)).forServer();

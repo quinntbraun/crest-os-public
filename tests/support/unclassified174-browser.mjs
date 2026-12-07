@@ -14,7 +14,7 @@ export async function buildUnclassified174Browser(directory){
  return {js,css,html:Buffer.from('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crest OS accounting acceptance</title><link rel="stylesheet" href="/workspace.css"></head><body><div id="review-root"></div><script src="/workspace.js" defer></script></body></html>')};
 }
 
-export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts}){
+export async function exerciseUnclassified174Browser({origin,credential,original,directory,counts,classifyOwnerDistribution=false,classificationDropCount}){
  const results=[];
  for(const [name,engine,width,height]of [['chromium',chromium,1365,1000],['webkit',webkit,390,844]]){
   const browser=await engine.launch({headless:true});
@@ -61,11 +61,40 @@ export async function exerciseUnclassified174Browser({origin,credential,original
    await page.getByRole('button',{name:'View history for '+reference,exact:true}).click();
    await expect(page.getByRole('heading',{name:'Classification history',exact:true})).toBeVisible();await expect(page.getByText('No classification has been recorded yet.',{exact:true})).toBeVisible();
    assert.deepEqual(await counts(),after);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-   await expect(page.getByRole('heading',{name:'Classification history',exact:true})).toBeFocused();const historyBox=await page.getByRole('heading',{name:'Classification history',exact:true}).boundingBox(),historyStatusBox=await page.getByText('Classification totals alone do not establish that the period is ready to close.',{exact:true}).boundingBox();assert(historyBox&&historyBox.y>=0&&historyStatusBox&&historyStatusBox.y+historyStatusBox.height<=height);
+   await expect(page.getByRole('heading',{name:'Classification history',exact:true})).toBeFocused();const historyBox=await page.getByRole('heading',{name:'Classification history',exact:true}).boundingBox(),historyStatusBox=await page.getByText('Classification totals alone do not establish that the period is ready to close.',{exact:true}).boundingBox();if(!(historyBox&&historyBox.y>=0&&historyStatusBox&&historyStatusBox.y+historyStatusBox.height<=height)){await page.screenshot({path:join(directory,name+'-history-layout-failure.png'),fullPage:false});console.log(JSON.stringify({historyLayoutEngine:name,height,historyY:historyBox?.y,statusBottom:historyStatusBox?historyStatusBox.y+historyStatusBox.height:null}));}assert(historyBox&&historyBox.y>=0&&historyStatusBox&&historyStatusBox.y+historyStatusBox.height<=height);
    await page.screenshot({path:join(directory,name+'-history-viewport.png'),fullPage:false});await page.screenshot({path:join(directory,name+'-history.png'),fullPage:true});
+   let finalCounts=after;
+   if(classifyOwnerDistribution){
+    await expect(page.getByRole('heading',{name:'Record an owner distribution',exact:true})).toBeVisible();
+    await page.getByLabel('Personal-use amount ($)',{exact:true}).fill('1.23');await page.getByLabel('Classification date',{exact:true}).fill(original.actualOn);
+    await page.getByLabel('Why was this a personal withdrawal?',{exact:true}).fill('Synthetic owner confirms this portion was for personal use');
+    await page.getByLabel('Supporting file',{exact:true}).setInputFiles({name:'synthetic-owner-distribution.txt',mimeType:'text/plain',buffer:Buffer.from('Synthetic personal-use evidence '+name)});
+    await page.screenshot({path:join(directory,name+'-classification-entry.png'),fullPage:true});
+    await page.getByRole('button',{name:'Review owner distribution',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Review owner distribution',exact:true})).toBeFocused();await expect(page.getByRole('button',{name:'Record owner distribution',exact:true})).toBeDisabled();
+    const classificationHeading=await page.getByRole('heading',{name:'Review owner distribution',exact:true}).boundingBox(),classificationButton=await page.getByRole('button',{name:'Record owner distribution',exact:true}).boundingBox(),classificationAcknowledgment=await page.getByRole('checkbox',{name:'I confirm this was for my personal use and the amount is correct.',exact:true}).boundingBox();assert(classificationHeading&&classificationHeading.y>=0&&classificationButton&&classificationButton.y+classificationButton.height<=height&&classificationAcknowledgment&&classificationAcknowledgment.y+classificationAcknowledgment.height<=height);
+    assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
+    await page.screenshot({path:join(directory,name+'-classification-review.png'),fullPage:true});await page.screenshot({path:join(directory,name+'-classification-review-viewport.png'),fullPage:false});
+    await page.getByRole('button',{name:'Back to distribution details',exact:true}).click();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toBeFocused();await expect(page.getByLabel('Personal-use amount ($)',{exact:true})).toHaveValue('1.23');
+    await expect(page.getByLabel('Why was this a personal withdrawal?',{exact:true})).toHaveValue('Synthetic owner confirms this portion was for personal use');
+    await page.getByRole('button',{name:'Review owner distribution',exact:true}).click();await expect(page.getByRole('heading',{name:'Review owner distribution',exact:true})).toBeFocused();
+    await page.getByRole('checkbox',{name:'I confirm this was for my personal use and the amount is correct.',exact:true}).check();
+    assert.equal(typeof classificationDropCount,'function');const beforeDropped=classificationDropCount();
+    await page.getByRole('button',{name:'Record owner distribution',exact:true}).click();await expect(page.getByRole('heading',{name:'Check interrupted classification',exact:true})).toBeVisible();
+    await expect(page.getByText('The result is not confirmed. Check the original classification below before recording anything else.',{exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Check classification result',exact:true})).toBeEnabled();
+    finalCounts=await counts();assert.equal(finalCounts.events,after.events+1);assert.equal(finalCounts.movements,after.movements);assert.equal(classificationDropCount(),beforeDropped+1);
+    const pending=await page.evaluate(()=>sessionStorage.getItem('crest.unclassified-resolution.pending-reference.v1'));assert(pending);for(const privateField of ['cents','evidence','reason','Synthetic owner'])assert(!pending.includes(privateField));
+    await page.screenshot({path:join(directory,name+'-classification-interrupted.png'),fullPage:true});
+    await page.reload();await page.getByRole('button',{name:'Load accounts',exact:true}).click();await expect(page.getByRole('heading',{name:'Check interrupted classification',exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Check classification result',exact:true}).click();await expect(page.getByText('The original classification was recorded. No replacement was submitted.',{exact:true})).toBeVisible();
+    assert.equal(await page.evaluate(()=>sessionStorage.getItem('crest.unclassified-resolution.pending-reference.v1')),null);assert.deepEqual(await counts(),finalCounts);
+    await page.screenshot({path:join(directory,name+'-classification-recovered.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(v=>({id:v.id,impact:v.impact})),[]);
+   }
    const retained=await page.evaluate(()=>Object.fromEntries(Object.keys(sessionStorage).map(key=>[key,sessionStorage.getItem(key)])));assert(!JSON.stringify(retained).includes(reference));
-   await page.reload();await expect(page.getByRole('heading',{name:'Unclassified money',exact:true})).toBeVisible();assert.deepEqual(await counts(),after);assert.deepEqual(errors,[]);
-   results.push({engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
+   await page.reload();await expect(page.getByRole('heading',{name:'Unclassified money',exact:true})).toBeVisible();assert.deepEqual(await counts(),finalCounts);assert.deepEqual(errors,[]);
+   results.push({engine:name,viewport:{width,height},actualProductComponent:true,genuineMfaAndHttp:true,reviewBeforeSave:true,keyboardReturnToDetails:true,returnPreservesDraft:true,newFinancialEvents:1,newMoneyMovements:1,...(classifyOwnerDistribution?{ownerDistributionEvents:1,classificationDoesNotRepeatWithdrawal:true,classificationLostReplyAndReloadRecovered:true,classificationOpaqueReferenceOnly:true}:{}),directoryAndClassificationHistory:true,reloadDoesNotRepeatSave:true,horizontalOverflow:false,axeViolations:0,fullApplicationComposition:false});
    await context.close();
   }finally{await browser.close();}
  }

@@ -22,14 +22,16 @@ import {createAuthenticationHttp,settleAuthenticationResponse} from '../../src/s
 import {buildUnclassified174Browser,exerciseUnclassified174Browser} from '../support/unclassified174-browser.mjs';
 import {readFile} from 'node:fs/promises';
 import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
 
 assert.equal(process.env.CREST_ENV,'test');assert.equal(process.env.CREST_TEST_UNCLASSIFIED_CURRENT,undefined);assert.equal(process.env.CREST_TEST_UNCLASSIFIED_FORWARD,undefined);
 process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
 const {exerciseUnclassifiedMoneyWorkflow}=await import('../support/unclassified-money-workflow.mjs');
 assert(process.env.CREST_TEST_ACCOUNTING175_HTTP===undefined||process.env.CREST_TEST_ACCOUNTING175_HTTP==='1');
-const current175=process.env.CREST_TEST_ACCOUNTING175_HTTP==='1';
+assert(process.env.CREST_TEST_RESOLUTION176_HTTP===undefined||process.env.CREST_TEST_RESOLUTION176_HTTP==='1');
+const resolution176=process.env.CREST_TEST_RESOLUTION176_HTTP==='1',current175=resolution176||process.env.CREST_TEST_ACCOUNTING175_HTTP==='1';
 
-test('genuine MFA and HTTPS on'+(current175?175:174)+' record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:300000},async()=>{
+test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:300000},async()=>{
  let service,server,http,credentialHash,webIdentity,financeIdentity,provider,tokens,config,credential,verified,requestCsrf,sandboxOwner;
  const logins=[];
  let baselinePermissions;
@@ -62,12 +64,13 @@ test('genuine MFA and HTTPS on'+(current175?175:174)+' record one outgoing movem
   },afterWorkflow:async({admin,owner})=>{
    try{
    if(current175){const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baselinePermissions.size);for(const row of permissions){assert(baselinePermissions.has(row.signature));if(!baselinePermissions.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}const next=await assembleCurrentAccounting175();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');");}
+   if(resolution176){const next=await assembleResolutionReference176();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');" );}
    const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory);
    server=createBoundedNodeServer(await browserTestTls());await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
    const origin='https://127.0.0.1:'+server.address().port;
    const handler=createFinanceAccountHttp({...config,origin,businessId:owner.business,ingress:{kind:'direct'}},financeIdentity,provider,tokens,{...Object.fromEntries(financeRuntimeFeatureNames.map(name=>[name,true])),syntheticOwnerWorkspace167:true,syntheticUnclassified174:true});
    const authentication=createAuthenticationHttp({...config,origin,ingress:{kind:'direct'}},provider,tokens);
-   let dropCommittedReply=false,dropped=0,saveRequests=0;
+   let dropCommittedReply=false,dropped=0,saveRequests=0,classificationRequests=0,classificationRepliesLost=0;
    server.on('request',(incoming,outgoing)=>{void(async()=>{
     try{
      const assetPath=new URL(incoming.url,origin).pathname;
@@ -79,8 +82,10 @@ test('genuine MFA and HTTPS on'+(current175?175:174)+' record one outgoing movem
      const controller=new AbortController();incoming.once('aborted',()=>controller.abort());const headers=new Headers();for(let i=0;i<incoming.rawHeaders.length;i+=2)headers.append(incoming.rawHeaders[i],incoming.rawHeaders[i+1]);
      const path=new URL(incoming.url,origin),request=new Request(path,{method:incoming.method,headers,signal:controller.signal,...(!['GET','HEAD'].includes(incoming.method)?{body:Readable.toWeb(incoming),duplex:'half'}:{})});
      if(path.pathname===financeAccountPrefix+'unclassified-outflow-save')saveRequests++;
+     if(path.pathname===financeAccountPrefix+'unclassified-resolution-save')classificationRequests++;
      const authRequest=path.pathname.startsWith('/api/auth/'),response=await(authRequest?authentication:handler)(request,transportFromIncomingMessage(incoming)),bytes=Buffer.from(await response.arrayBuffer());assert(bytes.length<=8388608);
      if(dropCommittedReply&&path.pathname===financeAccountPrefix+'unclassified-outflow-save'&&response.status===200&&JSON.parse(bytes).state==='committed'){dropCommittedReply=false;dropped++;outgoing.destroy();return;}
+     if(resolution176&&path.pathname===financeAccountPrefix+'unclassified-resolution-save'&&response.status===200&&JSON.parse(bytes).state==='committed'){classificationRepliesLost++;outgoing.writeHead(200,{...Object.fromEntries(response.headers),'content-length':bytes.length,connection:'close'});outgoing.end(bytes.subarray(0,bytes.length-1));return;}
      if(authRequest){outgoing.once('finish',()=>{void settleAuthenticationResponse(response,true);});outgoing.once('close',()=>{if(!outgoing.writableFinished)void settleAuthenticationResponse(response,false);});}
      outgoing.writeHead(response.status,Object.fromEntries(response.headers));outgoing.end(bytes);
     }catch{outgoing.destroy();}
@@ -108,8 +113,9 @@ test('genuine MFA and HTTPS on'+(current175?175:174)+' record one outgoing movem
    const paused=await post('unclassified-outflow-lookup',{reviewEpoch:owner.epoch,reference:draft.reference},binding);assert.equal(paused.status(),200);assert.deepEqual(await paused.json(),saved);
    const blocked=await post('unclassified-outflow-save',{reviewEpoch:owner.epoch,save:reviewed.request},binding);assert.equal(blocked.status(),409);assert.deepEqual(await blocked.json(),{state:'recovery_paused'});assert.deepEqual(await counts(),after);
    await admin.query('UPDATE crest_private.business_recovery_authorities SET writes_enabled=true,version=version+1 WHERE business_id=$1',[owner.business]);
-   const browserResults=await exerciseUnclassified174Browser({origin,credential,original,directory:browserDirectory,counts});
-   const directory='.local/unclassified174-genuine-http-'+randomUUID();await mkdir(directory);assert.equal(Number((await admin.query('SELECT count(*) AS n FROM supabase_migrations.schema_migrations')).rows[0].n),current175?175:174);const proof={candidateRevision:4,schemaVersion:current175?175:174,genuineLocalMfa:true,actualHttpsAndSocketTransport:true,freshProviderVerification:true,actualNewSaveAfterReview:true,oneNewCashMovement:true,actualCommittedReplyLost:true,noAutomaticRetry:true,originalLookupAndExplicitReplay:true,invalidCsrfAndOriginRefused:true,pausedOriginalLookup:true,pausedWritesRefused:true,postedEvents:after.events,browserDirectory,browserResults,fullNodeComposition:false,screenAcceptance:true,normalRuntimeAdmission:false,productionActivation:false};await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({directory,...proof}));
+   const browserResults=await exerciseUnclassified174Browser({origin,credential,original,directory:browserDirectory,counts,classifyOwnerDistribution:resolution176,classificationDropCount:()=>classificationRepliesLost});
+   if(resolution176){assert.equal(classificationRequests,2);assert.equal(classificationRepliesLost,2);}
+   const directory='.local/unclassified174-genuine-http-'+randomUUID();await mkdir(directory);assert.equal(Number((await admin.query('SELECT count(*) AS n FROM supabase_migrations.schema_migrations')).rows[0].n),resolution176?176:current175?175:174);const proof={candidateRevision:4,schemaVersion:resolution176?176:current175?175:174,genuineLocalMfa:true,actualHttpsAndSocketTransport:true,freshProviderVerification:true,actualNewSaveAfterReview:true,oneNewCashMovement:true,actualCommittedReplyLost:true,noAutomaticRetry:true,originalLookupAndExplicitReplay:true,invalidCsrfAndOriginRefused:true,pausedOriginalLookup:true,pausedWritesRefused:true,postedEvents:after.events,browserDirectory,browserResults,fullNodeComposition:false,screenAcceptance:true,normalRuntimeAdmission:false,productionActivation:false};await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n');console.log(JSON.stringify({directory,...proof}));
    }catch(error){
     console.log(JSON.stringify({genuineHttpFailure:error.name,operator:error.operator??null,actualNumber:typeof error.actual==='number'?error.actual:null,expectedNumber:typeof error.expected==='number'?error.expected:null,sourceFrames:[...String(error.stack??'').matchAll(/([a-z0-9-]+\.mjs):(\d+):(\d+)/g)].map(match=>({file:match[1],line:Number(match[2]),column:Number(match[3])}))}));throw error;
    }finally{

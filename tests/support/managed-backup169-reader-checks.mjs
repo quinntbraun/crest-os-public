@@ -1,6 +1,7 @@
 import {currentClosingExport173History} from '../../src/tooling/current-closing-export173-identity.ts';
 import {unclassified174History} from '../../src/tooling/unclassified174-identity.ts';
 import {currentAccounting175History} from '../../src/tooling/current-accounting175-identity.ts';
+import {resolutionReference176History} from '../../src/tooling/resolution-reference176-identity.ts';
 import {currentPeriodClosing172History} from '../../src/tooling/current-period-closing172-identity.ts';
 import {currentPeriodClosing171History} from '../../src/tooling/current-period-closing171-identity.ts';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.t
 import {currentBusinessExport170History} from '../../src/tooling/current-business-export170-identity.ts';
 import {captureRecoveryDatabaseInventory} from '../../src/tooling/recovery-database-inventory.ts';
 async function checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions=false){
- migrationTestTarget('test',url);assert.equal(process.env.CREST_ENV,'test');assert(migrations.length===169||currentBusinessExport170History(migrations)||currentPeriodClosing171History(migrations)||currentPeriodClosing172History(migrations)||currentClosingExport173History(migrations)||unclassified174History(migrations)||currentAccounting175History(migrations));
+ migrationTestTarget('test',url);assert.equal(process.env.CREST_ENV,'test');assert(migrations.length===169||currentBusinessExport170History(migrations)||currentPeriodClosing171History(migrations)||currentPeriodClosing172History(migrations)||currentClosingExport173History(migrations)||unclassified174History(migrations)||currentAccounting175History(migrations)||resolutionReference176History(migrations));
  const login='backup169_probe_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');let owned=false,reader,phase='login';
  try{
   await admin.query(`CREATE ROLE "${login}" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${password}'`);owned=true;
@@ -56,3 +57,4 @@ export function checkManagedCurrentClosing173Reader(admin,url,migrations,exercis
 
 export function checkManagedUnclassified174Reader(admin,url,migrations,exerciseRoleOptions=false){assert(unclassified174History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}
 export function checkManagedCurrentAccounting175Reader(admin,url,migrations,exerciseRoleOptions=false){assert(currentAccounting175History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}
+export function checkManagedResolutionReference176Reader(admin,url,migrations,exerciseRoleOptions=false){assert(resolutionReference176History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}

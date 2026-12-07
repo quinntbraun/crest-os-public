@@ -3,8 +3,10 @@ import {test} from 'node:test';
 import {createHash,randomBytes} from 'node:crypto';
 import pg from 'pg';
 import {captureManagedProviderInstanceSources} from '../../src/tooling/managed-provider-instance-source.ts';
-import {captureCandidateInstanceSources175,formatCandidateInstanceSourceExport175,captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
+import {captureCandidateInstanceSources176,formatCandidateInstanceSourceExport176,captureCandidateInstanceSources175,formatCandidateInstanceSourceExport175,captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
 import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
+import {populateResolutionReference176Attempts} from '../support/resolution-reference176-populated-attempts.mjs';
 import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
 import {verifyRecoveryFinancialSources} from '../../src/tooling/recovery-financial-sources.ts';
 import {verifyUnclassified173Journal} from '../../src/tooling/recovery-unclassified-journal.ts';
@@ -19,16 +21,19 @@ assert.equal(process.env.CREST_TEST_UNCLASSIFIED_FORWARD,undefined);
 process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
 const {exerciseUnclassifiedMoneyWorkflow}=await import('../support/unclassified-money-workflow.mjs');
 assert(process.env.CREST_TEST_ACCOUNTING175_MANAGED===undefined||process.env.CREST_TEST_ACCOUNTING175_MANAGED==='1');
-const current175=process.env.CREST_TEST_ACCOUNTING175_MANAGED==='1',sourceVersion=current175?175:174,captureCandidate=current175?captureCandidateInstanceSources175:captureCandidateInstanceSources174,formatCandidate=current175?formatCandidateInstanceSourceExport175:formatCandidateInstanceSourceExport174;
+assert(process.env.CREST_TEST_RESOLUTION176_MANAGED===undefined||process.env.CREST_TEST_RESOLUTION176_MANAGED==='1');
+const resolution176=process.env.CREST_TEST_RESOLUTION176_MANAGED==='1',current175=resolution176||process.env.CREST_TEST_ACCOUNTING175_MANAGED==='1',sourceVersion=resolution176?176:current175?175:174,captureCandidate=resolution176?captureCandidateInstanceSources176:current175?captureCandidateInstanceSources175:captureCandidateInstanceSources174,formatCandidate=resolution176?formatCandidateInstanceSourceExport176:current175?formatCandidateInstanceSourceExport175:formatCandidateInstanceSourceExport174;
 
 test('the exact held'+sourceVersion+' managed collector preserves every source and financial/original/database check through restore',{timeout:300000},async()=>{
  let baseline;
  const permissionsSql="SELECT p.oid::regprocedure::text AS signature,has_function_privilege('crest_finance_preview',p.oid,'EXECUTE') AS allowed FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN('crest','crest_private','crest_commands') ORDER BY p.oid::regprocedure::text COLLATE \"C\"";
- await exerciseUnclassifiedMoneyWorkflow({installed174:true,afterBaseInstalled:async({admin})=>{baseline=new Map((await admin.query(permissionsSql)).rows.map(row=>[row.signature,row.allowed]));},afterWorkflow:async({admin,target,owner,sandbox})=>{
+ await exerciseUnclassifiedMoneyWorkflow({installed174:true,afterBaseInstalled:async({admin})=>{baseline=new Map((await admin.query(permissionsSql)).rows.map(row=>[row.signature,row.allowed]));},afterWorkflow:async({admin,target,owner,sandbox,finance})=>{
   const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baseline.size);
   for(const row of permissions){assert(baseline.has(row.signature));if(!baseline.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}
   assert.deepEqual((await admin.query(permissionsSql)).rows,permissions.map(row=>({...row,allowed:baseline.get(row.signature)})));
   if(current175){const next=await assembleCurrentAccounting175();await sandbox.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');");}
+  if(resolution176){const next=await assembleResolutionReference176();await sandbox.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');" );}
+  const opaqueAttempts=resolution176?await populateResolutionReference176Attempts({admin,finance,owner}):[];
   const login='managed174_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');
   await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD \''+password+'\'');
   await admin.query('GRANT crest_backup_reader TO "'+login+'" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE');
@@ -52,7 +57,7 @@ test('the exact held'+sourceVersion+' managed collector preserves every source a
    assert.throws(()=>formatInstanceSourceExport173(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
    const data=result.forManagedProviderRecoveryTools();assert.equal(data.sourceSchemaVersion,sourceVersion);assert.equal(data.registered,false);assert.equal(data.normalRecoveryAdmission,false);assert.equal(data.completeBackup,false);
    assert.equal(data.sources.length,252);assert.equal(data.references.length,1085);assert(data.references.every(row=>row.verification==='snapshot_no_orphans'));
-   assert.equal(data.routines.routineCount,current175?2087:2085);assert.equal(data.schema.objectCount,20813);assert(data.recordCount>0);
+   assert.equal(data.routines.routineCount,resolution176?2091:current175?2087:2085);assert.equal(data.schema.objectCount,20813);assert(data.recordCount>0);if(resolution176){assert.equal(opaqueAttempts.length,6);const operations=data.sources.find(source=>source.source==='crest_private.operations');assert(operations);for(const original of opaqueAttempts){const row=operations.rows.find(row=>row.operation_id===original.reference.operationId);assert(row);assert.equal(row.command_type,'operation.retire');}};
    assert.equal(data.originals.originalBytesIncluded,false);assert.equal(data.database.completeBackup,false);
    const files=formatCandidate(result),manifest=JSON.parse(Buffer.from(files['instance_manifest.json']).toString());
    assert.equal(manifest.profile,'crest.private-instance-csv'+sourceVersion+'-candidate.v1');assert.equal(manifest.sourceSchemaVersion,sourceVersion);assert.equal(manifest.sourceCount,252);assert.equal(manifest.catalogRegistered,false);assert.equal(manifest.completeBackup,false);assert.equal(manifest.completePortableExport,false);
@@ -74,7 +79,7 @@ test('the exact held'+sourceVersion+' managed collector preserves every source a
    await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:history},AbortSignal.timeout(120000),sourceVersion),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
    await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:[...history,{version:'20990101000000',name:'unknown_future'}]},AbortSignal.timeout(120000),sourceVersion,'candidate'),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
    const before=await collect(target,true);
-   const proof=await verifyUnclassified173RoundTrip({sandbox,target,successor174:!current175,currentAccounting175:current175,afterRestore:async destination=>{
+   const proof=await verifyUnclassified173RoundTrip({sandbox,target,successor174:!current175,currentAccounting175:current175&&!resolution176,resolutionReference176:resolution176,afterRestore:async destination=>{
     const after=await collect(destination);
     for(const key of ['sources','recordCount','references','routines','schema'])assert.deepEqual(after[key],before[key]);
     for(const key of ['centTotals','entries','trialBalance','journalDebitCents','journalCreditCents'])assert.deepEqual(after.financial[key],before.financial[key]);

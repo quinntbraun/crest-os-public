@@ -23,20 +23,20 @@ export type SourceExportClaim<P extends Profile='crest.business-source-bundle.v1
  exportJobId:string;recoveryEpoch:string;leaseId:string;
 }>;
 type File=Readonly<{partId:string;fileName:string;contentType:'text/csv; charset=utf-8'|'application/json'|'text/plain; charset=utf-8';bytes:number;sha256:string}>;
-export type SourceExportPlan<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175=42>=Readonly<{
+export type SourceExportPlan<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176=42>=Readonly<{
  formatVersion:1;claim:SourceExportClaim<P>;generationId:string;observedAt:string;appReleaseId:string;sourceSchemaVersion:S;
  manifestSha256:string;parts:readonly File[];totalBytes:number;originals?:import('./source-export-original-index.ts').ExportOriginalIndex;referenceClosureComplete:false;completePortableExport:false;completeBackup:false;
 }>;
-type SnapshotRequest<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175=42>=Readonly<{plan:SourceExportPlan<P,S>;planSha256:string}>;
+type SnapshotRequest<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176=42>=Readonly<{plan:SourceExportPlan<P,S>;planSha256:string}>;
 export type SourceExportPartRequest<P extends Profile='crest.business-source-bundle.v1'>=Readonly<{claim:SourceExportClaim<P>;generationId:string;planSha256:string;partId:string;intent:ExportPartIntent}>;
-export type SourceExportReadyRequest<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175=42>=SnapshotRequest<P,S>&Readonly<{parts:readonly SourceExportPartRequest<P>[]} >;
+export type SourceExportReadyRequest<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176=42>=SnapshotRequest<P,S>&Readonly<{parts:readonly SourceExportPartRequest<P>[]} >;
 type Stage='authorize'|'snapshot'|'intent'|'verified'|'ready';
 export type SourceExportAck=Readonly<{formatVersion:1;stage:Stage;requestSha256:string}>;
 // Trusted server composition only. The fixed database composition MUST
 // validate frozen job/lease/profile, fresh provider/session/owner membership,
 // recovery authority and expiry on EVERY method; acknowledge committed state
 // only. These callback receipts/hashes are not authentication capabilities.
-export type SourceExportJobPort<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175=42>=Readonly<{
+export type SourceExportJobPort<P extends Profile='crest.business-source-bundle.v1',S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176=42>=Readonly<{
  authorize:(request:SourceExportClaim<P>,signal:AbortSignal)=>Promise<SourceExportAck>;
  snapshot:(request:SnapshotRequest<P,S>,signal:AbortSignal)=>Promise<SourceExportAck>;
  intent:(request:SourceExportPartRequest<P>,signal:AbortSignal)=>Promise<SourceExportAck>;
@@ -85,18 +85,18 @@ export function createBusinessSourceJournalExportWorker(config:Configuration,col
 }
 type Formatted=ReturnType<ReturnType<typeof formatBusinessSourceBundle>['forServer']>;
 type PhysicalFile=Readonly<{fileName:string;contentType:File['contentType'];bytes:Buffer}>;
-export type CurrentSourceExportJobPort=SourceExportJobPort<'crest.current-business-source-bundle.v1',134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175>;
+export type CurrentSourceExportJobPort=SourceExportJobPort<'crest.current-business-source-bundle.v1',134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176>;
 export type CurrentSourceExportClaim=SourceExportClaim<'crest.current-business-source-bundle.v1'>;
-export function createCurrentBusinessExportWorker(config:Configuration&Readonly<{sourceSchemaVersion?:134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175}>,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture|ClosingBusinessSourceCapture|UnclassifiedBusinessSourceCapture>,store:Store,jobs:CurrentSourceExportJobPort){
+export function createCurrentBusinessExportWorker(config:Configuration&Readonly<{sourceSchemaVersion?:134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176}>,collector:(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture|ClosingBusinessSourceCapture|UnclassifiedBusinessSourceCapture>,store:Store,jobs:CurrentSourceExportJobPort){
  require(config!==null&&typeof config==='object');const {sourceSchemaVersion:requestedSchema,...settings}=config;
- const schema=requestedSchema??138;require(schema===134||schema===135||schema===136||schema===137||schema===138||schema===140||(schema===141||schema===142||schema===143||(schema===144||schema===145||(schema===146||(schema===147||(schema===148||schema===149||schema===170||schema===173||schema===175))))));const fixed=Object.freeze({...settings});let originalIndex:import('./source-export-original-index.ts').ExportOriginalIndex|undefined;let originals:readonly Readonly<{name:string;bytes:Uint8Array}>[]|undefined,active=false;
+ const schema=requestedSchema??138;require(schema===134||schema===135||schema===136||schema===137||schema===138||schema===140||(schema===141||schema===142||schema===143||(schema===144||schema===145||(schema===146||(schema===147||(schema===148||schema===149||schema===170||schema===173||schema===175||schema===176))))));const fixed=Object.freeze({...settings});let originalIndex:import('./source-export-original-index.ts').ExportOriginalIndex|undefined;let originals:readonly Readonly<{name:string;bytes:Uint8Array}>[]|undefined,active=false;
  let observedAt:string|undefined;
  const worker=createWorker(fixed,collector,store,jobs,'crest.current-business-source-bundle.v1',schema,
   async(captured,signal)=>{
-   if(schema===175){
-    require('forUnclassifiedBusinessServer' in captured);const source=captured.forUnclassifiedBusinessServer();require(source.businessId===fixed.businessId&&source.sourceSchemaVersion===175);originalIndex=source.originalIndex;observedAt=source.observedAt.replace(/Z$/,'+00:00');
+   if(schema===175||schema===176){
+    require('forUnclassifiedBusinessServer' in captured);const source=captured.forUnclassifiedBusinessServer();require(source.businessId===fixed.businessId&&source.sourceSchemaVersion===schema);originalIndex=source.originalIndex;observedAt=source.observedAt.replace(/Z$/,'+00:00');
     originals=Object.entries({...source.files,'current_business_source_manifest.json':Buffer.from(source.manifest)}).map(([name,bytes])=>({name,bytes}));
-    return formatPackedCurrentSourceLogicalFiles(originals,{businessId:fixed.businessId,generationId:randomUUID(),appReleaseId:fixed.appReleaseId,sourceSchemaVersion:175},observedAt,signal);
+    return formatPackedCurrentSourceLogicalFiles(originals,{businessId:fixed.businessId,generationId:randomUUID(),appReleaseId:fixed.appReleaseId,sourceSchemaVersion:schema},observedAt,signal);
    }
    if(schema===173){
     require('forClosingBusinessServer' in captured);const source=captured.forClosingBusinessServer();require(source.businessId===fixed.businessId);originalIndex=source.originalIndex;observedAt=source.observedAt.replace(/Z$/,'+00:00');
@@ -119,7 +119,7 @@ export function createCurrentBusinessExportWorker(config:Configuration&Readonly<
   },()=>{require(originalIndex);return originalIndex;});
  return Object.freeze({async run(input:unknown,signal:AbortSignal){require(!active);active=true;try{return await worker.run(input,signal);}finally{for(const file of originals??[])file.bytes.fill(0);originals=undefined;originalIndex=undefined;observedAt=undefined;active=false;}}});
 }
-function createWorker<C,P extends Profile,S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175>(config:Configuration,collector:(signal:AbortSignal)=>Promise<C>,store:Store,jobs:SourceExportJobPort<P,S>,profile:P,schema:S,format:(captured:C,signal:AbortSignal)=>Promise<Formatted>,verify:(root:Buffer,files:readonly PhysicalFile[],captured:C,signal:AbortSignal)=>Readonly<{generationId:string;observedAt:unknown}>|Promise<Readonly<{generationId:string;observedAt:unknown}>>,originalIndex?:()=>import('./source-export-original-index.ts').ExportOriginalIndex){
+function createWorker<C,P extends Profile,S extends 42|43|134|135|136|137|138|140|141|142|143|144|145|146|147|148|149|170|173|175|176>(config:Configuration,collector:(signal:AbortSignal)=>Promise<C>,store:Store,jobs:SourceExportJobPort<P,S>,profile:P,schema:S,format:(captured:C,signal:AbortSignal)=>Promise<Formatted>,verify:(root:Buffer,files:readonly PhysicalFile[],captured:C,signal:AbortSignal)=>Readonly<{generationId:string;observedAt:unknown}>|Promise<Readonly<{generationId:string;observedAt:unknown}>>,originalIndex?:()=>import('./source-export-original-index.ts').ExportOriginalIndex){
  require(config!==null&&typeof config==='object'&&store!==null&&typeof store==='object'&&jobs!==null&&typeof jobs==='object');
  require(exact(config,config.timeoutMs===undefined?['businessId','appReleaseId']:['businessId','appReleaseId','timeoutMs'])&&typeof config.businessId==='string'&&uuid.test(config.businessId)&&typeof config.appReleaseId==='string'&&/^[a-f0-9]{40}$/.test(config.appReleaseId));
  const {businessId,appReleaseId}=config,timeoutMs=config.timeoutMs??900000;
@@ -149,7 +149,7 @@ function createWorker<C,P extends Profile,S extends 42|43|134|135|136|137|138|14
    require(!signal.aborted&&typeof checked.observedAt==='string'&&files.length<=1024&&files.reduce((n,f)=>n+f.bytes.length,0)<=67108864);
    const parts=Object.freeze(files.map(file=>Object.freeze({partId:randomUUID(),fileName:file.fileName,contentType:file.contentType,bytes:file.bytes.length,sha256:sha(file.bytes)})));
    require(schema!==136&&schema!==137&&schema!==138&&schema!==140&&(schema!==141&&schema!==142&&schema!==143&&(schema!==144&&schema!==145&&(schema!==146&&schema!==147&&schema!==148&&schema!==149&&schema!==170&&schema!==173)))||originalIndex);
-   const plan:SourceExportPlan<P,S>=Object.freeze({...((schema===136||schema===137||schema===138||schema===140||(schema===141||schema===142||schema===143||(schema===144||schema===145||(schema===146||(schema===147||(schema===148||schema===149||schema===170||schema===173||schema===175))))))?{originals:originalIndex!()}: {}),formatVersion:1,claim:current,generationId:checked.generationId,observedAt:checked.observedAt,appReleaseId,sourceSchemaVersion:schema,manifestSha256:sha(root),parts,totalBytes:files.reduce((n,f)=>n+f.bytes.length,0),referenceClosureComplete:false,completePortableExport:false,completeBackup:false});
+   const plan:SourceExportPlan<P,S>=Object.freeze({...((schema===136||schema===137||schema===138||schema===140||(schema===141||schema===142||schema===143||(schema===144||schema===145||(schema===146||(schema===147||(schema===148||schema===149||schema===170||schema===173||schema===175||schema===176))))))?{originals:originalIndex!()}: {}),formatVersion:1,claim:current,generationId:checked.generationId,observedAt:checked.observedAt,appReleaseId,sourceSchemaVersion:schema,manifestSha256:sha(root),parts,totalBytes:files.reduce((n,f)=>n+f.bytes.length,0),referenceClosureComplete:false,completePortableExport:false,completeBackup:false});
    const snapshot=Object.freeze({plan,planSha256:jsonSha(plan)});
    await acknowledge('snapshot',snapshot,()=>port.snapshot(snapshot,signal),signal,deadline);
    const receipts:SourceExportPartRequest<P>[]=[];

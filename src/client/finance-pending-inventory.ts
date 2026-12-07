@@ -4,6 +4,7 @@ import {customerUuid} from '../customer/customer-contract';
 // reference or bypass a domain's fresh authentication and exact receipt checks.
 const entries=[
  ['unclassified-outflow','Unclassified outgoing money','/settings/accounts?view=unclassified'],
+ ['unclassified-resolution','Unclassified money classification','/settings/accounts?view=unclassified'],
  ['period-closing','Month closing','/settings/accounts?view=reports'],
  ['period-reopening','Month reopening','/settings/accounts?view=reports'],
  ['period-close.count','Cash or check count','/settings/accounts?view=reports'],

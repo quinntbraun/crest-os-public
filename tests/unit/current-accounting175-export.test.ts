@@ -26,9 +26,9 @@ it('refuses a changed live history before reading any business record',async()=>
  expect(query).toHaveBeenCalledTimes(1);expect(query.mock.calls[0]).toEqual(['SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 176',[]]);
  await expect(createCandidateAccounting175BusinessSourceCollector(config())(AbortSignal.abort())).rejects.toThrow();
 });
-it('keeps closed profile/version pairs and refuses held174 and unknown176',()=>{
+it('keeps closed profile/version pairs and refuses held174 and unknown177',()=>{
  const profile='crest.current-business-source-bundle.v1';expect(sourceExportProfileMatches(profile,173)).toBe(true);expect(sourceExportProfileMatches(profile,175)).toBe(true);
- for(const version of [174,176,999,'175',null])expect(sourceExportProfileMatches(profile,version)).toBe(false);
+ for(const version of [174,177,999,'175',null])expect(sourceExportProfileMatches(profile,version)).toBe(false);
  expect(sourceExportProfileMatches('crest.business-source-journal-bundle.v1',175)).toBe(false);
 });
 it('round-trips exact175 logical files and selections through the existing packed byte verifier',async()=>{
@@ -37,7 +37,7 @@ it('round-trips exact175 logical files and selections through the existing packe
  expect((await readCurrentSourceLogicalFiles(packed.manifest,parts,binding,signal())).map(file=>({name:file.name,bytes:Buffer.from(file.bytes)}))).toEqual(inputs);
  expect((await readCurrentSourceLogicalSelection(packed.manifest,parts,binding,['books.xlsx'],signal())).map(file=>({name:file.name,bytes:Buffer.from(file.bytes)}))).toEqual([inputs[1]]);
  await expect(readCurrentSourceLogicalFiles(packed.manifest,parts,{...binding,sourceSchemaVersion:173},signal())).rejects.toThrow();
- const future={...JSON.parse(packed.manifest),sourceSchemaVersion:176};await expect(readCurrentSourceLogicalFiles(JSON.stringify(future)+'\n',parts,{...binding,sourceSchemaVersion:176} as never,signal())).rejects.toThrow();
- await expect(formatPackedCurrentSourceLogicalFiles(inputs,{...binding,sourceSchemaVersion:176} as never,'2026-12-07T04:00:00.000000+00:00',signal())).rejects.toThrow();
+ const future={...JSON.parse(packed.manifest),sourceSchemaVersion:177};await expect(readCurrentSourceLogicalFiles(JSON.stringify(future)+'\n',parts,{...binding,sourceSchemaVersion:177} as never,signal())).rejects.toThrow();
+ await expect(formatPackedCurrentSourceLogicalFiles(inputs,{...binding,sourceSchemaVersion:177} as never,'2026-12-07T04:00:00.000000+00:00',signal())).rejects.toThrow();
  parts[0]!.bytes[0]=parts[0]!.bytes[0]!^1;await expect(readCurrentSourceLogicalFiles(packed.manifest,parts,binding,signal())).rejects.toThrow();
 });

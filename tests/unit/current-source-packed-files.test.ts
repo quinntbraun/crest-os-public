@@ -5,6 +5,11 @@ import {readCurrentSourceLogicalFiles,readCurrentSourceLogicalSelection,describe
 const binding={businessId:'10000000-0000-4000-8000-000000000001',generationId:'20000000-0000-4000-8000-000000000001',appReleaseId:'a'.repeat(40),sourceSchemaVersion:173 as const},observed='2026-12-04T08:00:00.000000+00:00';
 const signal=()=>new AbortController().signal;
 const inputs=()=>[{name:'customers.csv',bytes:Buffer.from('name,notes\r\nFictional,😀 café\r\n')},{name:'business_records.xlsx',bytes:Buffer.from([0,255,1,2,3,127])},{name:'inventory.json',bytes:Buffer.from('{"synthetic":true}\n')}];
+it('round-trips exact176 packed files and refuses a substituted predecessor binding',async()=>{
+ const current={...binding,sourceSchemaVersion:176 as const},source=inputs(),packed=await formatPackedCurrentSourceLogicalFiles(source,current,observed,signal()),parts=packed.parts.map(part=>({name:part.name,bytes:Buffer.from(part.content)}));
+ const files=await readCurrentSourceLogicalFiles(packed.manifest,parts,current,signal());expect(files.map(row=>({name:row.name,bytes:Buffer.from(row.bytes)}))).toEqual(source);
+ await expect(readCurrentSourceLogicalFiles(packed.manifest,parts,binding,signal())).rejects.toThrow();
+});
 const physical=(result:Awaited<ReturnType<typeof formatPackedCurrentSourceLogicalFiles>>)=>result.parts.map(part=>({name:part.name,bytes:Buffer.from(part.content)}));
 async function fixture(){const source=inputs(),packed=await formatPackedCurrentSourceLogicalFiles(source,binding,observed,signal());return{source,packed,parts:physical(packed)};}
 it('packs small files into one physical upload without changing any logical name, byte or hash',async()=>{

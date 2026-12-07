@@ -1,4 +1,6 @@
 import 'server-only';
+import {resolutionReference176History} from '../tooling/resolution-reference176-identity.ts';
+import {unclassifiedResolutionReferenceRights} from './unclassified-resolution-reference-capability.ts';
 import {unclassified174History} from '../tooling/unclassified174-identity.ts';
 import {currentAccounting175History} from '../tooling/current-accounting175-identity.ts';
 
@@ -32,5 +34,5 @@ export async function unclassifiedOutflowsAvailable(query:(sql:string,args:unkno
  if(!available)return false;
  const history=await query('SELECT crest_commands.read_unclassified_outflow_runtime_history() AS result',[]);
  if(!Array.isArray(history))throw Error('UNCLASSIFIED_OUTFLOW_CAPABILITY_REQUIRED');
- return unclassified174History(history)||currentAccounting175History(history);
+ return unclassified174History(history)||currentAccounting175History(history)||resolutionReference176History(history)&&await unclassifiedResolutionReferenceRights(query);
 }

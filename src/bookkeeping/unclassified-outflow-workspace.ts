@@ -1,5 +1,5 @@
 import 'server-only';
-import {customerUuid,exactCustomerObject as exact} from '../customer/customer-contract.ts';
+import {customerUuid,customerDate,exactCustomerObject as exact} from '../customer/customer-contract.ts';
 import {financeAccountReviewReason} from './finance-account-contract.ts';
 import {reviewUnclassifiedMoney} from './unclassified-money-source.ts';
 import {parseUnclassifiedMoneyRequest,parseUnclassifiedOutflowOperation} from './unclassified-money-contract.ts';
@@ -22,6 +22,9 @@ import {reviewUnclassifiedResolutionAttempt} from './unclassified-resolution-ret
 import type {ResolutionFamily} from './unclassified-resolution-retirement.ts';
 import {parseCapitalRecognitionRequest} from './capital-recognition-contract.ts';
 import {saveCapitalRecognition,recoverCapitalRecognition} from './capital-recognition-command.ts';
+import {recoverUnclassifiedResolutionReference,retireUnclassifiedResolutionReference} from './unclassified-resolution-reference-command.ts';
+import {isFinanceCents} from './finance-inclusive-charge.ts';
+import {parseUnclassifiedResolutionReference} from './unclassified-resolution-reference.ts';
 
 export {unclassifiedOutflowRefusals} from './unclassified-workspace-refusals.ts';
 
@@ -32,6 +35,9 @@ export const unclassifiedOutflowRouteFields={
  'unclassified-outflow-lookup':['reviewEpoch','reference'],
  'unclassified-outflow-retire':['reviewEpoch','reference','reason'],
  'unclassified-resolution-history':['reviewEpoch','itemId'],
+ 'unclassified-resolution-reference-lookup':['reviewEpoch','original'],
+ 'unclassified-resolution-reference-retire':['reviewEpoch','original','reason'],
+ 'unclassified-resolution-reference-period':['reviewEpoch','itemId','effectiveOn'],
  'unclassified-resolution-save':['reviewEpoch','family','save'],
  'unclassified-resolution-lookup':['reviewEpoch','family','save'],
  'unclassified-resolution-retire':['reviewEpoch','family','save','reason'],
@@ -71,6 +77,16 @@ export async function dispatchUnclassifiedOutflow(route:string,query:Query,args:
   const reference=parseUnclassifiedOutflowOperation(input.reference);
   if(selected==='unclassified-outflow-retire'){require(financeAccountReviewReason(input.reason));markSubmitted();return recoverUnclassifiedOutflow(query,args,business,epoch,reference,input.reason);}
   return recoverUnclassifiedOutflow(query,args,business,epoch,reference);
+ }
+ if(selected==='unclassified-resolution-reference-lookup')return recoverUnclassifiedResolutionReference(query,args,business,epoch,input.original);
+ if(selected==='unclassified-resolution-reference-period'){
+  require(customerUuid(input.itemId)&&customerDate(input.effectiveOn));
+  const result=await query('SELECT crest_commands.read_unclassified_resolution_period($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::date) AS result',[...args,epoch,input.itemId,input.effectiveOn]);
+  require(exact(result,['schemaVersion','businessId','itemId','effectiveOn','periodId','expectedGeneration'])&&result.schemaVersion===1&&result.businessId===business&&result.itemId===input.itemId&&result.effectiveOn===input.effectiveOn&&customerUuid(result.periodId)&&isFinanceCents(result.expectedGeneration)&&BigInt(result.expectedGeneration)%2n===0n);
+  return Object.freeze({schemaVersion:1 as const,businessId:business,itemId:result.itemId as string,effectiveOn:result.effectiveOn as string,periodId:result.periodId,expectedGeneration:result.expectedGeneration});
+ }
+ if(selected==='unclassified-resolution-reference-retire'){
+  require(financeAccountReviewReason(input.reason));const original=parseUnclassifiedResolutionReference(input.original,business);markSubmitted();return retireUnclassifiedResolutionReference(query,args,business,epoch,original,input.reason);
  }
  if(selected==='unclassified-resolution-history'){require(customerUuid(input.itemId));return readUnclassifiedTransferHistory(query,args,business,epoch,input.itemId);}
  if(selected==='unclassified-transfer-capacity'){require(customerUuid(input.transferId));return readUnclassifiedTransferCapacity(query,args,business,epoch,input.transferId);}

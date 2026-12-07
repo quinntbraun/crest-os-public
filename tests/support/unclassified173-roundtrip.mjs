@@ -12,13 +12,14 @@ import {unclassifiedSourceAdditions} from '../../src/bookkeeping/unclassified-so
 import {currentPeriodClosing172History} from '../../src/tooling/current-period-closing172-identity.ts';
 import {unclassified174History} from '../../src/tooling/unclassified174-identity.ts';
 import {currentAccounting175History} from '../../src/tooling/current-accounting175-identity.ts';
+import {resolutionReference176History} from '../../src/tooling/resolution-reference176-identity.ts';
 
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const quote=value=>'"'+value.replaceAll('"','""')+'"';
 
-export async function verifyUnclassified173RoundTrip({sandbox,target,successor174=false,currentAccounting175=false,afterRestore}){
+export async function verifyUnclassified173RoundTrip({sandbox,target,successor174=false,currentAccounting175=false,resolutionReference176=false,afterRestore}){
  assert.equal(typeof successor174,'boolean');
- assert.equal(typeof currentAccounting175,'boolean');assert(!(successor174&&currentAccounting175));
+ assert.equal(typeof currentAccounting175,'boolean');assert.equal(typeof resolutionReference176,'boolean');assert([successor174,currentAccounting175,resolutionReference176].filter(Boolean).length<=1);
  assert(afterRestore===undefined||typeof afterRestore==='function');
  let phase='source';
  async function observe(url,createDump){
@@ -27,7 +28,7 @@ export async function verifyUnclassified173RoundTrip({sandbox,target,successor17
   client.query=async(...args)=>{const result=await query(...args);if(String(args[0]).startsWith('WITH namespaces AS'))rawSchema=structuredClone(result.rows);return result;};
   return (await withRecoveryBackupLease(client,randomUUID(),AbortSignal.timeout(120000),lease=>lease.capture(async(snapshot,signal)=>{
    phase='observe_history';const history=(await snapshot.query('SELECT version,name,statements FROM supabase_migrations.schema_migrations ORDER BY version')).rows;
-   assert.equal(currentAccounting175?currentAccounting175History(history):successor174?unclassified174History(history):currentPeriodClosing172History(history),true);assert.equal(sources.length,252);
+   assert.equal(resolutionReference176?resolutionReference176History(history):currentAccounting175?currentAccounting175History(history):successor174?unclassified174History(history):currentPeriodClosing172History(history),true);assert.equal(sources.length,252);
    phase='observe_sources';const actual=(await snapshot.query("SELECT n.nspname||'.'||c.relname AS source FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN('crest','crest_private') AND c.relkind IN('r','p') ORDER BY (n.nspname||'.'||c.relname) COLLATE \"C\"")).rows.map(row=>row.source);
    assert.deepEqual(actual,sources.map(row=>row.source));
    phase='observe_source_rows';const fingerprints=[];let totalRows=0,totalBytes=0;
@@ -46,22 +47,22 @@ export async function verifyUnclassified173RoundTrip({sandbox,target,successor17
    assert(events.length>0);for(const event of events){signal.throwIfAborted();await snapshot.query('SELECT crest_private.verify_finance_event_posting($1,$2)',[event.business_id,event.id]);}
    phase='observe_catalog';const routines=await captureRecoveryRoutineCatalog(snapshot,signal),rawCatalog=await captureRecoverySchemaCatalog(snapshot,signal);
    phase='observe_presentation';console.log(JSON.stringify({observedRoutineCount:routines.routineCount,observedRawSchemaObjects:rawSchema.length}));
-   const schema=await normalizeUnclassified173SchemaPresentation(snapshot,rawSchema,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined);
-   assert.equal(schema.registeredHistoryVersion,currentAccounting175?175:successor174?174:172);assert.equal(schema.heldTargetVersion,currentAccounting175?175:successor174?174:173);
+   const schema=await normalizeUnclassified173SchemaPresentation(snapshot,rawSchema,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined);
+   assert.equal(schema.registeredHistoryVersion,resolutionReference176?176:currentAccounting175?175:successor174?174:172);assert.equal(schema.heldTargetVersion,resolutionReference176?176:currentAccounting175?175:successor174?174:173);
    phase='observe_inventory';const allTables=await inventory(snapshot);
-   assert.equal(routines.routineCount,currentAccounting175?2087:successor174?2085:2079);assert.equal(schema.objectCount,currentAccounting175?20813:successor174?20813:20803);
+   assert.equal(routines.routineCount,resolutionReference176?2091:currentAccounting175?2087:successor174?2085:2079);assert.equal(schema.objectCount,resolutionReference176?20813:currentAccounting175?20813:successor174?20813:20803);
    if(createDump){phase='observe_presentation_tampering';
     const targetConstraint=rows=>rows.find(row=>row.kind==='constraint'&&row.name.startsWith('crest.unclassified_expense_resolutions.')&&String(row.definition.definition).includes('char_length(description)'));
     const changedLimit=structuredClone(rawSchema);targetConstraint(changedLimit).definition.definition=targetConstraint(changedLimit).definition.definition.replace('500','501');
-    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedLimit,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedLimit,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
     const changedValidation=structuredClone(rawSchema);targetConstraint(changedValidation).definition.validated=false;
-    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedValidation,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedValidation,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
     const changedPolicy=structuredClone(rawSchema),policy=changedPolicy.find(row=>row.kind==='policy'&&row.name.startsWith('crest_private.audit_events.unclassified_outflow_retire_audit_ap'));
-    assert(policy);policy.definition.roles=['crest_web'];await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedPolicy,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
+    assert(policy);policy.definition.roles=['crest_web'];await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,changedPolicy,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
     const duplicate=structuredClone(rawSchema);duplicate[duplicate.length-1]=structuredClone(targetConstraint(duplicate));
-    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,duplicate,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
+    await assert.rejects(()=>normalizeUnclassified173SchemaPresentation(snapshot,duplicate,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined));
     const unrelatedGrant=structuredClone(rawSchema),accountPolicy=unrelatedGrant.find(row=>row.kind==='policy'&&row.name.startsWith('crest.accounts.'));assert(accountPolicy);assert.notDeepEqual(accountPolicy.definition.roles,['PUBLIC']);accountPolicy.definition.roles=['PUBLIC'];
-    assert.notEqual((await normalizeUnclassified173SchemaPresentation(snapshot,unrelatedGrant,signal,currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined)).sha256,schema.sha256,'Unrelated permissions must remain compared');
+    assert.notEqual((await normalizeUnclassified173SchemaPresentation(snapshot,unrelatedGrant,signal,resolutionReference176?'resolutionReference176':currentAccounting175?'currentAccounting175':successor174?'unclassified174':undefined)).sha256,schema.sha256,'Unrelated permissions must remain compared');
    }
    const dump=createDump?await postgresTool('pg_dump',url,['--format=custom','--no-tablespaces','--snapshot',snapshot.id]):null;
    return {history,fingerprints,routines,schema,rawCatalog,rawSchema,allTables,dump,eventCount:events.length};
@@ -79,8 +80,8 @@ export async function verifyUnclassified173RoundTrip({sandbox,target,successor17
   const evidenceDirectory='.local/unclassified173-restore-comparison-'+randomUUID();await mkdir(evidenceDirectory,{mode:0o700});await writeFile(evidenceDirectory+'/result.json',JSON.stringify({comparisons,beforeSchema:before.schema,restoredSchema:after.schema,rawSchemaDifferences:{removed,added}},null,2)+'\n',{flag:'wx',mode:0o600});console.log(JSON.stringify({evidenceDirectory,comparisons}));
   for(const key of Object.keys(comparisons)){phase='compare_'+key;assert.deepEqual(after[key],before[key],key+' must survive the actual restore');}
   if(afterRestore){phase='additional_restored_checks';await afterRestore(destination);}
-  const proof={profile:currentAccounting175?'crest.held-accounting175-populated-roundtrip.v1':successor174?'crest.held-unclassified174-populated-roundtrip.v1':'crest.held-unclassified173-populated-roundtrip.v1',registeredHistoryVersion:currentAccounting175?175:successor174?174:172,heldTargetVersion:currentAccounting175?175:successor174?174:173,declaredSources:252,populatedNewSources:unclassifiedSourceAdditions.length,allDeclaredRowsPreserved:true,allDatabaseTablesPreserved:true,originalMigrationHistoryPreserved:true,routinesOwnersAndGrantsPreserved:true,databaseProtectionsPreserved:true,postedEventsRevalidated:after.eventCount,schema:after.schema,routines:after.routines,beforeRawCatalog:before.rawCatalog,restoredRawCatalog:after.rawCatalog,sameDatabaseCluster:true,closedRoleRecreationVerified:false,independentHostVerified:false,registered:false,normalRecoveryAdmission:false,completeBackup:false,productionActivation:false};
-  const directory=(currentAccounting175?'.local/accounting175-roundtrip-':successor174?'.local/unclassified174-roundtrip-':'.local/unclassified173-roundtrip-')+randomUUID();await mkdir(directory,{mode:0o700});await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n',{flag:'wx',mode:0o600});
+  const proof={profile:resolutionReference176?'crest.held-resolution-reference176-populated-roundtrip.v1':currentAccounting175?'crest.held-accounting175-populated-roundtrip.v1':successor174?'crest.held-unclassified174-populated-roundtrip.v1':'crest.held-unclassified173-populated-roundtrip.v1',registeredHistoryVersion:resolutionReference176?176:currentAccounting175?175:successor174?174:172,heldTargetVersion:resolutionReference176?176:currentAccounting175?175:successor174?174:173,declaredSources:252,populatedNewSources:unclassifiedSourceAdditions.length,allDeclaredRowsPreserved:true,allDatabaseTablesPreserved:true,originalMigrationHistoryPreserved:true,routinesOwnersAndGrantsPreserved:true,databaseProtectionsPreserved:true,postedEventsRevalidated:after.eventCount,schema:after.schema,routines:after.routines,beforeRawCatalog:before.rawCatalog,restoredRawCatalog:after.rawCatalog,sameDatabaseCluster:true,closedRoleRecreationVerified:false,independentHostVerified:false,registered:false,normalRecoveryAdmission:false,completeBackup:false,productionActivation:false};
+  const directory=(resolutionReference176?'.local/resolution-reference176-roundtrip-':currentAccounting175?'.local/accounting175-roundtrip-':successor174?'.local/unclassified174-roundtrip-':'.local/unclassified173-roundtrip-')+randomUUID();await mkdir(directory,{mode:0o700});await writeFile(directory+'/result.json',JSON.stringify(proof,null,2)+'\n',{flag:'wx',mode:0o600});
   console.log(JSON.stringify({directory,...proof}));return proof;
  }catch(error){console.error(JSON.stringify({unclassified173RoundtripPhase:phase,errorName:error.name,assertionOperator:error.operator??null,actualNumber:typeof error.actual==='number'?error.actual:null,expectedNumber:typeof error.expected==='number'?error.expected:null,code:/^[A-Z0-9]{5}$/.test(error.code??'')?error.code:null,sourceFrames:[...String(error.stack??'').matchAll(/([a-z0-9-]+\.(?:mjs|ts)):(\d+):(\d+)/g)].map(match=>({file:match[1],line:Number(match[2]),column:Number(match[3])}))}));throw error;}
 }

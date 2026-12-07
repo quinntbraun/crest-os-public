@@ -2,6 +2,7 @@ import {currentClosingExport173History} from './current-closing-export173-identi
 import {unclassified173History} from './unclassified173-identity.ts';
 import {unclassified174History} from './unclassified174-identity.ts';
 import {currentAccounting175History} from './current-accounting175-identity.ts';
+import {resolutionReference176History} from './resolution-reference176-identity.ts';
 import {currentPeriodClosing172History} from './current-period-closing172-identity.ts';
 import {currentPeriodClosing171History} from './current-period-closing171-identity.ts';
 // Isolated backup preflight. Caller owns a dedicated direct/session TLS client;
@@ -16,7 +17,7 @@ export async function verifyRecoveryBackupReader(client:pg.Client,migrations:rea
  try{
   require(client instanceof pg.Client&&Array.isArray(migrations)&&migrations.length>0&&migrations.length<=999);
   const expected=migrations.map((entry,index)=>{require(entry&&/^\d{14}$/.test(entry.version)&&/^[a-z0-9_]+$/.test(entry.name)&&(index===0||migrations[index-1]!.version<entry.version));return Object.freeze({...entry});});
-  const managedReadAccess=managedBackup169History(expected)||currentBusinessExport170History(expected)||currentPeriodClosing171History(expected)||currentPeriodClosing172History(expected)||unclassified173History(expected)||unclassified174History(expected)||currentAccounting175History(expected)||currentClosingExport173History(expected);
+  const managedReadAccess=managedBackup169History(expected)||currentBusinessExport170History(expected)||currentPeriodClosing171History(expected)||currentPeriodClosing172History(expected)||unclassified173History(expected)||unclassified174History(expected)||currentAccounting175History(expected)||resolutionReference176History(expected)||currentClosingExport173History(expected);
   const role=(await client.query(`SELECT current_user='crest_backup_reader' AND current_user<>session_user
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=current_user AND r.rolbypassrls AND NOT(r.rolcanlogin OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit) AND r.rolconfig IS NULL)
    AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=session_user AND r.rolcanlogin AND NOT(r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit))

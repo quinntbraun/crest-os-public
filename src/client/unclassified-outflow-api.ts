@@ -1,14 +1,35 @@
-import {customerUuid,exactCustomerObject as exact} from '../customer/customer-contract';
+import {customerUuid,customerDate,exactCustomerObject as exact} from '../customer/customer-contract';
 import {parseUnclassifiedMoneyRequest,parseUnclassifiedOutflowOperation,parseUnclassifiedOutflowOutcome} from '../bookkeeping/unclassified-money-contract';
 import {financeAccountReviewReason} from '../bookkeeping/finance-account-contract';
 import type {FinanceAccountContext} from './finance-accounts';
 import {parseUnclassifiedOutflowDirectory} from '../bookkeeping/unclassified-outflow-directory-contract';
 import {parseUnclassifiedOutflowHistory} from './unclassified-outflow-history';
+import {parseUnclassifiedResolutionRequest,parseUnclassifiedResolutionReference,parseUnclassifiedResolutionReferenceOutcome,unclassifiedResolutionReferenceForSave} from '../bookkeeping/unclassified-resolution-reference';
+import type {UnclassifiedResolutionFamily} from '../bookkeeping/unclassified-resolution-reference';
+import {isFinanceCents} from '../bookkeeping/finance-inclusive-charge';
 type Post=(route:string,body:object,signal:AbortSignal,binding?:string)=>Promise<{status:number;value:unknown}>;
 function require(value:unknown):asserts value{if(!value)throw Error('UNCLASSIFIED_WORKSPACE_REVIEW_REQUIRED');}
 export function createUnclassifiedOutflowApi(post:Post){
  function enabled(context:FinanceAccountContext){require(context.unclassifiedOutflows174&&customerUuid(context.businessId));}
  return {
+  async unclassifiedResolutionPeriod(context:FinanceAccountContext,itemId:string,effectiveOn:string,signal:AbortSignal){
+   enabled(context);require(context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&customerUuid(itemId)&&customerDate(effectiveOn));
+   const {status,value}=await post('unclassified-resolution-reference-period',{reviewEpoch:context.recoveryEpoch,itemId,effectiveOn},signal,context.binding);
+   require(status===200&&exact(value,['schemaVersion','businessId','itemId','effectiveOn','periodId','expectedGeneration'])&&value.schemaVersion===1&&value.businessId===context.businessId&&value.itemId===itemId&&value.effectiveOn===effectiveOn&&customerUuid(value.periodId)&&isFinanceCents(value.expectedGeneration)&&BigInt(value.expectedGeneration)%2n===0n);
+   return Object.freeze({periodId:value.periodId,expectedGeneration:value.expectedGeneration,effectiveOn});
+  },
+  async saveUnclassifiedResolution(context:FinanceAccountContext,family:UnclassifiedResolutionFamily,input:unknown,signal:AbortSignal){
+   enabled(context);require(context.unclassifiedResolutionReferences176&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));
+   const save=parseUnclassifiedResolutionRequest(family,input,context.businessId),original=unclassifiedResolutionReferenceForSave(family,save,context.businessId);require(save.reference.recoveryEpoch===context.recoveryEpoch);
+   const {status,value}=await post('unclassified-resolution-save',{reviewEpoch:context.recoveryEpoch,family,save},signal,context.binding);require(status===200||status===409);
+   const result=parseUnclassifiedResolutionReferenceOutcome(value,original,context.recoveryEpoch);if(result.state==='committed')require(JSON.stringify(result.receipt.body)===JSON.stringify(save));return result;
+  },
+  async recoverUnclassifiedResolution(context:FinanceAccountContext,input:unknown,signal:AbortSignal,reason?:string){
+   enabled(context);require(context.unclassifiedResolutionReferences176);const original=parseUnclassifiedResolutionReference(input,context.businessId),reviewEpoch=context.recoveryEpoch??original.reference.recoveryEpoch;
+   require(reason===undefined||context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+   const {status,value}=await post(reason===undefined?'unclassified-resolution-reference-lookup':'unclassified-resolution-reference-retire',{reviewEpoch,original,...(reason===undefined?{}:{reason})},signal,context.binding);require(status===200||status===409);
+   const result=parseUnclassifiedResolutionReferenceOutcome(value,original,reviewEpoch);if(reason!==undefined&&result.state==='retired')require(result.retirement.reason===reason&&result.retirement.recoveryEpoch===reviewEpoch);return result;
+  },
   async unclassifiedOutflowDirectory(context:FinanceAccountContext,actor:string,after:string|null,signal:AbortSignal){
    enabled(context);require(customerUuid(actor)&&(after===null||customerUuid(after)));
    const {status,value}=await post('unclassified-outflow-directory',{afterItem:after},signal,context.binding);require(status===200);

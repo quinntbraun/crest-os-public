@@ -7,7 +7,7 @@ import sharp from 'sharp';
 import AxeBuilder from '@axe-core/playwright';
 import {mkdir,readFile} from 'node:fs/promises';
 import {currentOriginalProductFixture} from '../support/current-original-product-fixture.mjs';
-import {clickJsonResponse} from '../support/click-json-response.mjs';
+import {clickBufferedJsonResponse} from '../support/click-buffered-json-response.mjs';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),prefix='/api/business/opening-documents/';
 test('genuine owner reserves uploads verifies and privately reads opening originals without financial postings',{timeout:240000},async()=>{
  let fixture,browser,context;
@@ -34,7 +34,7 @@ test('genuine owner reserves uploads verifies and privately reads opening origin
   // Explicit transport seam: a paused context must permit checking the pending
   // save while admitting no additional reservation or upload.
   await page.route('**/api/business/finance-accounts/context',async route=>{const response=await route.fetch({maxRetries:0}),value=await response.json();await route.fulfill({response,json:{...value,recoveryEpoch:null,writeState:'paused'}});},{times:1});
-  const checked=await clickJsonResponse(page,response=>response.request().method()==='POST'&&new URL(response.url()).pathname===prefix+'status',()=>picker.getByRole('button',{name:'Check and retry original save',exact:true}).click());
+  const checked=await clickBufferedJsonResponse(page,origin+prefix+'status',()=>picker.getByRole('button',{name:'Check and retry original save',exact:true}).click());
   assert.equal(checked.response.status(),200);assert.equal(checked.body.state,'reserved');await expect(picker.getByRole('button',{name:'Check and retry original save',exact:true})).toBeEnabled();await expect(picker.getByRole('status')).toContainText('The save could not be confirmed.');assert.equal(requests.length,1);assert.equal((await fixture.openingDocumentFacts()).originals,'1');
   await picker.getByRole('button',{name:'Check and retry original save',exact:true}).click();await expect(picker.getByRole('status')).toContainText('Original stored in Crest.');assert.equal(requests.length,2);assert.deepEqual(requests[0],requests[1]);
   await balances.getByRole('button',{name:'Keep bill changes',exact:true}).click();await balances.getByLabel('What did you review or change?',{exact:true}).fill('Fictional original file custody review');await balances.getByRole('button',{name:'Save supplier balance evidence',exact:true}).click();await expect(balances.getByRole('status')).toContainText('revision 2 saved');

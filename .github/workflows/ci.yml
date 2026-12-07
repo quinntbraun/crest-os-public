@@ -498,6 +498,14 @@ jobs:
         env:
           CREST_TEST_ACCOUNTING175_HTTP: '1'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-http-auth.test.mjs
+      - name: Verify held176 opaque classification references, retirement and period preparation
+        if: matrix.partition == 'accounting'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified-resolution-reference176.test.mjs
+      - name: Verify held176 owner distribution, lost response and reload on phone and desktop
+        if: matrix.partition == 'accounting'
+        env:
+          CREST_TEST_RESOLUTION176_HTTP: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-http-auth.test.mjs
       - name: Verify complete accounting175 sources and actual restoration
         if: matrix.partition == 'managed'
         env:
@@ -508,6 +516,16 @@ jobs:
         env:
           CREST_TEST_ACCOUNTING175_INSTALL: '1'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-install.test.mjs
+      - name: Verify held176 complete sources, closed attempts and actual restoration
+        if: matrix.partition == 'managed'
+        env:
+          CREST_TEST_RESOLUTION176_MANAGED: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs
+      - name: Verify held176 atomic installation, rollback and restricted reader
+        if: matrix.partition == 'managed'
+        env:
+          CREST_TEST_RESOLUTION176_INSTALL: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-install.test.mjs
       - name: Qualify the pinned storage service for accounting175
         if: matrix.partition == 'storage'
         run: node scripts/install-native-storage-test-image.mjs
@@ -515,6 +533,15 @@ jobs:
         if: matrix.partition == 'storage'
         env:
           CREST_TEST_CURRENT_ACCOUNTING175: '1'
+          CREST_TEST_SESSION_EXPORT_STORE: '1'
+          CREST_TEST_NATIVE_STORAGE: '1'
+          CREST_TEST_NATIVE_QUOTA: '1'
+          CREST_TEST_NATIVE_CLEANUP: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170-http.test.mjs
+      - name: Verify reference176 genuine MFA, native storage and capacity safeguards
+        if: matrix.partition == 'storage'
+        env:
+          CREST_TEST_RESOLUTION176_EXPORT: '1'
           CREST_TEST_SESSION_EXPORT_STORE: '1'
           CREST_TEST_NATIVE_STORAGE: '1'
           CREST_TEST_NATIVE_QUOTA: '1'

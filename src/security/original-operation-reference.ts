@@ -209,10 +209,13 @@ export function parseOriginalOperationOutcome(value:unknown,expected:OriginalOpe
   // This observation alone NEVER authorizes clearing the original reference.
   // Its existing typed domain lookup must still verify the original receipt.
   if(!retired)return Object.freeze({schemaVersion:1,state:'original_recorded',original});
-  const receipt=object(row.retirement,['operationRowId','auditEventId','recoveryEpoch','reason','recordedAt']);
-  require(uuid(receipt.operationRowId)&&uuid(receipt.auditEventId)&&uuid(receipt.recoveryEpoch)&&instant(receipt.recordedAt));reason(receipt.reason);
-  return Object.freeze({schemaVersion:1,state:'retired',original,retirement:Object.freeze(receipt)}) as OriginalOperationOutcome;
+  return Object.freeze({schemaVersion:1,state:'retired',original,retirement:parseOriginalOperationRetirementReceipt(row.retirement)});
  }catch{throw new OriginalOperationReferenceError();}
+}
+export function parseOriginalOperationRetirementReceipt(value:unknown){
+ const receipt=object(value,['operationRowId','auditEventId','recoveryEpoch','reason','recordedAt']);
+ require(uuid(receipt.operationRowId)&&uuid(receipt.auditEventId)&&uuid(receipt.recoveryEpoch)&&instant(receipt.recordedAt));reason(receipt.reason);
+ return Object.freeze({operationRowId:receipt.operationRowId,auditEventId:receipt.auditEventId,recoveryEpoch:receipt.recoveryEpoch,reason:receipt.reason,recordedAt:receipt.recordedAt});
 }
 export function bindOriginalOperationRetirement(value:unknown,input:OriginalOperationRetirement):OriginalOperationOutcome{
  const intent=parseOriginalOperationRetirement(input),outcome=parseOriginalOperationOutcome(value,intent.original);

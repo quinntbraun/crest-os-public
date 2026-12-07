@@ -4,6 +4,7 @@ import {currentAccounting175RecoveryCatalog} from './current-accounting175-catal
 import {captureRecoveryRoutineCatalog} from './recovery-routine-catalog.ts';
 import {captureRecoverySchemaCatalog} from './recovery-schema-catalog.ts';
 import {verifyRecoveryUnclassified174Identity} from './recovery-unclassified174-identity.ts';
+import {verifyRecoveryResolutionReference176Identity} from './recovery-resolution-reference176-identity.ts';
 
 const verified=new WeakMap<RecoveryBackupSnapshot,Promise<boolean>>();
 // Explicit read-only candidate recognition; no global registration or restore grant.
@@ -22,5 +23,5 @@ export async function verifyRecoveryCurrentAccounting175Identity(snapshot:Recove
  catch{verified.delete(snapshot);throw Error('RECOVERY_CURRENT_ACCOUNTING175_IDENTITY_REQUIRED');}
 }
 export async function verifyRecoveryCurrentUnclassifiedIdentity(snapshot:RecoveryBackupSnapshot,signal:AbortSignal):Promise<boolean>{
- return await verifyRecoveryUnclassified174Identity(snapshot,signal)||await verifyRecoveryCurrentAccounting175Identity(snapshot,signal);
+ return await verifyRecoveryUnclassified174Identity(snapshot,signal)||await verifyRecoveryCurrentAccounting175Identity(snapshot,signal)||await verifyRecoveryResolutionReference176Identity(snapshot,signal);
 }
