@@ -150,7 +150,7 @@
     },
     "@grpc/grpc-js": "1.14.5",
     "@opentelemetry/propagator-jaeger": "2.9.0",
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.1",
     "ip-address": "10.3.1",
     "systeminformation": "5.33.16",
     "ws": "8.23.0",
