@@ -6,10 +6,11 @@ import {expect} from '@playwright/test';
 
 export async function verifyReportCsvDownload(page,directory,name,expected){
  assert(['ledger balances','balance sheet','loaded journal page','income statement','listed customer funds','listed receivable balances'].includes(name));
+ const labels={'ledger balances':'Download account balances','loaded journal page':'Download this page','listed customer funds':'Download listed funds (CSV)','listed receivable balances':'Download listed balances (CSV)'};
  const statuses=[],observe=response=>{if(new URL(response.url()).pathname==='/api/business/finance-accounts/report-download-access')statuses.push(response.status());};
  page.on('response',observe);
  let download;
- try{const button=page.getByRole('button',{name:'Download '+name+' CSV',exact:true});await expect(button).toBeVisible();const pending=page.waitForEvent('download',{timeout:15000});void pending.catch(()=>{});await button.click();download=await pending;}
+ try{const button=page.getByRole('button',{name:labels[name]??'Download '+name+' CSV',exact:true});await expect(button).toBeVisible();const pending=page.waitForEvent('download',{timeout:15000});void pending.catch(()=>{});await button.click();download=await pending;}
  finally{page.off('response',observe);}
  assert(statuses.includes(200));assert.match(download.suggestedFilename(),/^crest-[a-z0-9-]+\.csv$/);
  const file=join(directory,download.suggestedFilename());await download.saveAs(file);assert.equal(await download.failure(),null);
@@ -20,7 +21,7 @@ export async function verifyReportCsvDownload(page,directory,name,expected){
 
 export async function verifyReportCsvHandoffFailures(page){
  const downloads=[],observe=download=>downloads.push(download);page.on('download',observe);
- const target='**/api/business/finance-accounts/report-download-access',button=page.getByRole('button',{name:'Download ledger balances CSV',exact:true}),status=button.locator('..').getByRole('status');
+ const target='**/api/business/finance-accounts/report-download-access',button=page.getByRole('button',{name:'Download account balances',exact:true}),status=button.locator('..').getByRole('status');
  try{
   for(const response of [{status:403,body:'{}'},{status:200,body:'{"schemaVersion":1,"state":"pending"}'}]){
    await page.route(target,route=>route.fulfill({contentType:'application/json',...response}),{times:1});

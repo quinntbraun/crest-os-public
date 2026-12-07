@@ -43,7 +43,7 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    await page.setViewportSize({width:390,height:844});await page.goto(origin+'/owner-reports');
    await expect(page.getByRole('navigation',{name:'Report navigation'})).toBeVisible();
    async function load(button,route){try{const pending=page.waitForResponse(response=>response.url()===origin+'/api/business/finance-accounts/'+route&&response.request().method()==='POST',{timeout:10000});await page.getByRole('button',{name:button,exact:true}).click();assert.equal((await pending).status(),200);}catch(error){await page.screenshot({path:join(directory,'report-load-failed.png'),fullPage:true});await writeFile(join(directory,'report-load-failed.json'),JSON.stringify({route,errors,refusals,snapshot:await page.locator('main').ariaSnapshot()},null,2));throw error;}}
-   await load('Load balances','opening-report-trial-balance');await expect(page.getByRole('button',{name:'Download ledger balances CSV',exact:true})).toBeVisible();
+   await load('Load balances','opening-report-trial-balance');await expect(page.getByRole('button',{name:'Download account balances',exact:true})).toBeVisible();
    const csvFailures=await verifyReportCsvHandoffFailures(page),csvs=[];csvs.push(await verifyReportCsvDownload(page,directory,'ledger balances',['2026-07-31','USD']));
    const pdfs=[];pdfs.push(await verifyReportPdfDownload(page,directory,'ledger balances',['Ledger balances','2026-07-31','Reconciliation remains unverified',...await page.locator('[aria-label="Recorded account balances"] strong').allTextContents()]));
    await page.getByText('Balance sheet',{exact:true}).click();pdfs.push(await verifyReportPdfDownload(page,directory,'balance sheet',['Balance sheet','2026-07-31','Total liabilities and equity']));
@@ -61,7 +61,7 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    for(const [label,width,height]of [['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>window.scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.screenshot({path:join(directory,'income-'+label+'-top.png')});
-    await page.getByRole('button',{name:'Download income statement PDF',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:join(directory,'income-'+label+'-actions.png')});
+    await page.getByRole('button',{name:'Income PDF',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:join(directory,'income-'+label+'-actions.png')});
    }
    const reportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(reportAxe.violations.map(violation=>violation.id),[]);
    await page.setViewportSize({width:390,height:844});

@@ -1,6 +1,3 @@
-import {assembleUnclassified174} from '../../scripts/assemble-unclassified174.mjs';
-import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
-import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
 // Disposable real Auth/SQL/SigV4/JWE/TLS fixture. It serves compiled
 // actual React controls, or an explicit actual Next test application. No hosted
 // provider or production activation. The default retains the compiled-control fixture.
@@ -318,6 +315,7 @@ export async function sourceExportBrowserFixture({product=false,workspace=false,
    assert.equal((await sandbox.apply(target,current)).history.length,172);
   }
   if(legacyImport176){
+   const {assembleUnclassified174}=await import('../../scripts/assemble-unclassified174.mjs'),{assembleCurrentAccounting175}=await import('../../scripts/assemble-current-accounting175.mjs'),{assembleResolutionReference176}=await import('../../scripts/assemble-resolution-reference176.mjs');
    assert.equal((await sandbox.apply(target,await sandbox.prefix(173))).history.length,173);
    for(const compile of [assembleUnclassified174,assembleCurrentAccounting175,assembleResolutionReference176]){
     const candidate=await compile();await sandbox.applyHeldSql(client,candidate.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+candidate.migrationVersion+"','"+candidate.migrationName+"');");
