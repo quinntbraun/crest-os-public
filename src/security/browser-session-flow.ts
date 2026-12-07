@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import 'server-only';
 import {createSessionCsrfVerifier} from './session-request-guard.ts';
 import {randomUUID} from 'node:crypto';
@@ -101,13 +102,13 @@ export function createBrowserSessionFlow(config:SessionDatabaseConfiguration&{or
       }catch{throw new BrowserSessionError();}
     },
     async session(request:RequestShape,credential:string,external:AbortSignal):Promise<BrowserSession>{
-      const signal=clock(external);
+      const signal=clock(external);let stage='origin';
       try{
         protect.requireOrigin(request);
-        if(await admitSession(credential,'ordinary',signal)!==true)throw new BrowserSessionError();
-        const first=await lifecycle.verify(credential,signal),csrf=createCsrfToken(first.sessionId);await bind(credential,csrf,undefined,signal);
-        return new BrowserSession(credential,csrf,await lifecycle.verify(credential,signal));
-      }catch{throw new BrowserSessionError();}
+        stage='admission';if(await admitSession(credential,'ordinary',signal)!==true){stage='admission-refused';throw new BrowserSessionError();}
+        stage='verify-before-bind';const first=await lifecycle.verify(credential,signal),csrf=createCsrfToken(first.sessionId);stage='bind-csrf';await bind(credential,csrf,undefined,signal);
+        stage='verify-after-bind';return new BrowserSession(credential,csrf,await lifecycle.verify(credential,signal));
+      }catch(error){if(config.environment==='test')try{config.testDiagnostic?.(Object.freeze({component:'browser-session',stage,code:'REFUSED',aborted:signal.aborted}));}catch{/* Diagnostics cannot alter the authentication refusal. */}if(error instanceof SessionAvailabilityError)throw error;throw new BrowserSessionError();}
     },
     async logout(request:RequestShape,credential:string,external:AbortSignal){
       const signal=clock(external);

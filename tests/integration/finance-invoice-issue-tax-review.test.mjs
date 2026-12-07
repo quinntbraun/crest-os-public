@@ -323,6 +323,14 @@ test('issue review uses the current saved draft, approved local-date tax, and re
     await assert.rejects(finance.query('SELECT id FROM crest.journal_lines'),{ code:'42501' });
     await assert.rejects(finance.query('SELECT id FROM crest.invoice_tax_payable_movements'),{code:'42501'});
     await assert.rejects(finance.query('SELECT id FROM crest.tax_payable_mapping_versions'),{code:'42501'});
+    // Source-write checks use the actual issue date; November's explicit lock
+    // examples remain independent and retain their exact expected generations.
+    let nextPeriod=(await admin.query("SELECT to_char(max(through_on)+1,'YYYY-MM-DD') AS next FROM crest.accounting_periods WHERE business_id=$1",[owner.business])).rows[0].next;
+    while(nextPeriod<=issueDay){
+      const dates=(await admin.query("SELECT to_char((date_trunc('month',$1::date)+interval '1 month - 1 day')::date,'YYYY-MM-DD') AS through,to_char((date_trunc('month',$1::date)+interval '1 month')::date,'YYYY-MM-DD') AS next",[nextPeriod])).rows[0];
+      await insertPeriod(nextPeriod,dates.through,'UTC',false);nextPeriod=dates.next;
+    }
+    const issuePeriods=await openPeriod(issueDay);assert.equal(issuePeriods.length,1);const issuePeriod=issuePeriods[0];
     async function writeInvoiceSource({total, omittedConsumption, alteredPartition, alteredSnapshot, omittedLedger, alteredJournal,
       taxMovementJurisdiction, omittedTaxMovement, mismatchedTaxMapping, wrongTaxJournal}) {
       const sourceReview = taxMovementJurisdiction ? taxablePosting : postingReview;
@@ -371,7 +379,7 @@ test('issue review uses the current saved draft, approved local-date tax, and re
           [ids.group,owner.business,owner.epoch,owner.actor,issueOperation]);
         await admin.query(`INSERT INTO crest.financial_events
           (id,business_id,group_id,event_sequence,invoice_id,period_id,period_generation,effective_on,time_zone,template,template_version)
-          VALUES($1,$2,$3,1,$4,$5,2,$6,'UTC','P01',1)`,[ids.event,owner.business,ids.group,proposedInvoice,period,issueDay]);
+          VALUES($1,$2,$3,1,$4,$5,$7,$6,'UTC','P01',1)`,[ids.event,owner.business,ids.group,proposedInvoice,issuePeriod.period_id,issueDay,issuePeriod.generation]);
         await admin.query('INSERT INTO crest.receivable_items(id,business_id,invoice_id,account_id,customer_id,original_cents,due_on) VALUES($1,$2,$3,$4,$5,$6,$7)',
           [ids.ar,owner.business,proposedInvoice,accountId,owner.customer,total,issueDay]);
         await admin.query('INSERT INTO crest.journal_entries(id,business_id,event_id,entry_sequence) VALUES($1,$2,$3,1)',

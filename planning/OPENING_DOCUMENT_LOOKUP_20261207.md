@@ -1,0 +1,9 @@
+# Opening-document lookup readiness correction
+
+Public9b6421f0/main47752932349 opening-worksheet job146409839562 fails the original five-second enabled-button assertion while the pending original-save lookup is still busy. Its supplier companion passes. The unchanged native local case passes1/1,112803.37ms; that repeat does not erase the hosted failure.
+
+A private controlled copy delays only the read-only status reply by six seconds. All source application bytes, financial assertions and test deadlines remain unchanged. The original caller then fails the same enabled-button assertion1/1,96752.43ms, opening-document-delayed-baseline-20261207. The corrected caller waits for the exact original status response before checking UI readiness, using the existing clickJsonResponse helper and Playwright's [documented wait-before-click pattern](https://playwright.dev/docs/network#network-events). It additionally verifies HTTP200 and reserved state. The same delayed case passes1/1,105004.52ms, opening-document-delayed-corrected-20261207. This demonstrates that the old assertion's clock included the pending network lookup; it does not establish a production application defect.
+
+The shipping test contains no artificial delay. On the combined accounting candidate it passes1/1,97089.54ms, opening-document-final-20261207. The original five-second UI assertion,240-second test deadline, paused-write seam, one-reservation/no-new-original checks, same-request replay, genuine MFA, downloads, privacy, accessibility and zero-financial-posting assertions remain. No application, migration, permission, timeout or test assertion is removed. No write is retried automatically; the helper observes the one owner-triggered read.
+
+All three private copies/logs are retained. Fresh exact-source hosted acceptance is still required. Production and160-customer import remain blocked by their separate release gates; no billing or real data changes.

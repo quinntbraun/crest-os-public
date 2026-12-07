@@ -1,0 +1,45 @@
+{
+  "profile": "crest.owner-workspace167-finance-handoff-candidate.v1",
+  "sourceParent": "e288b340",
+  "baseFile": "planning/proposals/owner_workspace167_release.sql",
+  "baseSha256": "f5124845b52a965d2055a4106166af56e8f90886608baac6c51eb87088041b01",
+  "baseOffset": 275,
+  "baseByteSize": 489008,
+  "financeHandoffFile": "planning/proposals/owner_workspace167_finance_handoff.sql",
+  "financeHandoffSha256": "03843830088c8b9b2cceb333650df473b22bb692b0f7937f5fe3845465f5c8ae",
+  "financeHandoffOffset": 489326,
+  "financeHandoffByteSize": 5115,
+  "template": "planning/proposals/owner_custody_interval_history166_handoff.sql",
+  "templateSha256": "43966adc0982297ab46caffc7c300244d89916e4d9f39617d43a87944288791e",
+  "candidateFile": "planning/proposals/owner_workspace167_complete.sql",
+  "candidateSha256": "7bd5438db35acb055aa7c5a276bf47a6e763d59eedbfac13be0702f6a1888f7f",
+  "candidateByteSize": 494508,
+  "migrationVersion": "20270527185000",
+  "migrationName": "owner_workspace",
+  "migrationFile": "20270527185000_owner_workspace.sql",
+  "predictedRegistrySha256": "9b4f643ae8648014d0cff962133e6bba3d7d1cee6bf99fc0292efaa0eaa3ad0c",
+  "nativeAccepted": true,
+  "rootRegistryAdopted": false,
+  "normalCollector": false,
+  "normalRuntimeComposition": false,
+  "coordinatedRecovery": false,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false,
+  "atomicInvokerWrapper": true,
+  "installerRegression": "https://github.com/supabase/cli/issues/6347",
+  "acceptance": "planning/CURRENT167_FINANCE_HANDOFF_ACCEPTANCE.json",
+  "observed": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1930,
+      "sha256": "61236d54a9534b5e6ede5cf7df531d07cf63a9a4fc7e252e33bb9083de1c50a3",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "29bbbade98f86afea18ffce9250ef9ba2e89b54adcb0500be1e11aab63337681",
+      "completeBackup": false
+    }
+  }
+}

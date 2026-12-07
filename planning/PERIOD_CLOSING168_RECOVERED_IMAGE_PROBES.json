@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "711212a7e8af914ac30d91ac1b0c9ad1d21b4cf1",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "b45c3b09272f294fc641b6d6944154fc079606d7",
+    "sourceContentSha256": "b45c3b09272f294fc641b6d6944154fc079606d76c73c0a10d0626eb037c723a",
+    "migrationRegistrySha256": "5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34",
+    "sourceSchemaVersion": 167
+  },
+  "baseSchemaVersion": 167,
+  "heldCandidateVersion": 168,
+  "application": {
+    "directory": ".local/closing168-base167-711212a7-distribution-d0b29488-79bd-492c-bedf-7b9c757c7710",
+    "imageId": "sha256:4d86e248b9ff1f066701ec68c122344fddc7feff715759454c1a91be60416124",
+    "imageArchive": {
+      "file": "crest-os-image.tar",
+      "byteSize": 250046464,
+      "sha256": "1be2b7c8d8f84a50958ad784e3b27bffa4b960c0f664fb02184d984f0dd4cb99"
+    },
+    "sourceArchive": {
+      "file": "crest-os-source.tar",
+      "byteSize": 73676800,
+      "sha256": "61159ff9bfbebfeeb904ba9646acda9f85e80a5c27c8a7a6c212c10e0e1fa315"
+    }
+  },
+  "fileWorker": {
+    "directory": ".local/file-worker-runtime-bd725afc-8c47-45d5-aa32-a36e22ac19b7",
+    "imageId": "sha256:d0e76fc48970ad27505acb9408e4b1187ed0e2dc1d905465a6853930c90f0dc0",
+    "imageArchive": {
+      "file": "file-worker-image.tar",
+      "byteSize": 289521152,
+      "sha256": "41794699498ead7d83bb94fcf4faa7d7300b9dca69bf1c8e8b3f9d236af33a91"
+    },
+    "sourceArchive": {
+      "file": "file-worker-source.tar",
+      "byteSize": 40960,
+      "sha256": "5f57a360511b0659ba4ba31bd28ee5e62172c1b45ace9e54e2ec3557cbe8e307"
+    },
+    "workerSourceSha256": "f669cdc44c4f7aa36b06d0f805794e852ab12169dfe695ceb7d17f233f452535"
+  },
+  "archiveHashesVerified": true,
+  "actualEmbeddedApplicationIdentityVerified": true,
+  "workerBoundToExactApplication": true,
+  "webImageHasNoDockerCli": true,
+  "nonRootImagesVerified": true,
+  "recoveredImageProbeAcceptance": "passed",
+  "businessServicesStarted": false,
+  "sourceCredentialsFenced": false,
+  "independentDaemonVerified": false,
+  "productionRecoveryAccepted": false,
+  "normalRecoveryAdmission": false,
+  "realUseReady": false,
+  "nativeAcceptance": {
+    "directory": ".local/period-close-source-snapshot168-ffe40cda-b6f5-4ead-952b-4e58b3cc8da0",
+    "testDurationMs": 221624.2314,
+    "totalDurationMs": 223309.5626,
+    "authenticatedRecoveredImagesImported": true,
+    "applicationCompiledAndFileIdentityVerified": true,
+    "workerApplicationAndReceiptVerified": true,
+    "workerPinnedRuntimeHashesVerified": true,
+    "rawForeignAndChangedArchivesRefusedBeforeProbe": true,
+    "offlineUnprivilegedProbesVerified": true,
+    "freshProcessEnclosingPointAuthenticated": true,
+    "configurationRecipeAuthenticated": true,
+    "freshProcessIndependentDatabaseRestored": true,
+    "savedDataComparisonPassed": true,
+    "applicationSourceCount": 243,
+    "retainedClosingCount": 8,
+    "independentDaemonVerified": false,
+    "businessServicesStarted": false,
+    "sourceCredentialsFenced": false,
+    "normalRecoveryAdmission": false,
+    "runtimeActivated": false
+  }
+}

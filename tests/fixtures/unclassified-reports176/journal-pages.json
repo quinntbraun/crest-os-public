@@ -1,0 +1,3989 @@
+[
+  {
+    "value": {
+      "rows": [
+        {
+          "code": "5300",
+          "name": "Synthetic unknown-money 5300",
+          "lineId": "693dab2f-0ea3-44ca-a430-8ffb37ce4bf0",
+          "source": {
+            "id": "ab1616bf-3bff-4164-a3aa-e2eb88247735",
+            "kind": "payment"
+          },
+          "entryId": "7d69db55-4801-43aa-94db-6cfac6f256d1",
+          "eventId": "c2fb46ab-1367-49ea-b0a1-a63aa23b9c6c",
+          "purpose": "receipt_fee",
+          "template": "P03",
+          "accountId": "f6ab3399-696b-45d6-b786-5f243176d6e5",
+          "debitCents": "100",
+          "references": [
+            {
+              "id": "ab1616bf-3bff-4164-a3aa-e2eb88247735",
+              "kind": "payment"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "0adc4fc5-ab96-404d-8c23-be5cfc40f8bc",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "1",
+          "runningBalanceCents": "100"
+        },
+        {
+          "code": "2000",
+          "name": "Synthetic unknown-money 2000",
+          "lineId": "72d4d2d9-5875-49d9-9ddf-c30c66fc716a",
+          "source": {
+            "id": "ab1616bf-3bff-4164-a3aa-e2eb88247735",
+            "kind": "payment"
+          },
+          "entryId": "7d69db55-4801-43aa-94db-6cfac6f256d1",
+          "eventId": "c2fb46ab-1367-49ea-b0a1-a63aa23b9c6c",
+          "purpose": "receipt_funds",
+          "template": "P03",
+          "accountId": "280a27fb-eede-4172-baba-8a130660755f",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a33ac3-dd18-47a4-8a9a-0103936e85f7",
+              "kind": "customer"
+            },
+            {
+              "id": "f7317825-89b5-4088-9b98-36ea916ad5a4",
+              "kind": "fund_lot"
+            },
+            {
+              "id": "76209e1a-980b-43b9-abd4-bbbd1c62d1b2",
+              "kind": "funding_origin"
+            },
+            {
+              "id": "a7c1a829-18f2-4d12-adc6-783041b1c929",
+              "kind": "funding_partition"
+            },
+            {
+              "id": "ab1616bf-3bff-4164-a3aa-e2eb88247735",
+              "kind": "payment"
+            }
+          ],
+          "creditCents": "100",
+          "effectiveOn": "2026-11-01",
+          "operationId": "0adc4fc5-ab96-404d-8c23-be5cfc40f8bc",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "1",
+          "runningBalanceCents": "-100"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "0c3f8340-5482-4e85-9f64-2dcd7c85d490",
+          "source": {
+            "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+            "kind": "unclassified_outflow"
+          },
+          "entryId": "2b790edd-de37-47e4-bbb7-565b51407ad7",
+          "eventId": "0f346551-d136-444e-8565-01fb00bf8c59",
+          "purpose": "unclassified_outflow_clearing",
+          "template": "P33",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "c6ba2411-39a4-4a87-a82d-c1f7c32388b3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "2",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "d15cd722-19ea-4c19-8e4a-9a96a6e6c4e5",
+          "source": {
+            "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+            "kind": "unclassified_outflow"
+          },
+          "entryId": "2b790edd-de37-47e4-bbb7-565b51407ad7",
+          "eventId": "0f346551-d136-444e-8565-01fb00bf8c59",
+          "purpose": "unclassified_outflow_money",
+          "template": "P33",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "47f41e58-eb69-4d5f-a000-9be4b7985420",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "23130cab-574d-4052-a2b0-ac58ede56656",
+              "kind": "money_movement"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-01",
+          "operationId": "c6ba2411-39a4-4a87-a82d-c1f7c32388b3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "2",
+          "runningBalanceCents": "-31"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "6d97e3cd-2f1a-4c2f-b8bc-66d6b6d2c9ef",
+          "source": {
+            "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+            "kind": "unclassified_outflow"
+          },
+          "entryId": "ebf6f97d-431f-4d7f-abfd-aa849729499c",
+          "eventId": "e6b1680a-769c-49e7-9fad-5be77fcbdaed",
+          "purpose": "unclassified_outflow_money",
+          "template": "P33",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "43e2d86c-1f3c-41d0-92ca-65ffe65d68b5",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "cff0645d-0535-4797-bb84-e2411af311f9",
+              "kind": "money_movement"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-01",
+          "operationId": "402e4db4-aa8e-4ef9-8b85-76be934e947f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "3",
+          "runningBalanceCents": "-62"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "c726047d-a1df-4eb0-b3c3-1b501375d672",
+          "source": {
+            "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+            "kind": "unclassified_outflow"
+          },
+          "entryId": "ebf6f97d-431f-4d7f-abfd-aa849729499c",
+          "eventId": "e6b1680a-769c-49e7-9fad-5be77fcbdaed",
+          "purpose": "unclassified_outflow_clearing",
+          "template": "P33",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "402e4db4-aa8e-4ef9-8b85-76be934e947f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "3",
+          "runningBalanceCents": "62"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "71993800-fa58-4b65-953f-a15fe6b688c2",
+          "source": {
+            "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "859d4855-b070-4844-93da-43e9b26974b0",
+          "eventId": "967c112f-64f3-4fe7-b415-e0a71e7f7e58",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-01",
+          "operationId": "1323972c-8ad8-4bab-b9ec-149a0a2b1f74",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "4",
+          "runningBalanceCents": "42"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "91cbfe2b-13d1-458f-84ce-62f2ce0859f8",
+          "source": {
+            "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "859d4855-b070-4844-93da-43e9b26974b0",
+          "eventId": "967c112f-64f3-4fe7-b415-e0a71e7f7e58",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "0a3f2378-1759-46f3-9ab7-d68154e14104",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "1323972c-8ad8-4bab-b9ec-149a0a2b1f74",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "4",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "68cb0f04-9685-4001-8941-89264ac5436e",
+          "source": {
+            "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "bfe4c2a0-508a-4179-97fa-b88d874ae839",
+          "eventId": "23c485fd-9d7d-4e00-bd00-51d70c6badc8",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-01",
+          "operationId": "cb100717-810c-4645-9d31-10f3a31d3127",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "5",
+          "runningBalanceCents": "15"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "bcb462c9-fab9-4dee-b4e5-016071daf0d3",
+          "source": {
+            "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "bfe4c2a0-508a-4179-97fa-b88d874ae839",
+          "eventId": "23c485fd-9d7d-4e00-bd00-51d70c6badc8",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "96c8f897-b204-4560-bea4-3d3cf86f32bb",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "cb100717-810c-4645-9d31-10f3a31d3127",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "5",
+          "runningBalanceCents": "47"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "2d370cf2-47ce-4cb2-867b-43def2ab6e49",
+          "source": {
+            "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "a5000843-aed7-40cb-8d03-4ffedb45637e",
+          "eventId": "24e5f54f-a575-4cb3-9d3e-3c21431d99a3",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "16",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "7aa8f131-ecc3-4dae-b085-01adb39a151c",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "6",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "ca254b65-1800-4ac0-9648-db2692cb46fa",
+          "source": {
+            "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "a5000843-aed7-40cb-8d03-4ffedb45637e",
+          "eventId": "24e5f54f-a575-4cb3-9d3e-3c21431d99a3",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "342c0f2d-80b8-45f3-8fa6-1dc422d647dd",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "16",
+          "effectiveOn": "2026-11-01",
+          "operationId": "7aa8f131-ecc3-4dae-b085-01adb39a151c",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "6",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "1762af1b-bede-4959-a110-687199c7aa0c",
+          "source": {
+            "id": "8616b156-e036-4c54-a759-759811fbae99",
+            "kind": "supplier_payable"
+          },
+          "entryId": "df49d10e-eb6f-4384-8f7d-2a08573778cb",
+          "eventId": "c3707222-bcc8-49c7-bee5-8831df6c4a56",
+          "purpose": "supplier_bill_payable",
+          "template": "P14",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            }
+          ],
+          "creditCents": "41",
+          "effectiveOn": "2026-11-01",
+          "operationId": "2e615b15-c70b-45ba-b3b2-4f86efed6cb1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "35",
+          "runningBalanceCents": "-41"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "910ac8d7-ccbd-4484-b148-5970a9e3fb91",
+          "source": {
+            "id": "8616b156-e036-4c54-a759-759811fbae99",
+            "kind": "supplier_payable"
+          },
+          "entryId": "df49d10e-eb6f-4384-8f7d-2a08573778cb",
+          "eventId": "c3707222-bcc8-49c7-bee5-8831df6c4a56",
+          "purpose": "supplier_bill_cost",
+          "template": "P14",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "41",
+          "references": [
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-01",
+          "operationId": "2e615b15-c70b-45ba-b3b2-4f86efed6cb1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "35",
+          "runningBalanceCents": "41"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "77feddcf-61e5-472e-ab61-36a0d802d856",
+          "source": {
+            "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "f3dc499e-0a15-42de-bf3c-f5298aca0c2f",
+          "eventId": "32813a77-df0c-4c12-a670-e7612e51968a",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-03",
+          "operationId": "315fe616-91dd-4c92-99b4-c12d7714b2b3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "7",
+          "runningBalanceCents": "62"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "bd40e837-0610-47b3-9a30-d5496430a6d9",
+          "source": {
+            "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "f3dc499e-0a15-42de-bf3c-f5298aca0c2f",
+          "eventId": "32813a77-df0c-4c12-a670-e7612e51968a",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "98cbdc4a-0d53-43a6-b296-8a6a1aa8089c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-03",
+          "operationId": "315fe616-91dd-4c92-99b4-c12d7714b2b3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "7",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "d289833a-46bf-432d-8ebf-c57cc283fbfc",
+          "source": {
+            "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "a231cd1e-0551-422d-a667-2567dfce64ea",
+          "eventId": "17e79689-0fd3-423c-b404-9e630357e83e",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-05",
+          "operationId": "556915a6-b933-4110-931d-9b63489301ec",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "8",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "f7e6d20e-3046-44dd-8461-b4b40c1e376d",
+          "source": {
+            "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "a231cd1e-0551-422d-a667-2567dfce64ea",
+          "eventId": "17e79689-0fd3-423c-b404-9e630357e83e",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "f4e645aa-a2c6-4305-a8c0-70fbb3e115ed",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "556915a6-b933-4110-931d-9b63489301ec",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "8",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "727d1f8d-0aba-4be5-9077-3a7f2ee6d59c",
+          "source": {
+            "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "65b86bec-c626-4607-aec1-770cd2d2ae5c",
+          "eventId": "e9d138a8-e1d2-498c-a1bc-c45977d37d45",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "bb0691ad-c87f-4a32-8a31-9e2b59d7e3c8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "9",
+          "runningBalanceCents": "62"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "e1358551-61d3-4cdf-afa6-e1c93b8e0cb7",
+          "source": {
+            "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "65b86bec-c626-4607-aec1-770cd2d2ae5c",
+          "eventId": "e9d138a8-e1d2-498c-a1bc-c45977d37d45",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "59478e0b-a1c7-4a66-bd40-f29e2a3a747c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-05",
+          "operationId": "bb0691ad-c87f-4a32-8a31-9e2b59d7e3c8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "9",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "a305284d-5379-4b5c-ac85-d58032688159",
+          "source": {
+            "id": "87b656db-d628-47fe-87b3-7397a3621551",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "8f9465df-0dbd-4ede-82ea-8bab19190211",
+          "eventId": "08ede287-1d2d-45c3-a8b2-b37d1570bcad",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "31",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "87b656db-d628-47fe-87b3-7397a3621551",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "87b656db-d628-47fe-87b3-7397a3621551",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "3b1e8421-884a-4e03-870d-0ddefec9e9c1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "10",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "fc7a68c2-4fdd-4285-a036-378cada3bd24",
+          "source": {
+            "id": "87b656db-d628-47fe-87b3-7397a3621551",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "8f9465df-0dbd-4ede-82ea-8bab19190211",
+          "eventId": "08ede287-1d2d-45c3-a8b2-b37d1570bcad",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "87b656db-d628-47fe-87b3-7397a3621551",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "87b656db-d628-47fe-87b3-7397a3621551",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "31",
+          "effectiveOn": "2026-11-05",
+          "operationId": "3b1e8421-884a-4e03-870d-0ddefec9e9c1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "10",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "42a12ccd-4a2a-4e8f-9206-a7bcc374cff0",
+          "source": {
+            "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "2188d1f7-6305-4827-a07a-8c9cba7baddf",
+          "eventId": "b351b3fb-3da9-4bd0-a6bd-49258f2d0239",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "ecdb96bc-214c-4fd8-8461-72c7c420e126",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "11",
+          "runningBalanceCents": "61"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "6fb270a1-80a9-41ef-a054-f3d54b5c77d3",
+          "source": {
+            "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "2188d1f7-6305-4827-a07a-8c9cba7baddf",
+          "eventId": "b351b3fb-3da9-4bd0-a6bd-49258f2d0239",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "dfa383ee-0ee5-447d-97b8-3d0fc8a90b68",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-05",
+          "operationId": "ecdb96bc-214c-4fd8-8461-72c7c420e126",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "11",
+          "runningBalanceCents": "11"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "b9f80fb6-4410-4a74-8a6a-3ed8dc59d37e",
+          "source": {
+            "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "a37378a8-960b-4599-8042-6ab2074d95d7",
+          "eventId": "f3828d26-4729-4ec4-9ebc-f2e3adfbbf4b",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "11",
+          "effectiveOn": "2026-11-05",
+          "operationId": "2d269425-56f8-4c03-a2df-1f0dde597ed8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "12",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "e242bda7-1f72-420c-ad0e-509e8fe10479",
+          "source": {
+            "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "a37378a8-960b-4599-8042-6ab2074d95d7",
+          "eventId": "f3828d26-4729-4ec4-9ebc-f2e3adfbbf4b",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "11",
+          "references": [
+            {
+              "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "5b535b62-2f45-44f3-a513-32f3155d8311",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "2d269425-56f8-4c03-a2df-1f0dde597ed8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "12",
+          "runningBalanceCents": "72"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "39c499a4-4980-4109-9bce-510eb69f177f",
+          "source": {
+            "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "43152d72-f83c-48ae-9c21-96320bb49017",
+          "eventId": "d83081cf-62af-4615-bf1d-e0a486c7790b",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "5a473b8d-b600-44ac-b854-613e3ec3103c",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "13",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "ae900303-1731-4a65-983c-67168dfca7b2",
+          "source": {
+            "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "43152d72-f83c-48ae-9c21-96320bb49017",
+          "eventId": "d83081cf-62af-4615-bf1d-e0a486c7790b",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "54fbc71b-570e-4132-85f6-e94f75cac326",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-05",
+          "operationId": "5a473b8d-b600-44ac-b854-613e3ec3103c",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "13",
+          "runningBalanceCents": "67"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "4f2c99fa-6692-4606-898b-27fb2907277d",
+          "source": {
+            "id": "56832947-93f8-4f0e-9717-c634996ad991",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "432dcd26-61cb-472b-8678-fe789fb7f285",
+          "eventId": "7959dab3-616a-4105-a5e2-e4c843832f42",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "15",
+          "references": [
+            {
+              "id": "56832947-93f8-4f0e-9717-c634996ad991",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "56832947-93f8-4f0e-9717-c634996ad991",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "5aca656d-1059-4158-9033-a80c2e257bbc",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "14",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "76012754-0c63-4d6c-b418-52fa42f4b756",
+          "source": {
+            "id": "56832947-93f8-4f0e-9717-c634996ad991",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "432dcd26-61cb-472b-8678-fe789fb7f285",
+          "eventId": "7959dab3-616a-4105-a5e2-e4c843832f42",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "56832947-93f8-4f0e-9717-c634996ad991",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "56832947-93f8-4f0e-9717-c634996ad991",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "15",
+          "effectiveOn": "2026-11-05",
+          "operationId": "5aca656d-1059-4158-9033-a80c2e257bbc",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "14",
+          "runningBalanceCents": "52"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "300e295a-5402-4bbf-84ad-2e2100dd952a",
+          "source": {
+            "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "6711adad-a1b8-4e78-a795-ded206056911",
+          "eventId": "696838d2-9929-4933-b757-70747c8728bf",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-05",
+          "operationId": "2ee78acb-3787-4f6b-a8bb-c9abb09bb640",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "15",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "4b57d45d-461e-4192-8486-a14295ca1a7e",
+          "source": {
+            "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "6711adad-a1b8-4e78-a795-ded206056911",
+          "eventId": "696838d2-9929-4933-b757-70747c8728bf",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "be774f3f-af42-412c-bdbc-ed2aa0ef6a80",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "2ee78acb-3787-4f6b-a8bb-c9abb09bb640",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "15",
+          "runningBalanceCents": "72"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "1f98fce0-a48e-4891-8956-8b688c9e680a",
+          "source": {
+            "id": "182013fb-54c5-455c-817b-77643712584f",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "cbf869e2-7f1e-47b4-8086-5dca810933f7",
+          "eventId": "31052df5-06c1-47bb-a490-a3d0ab8410a5",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "182013fb-54c5-455c-817b-77643712584f",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "182013fb-54c5-455c-817b-77643712584f",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "15",
+          "effectiveOn": "2026-11-05",
+          "operationId": "1e0119b9-c240-4b6a-958b-a123293caf80",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "16",
+          "runningBalanceCents": "16"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "7953d796-ba84-4c30-950f-d1d86b274d5f",
+          "source": {
+            "id": "182013fb-54c5-455c-817b-77643712584f",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "cbf869e2-7f1e-47b4-8086-5dca810933f7",
+          "eventId": "31052df5-06c1-47bb-a490-a3d0ab8410a5",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "15",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "182013fb-54c5-455c-817b-77643712584f",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "182013fb-54c5-455c-817b-77643712584f",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "1e0119b9-c240-4b6a-958b-a123293caf80",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "16",
+          "runningBalanceCents": "15"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "de97503b-dd8d-4a31-b41c-70ecb8cfa5b6",
+          "source": {
+            "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "46439155-5633-4a11-9915-92e7304dee92",
+          "eventId": "0054af73-2252-45ed-aa56-f28b63b7e797",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "16",
+          "effectiveOn": "2026-11-05",
+          "operationId": "88540c63-f0c1-4e2f-be73-334c4867c2b1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "17",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "fa0e710b-9671-4cea-af6d-8e6df27a72d8",
+          "source": {
+            "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "46439155-5633-4a11-9915-92e7304dee92",
+          "eventId": "0054af73-2252-45ed-aa56-f28b63b7e797",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "16",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "e7028c4a-cdb5-427f-8620-98ab2a9a6e6f",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "88540c63-f0c1-4e2f-be73-334c4867c2b1",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "17",
+          "runningBalanceCents": "31"
+        },
+        {
+          "code": "1500",
+          "name": "Synthetic reviewed fixed_asset",
+          "lineId": "6e02ddbc-af09-46f4-9929-03eb93879f91",
+          "source": {
+            "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "b53ed15b-8fee-471e-83f7-0173847d358b",
+          "eventId": "dba13261-fc80-4bf5-b7a1-c0a32d6a66b5",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "73379d99-34b7-4124-b4f1-ecec0726f4c3",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "72a83250-5f1a-42a4-8409-03098da1ef3a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "18",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "d08f1908-339f-49c7-9aba-b23ba38755df",
+          "source": {
+            "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "b53ed15b-8fee-471e-83f7-0173847d358b",
+          "eventId": "dba13261-fc80-4bf5-b7a1-c0a32d6a66b5",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "d8939cb2-2c4a-4ee5-96c5-dc5845630dc5",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-05",
+          "operationId": "72a83250-5f1a-42a4-8409-03098da1ef3a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "18",
+          "runningBalanceCents": "11"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "bba7d41b-bdd5-499c-9e9f-7529b32380c3",
+          "source": {
+            "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "67020403-cb81-4776-8f76-7ad1d15e51b7",
+          "eventId": "916c6c6b-48f5-4be5-aaae-c8774f5094cb",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "11",
+          "effectiveOn": "2026-11-05",
+          "operationId": "a31391f6-009c-4485-a678-5bbd4171488f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "19",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1150",
+          "name": "Synthetic reviewed prepaid",
+          "lineId": "bfc20da2-d860-48f5-9509-579791f9a36f",
+          "source": {
+            "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "67020403-cb81-4776-8f76-7ad1d15e51b7",
+          "eventId": "916c6c6b-48f5-4be5-aaae-c8774f5094cb",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "16914204-191b-496e-8e8f-ae46470279bc",
+          "debitCents": "11",
+          "references": [
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "a31391f6-009c-4485-a678-5bbd4171488f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "19",
+          "runningBalanceCents": "11"
+        }
+      ],
+      "hasMore": true,
+      "controls": {
+        "feeSourcesTie": true,
+        "taxPayableTie": true,
+        "ledgerBalanced": true,
+        "receivablesTie": true,
+        "ownerSourcesTie": true,
+        "customerFundsTie": true,
+        "moneyMovementsTie": true,
+        "openingSourcesTie": true,
+        "supplierPayablesTie": true,
+        "unclassifiedSourcesTie": true,
+        "capitalRecognitionSourcesTie": true
+      },
+      "coverage": {
+        "complete": false,
+        "templates": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          "P11",
+          "P12",
+          "P14",
+          "P15",
+          "P17",
+          "P18",
+          "P19",
+          "P20",
+          "P21",
+          "P31",
+          "P25",
+          "P32",
+          "P33",
+          "P34",
+          "P27"
+        ],
+        "reconciliationVerified": false,
+        "openingBalancesIncluded": false
+      },
+      "currency": "USD",
+      "suspense": {
+        "unresolvedOutflowCents": "2",
+        "unresolvedOutflowCount": "1"
+      },
+      "timeZone": "UTC",
+      "refundDue": {
+        "rows": [],
+        "count": "0",
+        "totalCents": "0"
+      },
+      "throughOn": "2026-11-30",
+      "businessId": "629c846a-4afd-4a3d-a8d0-903431b3657e",
+      "observedAt": "2026-12-07T11:03:16.718012Z",
+      "sourceSha256": "cb6945a7d40aa5676c793289ddbc2ebbfd98b782cdb0dc4c19dd2e80f1c81b9e",
+      "coverageStart": "2026-11-01",
+      "schemaVersion": 21,
+      "nextAfterLineId": "bfc20da2-d860-48f5-9509-579791f9a36f",
+      "postedEventCount": "51"
+    },
+    "afterLineId": null,
+    "expectedSourceSha256": null
+  },
+  {
+    "value": {
+      "rows": [
+        {
+          "code": "1500",
+          "name": "Synthetic reviewed fixed_asset",
+          "lineId": "1fb73199-f3de-45d1-acf5-93bb40ac2bad",
+          "source": {
+            "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "79bfca29-63c6-4051-b8ea-30eaa613dc7c",
+          "eventId": "2fbd0e1e-c163-4364-84e6-1cb103989672",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "73379d99-34b7-4124-b4f1-ecec0726f4c3",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-05",
+          "operationId": "327d3c13-0b10-40a9-8e6d-e0c031ac26b5",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "20",
+          "runningBalanceCents": "15"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "f64542cd-f4ad-4e73-a317-3a433c52bbf6",
+          "source": {
+            "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "79bfca29-63c6-4051-b8ea-30eaa613dc7c",
+          "eventId": "2fbd0e1e-c163-4364-84e6-1cb103989672",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "71a26d8f-58ac-4baa-80e7-2d8baec40d40",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "327d3c13-0b10-40a9-8e6d-e0c031ac26b5",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "20",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "1500",
+          "name": "Synthetic reviewed fixed_asset",
+          "lineId": "24289871-83b0-4938-b3d8-a0d22bb5b67d",
+          "source": {
+            "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "f4489d89-b2cd-4305-8629-d6c8002a6e40",
+          "eventId": "c74bb032-e0cb-4945-9aa5-b934fb533c33",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "73379d99-34b7-4124-b4f1-ecec0726f4c3",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "15",
+          "effectiveOn": "2026-11-05",
+          "operationId": "8ffa3491-945a-4a79-87e3-7b1e6f727352",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "21",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "ce1faf04-3d97-487c-9191-7425ce542d5d",
+          "source": {
+            "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "f4489d89-b2cd-4305-8629-d6c8002a6e40",
+          "eventId": "c74bb032-e0cb-4945-9aa5-b934fb533c33",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "15",
+          "references": [
+            {
+              "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "3707a01f-368b-418e-83ff-a920f3a18045",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "8ffa3491-945a-4a79-87e3-7b1e6f727352",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "21",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "1500",
+          "name": "Synthetic reviewed fixed_asset",
+          "lineId": "1af084cf-3ecb-4105-9bb9-3557dc720173",
+          "source": {
+            "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "3a80954b-0864-4045-b94d-0c7d93f589d2",
+          "eventId": "2beee5a9-1b2c-4977-ac06-73a60d651b8d",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "73379d99-34b7-4124-b4f1-ecec0726f4c3",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "0de5f1a1-98d6-4bd2-b603-e1812489da6d",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "22",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "39a02645-1290-496f-9077-639ea8b9f401",
+          "source": {
+            "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "3a80954b-0864-4045-b94d-0c7d93f589d2",
+          "eventId": "2beee5a9-1b2c-4977-ac06-73a60d651b8d",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-05",
+          "operationId": "0de5f1a1-98d6-4bd2-b603-e1812489da6d",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "22",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1150",
+          "name": "Synthetic reviewed prepaid",
+          "lineId": "292c689d-8f8e-42ca-a2b9-fac8977c50d4",
+          "source": {
+            "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "7b623284-d987-439b-8099-addaf8072a60",
+          "eventId": "e833a98a-694b-4b82-bcb8-7ec5a6dbdcab",
+          "purpose": "unclassified_capital_target",
+          "template": "P34",
+          "accountId": "16914204-191b-496e-8e8f-ae46470279bc",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-05",
+          "operationId": "274516e4-680d-41c6-8868-17a1469ae33a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "23",
+          "runningBalanceCents": "8"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "a6000cb8-b960-493e-a516-c427e6bcea4d",
+          "source": {
+            "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+            "kind": "unclassified_capital"
+          },
+          "entryId": "7b623284-d987-439b-8099-addaf8072a60",
+          "eventId": "e833a98a-694b-4b82-bcb8-7ec5a6dbdcab",
+          "purpose": "unclassified_capital_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "48eb6455-0ac3-4b9c-8086-5f89aeb099dc",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "274516e4-680d-41c6-8868-17a1469ae33a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "23",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "b58624d5-8b29-4331-81d2-52ec3078c5bd",
+          "source": {
+            "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "c0ba7ca2-6e4b-4137-bfbd-2e272b32f210",
+          "eventId": "cff464dc-cfe5-4399-99ce-ff475cc4cefc",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "36d0b40c-7879-4b14-b501-be594aa8afca",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "24",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "eed0768a-bb3d-490f-bac7-e1771782c1fc",
+          "source": {
+            "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "c0ba7ca2-6e4b-4137-bfbd-2e272b32f210",
+          "eventId": "cff464dc-cfe5-4399-99ce-ff475cc4cefc",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "e8d68a7a-b634-4de1-8a50-35d05c9a1e3d",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-05",
+          "operationId": "36d0b40c-7879-4b14-b501-be594aa8afca",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "24",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "469e7a9c-d9ae-4272-96fd-6f25067baf38",
+          "source": {
+            "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "238bda4b-d43c-47ec-b5b8-727e2794e159",
+          "eventId": "4e055f88-91b1-47c2-80ba-23e7f6b156f8",
+          "purpose": "unclassified_expense_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-05",
+          "operationId": "071c9f63-fa1d-4bcb-8d8a-97882e19d03e",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "36",
+          "runningBalanceCents": "20"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "9166f3c9-3762-4929-b421-c3e6f8f28198",
+          "source": {
+            "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+            "kind": "unclassified_expense"
+          },
+          "entryId": "238bda4b-d43c-47ec-b5b8-727e2794e159",
+          "eventId": "4e055f88-91b1-47c2-80ba-23e7f6b156f8",
+          "purpose": "unclassified_expense_target",
+          "template": "P34",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+              "kind": "unclassified_expense"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1d355b31-49e0-4802-8813-af01157a6fb3",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-05",
+          "operationId": "071c9f63-fa1d-4bcb-8d8a-97882e19d03e",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "36",
+          "runningBalanceCents": "52"
+        },
+        {
+          "code": "6200",
+          "name": "Synthetic reviewed depreciation_expense",
+          "lineId": "51a158ac-4a57-4f02-8798-ba350918a9fa",
+          "source": {
+            "id": "913a3ca6-997e-4cea-8311-e794dc64fb7a",
+            "kind": "capital_recognition"
+          },
+          "entryId": "9a922288-a657-4c7e-8356-2267eb2489b6",
+          "eventId": "8e287bb7-26f6-4830-9ae1-3fe1690258d2",
+          "purpose": "capital_recognition_expense",
+          "template": "P25",
+          "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+          "debitCents": "4",
+          "references": [
+            {
+              "id": "913a3ca6-997e-4cea-8311-e794dc64fb7a",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-10",
+          "operationId": "80454d9b-5111-42ed-b152-370807e23785",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "25",
+          "runningBalanceCents": "4"
+        },
+        {
+          "code": "1590",
+          "name": "Synthetic reviewed accumulated_depreciation",
+          "lineId": "a619c790-a896-4bbc-9c27-44ce897ddb87",
+          "source": {
+            "id": "913a3ca6-997e-4cea-8311-e794dc64fb7a",
+            "kind": "capital_recognition"
+          },
+          "entryId": "9a922288-a657-4c7e-8356-2267eb2489b6",
+          "eventId": "8e287bb7-26f6-4830-9ae1-3fe1690258d2",
+          "purpose": "capital_recognition_control",
+          "template": "P25",
+          "accountId": "0a35947b-b511-4195-b805-31bfe7c5330b",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "913a3ca6-997e-4cea-8311-e794dc64fb7a",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "4",
+          "effectiveOn": "2026-11-10",
+          "operationId": "80454d9b-5111-42ed-b152-370807e23785",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "25",
+          "runningBalanceCents": "-4"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "7732e07b-d212-4380-b1ef-1ed5e67f3e00",
+          "source": {
+            "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "441fb8f9-f3d2-481a-9922-7cc2a999bce0",
+          "eventId": "59eaeb94-a461-4fb3-939e-4506edb073e4",
+          "purpose": "payable_resolution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "15",
+          "effectiveOn": "2026-11-10",
+          "operationId": "48284fd2-1737-4e6e-9c69-a3d8d49e6cd4",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "37",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "f1e30ed6-3412-4dcd-b6c2-45e80fcc0e52",
+          "source": {
+            "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "441fb8f9-f3d2-481a-9922-7cc2a999bce0",
+          "eventId": "59eaeb94-a461-4fb3-939e-4506edb073e4",
+          "purpose": "payable_resolution_target",
+          "template": "P34",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "15",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "8b5a8a72-43ce-4583-8513-6ebd8be3d098",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-10",
+          "operationId": "48284fd2-1737-4e6e-9c69-a3d8d49e6cd4",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "37",
+          "runningBalanceCents": "-26"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "08810e8f-3fb8-49d2-a0cb-4fe7a848f660",
+          "source": {
+            "id": "193fb784-78cd-451d-a0da-ca142620072b",
+            "kind": "supplier_settlement"
+          },
+          "entryId": "cc0c3b2a-b504-4e01-ad26-2ac9109fafa7",
+          "eventId": "2e9e975e-4bea-4771-8982-4c14eb4ca5e8",
+          "purpose": "supplier_settlement_money",
+          "template": "P15",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "2fa17047-3dcc-42cb-a961-18e3ef892e8d",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "693ecf84-1335-4ef9-8184-a34b8bdfab17",
+              "kind": "money_movement"
+            },
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            },
+            {
+              "id": "193fb784-78cd-451d-a0da-ca142620072b",
+              "kind": "supplier_settlement"
+            }
+          ],
+          "creditCents": "20",
+          "effectiveOn": "2026-11-12",
+          "operationId": "a8884928-ab12-467f-b578-fbdbdf724eb2",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "38",
+          "runningBalanceCents": "-82"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "0f5da77d-a228-4d82-be9e-a9a411343d56",
+          "source": {
+            "id": "193fb784-78cd-451d-a0da-ca142620072b",
+            "kind": "supplier_settlement"
+          },
+          "entryId": "cc0c3b2a-b504-4e01-ad26-2ac9109fafa7",
+          "eventId": "2e9e975e-4bea-4771-8982-4c14eb4ca5e8",
+          "purpose": "supplier_settlement_payable",
+          "template": "P15",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "20",
+          "references": [
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            },
+            {
+              "id": "193fb784-78cd-451d-a0da-ca142620072b",
+              "kind": "supplier_settlement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-12",
+          "operationId": "a8884928-ab12-467f-b578-fbdbdf724eb2",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "38",
+          "runningBalanceCents": "-6"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "6b6a5a34-2564-423c-938a-afdb5d37e1ec",
+          "source": {
+            "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "f9fe4cd6-d9fd-4c81-86f5-140a90e6c825",
+          "eventId": "a688c1f6-063d-42b5-a862-b7a3c24af0c1",
+          "purpose": "payable_resolution_target",
+          "template": "P34",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-15",
+          "operationId": "56413b8a-c00d-4723-a6c1-7521c4cfa484",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "39",
+          "runningBalanceCents": "-1"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "b3c326f1-cb28-41c0-aaa6-781b93aa4b69",
+          "source": {
+            "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "f9fe4cd6-d9fd-4c81-86f5-140a90e6c825",
+          "eventId": "a688c1f6-063d-42b5-a862-b7a3c24af0c1",
+          "purpose": "payable_resolution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "e2e63d1a-476e-45cf-977d-3a6563c3c62a",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-15",
+          "operationId": "56413b8a-c00d-4723-a6c1-7521c4cfa484",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "39",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1590",
+          "name": "Synthetic reviewed accumulated_depreciation",
+          "lineId": "38afd26e-01dd-4a8c-b42b-eec3be9d6663",
+          "source": {
+            "id": "2500339d-4551-4fe3-b1fa-b4e3327a9988",
+            "kind": "capital_recognition"
+          },
+          "entryId": "b39ac621-f1cc-43f0-8565-33f8ee68b742",
+          "eventId": "5b847740-2969-424f-b84c-dda799f01302",
+          "purpose": "capital_recognition_control",
+          "template": "P25",
+          "accountId": "0a35947b-b511-4195-b805-31bfe7c5330b",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "2500339d-4551-4fe3-b1fa-b4e3327a9988",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-20",
+          "operationId": "72077c91-b434-4ed4-b228-0ed173546bb0",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "27",
+          "runningBalanceCents": "-3"
+        },
+        {
+          "code": "6200",
+          "name": "Synthetic reviewed depreciation_expense",
+          "lineId": "ab820253-fded-4a01-ba76-4ed0c77444d3",
+          "source": {
+            "id": "2500339d-4551-4fe3-b1fa-b4e3327a9988",
+            "kind": "capital_recognition"
+          },
+          "entryId": "b39ac621-f1cc-43f0-8565-33f8ee68b742",
+          "eventId": "5b847740-2969-424f-b84c-dda799f01302",
+          "purpose": "capital_recognition_expense",
+          "template": "P25",
+          "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "2500339d-4551-4fe3-b1fa-b4e3327a9988",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-20",
+          "operationId": "72077c91-b434-4ed4-b228-0ed173546bb0",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "27",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "6200",
+          "name": "Synthetic reviewed depreciation_expense",
+          "lineId": "5e213900-1b31-4e5a-b1aa-d7594e9f6fcc",
+          "source": {
+            "id": "a2ce5b92-8e57-476f-9b8a-895d531c4adb",
+            "kind": "capital_recognition"
+          },
+          "entryId": "49be104c-4460-41d2-a6a2-fae8c1c2f9eb",
+          "eventId": "a90e707e-6e05-49e0-9900-a85c8b764de2",
+          "purpose": "capital_recognition_expense",
+          "template": "P25",
+          "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "a2ce5b92-8e57-476f-9b8a-895d531c4adb",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-20",
+          "operationId": "f76f60c5-8d8c-4e9b-ad1e-fe65c36d0d2f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "28",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1590",
+          "name": "Synthetic reviewed accumulated_depreciation",
+          "lineId": "ad8d550b-72c9-4cf8-8df1-259f80b85827",
+          "source": {
+            "id": "a2ce5b92-8e57-476f-9b8a-895d531c4adb",
+            "kind": "capital_recognition"
+          },
+          "entryId": "49be104c-4460-41d2-a6a2-fae8c1c2f9eb",
+          "eventId": "a90e707e-6e05-49e0-9900-a85c8b764de2",
+          "purpose": "capital_recognition_control",
+          "template": "P25",
+          "accountId": "0a35947b-b511-4195-b805-31bfe7c5330b",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "a2ce5b92-8e57-476f-9b8a-895d531c4adb",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-20",
+          "operationId": "f76f60c5-8d8c-4e9b-ad1e-fe65c36d0d2f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "28",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "3200",
+          "name": "Synthetic owner distributions",
+          "lineId": "b4cc3df8-de29-4fc9-94d0-06dcad2dbd7a",
+          "source": {
+            "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "f0b50c14-f462-452d-9f91-d35fe6956fae",
+          "eventId": "aa288785-06ce-4d3a-81e3-c4eaa562b7dc",
+          "purpose": "unclassified_distribution_target",
+          "template": "P34",
+          "accountId": "5ebdb215-477b-4214-8fe1-e110d511fcfa",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-20",
+          "operationId": "72eaa187-ab82-4c70-99b7-81c5bdb45de4",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "31",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "cbf6c630-cd46-424d-925e-5335b7f54e14",
+          "source": {
+            "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+            "kind": "unclassified_owner_distribution"
+          },
+          "entryId": "f0b50c14-f462-452d-9f91-d35fe6956fae",
+          "eventId": "aa288785-06ce-4d3a-81e3-c4eaa562b7dc",
+          "purpose": "unclassified_distribution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+              "kind": "unclassified_owner_distribution"
+            },
+            {
+              "id": "bfabe263-0b30-42e1-ad43-cc5287ceccfb",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-20",
+          "operationId": "72eaa187-ab82-4c70-99b7-81c5bdb45de4",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "31",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "5c26604d-4c11-47b6-8433-5e47096a3475",
+          "source": {
+            "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "6527511e-9023-47c2-ab65-3799e0b90bbe",
+          "eventId": "8b9624df-8766-477d-8632-5015f90b51e5",
+          "purpose": "bank_error_return_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-20",
+          "operationId": "a5d3c77e-3818-42b2-92eb-5278800216cf",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "32",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "9561c563-c530-4148-8753-0ca20d65a768",
+          "source": {
+            "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "6527511e-9023-47c2-ab65-3799e0b90bbe",
+          "eventId": "8b9624df-8766-477d-8632-5015f90b51e5",
+          "purpose": "bank_error_return_money",
+          "template": "P34",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "717c923a-1418-49f3-b9d5-957727a3ae93",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "b87cac9f-049e-4f45-82ed-c0f83e12b9fb",
+              "kind": "money_movement"
+            },
+            {
+              "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1c6833f6-bc80-42cf-b572-de7fd78883d0",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-20",
+          "operationId": "a5d3c77e-3818-42b2-92eb-5278800216cf",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "32",
+          "runningBalanceCents": "-79"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "b2ae750e-3692-418b-a439-3af074eb6f86",
+          "source": {
+            "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "2623b8ed-a844-481c-8ba3-3f4d640eb5ea",
+          "eventId": "598ef5da-e160-4313-b24d-78d559ba071f",
+          "purpose": "payable_resolution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-20",
+          "operationId": "dbd46710-5b36-47cb-9a95-cdf669e10f12",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "40",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "bee21ad2-b53a-4635-936d-2f4a0447b6f6",
+          "source": {
+            "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "2623b8ed-a844-481c-8ba3-3f4d640eb5ea",
+          "eventId": "598ef5da-e160-4313-b24d-78d559ba071f",
+          "purpose": "payable_resolution_target",
+          "template": "P34",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "36e5cc03-282b-496f-8ccf-c590e028127d",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-20",
+          "operationId": "dbd46710-5b36-47cb-9a95-cdf669e10f12",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "40",
+          "runningBalanceCents": "-6"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "1a548e46-9447-433a-8c2b-4274a3faf130",
+          "source": {
+            "id": "36ac18c9-5ebf-4695-a5ee-d02a390ae169",
+            "kind": "supplier_settlement"
+          },
+          "entryId": "4e9fc845-e407-4602-bfd9-2abcdd5a6269",
+          "eventId": "f05c1da6-baac-43e3-b50d-18dba4f9dcf8",
+          "purpose": "supplier_settlement_money",
+          "template": "P15",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "691df5dd-c9d6-40d5-a4e1-f0e49bfa96f3",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "bb3555dc-c59e-429d-8735-9053f810e437",
+              "kind": "money_movement"
+            },
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            },
+            {
+              "id": "36ac18c9-5ebf-4695-a5ee-d02a390ae169",
+              "kind": "supplier_settlement"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-22",
+          "operationId": "769412bd-fc66-428b-a3fc-c752760c81ed",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "41",
+          "runningBalanceCents": "-84"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "2cd541e5-709b-4e9c-9b24-ad4ab67ccc7c",
+          "source": {
+            "id": "36ac18c9-5ebf-4695-a5ee-d02a390ae169",
+            "kind": "supplier_settlement"
+          },
+          "entryId": "4e9fc845-e407-4602-bfd9-2abcdd5a6269",
+          "eventId": "f05c1da6-baac-43e3-b50d-18dba4f9dcf8",
+          "purpose": "supplier_settlement_payable",
+          "template": "P15",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "93beb8dc-5c53-4416-8de3-8b5966160715",
+              "kind": "supplier_bill"
+            },
+            {
+              "id": "8616b156-e036-4c54-a759-759811fbae99",
+              "kind": "supplier_payable"
+            },
+            {
+              "id": "36ac18c9-5ebf-4695-a5ee-d02a390ae169",
+              "kind": "supplier_settlement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-22",
+          "operationId": "769412bd-fc66-428b-a3fc-c752760c81ed",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "41",
+          "runningBalanceCents": "-1"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "3464fa46-dcb5-4064-af89-a9ccd1c7e0bc",
+          "source": {
+            "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "4ef484f2-5d6b-40a5-9442-13d514e288c5",
+          "eventId": "63624e77-8f29-4757-9375-65b847cc9f6b",
+          "purpose": "bank_error_return_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-25",
+          "operationId": "cbea4ab9-1ade-4aba-a79f-e04e86cac63d",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "33",
+          "runningBalanceCents": "6"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "d50402c6-eeb6-44ed-84e9-31c14db75f04",
+          "source": {
+            "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "4ef484f2-5d6b-40a5-9442-13d514e288c5",
+          "eventId": "63624e77-8f29-4757-9375-65b847cc9f6b",
+          "purpose": "bank_error_return_money",
+          "template": "P34",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "ed1b4860-c220-42d0-ae8d-d707562a0657",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "8fc95f13-0dbb-4bdd-90a0-0906fd89813b",
+              "kind": "money_movement"
+            },
+            {
+              "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "5c2a83f2-6571-4607-81da-c3a55cc4b0a6",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-25",
+          "operationId": "cbea4ab9-1ade-4aba-a79f-e04e86cac63d",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "33",
+          "runningBalanceCents": "-85"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "7dc4dcf2-0e8d-47cf-abd5-311b39672995",
+          "source": {
+            "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "cdf8ee95-bda9-4bfd-8092-4f7f2b73ca56",
+          "eventId": "a0e98ece-cd66-49c1-9223-08bdec5493dd",
+          "purpose": "payable_resolution_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-25",
+          "operationId": "b393cb78-45ce-485e-a198-b30c193778ca",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "42",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "2200",
+          "name": "Synthetic reviewed supplier control",
+          "lineId": "a99d841c-af14-448f-b2a5-cfbee6004503",
+          "source": {
+            "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+            "kind": "unclassified_payable_resolution"
+          },
+          "entryId": "cdf8ee95-bda9-4bfd-8092-4f7f2b73ca56",
+          "eventId": "a0e98ece-cd66-49c1-9223-08bdec5493dd",
+          "purpose": "payable_resolution_target",
+          "template": "P34",
+          "accountId": "9851aa96-033a-4734-aa79-d93639e204bb",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+              "kind": "unclassified_payable_resolution"
+            },
+            {
+              "id": "172a18ba-4ead-44f6-a193-5a1d9c3f3509",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-25",
+          "operationId": "b393cb78-45ce-485e-a198-b30c193778ca",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "42",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "321986db-808a-422d-bbf0-d03ae20dcc24",
+          "source": {
+            "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "de0f1c42-1285-4a16-b2ba-230ecd0f6a5a",
+          "eventId": "c4a0cd60-018b-4027-91b9-bd30b831738d",
+          "purpose": "unclassified_transfer_target",
+          "template": "P34",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-25",
+          "operationId": "6fc78256-91bd-4095-92bd-44e81f87531f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "43",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "4ce9b4c5-40a9-4e8f-94ae-9dbb3fa625da",
+          "source": {
+            "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "de0f1c42-1285-4a16-b2ba-230ecd0f6a5a",
+          "eventId": "c4a0cd60-018b-4027-91b9-bd30b831738d",
+          "purpose": "unclassified_transfer_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "7563d028-6d62-4bd0-8898-85e8370ab61c",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-25",
+          "operationId": "6fc78256-91bd-4095-92bd-44e81f87531f",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "43",
+          "runningBalanceCents": "2"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "7a2f3dab-194a-44e7-9fe4-592355578790",
+          "source": {
+            "id": "e18e0ad5-2a3b-46b8-b21e-ee85a454322a",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "2ad012a7-996d-40ba-9cf7-de16f575010a",
+          "eventId": "0e883b17-ea5c-4f6a-90e7-8e2fd72f28e2",
+          "purpose": "transfer_transit",
+          "template": "P17",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "2",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "e18e0ad5-2a3b-46b8-b21e-ee85a454322a",
+              "kind": "business_transfer_leg"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-25",
+          "operationId": "adb64c76-5048-4cd2-b9a9-001d5ce58d99",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "49",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "a602df80-a6b0-4169-9f87-7bb2067d6a86",
+          "source": {
+            "id": "e18e0ad5-2a3b-46b8-b21e-ee85a454322a",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "2ad012a7-996d-40ba-9cf7-de16f575010a",
+          "eventId": "0e883b17-ea5c-4f6a-90e7-8e2fd72f28e2",
+          "purpose": "transfer_origin_money",
+          "template": "P17",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "e18e0ad5-2a3b-46b8-b21e-ee85a454322a",
+              "kind": "business_transfer_leg"
+            },
+            {
+              "id": "3e678c88-24a9-46f7-80cf-67648dc87d52",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "675ca83c-06b9-4105-937e-e14c062f985e",
+              "kind": "money_movement"
+            }
+          ],
+          "creditCents": "2",
+          "effectiveOn": "2026-11-25",
+          "operationId": "adb64c76-5048-4cd2-b9a9-001d5ce58d99",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "49",
+          "runningBalanceCents": "-87"
+        }
+      ],
+      "hasMore": true,
+      "controls": {
+        "feeSourcesTie": true,
+        "taxPayableTie": true,
+        "ledgerBalanced": true,
+        "receivablesTie": true,
+        "ownerSourcesTie": true,
+        "customerFundsTie": true,
+        "moneyMovementsTie": true,
+        "openingSourcesTie": true,
+        "supplierPayablesTie": true,
+        "unclassifiedSourcesTie": true,
+        "capitalRecognitionSourcesTie": true
+      },
+      "coverage": {
+        "complete": false,
+        "templates": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          "P11",
+          "P12",
+          "P14",
+          "P15",
+          "P17",
+          "P18",
+          "P19",
+          "P20",
+          "P21",
+          "P31",
+          "P25",
+          "P32",
+          "P33",
+          "P34",
+          "P27"
+        ],
+        "reconciliationVerified": false,
+        "openingBalancesIncluded": false
+      },
+      "currency": "USD",
+      "suspense": {
+        "unresolvedOutflowCents": "2",
+        "unresolvedOutflowCount": "1"
+      },
+      "timeZone": "UTC",
+      "refundDue": {
+        "rows": [],
+        "count": "0",
+        "totalCents": "0"
+      },
+      "throughOn": "2026-11-30",
+      "businessId": "629c846a-4afd-4a3d-a8d0-903431b3657e",
+      "observedAt": "2026-12-07T11:03:17.181755Z",
+      "sourceSha256": "cb6945a7d40aa5676c793289ddbc2ebbfd98b782cdb0dc4c19dd2e80f1c81b9e",
+      "coverageStart": "2026-11-01",
+      "schemaVersion": 21,
+      "nextAfterLineId": "a602df80-a6b0-4169-9f87-7bb2067d6a86",
+      "postedEventCount": "51"
+    },
+    "afterLineId": "bfc20da2-d860-48f5-9509-579791f9a36f",
+    "expectedSourceSha256": "cb6945a7d40aa5676c793289ddbc2ebbfd98b782cdb0dc4c19dd2e80f1c81b9e"
+  },
+  {
+    "value": {
+      "rows": [
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "32660c42-b260-472d-9d61-48075952c0b8",
+          "source": {
+            "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "36a932f9-b63b-41e6-9fb5-cc4d5ac568f3",
+          "eventId": "a7693e71-e307-4be2-a2be-c7c2347d3f28",
+          "purpose": "unclassified_transfer_target",
+          "template": "P34",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-26",
+          "operationId": "528cdb0f-98e7-4efc-b17a-c4eae9f951f8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "44",
+          "runningBalanceCents": "4"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "ac4be598-9117-481f-b6b4-6855608b0623",
+          "source": {
+            "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "36a932f9-b63b-41e6-9fb5-cc4d5ac568f3",
+          "eventId": "a7693e71-e307-4be2-a2be-c7c2347d3f28",
+          "purpose": "unclassified_transfer_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "30bc26e5-97d2-4dcf-8551-0afd1697aa5d",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-26",
+          "operationId": "528cdb0f-98e7-4efc-b17a-c4eae9f951f8",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "44",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1030",
+          "name": "Synthetic suspense transfer 1030",
+          "lineId": "959e8ef3-1e92-46ae-8820-94ab491599a7",
+          "source": {
+            "id": "77b83562-da81-4cdb-a130-250699bf63b1",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "ab1ac6dc-9aa0-4af5-a24d-0b808a57db2b",
+          "eventId": "e3ceef27-ddb5-4435-89c1-0ffc0c453c1c",
+          "purpose": "transfer_destination_money",
+          "template": "P18",
+          "accountId": "6f76def1-fe8d-47a2-add1-e221fe07cfad",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "77b83562-da81-4cdb-a130-250699bf63b1",
+              "kind": "business_transfer_leg"
+            },
+            {
+              "id": "911d1bf0-28a1-4d1a-bcec-ef660c2bc855",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "61dbee3b-00e0-421d-988c-a41aa9d543b4",
+              "kind": "money_movement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-27",
+          "operationId": "8c9ad47b-ac36-4c1d-a6f6-d63a35d6d19b",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "45",
+          "runningBalanceCents": "1"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "b9ff1ccb-da38-4088-8e77-bf5551387b5a",
+          "source": {
+            "id": "77b83562-da81-4cdb-a130-250699bf63b1",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "ab1ac6dc-9aa0-4af5-a24d-0b808a57db2b",
+          "eventId": "e3ceef27-ddb5-4435-89c1-0ffc0c453c1c",
+          "purpose": "transfer_transit",
+          "template": "P18",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "77b83562-da81-4cdb-a130-250699bf63b1",
+              "kind": "business_transfer_leg"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-27",
+          "operationId": "8c9ad47b-ac36-4c1d-a6f6-d63a35d6d19b",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "45",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "4ed5b18c-a7e7-44af-affa-5b806722f7ad",
+          "source": {
+            "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "25000955-7c8f-4e82-a62f-544d1ea3be09",
+          "eventId": "2e29588e-b902-4795-a8f3-d5748cfc94b1",
+          "purpose": "unclassified_transfer_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "b272d916-4509-46db-b7dc-30eb48c24b00",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-27",
+          "operationId": "30eb6109-863c-4075-84b6-868671d15d58",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "47",
+          "runningBalanceCents": "2"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "790c8d5a-5125-4e6f-9167-c5a896a19259",
+          "source": {
+            "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "25000955-7c8f-4e82-a62f-544d1ea3be09",
+          "eventId": "2e29588e-b902-4795-a8f3-d5748cfc94b1",
+          "purpose": "unclassified_transfer_target",
+          "template": "P34",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "b272d916-4509-46db-b7dc-30eb48c24b00",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "b1adc3e7-8d4e-4e98-a59c-a713061bb405",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-27",
+          "operationId": "30eb6109-863c-4075-84b6-868671d15d58",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "47",
+          "runningBalanceCents": "4"
+        },
+        {
+          "code": "1030",
+          "name": "Synthetic suspense transfer 1030",
+          "lineId": "3d2ec84f-94ad-4f86-9c90-7e7c637e8bee",
+          "source": {
+            "id": "15001ad4-75b6-41e7-88cb-25f45f3db7ef",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "e327cd2a-ec99-4085-a2db-717f4f09ed96",
+          "eventId": "6a61576f-3dd4-4a2c-8023-3ceee3cd8f41",
+          "purpose": "transfer_destination_money",
+          "template": "P18",
+          "accountId": "6f76def1-fe8d-47a2-add1-e221fe07cfad",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "15001ad4-75b6-41e7-88cb-25f45f3db7ef",
+              "kind": "business_transfer_leg"
+            },
+            {
+              "id": "5f7fe1f8-267f-4139-8a5b-ecb498513d4a",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "94dc024f-4d59-4ce6-a336-b6e65f6ccd43",
+              "kind": "money_movement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-27",
+          "operationId": "69d2e6bb-ef98-4253-ba7c-b9fd0a749e13",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "50",
+          "runningBalanceCents": "2"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "5d1f9305-88d7-47b8-8702-872f0d5fb325",
+          "source": {
+            "id": "15001ad4-75b6-41e7-88cb-25f45f3db7ef",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "e327cd2a-ec99-4085-a2db-717f4f09ed96",
+          "eventId": "6a61576f-3dd4-4a2c-8023-3ceee3cd8f41",
+          "purpose": "transfer_transit",
+          "template": "P18",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "15001ad4-75b6-41e7-88cb-25f45f3db7ef",
+              "kind": "business_transfer_leg"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-27",
+          "operationId": "69d2e6bb-ef98-4253-ba7c-b9fd0a749e13",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "50",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "1b40fa2b-b9cd-4f7b-9233-3c6965b4cfba",
+          "source": {
+            "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "b26421f4-d8d0-46f7-aa5c-435f56db056b",
+          "eventId": "a4900f7c-5722-4e96-afc0-880bb10e7809",
+          "purpose": "unclassified_transfer_target",
+          "template": "P34",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-28",
+          "operationId": "5d48e2ce-c241-4eea-a025-bd35cc5b46a3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "46",
+          "runningBalanceCents": "2"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "fccd705b-f696-4883-966a-f00f0efbd876",
+          "source": {
+            "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+            "kind": "unclassified_transfer_dispatch"
+          },
+          "entryId": "b26421f4-d8d0-46f7-aa5c-435f56db056b",
+          "eventId": "a4900f7c-5722-4e96-afc0-880bb10e7809",
+          "purpose": "unclassified_transfer_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "e5343838-2480-4494-b500-19eda12f4fe7",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "72a91f63-6880-4c24-8415-75ac824bd886",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+              "kind": "unclassified_resolution"
+            },
+            {
+              "id": "3392dc78-c24e-44d8-a80a-a5f2223d055a",
+              "kind": "unclassified_transfer_dispatch"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-28",
+          "operationId": "5d48e2ce-c241-4eea-a025-bd35cc5b46a3",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "46",
+          "runningBalanceCents": "3"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "1437fe5d-1d1d-48a0-8164-3ece79b39ad6",
+          "source": {
+            "id": "26a460ae-3014-4ff4-ae5a-e1dd84f2db93",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "d781dbc5-f5f8-434e-8d4d-8fb89fc657c4",
+          "eventId": "e48d9a1b-68cd-4b96-9ab8-8315b765f7c3",
+          "purpose": "transfer_origin_money",
+          "template": "P18",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "b272d916-4509-46db-b7dc-30eb48c24b00",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "26a460ae-3014-4ff4-ae5a-e1dd84f2db93",
+              "kind": "business_transfer_leg"
+            },
+            {
+              "id": "b666233f-b017-4c5a-ba90-7c9254ef912b",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "ee8850f0-5202-4f8f-9e86-33476c174500",
+              "kind": "money_movement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-29",
+          "operationId": "268f5e83-fdf5-4708-8329-7cff371dcb79",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "48",
+          "runningBalanceCents": "-86"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "dd68d6bf-d09a-46f4-8fff-1a346c7c0388",
+          "source": {
+            "id": "26a460ae-3014-4ff4-ae5a-e1dd84f2db93",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "d781dbc5-f5f8-434e-8d4d-8fb89fc657c4",
+          "eventId": "e48d9a1b-68cd-4b96-9ab8-8315b765f7c3",
+          "purpose": "transfer_transit",
+          "template": "P18",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "b272d916-4509-46db-b7dc-30eb48c24b00",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "26a460ae-3014-4ff4-ae5a-e1dd84f2db93",
+              "kind": "business_transfer_leg"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-29",
+          "operationId": "268f5e83-fdf5-4708-8329-7cff371dcb79",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "48",
+          "runningBalanceCents": "1"
+        },
+        {
+          "code": "1060",
+          "name": "Synthetic suspense transfer 1060",
+          "lineId": "1a47f269-0a5d-4b76-89e7-fa2c9a228374",
+          "source": {
+            "id": "55be6890-104b-44cf-8d0d-1d28530e6b1b",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "ea9dc645-7f6b-4cc0-892a-3c81a5d8c58b",
+          "eventId": "5432151a-1d5a-4105-b6f8-a1087d9148b4",
+          "purpose": "transfer_transit",
+          "template": "P18",
+          "accountId": "0fac58f1-a583-4e02-8096-3293b4fddb87",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "55be6890-104b-44cf-8d0d-1d28530e6b1b",
+              "kind": "business_transfer_leg"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-29",
+          "operationId": "d1b9953a-b017-4696-bbb1-3d9640c11b8a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "51",
+          "runningBalanceCents": "0"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "b786b680-c7a5-4278-99a4-4d9604d20483",
+          "source": {
+            "id": "55be6890-104b-44cf-8d0d-1d28530e6b1b",
+            "kind": "business_transfer_leg"
+          },
+          "entryId": "ea9dc645-7f6b-4cc0-892a-3c81a5d8c58b",
+          "eventId": "5432151a-1d5a-4105-b6f8-a1087d9148b4",
+          "purpose": "transfer_origin_money",
+          "template": "P18",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "221084be-17c7-4700-a374-172160b6b888",
+              "kind": "business_transfer"
+            },
+            {
+              "id": "55be6890-104b-44cf-8d0d-1d28530e6b1b",
+              "kind": "business_transfer_leg"
+            },
+            {
+              "id": "20139a0d-89b8-4977-863f-a69b9ae139b2",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "eb28a2f2-0f93-4249-b9ca-5e06d7015260",
+              "kind": "money_movement"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-29",
+          "operationId": "d1b9953a-b017-4696-bbb1-3d9640c11b8a",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "51",
+          "runningBalanceCents": "-85"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "2d3f48ba-a87e-4c45-b543-0b777db27122",
+          "source": {
+            "id": "d0ebfd3b-2a43-4162-88fe-0d0701969357",
+            "kind": "capital_recognition"
+          },
+          "entryId": "8621b011-8606-4e81-81a0-acd474477b90",
+          "eventId": "2d33cc18-cf7c-4397-9f5a-a77662171ba5",
+          "purpose": "capital_recognition_expense",
+          "template": "P32",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "3",
+          "references": [
+            {
+              "id": "d0ebfd3b-2a43-4162-88fe-0d0701969357",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-30",
+          "operationId": "16581d97-530b-445e-9892-86c968e49715",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "26",
+          "runningBalanceCents": "55"
+        },
+        {
+          "code": "1150",
+          "name": "Synthetic reviewed prepaid",
+          "lineId": "f0469082-d37f-457b-9482-869531c66cac",
+          "source": {
+            "id": "d0ebfd3b-2a43-4162-88fe-0d0701969357",
+            "kind": "capital_recognition"
+          },
+          "entryId": "8621b011-8606-4e81-81a0-acd474477b90",
+          "eventId": "2d33cc18-cf7c-4397-9f5a-a77662171ba5",
+          "purpose": "capital_recognition_control",
+          "template": "P32",
+          "accountId": "16914204-191b-496e-8e8f-ae46470279bc",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "d0ebfd3b-2a43-4162-88fe-0d0701969357",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "3",
+          "effectiveOn": "2026-11-30",
+          "operationId": "16581d97-530b-445e-9892-86c968e49715",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "26",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "6200",
+          "name": "Synthetic reviewed depreciation_expense",
+          "lineId": "4f75e58a-59c1-44b1-8506-8d3a91e363c2",
+          "source": {
+            "id": "78da91f2-3fab-4517-89fd-447982241770",
+            "kind": "capital_recognition"
+          },
+          "entryId": "95c104a5-86ef-4b6d-855f-a738cb2b56e1",
+          "eventId": "5fd7b1db-e4aa-4735-b070-b1f0e1aad2ac",
+          "purpose": "capital_recognition_expense",
+          "template": "P25",
+          "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+          "debitCents": "5",
+          "references": [
+            {
+              "id": "78da91f2-3fab-4517-89fd-447982241770",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-30",
+          "operationId": "82b2c456-2d32-4de9-97da-1c9698b0a2d6",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "29",
+          "runningBalanceCents": "5"
+        },
+        {
+          "code": "1590",
+          "name": "Synthetic reviewed accumulated_depreciation",
+          "lineId": "60ffd468-7988-4927-a600-dde22907b374",
+          "source": {
+            "id": "78da91f2-3fab-4517-89fd-447982241770",
+            "kind": "capital_recognition"
+          },
+          "entryId": "95c104a5-86ef-4b6d-855f-a738cb2b56e1",
+          "eventId": "5fd7b1db-e4aa-4735-b070-b1f0e1aad2ac",
+          "purpose": "capital_recognition_control",
+          "template": "P25",
+          "accountId": "0a35947b-b511-4195-b805-31bfe7c5330b",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "78da91f2-3fab-4517-89fd-447982241770",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "64bb3b2c-a369-493e-ba88-15addead869c",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "5",
+          "effectiveOn": "2026-11-30",
+          "operationId": "82b2c456-2d32-4de9-97da-1c9698b0a2d6",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "29",
+          "runningBalanceCents": "-5"
+        },
+        {
+          "code": "5000",
+          "name": "Synthetic ordinary supplies cost",
+          "lineId": "35fbcf1c-0805-43ad-911b-d2cee5fdabaf",
+          "source": {
+            "id": "73d8b677-7ff8-40c4-b16f-b1e38f10ad67",
+            "kind": "capital_recognition"
+          },
+          "entryId": "bf1ff337-67f9-47dc-aa57-0c18558b6633",
+          "eventId": "8b830490-f426-4ede-97b8-3c12c1f17800",
+          "purpose": "capital_recognition_expense",
+          "template": "P32",
+          "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "73d8b677-7ff8-40c4-b16f-b1e38f10ad67",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-30",
+          "operationId": "934eb699-2251-4f47-9adf-53930305f740",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "30",
+          "runningBalanceCents": "54"
+        },
+        {
+          "code": "1150",
+          "name": "Synthetic reviewed prepaid",
+          "lineId": "b3c25f5b-639c-4487-ae54-0806e5c7f16c",
+          "source": {
+            "id": "73d8b677-7ff8-40c4-b16f-b1e38f10ad67",
+            "kind": "capital_recognition"
+          },
+          "entryId": "bf1ff337-67f9-47dc-aa57-0c18558b6633",
+          "eventId": "8b830490-f426-4ede-97b8-3c12c1f17800",
+          "purpose": "capital_recognition_control",
+          "template": "P32",
+          "accountId": "16914204-191b-496e-8e8f-ae46470279bc",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "73d8b677-7ff8-40c4-b16f-b1e38f10ad67",
+              "kind": "capital_recognition"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_capital"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "1bb28975-5396-4ff9-8109-9cbe63f42af1",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-30",
+          "operationId": "934eb699-2251-4f47-9adf-53930305f740",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "30",
+          "runningBalanceCents": "6"
+        },
+        {
+          "code": "1190",
+          "name": "Synthetic active clearing for resolution",
+          "lineId": "92c62b4b-0fa4-44c9-bfc3-022899c0b313",
+          "source": {
+            "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "427d2fd3-c99d-4c89-952f-232cfab83382",
+          "eventId": "4ed58901-a1d9-41bd-8560-41d4f6411ccd",
+          "purpose": "bank_error_return_clearing",
+          "template": "P34",
+          "accountId": "67da8012-2e33-4621-8902-308f0d3d4218",
+          "debitCents": "0",
+          "references": [
+            {
+              "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "1",
+          "effectiveOn": "2026-11-30",
+          "operationId": "f0844edd-15d9-4cbe-919e-a9a510a8274e",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "34",
+          "runningBalanceCents": "2"
+        },
+        {
+          "code": "1000",
+          "name": "Synthetic bank for a distinct supplier payment",
+          "lineId": "d22c5a03-0bc7-458d-93fd-06041fc4173a",
+          "source": {
+            "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+            "kind": "unclassified_bank_return"
+          },
+          "entryId": "427d2fd3-c99d-4c89-952f-232cfab83382",
+          "eventId": "4ed58901-a1d9-41bd-8560-41d4f6411ccd",
+          "purpose": "bank_error_return_money",
+          "template": "P34",
+          "accountId": "00f2ea55-df44-43ac-be19-8bd4e9a9abf7",
+          "debitCents": "1",
+          "references": [
+            {
+              "id": "23dc347f-eeb1-47a6-ad3e-4ff373a2920e",
+              "kind": "external_money_event"
+            },
+            {
+              "id": "36ca3cd2-e7c7-449e-a032-2c5563e52936",
+              "kind": "money_movement"
+            },
+            {
+              "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+              "kind": "unclassified_bank_return"
+            },
+            {
+              "id": "02a097f3-901c-436e-85ad-dcf87bb08646",
+              "kind": "unclassified_outflow"
+            },
+            {
+              "id": "a59ad465-f696-4a3f-9b64-84198642d9f8",
+              "kind": "unclassified_resolution"
+            }
+          ],
+          "creditCents": "0",
+          "effectiveOn": "2026-11-30",
+          "operationId": "f0844edd-15d9-4cbe-919e-a9a510a8274e",
+          "entrySequence": "1",
+          "eventSequence": "1",
+          "commitSequence": "34",
+          "runningBalanceCents": "-84"
+        }
+      ],
+      "hasMore": false,
+      "controls": {
+        "feeSourcesTie": true,
+        "taxPayableTie": true,
+        "ledgerBalanced": true,
+        "receivablesTie": true,
+        "ownerSourcesTie": true,
+        "customerFundsTie": true,
+        "moneyMovementsTie": true,
+        "openingSourcesTie": true,
+        "supplierPayablesTie": true,
+        "unclassifiedSourcesTie": true,
+        "capitalRecognitionSourcesTie": true
+      },
+      "coverage": {
+        "complete": false,
+        "templates": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10",
+          "P11",
+          "P12",
+          "P14",
+          "P15",
+          "P17",
+          "P18",
+          "P19",
+          "P20",
+          "P21",
+          "P31",
+          "P25",
+          "P32",
+          "P33",
+          "P34",
+          "P27"
+        ],
+        "reconciliationVerified": false,
+        "openingBalancesIncluded": false
+      },
+      "currency": "USD",
+      "suspense": {
+        "unresolvedOutflowCents": "2",
+        "unresolvedOutflowCount": "1"
+      },
+      "timeZone": "UTC",
+      "refundDue": {
+        "rows": [],
+        "count": "0",
+        "totalCents": "0"
+      },
+      "throughOn": "2026-11-30",
+      "businessId": "629c846a-4afd-4a3d-a8d0-903431b3657e",
+      "observedAt": "2026-12-07T11:03:17.597891Z",
+      "sourceSha256": "cb6945a7d40aa5676c793289ddbc2ebbfd98b782cdb0dc4c19dd2e80f1c81b9e",
+      "coverageStart": "2026-11-01",
+      "schemaVersion": 21,
+      "nextAfterLineId": null,
+      "postedEventCount": "51"
+    },
+    "afterLineId": "a602df80-a6b0-4169-9f87-7bb2067d6a86",
+    "expectedSourceSha256": "cb6945a7d40aa5676c793289ddbc2ebbfd98b782cdb0dc4c19dd2e80f1c81b9e"
+  }
+]

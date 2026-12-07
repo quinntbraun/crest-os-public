@@ -1,0 +1,385 @@
+diff --git a/src/bookkeeping/fee-source-hashes.ts b/src/bookkeeping/fee-source-hashes.ts
+index 9e9d3a73..993c2013 100644
+--- a/src/bookkeeping/fee-source-hashes.ts
++++ b/src/bookkeeping/fee-source-hashes.ts
+@@ -1,3 +1,5 @@
++import {unclassifiedBusinessSourceInventory} from './unclassified-source-columns.ts';
++import {verifyUnclassifiedEmbeddedFeeHash} from './unclassified-embedded-fee-hash.ts';
+ import {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
+ export {postgresJsonb as feeSourceJsonb} from './postgres-jsonb.ts';
+ import {ownerActualReturnBusinessSourceInventory} from './owner-actual-return-source-columns.ts';
+@@ -46,9 +48,9 @@ export function feeSourceSqlRow(source:Pick<Source,'columns'|'types'>,row:Row){
+ const sha=(value:unknown)=>createHash('sha256').update(feeSourceJsonb(value),'utf8').digest('hex');
+ function text(row:Row,key:string){const value=row[key];require(typeof value==='string');return value;}
+ function positive(row:Row){const value=text(row,'cents');require(/^[1-9][0-9]{0,18}$/.test(value)&&BigInt(value)<=9223372036854775807n);return BigInt(value);}
+-export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'businessId'|'sources'>,candidate?:'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerMixedFee'){
+- require(candidate===undefined||['ownerCustody','ownerFunding','ownerOpening','ownerActualReturn','ownerMixedFee'].includes(candidate));
+- const inventory=candidate==='ownerMixedFee'?ownerMixedFeeFinancialSourceInventory:candidate==='ownerActualReturn'?ownerActualReturnBusinessSourceInventory:candidate==='ownerOpening'?ownerOpeningBusinessSourceInventory:candidate==='ownerFunding'?ownerFundingBusinessSourceInventory:candidate==='ownerCustody'?ownerCustodyBusinessSourceInventory:currentBusinessSourceInventoryFees;
++export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'businessId'|'sources'>,candidate?:'ownerCustody'|'ownerFunding'|'ownerOpening'|'ownerActualReturn'|'ownerMixedFee'|'unclassified173'){
++ require(candidate===undefined||['ownerCustody','ownerFunding','ownerOpening','ownerActualReturn','ownerMixedFee','unclassified173'].includes(candidate));
++ const inventory=candidate==='unclassified173'?unclassifiedBusinessSourceInventory:candidate==='ownerMixedFee'?ownerMixedFeeFinancialSourceInventory:candidate==='ownerActualReturn'?ownerActualReturnBusinessSourceInventory:candidate==='ownerOpening'?ownerOpeningBusinessSourceInventory:candidate==='ownerFunding'?ownerFundingBusinessSourceInventory:candidate==='ownerCustody'?ownerCustodyBusinessSourceInventory:currentBusinessSourceInventoryFees;
+  require(customerUuid(capture.businessId)&&capture.sources.length===inventory.length);
+  const sources=new Map(capture.sources.map(source=>[source.source,source]));require(sources.size===capture.sources.length);
+  for(const descriptor of inventory){
+@@ -59,7 +61,7 @@ export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'business
+  function index(name:string){const values=new Map<string,Row>();for(const row of source(name).rows){const id=text(row,'id');require(customerUuid(id)&&!values.has(id));values.set(id,row);}return values;}
+  const events=index('crest.financial_events'),entries=index('crest.journal_entries'),lines=index('crest.journal_lines'),mappings=index('crest.account_mapping_versions'),fees=index('crest.money_account_fees'),channels=index('crest.money_channel_versions'),evidence=index('crest.external_money_evidence');
+  function get(values:Map<string,Row>,id:string|null|undefined){require(typeof id==='string');const value=values.get(id);require(value);return value;}
+- const typed=(name:string,row:Row)=>{const value=feeSourceSqlRow(source(name),row),keys=(candidate==='ownerOpening'||candidate==='ownerActualReturn'||candidate==='ownerMixedFee')?(name==='crest.financial_events'?['owner_settlement_id','owner_funding_correction_id','owner_capital_return_reversal_id',...(candidate==='ownerActualReturn'||candidate==='ownerMixedFee'?['owner_actual_capital_return_id']:[])]:name==='crest.journal_lines'?['custody_movement_id','owner_opening_obligation_id']:[]):candidate!==undefined?(name==='crest.financial_events'?candidate==='ownerFunding'?['owner_settlement_id','owner_funding_correction_id']:['owner_settlement_id']:name==='crest.journal_lines'?['custody_movement_id']:[]):[];for(const key of keys){require(value[key]===null);delete value[key];}return value;};
++ const typed=(name:string,row:Row)=>{const value=feeSourceSqlRow(source(name),row),keys=(candidate==='ownerOpening'||candidate==='ownerActualReturn'||candidate==='ownerMixedFee'||candidate==='unclassified173')?(name==='crest.financial_events'?['owner_settlement_id','owner_funding_correction_id','owner_capital_return_reversal_id',...(candidate==='ownerActualReturn'||candidate==='ownerMixedFee'||candidate==='unclassified173'?['owner_actual_capital_return_id']:[])]:name==='crest.journal_lines'?['custody_movement_id','owner_opening_obligation_id']:[]):candidate!==undefined?(name==='crest.financial_events'?candidate==='ownerFunding'?['owner_settlement_id','owner_funding_correction_id']:['owner_settlement_id']:name==='crest.journal_lines'?['custody_movement_id']:[]):[];for(const key of keys){require(value[key]===null);delete value[key];}return value;};
+  const identities=new Set<string>(),ids=new Set<string>(),operations=new Set<string>(),assigned=new Set<string>(),capacity=new Map<string,bigint>();let embedded=0,standalone=0;
+  for(const c of source('crest.fee_components').rows){
+   const id=text(c,'id'),operation=text(c,'operation_id');require(customerUuid(id)&&customerUuid(operation)&&!ids.has(id)&&!operations.has(operation));ids.add(id);operations.add(operation);
+@@ -78,7 +80,8 @@ export function verifyFeeSourceHashes(capture:Pick<CurrentBusinessRows,'business
+    require(channel.account_id===c.economic_account_id&&channel.provider_namespace===c.provider_namespace&&external.external_account_id===channel.account_id&&external.provider_namespace===channel.provider_namespace&&external.signed_cents===(-amount).toString()&&external.zero_net_receipt_payment_id===null);
+    digest=sha(['crest.money-account-fee-source.v1',typed('crest.money_account_fees',fee),typed('crest.money_channel_versions',channel),typed('crest.account_mapping_versions',mapping),typed('crest.external_money_evidence',external),economic,{reference:c.evidence_reference,sha256:c.evidence_sha256},c.reason]);
+   }
+-  require(digest===c.source_sha256);
++  if(candidate==='unclassified173'&&c.mode==='embedded')verifyUnclassifiedEmbeddedFeeHash([{source:source('crest.financial_events'),row:event},{source:source('crest.journal_entries'),row:entry},{source:source('crest.journal_lines'),row:line},{source:source('crest.account_mapping_versions'),row:mapping}],text(c,'source_sha256'));
++  else require(digest===c.source_sha256);
+  }
+  require(assigned.size===fees.size);
+  return Object.freeze({embeddedHashes:embedded,standaloneHashes:standalone,fullPostingProof:false as const});
+diff --git a/src/bookkeeping/embedded-fee-command.ts b/src/bookkeeping/embedded-fee-command.ts
+index ea29aee2..751dd5fb 100644
+--- a/src/bookkeeping/embedded-fee-command.ts
++++ b/src/bookkeeping/embedded-fee-command.ts
+@@ -1,4 +1,5 @@
+ import 'server-only';
++import {recoverSingleEmbeddedFeeOriginal} from './embedded-fee-original.ts';
+ import {customerUuid,exactCustomerObject as exact} from '../customer/customer-contract.ts';
+ import {isFinanceCents} from './finance-inclusive-charge.ts';
+ import {sealSingleEmbeddedFeeIdentity} from './embedded-fee-contract.ts';
+@@ -11,6 +12,7 @@ type Query=(sql:string,args:unknown[])=>Promise<unknown>;
+ export async function attributeSingleEmbeddedFee(query:Query,args:unknown[],businessId:string,epoch:string,eventId:string,feeCents:string|null,attribution:ReturnType<typeof sealSingleEmbeddedFeeIdentity>){
+  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(epoch)&&customerUuid(eventId));
+  if(!attribution){require(feeCents===null||feeCents==='0');return null;}require(isFinanceCents(feeCents)&&feeCents!=='0');
++ const original=await recoverSingleEmbeddedFeeOriginal(query,[...args],businessId,epoch,eventId,feeCents,attribution);if(original)return original;
+  const authority=Object.freeze([...args]),raw=await query('SELECT crest_commands.read_fictional_embedded_fee_sources($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid) AS result',[...authority,epoch,eventId]);
+  require(exact(raw,['schemaVersion','businessId','eventId','lines'])&&raw.schemaVersion===1&&raw.businessId===businessId&&raw.eventId===eventId&&Array.isArray(raw.lines)&&raw.lines.length===1);const line=raw.lines[0];require(exact(line,['eventId','journalLineId','cents','sourceSha256'])&&line.eventId===eventId&&customerUuid(line.journalLineId)&&line.cents===feeCents&&typeof line.sourceSha256==='string'&&/^[a-f0-9]{64}$/.test(line.sourceSha256));
+  const saved=await saveFeeAttribution(query,[...authority],businessId,epoch,{operation:{operationId:attribution.operationId,recoveryEpoch:epoch,componentId:attribution.componentId},body:{componentId:attribution.componentId,eventId,journalLineId:line.journalLineId,expectedRemainingCents:line.cents,cents:line.cents,economicFee:attribution.economicFee,feeEvidence:attribution.feeEvidence,reason:attribution.reason}});
+diff --git a/tests/integration/unclassified-inflow-return.test.mjs b/tests/integration/unclassified-inflow-return.test.mjs
+index c7610665..ad617805 100644
+--- a/tests/integration/unclassified-inflow-return.test.mjs
++++ b/tests/integration/unclassified-inflow-return.test.mjs
+@@ -14,7 +14,7 @@ import {saveUnclassifiedInflowReturn,recoverUnclassifiedInflowReturn} from '../.
+ import {readUnclassifiedInflowReturnPreparation} from '../../src/bookkeeping/unclassified-inflow-return-source.ts';
+ 
+ assert.equal(process.env.CREST_ENV,'test');
+-test('held incoming-deposit return and actual bank recredit preserve exact portions and original receipts',{timeout:240000},async()=>{
++export async function exerciseUnclassifiedInflowReturn({afterWorkflow}={}){
+  let cluster,sandbox;let stage='setup';
+  try{
+   cluster=await recoveryCluster();sandbox=await migrationSandbox(cluster.testDatabaseUrl);const target=await sandbox.database(),admin=await sandbox.connect(target);
+@@ -72,6 +72,8 @@ test('held incoming-deposit return and actual bank recredit preserve exact porti
+   }finally{await finance.query('ROLLBACK');await other.query('ROLLBACK');await waiting;}
+   await balances('300');assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.unclassified_inflow_returns WHERE operation_id=$1',[second.reference.operationId])).rows[0].n,0);
+   assert.equal((await admin.query('SELECT cents::text AS n FROM crest.funding_origins WHERE id=$1',[draft.reference.fundingOriginId])).rows[0].n,'1000');assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.customer_fund_lots WHERE origin_id=$1',[draft.reference.fundingOriginId])).rows[0].n,0);
++  if(afterWorkflow)await afterWorkflow({sandbox,target,admin,owner,requests:[returned,recredit,future,first],absentRequests:[aborted,second],rootId:draft.reference.fundingOriginId,expectedMoneyCents:'300'});
+   console.log(JSON.stringify({sourceSha256:assembly.sha256,actualDeposit:'1000',actualReturn:'900',actualBankRecredit:'200',remainingUnidentified:'300',duplicateNoPosting:true,originalReceiptUnchanged:true,staleReviewRefused:true,parentCapacityEnforced:true,duplicateBankEvidenceRefused:true,lateRollback:true,extraJournalRefused:true,backdatedReuseRefused:true,concurrentReturnsSerialized:true,rootPreserved:true,normalRuntimeEnabled:false,completeBackup:false}));
+  }catch(error){console.error('SYNTHETIC_INFLOW_RETURN_STAGE',stage);throw error;}finally{await sandbox?.close();await cluster?.close();}
+-});
++}
++test('held incoming-deposit return and actual bank recredit preserve exact portions and original receipts',{timeout:240000},()=>exerciseUnclassifiedInflowReturn());
+diff --git a/src/tooling/recovery-schema-catalog.ts b/src/tooling/recovery-schema-catalog.ts
+index 380333bb..0338ca34 100644
+--- a/src/tooling/recovery-schema-catalog.ts
++++ b/src/tooling/recovery-schema-catalog.ts
+@@ -15,7 +15,7 @@ import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
+ import {recoverySchemaRuntimeMembershipNames} from './recovery-schema-runtime-memberships.ts';
+ type CatalogStage='snapshot'|'catalog'|'shape'|'opening_constraint'|'opening_identity'|'opening_kind'|'opening_definition'|'manifest';
+ export class RecoverySchemaCatalogError extends Error{readonly stage:CatalogStage;constructor(stage:CatalogStage='snapshot'){super('RECOVERY_SCHEMA_CATALOG_REVIEW_REQUIRED');this.name='RecoverySchemaCatalogError';this.stage=stage;}}
+-export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate?:'ownerOpening'|'ownerActualReturn'|'ownerExternalEvidence',runtimeMemberships?:unknown){
++export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate?:'ownerOpening'|'ownerActualReturn'|'ownerExternalEvidence'|'unclassifiedInflowReturn',runtimeMemberships?:unknown){
+  let stage:CatalogStage='snapshot';
+  try{
+   if(!isLiveRecoveryBackupSnapshot(snapshot))throw new RecoverySchemaCatalogError();signal.throwIfAborted();
+@@ -145,8 +145,8 @@ export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapsh
+    if(order.length!==group.length||new Set(order).size!==group.length||order.some(position=>!Number.isInteger(position)||position<1||position>group.length))throw new RecoverySchemaCatalogError();
+    indexes.forEach((index,position)=>{rows[index]=group[order[position]!-1];});
+    }
+-  }else if(candidate!==undefined)throw new RecoverySchemaCatalogError();
+-  stage='manifest';let projected=rows;if(runtimeMemberships!==undefined){const names=recoverySchemaRuntimeMembershipNames(runtimeMemberships,snapshot),excluded=new Set(names);projected=rows.filter(row=>!(row.kind==='membership'&&excluded.has(row.name)));if(rows.length-projected.length!==names.length)throw new RecoverySchemaCatalogError();}if(exactUnclassified173){const normalized=await normalizeUnclassified173SchemaPresentation(snapshot,projected,signal);return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:normalized.objectCount,sha256:normalized.sha256,completeBackup:false as const});}const source=JSON.stringify(projected);if(Buffer.byteLength(source)>16777216)throw new RecoverySchemaCatalogError();
++  }else if(candidate!==undefined&&candidate!=='unclassifiedInflowReturn')throw new RecoverySchemaCatalogError();
++  stage='manifest';let projected=rows;if(runtimeMemberships!==undefined){const names=recoverySchemaRuntimeMembershipNames(runtimeMemberships,snapshot),excluded=new Set(names);projected=rows.filter(row=>!(row.kind==='membership'&&excluded.has(row.name)));if(rows.length-projected.length!==names.length)throw new RecoverySchemaCatalogError();}if(exactUnclassified173||candidate==='unclassifiedInflowReturn'){const normalized=await normalizeUnclassified173SchemaPresentation(snapshot,projected,signal,candidate==='unclassifiedInflowReturn'?'unclassifiedInflowReturn':undefined);return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:normalized.objectCount,sha256:normalized.sha256,completeBackup:false as const});}const source=JSON.stringify(projected);if(Buffer.byteLength(source)>16777216)throw new RecoverySchemaCatalogError();
+   return Object.freeze({profile:'crest.application-schema-catalog.v1' as const,objectCount:projected.length,sha256:createHash('sha256').update(source).digest('hex'),completeBackup:false as const});
+  }catch{throw new RecoverySchemaCatalogError(stage);}
+ }
+diff --git a/src/tooling/unclassified173-schema-normalization.ts b/src/tooling/unclassified173-schema-normalization.ts
+index 93a24deb..89a28ae3 100644
+--- a/src/tooling/unclassified173-schema-normalization.ts
++++ b/src/tooling/unclassified173-schema-normalization.ts
+@@ -18,12 +18,13 @@ const targets:readonly Target[]=Object.freeze([
+  {id:'crest.owner_external_alias_actions.external_alias_append',kind:'policy',schema:'crest',table:'owner_external_alias_actions',name:'external_alias_append',field:'check',normalize:normalizeOwnerExternalAliasAppendPolicy}
+ ]);
+ 
+-export async function normalizeUnclassified173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal){
+- require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();require(source.length===20803);
++export async function normalizeUnclassified173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal,heldExtension?:'unclassifiedInflowReturn'){
++ require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();require(source.length===(heldExtension==='unclassifiedInflowReturn'?20976:20803));
+  const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 174')).rows;
+- require(currentPeriodClosing172History(history)||unclassified173History(history));
++ require(heldExtension==='unclassifiedInflowReturn'?unclassified173History(history):currentPeriodClosing172History(history)||unclassified173History(history));
+  const rows=structuredClone(source) as Row[],groups=new Set<string>();
+- for(const rule of targets){
++ const selectedTargets:readonly Target[]=heldExtension==='unclassifiedInflowReturn'?[...targets,...unclassified173SchemaPresentationRules.filter(rule=>rule.id.includes('.unclassified_outflow_retire_audit_')).map(rule=>({id:rule.id.replaceAll('unclassified_outflow','unclassified_inflow'),kind:rule.kind,schema:rule.schema,table:rule.table,name:rule.name.replaceAll('unclassified_outflow','unclassified_inflow'),field:rule.field,normalize:(value:unknown)=>{const original=rule.original.replaceAll('unclassified_outflow','unclassified_inflow'),restored=rule.restored.replaceAll('unclassified_outflow','unclassified_inflow');require(value===original||value===restored);return original;}}))]:targets;
++ for(const rule of selectedTargets){
+   signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));
+   // Resolve full identities in PostgreSQL; the historical catalog's truncated
+   // name cannot distinguish all constraints or the two audit policies.
+@@ -43,5 +44,5 @@ export async function normalizeUnclassified173SchemaPresentation(snapshot:Recove
+   indexes.forEach((index,position)=>{rows[index]=group[order[position]!-1]!;});
+  }
+  signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));const encoded=JSON.stringify(rows);require(Buffer.byteLength(encoded)<=16777216);
+- return Object.freeze({profile:'crest.held-unclassified173-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),registeredHistoryVersion:history.length as 172|173,heldTargetVersion:173 as const,recognizedAdditionalPairs:10 as const,normalRecoveryAdmission:false as const,completeBackup:false as const});
++ return Object.freeze({profile:heldExtension==='unclassifiedInflowReturn'?'crest.held-unclassified-inflow-return-schema-presentation.v1' as const:'crest.held-unclassified173-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),registeredHistoryVersion:history.length as 172|173,heldTargetVersion:173 as const,recognizedAdditionalPairs:heldExtension==='unclassifiedInflowReturn'?12 as const:10 as const,normalRecoveryAdmission:false as const,completeBackup:false as const});
+ }
+diff --git a/src/bookkeeping/unclassified-inflow-contract.ts b/src/bookkeeping/unclassified-inflow-contract.ts
+index 97f120f3..5b65a599 100644
+--- a/src/bookkeeping/unclassified-inflow-contract.ts
++++ b/src/bookkeeping/unclassified-inflow-contract.ts
+@@ -14,8 +14,8 @@ export function parseUnclassifiedInflowOutcome(value:unknown,businessId:string,o
+  if(exact(value,['state'])&&(value.state==='absent'||value.state==='review_required')){require(mode==='lookup'&&value.state===(operation.recoveryEpoch===reviewEpoch?'absent':'review_required'));return Object.freeze({state:value.state});}
+  require(exact(value,['state','receipt']));const r=value.receipt;
+  if(value.state==='retired'){
+-  require(mode!=='save'&&exact(r,['schemaVersion','state','businessId','operationId','originalEpoch','reviewEpoch','itemId','fundingOriginId','auditEventId'])&&r.schemaVersion===1&&r.state==='retired'&&r.businessId===businessId&&r.operationId===operation.operationId&&r.originalEpoch===operation.recoveryEpoch&&r.reviewEpoch===reviewEpoch&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&customerUuid(r.auditEventId));
+-  return Object.freeze({state:'retired' as const,receipt:Object.freeze({schemaVersion:1 as const,state:'retired' as const,businessId,operationId:operation.operationId,originalEpoch:operation.recoveryEpoch,reviewEpoch,itemId:operation.itemId,fundingOriginId:operation.fundingOriginId,auditEventId:r.auditEventId})});
++  require(mode!=='save'&&exact(r,['schemaVersion','state','businessId','operationId','originalEpoch','reviewEpoch','itemId','fundingOriginId','auditEventId'])&&r.schemaVersion===1&&r.state==='retired'&&r.businessId===businessId&&r.operationId===operation.operationId&&r.originalEpoch===operation.recoveryEpoch&&customerUuid(r.reviewEpoch)&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&customerUuid(r.auditEventId));
++  return Object.freeze({state:'retired' as const,receipt:Object.freeze({schemaVersion:1 as const,state:'retired' as const,businessId,operationId:operation.operationId,originalEpoch:operation.recoveryEpoch,reviewEpoch:r.reviewEpoch as string,itemId:operation.itemId,fundingOriginId:operation.fundingOriginId,auditEventId:r.auditEventId})});
+  }
+  require(value.state==='committed');
+  require(exact(r,['schemaVersion','businessId','itemId','fundingOriginId','operationId','eventId','moneyMovementId','body','classificationResolved','cleanCloseEligible'])&&r.schemaVersion===1&&r.businessId===businessId&&r.itemId===operation.itemId&&r.fundingOriginId===operation.fundingOriginId&&r.operationId===operation.operationId&&customerUuid(r.eventId)&&customerUuid(r.moneyMovementId)&&r.classificationResolved===false&&r.cleanCloseEligible===false);
+diff --git a/tests/unit/unclassified-inflow-command.test.ts b/tests/unit/unclassified-inflow-command.test.ts
+index 929de9c5..da9e8bfd 100644
+--- a/tests/unit/unclassified-inflow-command.test.ts
++++ b/tests/unit/unclassified-inflow-command.test.ts
+@@ -49,11 +49,11 @@ it('looks up the exact original root and keeps stale-epoch absence distinct',asy
+ it('recovers an old committed body under a newly reviewed epoch without changing its origin',async()=>{
+  const {f,args,receipt}=setup(),later=id();const result=await recover(async()=>({state:'committed',receipt}),args,f.input.businessId,later,f.input.reference);expect(result.state).toBe('committed');if(result.state==='committed'){expect(result.receipt.body.reference.recoveryEpoch).toBe(f.context.recoveryEpoch);expect(result.receipt.fundingOriginId).toBe(f.input.reference.fundingOriginId);}
+ });
+-it('requires retirement to bind both the original and current review epoch and exact root',async()=>{
++it('requires retirement to preserve its recorded epoch and exact original root',async()=>{
+  const {f,args}=setup(),later=id(),receipt={schemaVersion:1,state:'retired',businessId:f.input.businessId,operationId:f.input.reference.operationId,originalEpoch:f.context.recoveryEpoch,reviewEpoch:later,itemId:f.input.reference.itemId,fundingOriginId:f.input.reference.fundingOriginId,auditEventId:id()};
+  const query=vi.fn(async(sql:string,values:unknown[])=>{expect(sql).toContain('retire_fictional_unclassified_inflow_original');expect(values.slice(8)).toEqual([later,f.input.reference.operationId,f.context.recoveryEpoch,f.input.reference.itemId,f.input.reference.fundingOriginId,'Synthetic explicitly reviewed absent inflow']);return {state:'retired',receipt};});
+  expect((await recover(query,args,f.input.businessId,later,f.input.reference,'Synthetic explicitly reviewed absent inflow')).state).toBe('retired');
+- for(const change of [{reviewEpoch:id()},{fundingOriginId:id()},{originalEpoch:id()}])await expect(recover(async()=>({state:'retired',receipt:{...receipt,...change}}),args,f.input.businessId,later,f.input.reference,'Synthetic reviewed absence')).rejects.toThrow();
++ for(const change of [{reviewEpoch:'invalid'},{fundingOriginId:id()},{originalEpoch:id()}])await expect(recover(async()=>({state:'retired',receipt:{...receipt,...change}}),args,f.input.businessId,later,f.input.reference,'Synthetic reviewed absence')).rejects.toThrow();
+ });
+ it('refuses foreign authority, malformed references and empty retirement reasons before I/O',async()=>{
+  const {f,args}=setup(),query=vi.fn(async()=>({state:'absent'}));
+diff --git a/src/bookkeeping/direct-receipt-fee-command.ts b/src/bookkeeping/direct-receipt-fee-command.ts
+index 8f1dbdfc..14d3151c 100644
+--- a/src/bookkeeping/direct-receipt-fee-command.ts
++++ b/src/bookkeeping/direct-receipt-fee-command.ts
+@@ -18,5 +18,5 @@ export async function saveDirectReceiptWithFeeIdentity(query:Query,args:unknown[
+ export async function recoverDirectReceiptWithFee(query:Query,args:unknown[],businessId:string,reviewEpoch:string,input:unknown,reason?:string){
+  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const reference=parseDirectReceiptReference(input),authority=Object.freeze([...args]);
+  const raw=reason===undefined?await query('SELECT crest_commands.lookup_direct_fictional_receipt($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::uuid) AS result',[...authority,reference.recoveryEpoch,reference.operationId,reference.paymentId]):await query('SELECT crest_commands.retire_direct_fictional_receipt($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...authority,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,reason]);
+- const result=parseDirectReceiptFeeResult(raw,businessId,reference).outcome;require(reason===undefined||result.state!=='absent');if(reason!==undefined&&result.state==='retired')require(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseDirectReceiptFeeResult(raw,businessId,reference).outcome;require(reason===undefined||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-custody-receipt-command.ts b/src/bookkeeping/owner-custody-receipt-command.ts
+index 2ce92f31..55dc49e0 100644
+--- a/src/bookkeeping/owner-custody-receipt-command.ts
++++ b/src/bookkeeping/owner-custody-receipt-command.ts
+@@ -15,7 +15,7 @@ export async function saveOwnerCustodyReceipt(query:Query,args:unknown[],busines
+ export async function recoverOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const reference=parseDirectReceiptReference(value),retiring=reason!==undefined,auth=[...args];
+  const raw=retiring?await query('SELECT crest_commands.retire_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,reason]):await query('SELECT crest_commands.lookup_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.paymentId]);
+- const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')require(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');return result;
+ }
+ // Read-only original lookup needs no current write epoch or fabricated settings.
+ export async function lookupOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,value:unknown){
+diff --git a/src/bookkeeping/owner-capital-return-command.ts b/src/bookkeeping/owner-capital-return-command.ts
+index 9017ab3c..1250ef3b 100644
+--- a/src/bookkeeping/owner-capital-return-command.ts
++++ b/src/bookkeeping/owner-capital-return-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerCapitalReturn(query:Query,args:unknown[],business
+ export async function recoverOwnerCapitalReturn(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerCapitalReturnReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_capital_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.settlementId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_capital_return('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.settlementId]);
+- const result=parseOwnerCapitalReturnResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCapitalReturnResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-capital-return-reversal-command.ts b/src/bookkeeping/owner-capital-return-reversal-command.ts
+index d2bb01e2..bb9d5430 100644
+--- a/src/bookkeeping/owner-capital-return-reversal-command.ts
++++ b/src/bookkeeping/owner-capital-return-reversal-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerCapitalReturnReversal(query:Query,args:unknown[],
+ export async function recoverOwnerCapitalReturnReversal(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerCapitalReturnReversalReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.reversalId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.reversalId]);
+- const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-repayment-command.ts b/src/bookkeeping/owner-repayment-command.ts
+index 5627d405..e38ad955 100644
+--- a/src/bookkeeping/owner-repayment-command.ts
++++ b/src/bookkeeping/owner-repayment-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerRepayment(query:Query,args:unknown[],businessId:s
+ export async function recoverOwnerRepayment(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerRepaymentReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.settlementId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.settlementId]);
+- const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/expenses/owner-custody-expense-command.ts b/src/bookkeeping/expenses/owner-custody-expense-command.ts
+index c266c29c..e0ed4fe5 100644
+--- a/src/bookkeeping/expenses/owner-custody-expense-command.ts
++++ b/src/bookkeeping/expenses/owner-custody-expense-command.ts
+@@ -24,5 +24,5 @@ export async function recoverOwnerCustodyExpense(query:Query,args:unknown[],busi
+   [...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,reason])
+   :await query('SELECT crest_commands.lookup_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.postedExpenseId]);
+  const result=parseOwnerCustodyExpenseResult(raw,businessId,reference);check(!retiring||result.state!=='absent');
+- if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ return result;
+ }
+diff --git a/src/bookkeeping/expenses/mixed-owner-expense-command.ts b/src/bookkeeping/expenses/mixed-owner-expense-command.ts
+index fdc06d94..0ad26c1c 100644
+--- a/src/bookkeeping/expenses/mixed-owner-expense-command.ts
++++ b/src/bookkeeping/expenses/mixed-owner-expense-command.ts
+@@ -21,5 +21,5 @@ export async function recoverMixedOwnerExpense(query:Query,args:unknown[],busine
+   [...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,reason])
+   :await query('SELECT crest_commands.lookup_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.postedExpenseId]);
+  const result=parseMixedOwnerExpenseResult(raw,businessId,reference);check(!retiring||result.state!=='absent');
+- if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ return result;
+ }
+diff --git a/tests/unit/owner-capital-return-reversal.test.ts b/tests/unit/owner-capital-return-reversal.test.ts
+index 36aa089c..e32770d5 100644
+--- a/tests/unit/owner-capital-return-reversal.test.ts
++++ b/tests/unit/owner-capital-return-reversal.test.ts
+@@ -23,9 +23,9 @@ it('never retries an uncertain write and refuses stale recovery epochs before I/
+  const f=fixture(),transport=vi.fn(async()=>{throw Error('Unacknowledged transaction');});await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,f.reference.recoveryEpoch,f.input)).rejects.toThrow('Unacknowledged transaction');expect(transport).toHaveBeenCalledTimes(1);
+  transport.mockClear();await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,id(16),f.input)).rejects.toThrow();expect(transport).not.toHaveBeenCalled();
+ });
+-it('keeps original and review epochs distinct and rejects false retirement acknowledgments',async()=>{
++it('keeps original and recorded epochs distinct and rejects malformed retirement acknowledgments',async()=>{
+  const f=fixture(),review=id(17),retired={state:'retired',receipt:{schemaVersion:1,businessId:f.business,operationId:f.reference.operationId,reversalId:f.reference.reversalId,originalEpoch:f.reference.recoveryEpoch,reviewEpoch:review,reason:'Reviewed absent original'}};
+  const result=await recoverOwnerCapitalReturnReversal(async(sql,args)=>{expect(sql).toContain('retire_fictional_owner_capital_return_reversal(');expect(args.slice(8,12)).toEqual([review,f.reference.operationId,f.reference.recoveryEpoch,f.reference.reversalId]);return retired;},f.args,f.business,review,f.reference,'Reviewed absent original');expect(result.state).toBe('retired');
+  await expect(recoverOwnerCapitalReturnReversal(async()=>({state:'absent'}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
+- await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:id(18)}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
++ await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:'invalid'}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
+ });
+diff --git a/src/bookkeeping/finance-account-http.ts b/src/bookkeeping/finance-account-http.ts
+index db629c0a..21bdb00f 100644
+--- a/src/bookkeeping/finance-account-http.ts
++++ b/src/bookkeeping/finance-account-http.ts
+@@ -1618,7 +1618,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_refund_transfer_adjustment('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,refundTransferAdjustmentId,input.reason]);
+      const parsed=parseRefundTransferResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1679,7 +1679,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+       ',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,recoveryEpoch,operationId,settlementId,input.reason]);
+      const parsed=parseGroupedRecreditResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1731,7 +1731,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+       ',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,recoveryEpoch,operationId,recreditId,input.reason]);
+      const parsed=parseCollectionFailureRecreditResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1782,7 +1782,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_collection_failure('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,collectionFailureId,input.reason]);
+      const parsed=parseCollectionFailureResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1825,7 +1825,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_tip_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,tipReturnId,input.reason]);
+      const parsed=parseTipReturnResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1868,7 +1868,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_excess_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,excessReturnId,input.reason]);
+      const parsed=parseExcessReturnResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1932,7 +1932,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_service_refund('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,serviceRefundId,input.reason]);
+      const parsed=parseServiceRefundResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -1974,7 +1974,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_paired_invoice_credit('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::uuid,$14::text) AS result',
+       [...args,input.reviewEpoch,operationId,recoveryEpoch,invoiceCreditId,unapplicationId,input.reason]);
+      const parsed=parsePairedInvoiceCreditResolution(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -2018,7 +2018,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_invoice_credit('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.invoiceCreditId,input.reason]);
+      const parsed=parseInvoiceCreditResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -2061,7 +2061,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_held_tip('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.tipRealizationId,input.reason]);
+      const parsed=parseHeldTipResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -2258,7 +2258,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,input.reason]);
+      const parsed=parseSameDayExpenseResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -2402,7 +2402,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+      const value=await query('SELECT crest_commands.retire_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,input.reason]);
+      const parsed=parseDirectReceiptResultForFeeMode(value,businessId,reference,embeddedReceiptFees);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+@@ -2536,7 +2536,7 @@ export function createFinanceAccountHttp(config:Config,connectionString:string,
+       const value=await query('SELECT crest_commands.retire_invoice_issue('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::bigint,$14::text) AS result',
+        [...args,input.reviewEpoch,ref.operationId,ref.recoveryEpoch,ref.draftId,ref.revision,input.reason]);
+       const parsed=parseInvoiceIssueResult(value,businessId,ref);
+-      check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++      check(parsed.state!=='absent');
+       return parsed;
+      },signal);
+      return privateJsonResponse(result,result.state==='conflict'?409:200);

@@ -1,0 +1,4 @@
+import {currentAccounting175RecoveryCatalog} from './current-accounting175-catalog.ts';
+import {resolutionReference176Identity,resolutionReference176SourceProfile} from './resolution-reference176-identity.ts';
+// Observed after the exact held upgrade; this does not grant normal admission.
+export const resolutionReference176RecoveryCatalog=Object.freeze({...currentAccounting175RecoveryCatalog,sourceSchemaVersion:176 as const,migrationVersion:resolutionReference176Identity.version,migrationName:resolutionReference176Identity.name,migrationSha256:resolutionReference176SourceProfile.migrationSha256,migrationRegistrySha256:resolutionReference176SourceProfile.migrationRegistrySha256,routineCount:2098,routineSha256:'3e49150d1d5f8b33d42418daa99f4024b2202a0daf61178932a7ff71a820f2d8',schemaObjectCount:20813,schemaSha256:'811988a21848f6c939a1928e4dca077d1bd0e69a3f5a1aaa56a8529ffd5f087e',registered:false,normalRecoveryAdmission:false});

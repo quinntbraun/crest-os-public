@@ -25,43 +25,43 @@ function parseAllocations(value:unknown){
  });
 }
 
-export function parseStatementMatchDraftInput(value:unknown){
+export function parseStatementMatchDraftInput(value:unknown,allowInitialEmpty=false){
  check(exact(value,['statementId','recoveryEpoch','operationId','expectedRevision','reason','allocations','movementFromOn'])
   &&customerUuid(value.statementId)&&customerUuid(value.recoveryEpoch)&&customerUuid(value.operationId)
   &&customerVersion(value.expectedRevision,true)&&BigInt(value.expectedRevision)<9223372036854775807n
   &&customerDate(value.movementFromOn)&&financeAccountReviewReason(value.reason));
  const allocations=parseAllocations(value.allocations);
- check(value.expectedRevision!=='0'||allocations.length>0);
+ check(value.expectedRevision!=='0'||allocations.length>0||allowInitialEmpty);
  return {statementId:value.statementId,recoveryEpoch:value.recoveryEpoch,operationId:value.operationId,
   expectedRevision:value.expectedRevision,reason:value.reason,allocations,movementFromOn:value.movementFromOn};
 }
 export type StatementMatchDraftInput=ReturnType<typeof parseStatementMatchDraftInput>;
 
-export function parseStatementMatchDraftReceipt(value:unknown,businessId:string,statementId:string){
+export function parseStatementMatchDraftReceipt(value:unknown,businessId:string,statementId:string,allowV2=false){
  check(exact(value,['schemaVersion','businessId','statementId','revision','operationId','recordedBy','recordedAt','state','reason','allocations','movementFromOn'])
-  &&value.schemaVersion===1&&customerUuid(businessId)&&value.businessId===businessId&&customerUuid(statementId)
+  &&(value.schemaVersion===1||allowV2&&value.schemaVersion===2)&&customerUuid(businessId)&&value.businessId===businessId&&customerUuid(statementId)
   &&value.statementId===statementId&&customerVersion(value.revision)&&customerUuid(value.operationId)
   &&customerUuid(value.recordedBy)&&customerInstant(value.recordedAt)&&value.state==='draft'
   &&customerDate(value.movementFromOn)&&financeAccountReviewReason(value.reason));
  const allocations=parseAllocations(value.allocations);
- check(value.revision!=='1'||allocations.length>0);
- return {schemaVersion:1 as const,businessId,statementId,revision:value.revision,operationId:value.operationId,
+ check(value.schemaVersion===2||value.revision!=='1'||allocations.length>0);
+ return {schemaVersion:value.schemaVersion===2?2 as const:1 as const,businessId,statementId,revision:value.revision,operationId:value.operationId,
   recordedBy:value.recordedBy,recordedAt:value.recordedAt,state:'draft' as const,reason:value.reason,allocations,movementFromOn:value.movementFromOn};
 }
 export type StatementMatchDraftReceipt=ReturnType<typeof parseStatementMatchDraftReceipt>;
 
-export function parseStatementMatchDraftRead(value:unknown,businessId:string,statementId:string,revision:string|null){
+export function parseStatementMatchDraftRead(value:unknown,businessId:string,statementId:string,revision:string|null,allowV2=false){
  check(exact(value,['draft']));
  if(value.draft===null)return null;
- const draft=parseStatementMatchDraftReceipt(value.draft,businessId,statementId);
+ const draft=parseStatementMatchDraftReceipt(value.draft,businessId,statementId,allowV2);
  check(revision===null||draft.revision===revision);
  return draft;
 }
 
-export function parseStatementMatchDraftSave(value:unknown,businessId:string,input:StatementMatchDraftInput){
+export function parseStatementMatchDraftSave(value:unknown,businessId:string,input:StatementMatchDraftInput,allowV2=false){
  if(exact(value,['state','reason'])&&value.state==='conflict'&&value.reason==='operation')return {state:'conflict'} as const;
  check(exact(value,['state','receipt'])&&value.state==='committed');
- const receipt=parseStatementMatchDraftReceipt(value.receipt,businessId,input.statementId);
+ const receipt=parseStatementMatchDraftReceipt(value.receipt,businessId,input.statementId,allowV2);
  check(receipt.operationId===input.operationId&&receipt.revision===String(BigInt(input.expectedRevision)+1n)
   &&receipt.reason===input.reason&&receipt.movementFromOn===input.movementFromOn&&receipt.allocations.length===input.allocations.length
   &&receipt.allocations.every((row,index)=>{

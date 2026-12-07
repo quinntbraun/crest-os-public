@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "cf931d16",
+  "artifactDirectory": ".local/owner-fee161-runtime-60657f31-1654-443a-abee-fce341d81949",
+  "nativeSession": 77469,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 214916.5652,
+  "rawProofSha256": "6ccfec3cb84ef9ede6a278c9bf2374c2ccc074a47ebfbd29a92b9de786683ec8",
+  "sourceSchemaVersion": 165,
+  "genuineMfaAndCsrf": true,
+  "older164CapabilityAndRoutesRefused": true,
+  "normalRestrictedRoleCapabilityVerified": true,
+  "immutableSaveReplayVerified": true,
+  "originalAndRetiredOutcomesVerified": true,
+  "currentStatusVerified": true,
+  "inventoryVerified": true,
+  "foreignEditBindingRefused": true,
+  "privateNoStore": true,
+  "authoritativeClose": false,
+  "ownerUi": false,
+  "productionActivation": false,
+  "browserReceiptKeyOrderCorrection": {
+    "nativeServerBehaviorUnchanged": true,
+    "focusedRegressionPassed": true,
+    "actualBrowserAcceptancePending": true
+  },
+  "ownerDatabaseApplied": false,
+  "realUseReady": false
+}

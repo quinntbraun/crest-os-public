@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.period-closing-barrier-assembly.v1",
+  "baseCandidateSha256": "479739a7a79b87338552f02a36e4953fb02e9c94a331b5cb898699e2e1a43a5b",
+  "barrierFile": "planning/proposals/period_close_mutation_barrier168.sql",
+  "barrierByteSize": 3584,
+  "barrierSha256": "b80fadc76c38f98924fbc4694947542845edf493c63650145e2092c812644a25",
+  "candidateFile": "planning/proposals/20270528185000_period_closing_v2.sql",
+  "candidateByteSize": 232625,
+  "candidateSha256": "62400838c0ec3539dd94b53ae9945cd3a087f662cbde7bc7406f3eb3c48a84b8",
+  "acceptedFragmentCount": 23,
+  "registered": false,
+  "normalRuntimeAdmission": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

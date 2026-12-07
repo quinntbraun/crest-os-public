@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "sourceSchemaVersion": 161,
+  "sourceCommit": "cdce562a0a0097375cbe202cf6d20eaaa84c6897",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "12958fd436f41cdd4cf55c9bdf1dd73a23141585",
+    "sourceContentSha256": "12958fd436f41cdd4cf55c9bdf1dd73a23141585c92f8388c38c6d965e72eef4",
+    "migrationRegistrySha256": "ffa3d06efc1db40a13674d95724c0b17edd93d2d8416d64c1ef58670013be536",
+    "sourceSchemaVersion": 161
+  },
+  "imageId": "sha256:e02fe241cdd40cda5cb2faf77ed7923b609ffab4f1bf0e39a601e1d7459062d2",
+  "distribution": {
+    "directory": "C:\\Users\\quinn\\.codex\\.chatgpt-projects\\g-p-6ad6bbaed95c8191a557f078b574362b\\crest-os-public\\.local\\source-export-execution\\.local\\pux\\.local\\registered161-cdce562a-distribution",
+    "imageArchive": {
+      "file": "crest-os-image.tar",
+      "byteSize": 246393856,
+      "sha256": "e30ce942e57425320594ce6fd93b96b78b7f76a8d970acc69a4d6104a10c81e7"
+    },
+    "sourceArchive": {
+      "file": "crest-os-source.tar",
+      "byteSize": 63621120,
+      "sha256": "8a12828c9193ddb1a160a812f8049bb888e48cde1bc1026da9dbf6a72388ef2a"
+    }
+  },
+  "native": {
+    "session": 1039,
+    "exitCode": 0,
+    "durationMs": 206155.5115,
+    "artifactDirectory": ".local/owner-fee161-runtime-3b2a2c78-8ca6-4697-9732-20674cf0d39c"
+  },
+  "normalPreparedRecoveryPipelineVerified": true,
+  "actualApplicationArchiveRecovered": true,
+  "imageIdentityVerification": {
+    "profile": "crest.recovered-image-identity.v1",
+    "sourceCommit": "cdce562a0a0097375cbe202cf6d20eaaa84c6897",
+    "appReleaseId": "12958fd436f41cdd4cf55c9bdf1dd73a23141585",
+    "sourceSchemaVersion": 161,
+    "imageId": "sha256:e02fe241cdd40cda5cb2faf77ed7923b609ffab4f1bf0e39a601e1d7459062d2",
+    "archiveSha256": "e30ce942e57425320594ce6fd93b96b78b7f76a8d970acc69a4d6104a10c81e7",
+    "archiveAuthenticated": true,
+    "compiledAndFileIdentityVerified": true,
+    "imageImportedByThisVerifier": false,
+    "independentHostVerified": false,
+    "runtimeActivated": false,
+    "completeBackup": false
+  },
+  "databaseComparison": {
+    "sourceSchemaVersion": 161,
+    "tableCount": 264,
+    "roleCount": 72,
+    "exactTableContentsVerified": true,
+    "exactFinancialComparisonsVerified": true,
+    "originalInventoryVerified": true,
+    "migrationNamesVerified": true,
+    "destinationIsolationVerified": false,
+    "securityAndIncidentAcceptance": false,
+    "fullBusinessReconciliationVerified": false,
+    "runtimeActivated": false,
+    "completeBackup": false
+  },
+  "financialPostingComparison": {
+    "checkedEventCount": 12,
+    "canonicalRoutineCatalogVerified": true,
+    "canonicalSchemaCatalogVerified": true,
+    "canonicalPostingRulesVerified": true,
+    "exactEventStateMatchesComparison": true,
+    "atomicWithDataComparison": false,
+    "fullBusinessReconciliationVerified": false,
+    "securityAndIncidentAcceptance": false,
+    "runtimeActivated": false,
+    "completeBackup": false
+  },
+  "accountControlsComparison": {
+    "checkedBusinessCount": 1,
+    "canonicalRoutineCatalogVerified": true,
+    "canonicalSchemaCatalogVerified": true,
+    "canonicalPostedAccountControlsVerified": true,
+    "exactEventStateMatchesComparison": true,
+    "atomicWithDataComparison": false,
+    "openingBalancesIncluded": true,
+    "fullBusinessReconciliationVerified": false,
+    "securityAndIncidentAcceptance": false,
+    "runtimeActivated": false,
+    "completeBackup": false
+  },
+  "accountControls": [
+    {
+      "ledgerBalanced": true,
+      "receivablesTie": true,
+      "moneyMovementsTie": true,
+      "customerFundsTie": true,
+      "taxPayableTie": true,
+      "supplierPayablesTie": true,
+      "openingSourcesTie": true,
+      "feeSourcesTie": true,
+      "ownerSourcesTie": true
+    }
+  ],
+  "privateObjects": {
+    "objectCount": 10,
+    "publishedCount": 8,
+    "quarantineCount": 2,
+    "quarantineRendered": false,
+    "atomicDestinationSnapshot": false,
+    "runtimeActivated": false,
+    "completeBackup": false
+  },
+  "writeFence": {
+    "businessCount": 1,
+    "ownerCount": 1,
+    "revokedSessionCount": 1,
+    "localSessionsInvalidated": true,
+    "businessWritesDisabled": true,
+    "securityAndRecoveryEpochsRotated": true,
+    "providerSessionsRevoked": false,
+    "oldRuntimeCredentialsFenced": false,
+    "externalIncidentLogVerified": false,
+    "applicationStarted": false,
+    "reopenAuthorized": false
+  },
+  "refusedExistingDestinations": true,
+  "uncertainObjectWriteRetained": true,
+  "linux": {
+    "session": 77778,
+    "artifactDirectory": ".local/registered161-linux-00e18f22-c1f9-410c-8f85-6b30a612418e",
+    "sourceStable": true,
+    "formats": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "isolation": {
+      "passed": 103,
+      "failed": 0,
+      "skipped": 0
+    },
+    "outerTrustedOperatorHasDockerSocket": true,
+    "decoderHasDockerSocket": false,
+    "workspaceMountedInDecoder": false,
+    "sourceMountedReadOnly": true
+  },
+  "localContainerSmoke": {
+    "imageId": "sha256:e02fe241cdd40cda5cb2faf77ed7923b609ffab4f1bf0e39a601e1d7459062d2",
+    "appReleaseId": "12958fd436f41cdd4cf55c9bdf1dd73a23141585",
+    "readOnlyNonRootContainer": true,
+    "nonceProtectedShellAndClosedPrivateRoutes": true,
+    "localLoopbackOnly": true,
+    "containerRemovedAfterCheck": true,
+    "ownerDatabaseApplied": false,
+    "productionActivation": false
+  },
+  "windowsPublicationAdapterIsNotLinuxDurabilityAcceptance": true,
+  "independentOffLaptopRestoreVerified": false,
+  "productionVaultVerified": false,
+  "physicalIphoneVerified": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "completeBackup": false
+}

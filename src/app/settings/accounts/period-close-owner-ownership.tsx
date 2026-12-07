@@ -1,0 +1,12 @@
+'use client';
+import {useId,useState} from 'react';
+import type {parsePeriodCloseOwnerOwnershipWire} from '../../../bookkeeping/period-close-owner-ownership-contract';
+import {expenseDollars} from '../../../bookkeeping/expenses/expense-contract';
+import styles from './period-close-counts.module.css';
+const signedMoney=(cents:string)=>cents.startsWith('-')?'-$'+expenseDollars(cents.slice(1)):'$'+expenseDollars(cents);
+export function PeriodCloseOwnerOwnership({inventory}:{inventory:ReturnType<typeof parsePeriodCloseOwnerOwnershipWire>}){
+ const id=useId(),[limit,setLimit]=useState(25),rows=inventory.rows.filter(row=>row.needsOwnershipReview);
+ return <section className={styles.workReview} aria-labelledby={id}><header><div><p className={styles.eyebrow}>OWNER ACCOUNT EVIDENCE</p><h4 id={id}>Unknown business ownership</h4><p>Recorded evidence through {inventory.throughOn} whose business or personal ownership still needs review.</p></div></header>
+ {rows.length===0?<p>No unknown ownership remains in the retained evidence checked. Missing activity and matching still require separate review.</p>:<><p className={styles.warning}>{rows.length} {rows.length===1?'record needs':'records need'} an ownership decision before closing. Offsetting amounts do not resolve unknown ownership.</p><ul className={styles.workItems}>{rows.slice(0,limit).map(row=><li key={row.envelopeId}><strong>{row.identity.namespace} · {row.identity.id}</strong><p>{row.head.content.externalOn} · {row.unknownAllocationIds.length} unknown {row.unknownAllocationIds.length===1?'allocation':'allocations'} · signed unknown amount {signedMoney(row.unknownCents)} USD</p>{row.head.content.externalOn>inventory.throughOn&&<p>Previously dated {row.firstRelevantOn}; the changed date does not hide its unresolved ownership.</p>}<p>Supporting record: {row.head.content.evidence.reference}</p><details><summary>Saved evidence reference</summary><p className="save-reference"><code>{row.envelopeId}</code> · revision {row.head.sequence}</p></details></li>)}</ul>{rows.length>limit&&<button type="button" className="secondary" onClick={()=>setLimit(n=>n+25)}>Show more ownership records ({rows.length-limit} remaining)</button>}<a href="/owner-money">Review owner account evidence</a></>}
+ <p className={styles.workNote}>Unknown ownership is nonposting evidence. It is not Crest cash, a suspense entry or a personal account balance. A note approving unfinished costs cannot clear it.</p></section>;
+}

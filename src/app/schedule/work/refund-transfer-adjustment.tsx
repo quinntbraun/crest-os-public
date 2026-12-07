@@ -1,4 +1,8 @@
 'use client';
+import {parseRefundTransferFeeSave} from '../../../bookkeeping/refund-transfer-fee-contract';
+import type {parseTransferFeeOptions} from '../../../bookkeeping/transfer-fee-contract';
+import {AuthenticationError} from '../../../client/authentication';
+import {FinancialAccessRecovery} from '../../financial-access-recovery';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {financeAccountReviewReason} from '../../../bookkeeping/finance-account-contract';
@@ -48,6 +52,8 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
   const [choices,setChoices]=useState<Readonly<Record<string,Selection>>>({});
   const [form,setForm]=useState(empty);
   const [allowFees,setAllowFees]=useState(false);
+  const [identityMode,setIdentityMode]=useState(false),[feeAccounts,setFeeAccounts]=useState<ReturnType<typeof parseTransferFeeOptions>['feeAccounts']>([]),[feeProof,setFeeProof]=useState<{reference:string;sha256:string}|null>(null),[feeIdentity,setFeeIdentity]=useState({account:'',namespace:'',id:'',confirmed:false});
+  const proofGeneration=useRef(0);
   const [feeMapping,setFeeMapping]=useState<FeeMapping|null>(null);
   const [receipt,setReceipt]=useState<Receipt|null>(null);
   const [pending,setPending]=useState(false);
@@ -55,6 +61,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
   const [closeReason,setCloseReason]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
+  const [signedOut,setSignedOut]=useState(false);
   const active=useRef<AbortController|null>(null),status=useRef<HTMLParagraphElement>(null);
   const feeStatus=useRef<HTMLParagraphElement>(null);
   const [feeMessage,setFeeMessage]=useState('');
@@ -65,7 +72,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
   const withFee=form.feeAmount.trim()!=='';
   const fee=withFee?money(form.feeAmount):0n;
   const verified=settled+fee;
-  const feeReady=!!feeMapping&&fee>0n&&financeAccountReviewReason(form.feeConfirmation.trim());
+  const feeReady=!!feeMapping&&fee>0n&&financeAccountReviewReason(form.feeConfirmation.trim())&&(!identityMode||!!feeProof&&!!feeIdentity.account&&!!feeIdentity.id&&!!feeIdentity.namespace&&feeIdentity.confirmed);
   const ready=settled>0n&&selected?.total===verified&&!!channel&&(!withFee||allowFees&&feeReady);
 
   const checkPending=useCallback(()=>{
@@ -73,12 +80,13 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
     catch{setPending(true);setMessage('Crest could not read the original refund transfer reference.');}
   },[]);
   const resetDraft=useCallback(()=>{
-    setOptions(null);setPriorId('');setChoices({});setForm(empty);setFeeMapping(null);setFeeMessage('');setAllowFees(false);setReceipt(null);
+    proofGeneration.current++;setFeeProof(null);setFeeAccounts([]);setFeeIdentity({account:'',namespace:'',id:'',confirmed:false});setIdentityMode(false);setOptions(null);setPriorId('');setChoices({});setForm(empty);setFeeMapping(null);setFeeMessage('');setAllowFees(false);setReceipt(null);
   },[]);
-  const suspend=useCallback(()=>{
-    active.current?.abort();active.current=null;
+  const clearPrivate=useCallback(()=>{
     setDate('');setKind('');resetDraft();setPending(false);setCanClose(false);setCloseReason('');setBusy(false);setMessage('');
+  setSignedOut(false);
   },[resetDraft]);
+  const suspend=useCallback(()=>{active.current?.abort();active.current=null;clearPrivate();},[clearPrivate]);
   useEffect(()=>{
     const visibility=()=>{if(document.visibilityState==='hidden')suspend();else checkPending();};
     const restored=(event:PageTransitionEvent)=>{if(event.persisted){suspend();checkPending();}};
@@ -96,13 +104,15 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
     const current=new AbortController(),{signal}=current;
     const announce=feeReview?setFeeMessage:setMessage;
     active.current=current;setBusy(true);announce(working);
+    let focusMain=false;
     try{
       const context=await financeAccounts.context(signal);
       if(signal.aborted)return;
-      if(!context.refundTransfers||context.businessId!==businessId){announce('Refund transfer review is unavailable.');return;}
+      if(!context.refundTransfers||context.businessId!==businessId){clearPrivate();focusMain=true;setMessage('Refund transfer review is unavailable.');return;}
+      setSignedOut(false);
       await work(context,signal);
-    }catch{if(!signal.aborted)announce(failure);}
-    finally{if(active.current===current){active.current=null;setBusy(false);(feeReview?feeStatus:status).current?.focus();}}
+    }catch(error){if(!signal.aborted){if(error instanceof AuthenticationError&&error.kind==='denied'){focusMain=true;clearPrivate();setSignedOut(true);setMessage('Sign in again to review refund transfers.');}else{announce(failure);}}}
+    finally{if(active.current===current){active.current=null;setBusy(false);(feeReview&&!focusMain?feeStatus:status).current?.focus();}}
   }
   function load(){
     if(!kind)return;
@@ -115,7 +125,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
       if(next.state==='refused'){setMessage('Check the settlement date and original transfer.');return;}
       if(!next.options.openPeriod){setMessage('Open the accounting period for the settlement date.');return;}
       setOptions(next.options);
-      setAllowFees(kind==='recredit'&&context.refundTransferFees===true);
+      setAllowFees(kind==='recredit'&&context.refundTransferFees===true);setIdentityMode(context.embeddedRefundFees===true);
       setMessage(next.options.refunds.length
         ? next.options.channels.length?'Choose the prior transfer and confirm the affected amount.':'There is no verified bank or wallet for this date.'
         : 'There are no eligible prior transfers for this customer and date.');
@@ -127,6 +137,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
       const result=await financeAccounts.refundTransferFeeOption(context,customerId,prior.priorEventId,options.actualOn,signal);
       if(signal.aborted)return;
       const mapping=result.state==='ready'?result.mapping:null;
+      if(context.embeddedRefundFees){const dated=await financeAccounts.businessTransferOptions(context,options.actualOn,signal);if(signal.aborted)return;if(dated.feeMappingId!==mapping?.mappingId)throw Error('REFUND_FEE_MAPPING_CHANGED');setFeeAccounts(dated.feeAccounts);}
       setFeeMapping(mapping);
       setFeeMessage(mapping?'Approved fee account loaded. Check the amount deposited and the fee withheld.'
         :'The approved fee account or original refund is unavailable for this date.');
@@ -155,6 +166,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
         :'Crest could not match the original transfer. Keep its reference for review.');
     },'Checking the original refund transfer…','Crest could not verify the original transfer. Keep its reference for review.');
   }
+  async function identifyFee(file:File|undefined){const generation=++proofGeneration.current;setFeeProof(null);setFeeIdentity(v=>({...v,confirmed:false}));if(!file)return;if(file.size<1||file.size>12*1024*1024){setFeeMessage('Choose a provider notice up to 12 MB.');return;}let bytes:Uint8Array|undefined;try{const buffer=await file.arrayBuffer();bytes=new Uint8Array(buffer);const digest=await crypto.subtle.digest('SHA-256',buffer);if(proofGeneration.current===generation&&document.visibilityState!=='hidden')setFeeProof({reference:file.name.slice(0,200),sha256:Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')});}catch{if(proofGeneration.current===generation)setFeeMessage('The provider notice could not be identified. Choose it again.');}finally{bytes?.fill(0);}}
   function save(){
     if(!options||!prior||!selected||!channel||!ready)return;
     void run(async(context,signal)=>{
@@ -162,7 +174,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
       if(withFee&&!context.refundTransferFees){setMessage('Fee recording is unavailable. Reload the prior transfer.');return;}
       if(readPendingRefundTransfer()){setPending(true);setMessage('Check the original refund transfer first.');return;}
       const reference={operationId:crypto.randomUUID(),refundTransferAdjustmentId:crypto.randomUUID(),recoveryEpoch:context.recoveryEpoch};
-      let input;
+      let input,identified:ReturnType<typeof parseRefundTransferFeeSave>|null=null;
       try{
         const feeReference=[form.feeNamespace,form.feeTransactionId,form.feeStatementReference].map(value=>value.trim());
         if(withFee&&feeReference.some(Boolean)&&!feeReference.every(Boolean)){
@@ -175,10 +187,12 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
           ...(withFee&&feeMapping?{embeddedFee:{cents:String(fee),netCents:String(settled),mappingId:feeMapping.mappingId,
             confirmation:form.feeConfirmation.trim(),externalIdentity:feeReference.every(Boolean)
               ?{namespace:feeReference[0],id:feeReference[1],rawReference:feeReference[2]}:null}}:{})});
+        if(withFee&&context.embeddedRefundFees){const account=feeAccounts.find(a=>a.accountId+':'+a.providerNamespace===feeIdentity.account);if(!account||!feeProof||!feeIdentity.confirmed)throw Error('REFUND_FEE_IDENTITY_REQUIRED');identified=parseRefundTransferFeeSave({transfer:input,feeIdentity:{operationId:crypto.randomUUID(),componentId:crypto.randomUUID(),economicFee:{businessId,providerNamespace:account.providerNamespace,externalAccountId:account.accountId,namespace:feeIdentity.namespace,id:feeIdentity.id,normalizationRule:'exact_case_v1'},feeEvidence:feeProof,reason:form.feeConfirmation.trim()}},businessId);}
+        if(withFee&&identityMode&&!identified)throw Error('REFUND_FEE_IDENTITY_REQUIRED');
       }catch{setMessage('Check the selected amount and complete the transaction evidence.');return;}
       const original=retainPendingRefundTransfer(context,customerId,reference);
       setPending(true);resetDraft();
-      const result=await financeAccounts.recordRefundTransfer(context,input,signal);
+      const result=identified?await financeAccounts.recordRefundTransferWithFee(context,identified,signal):await financeAccounts.recordRefundTransfer(context,input,signal);
       if(signal.aborted)return;
       if(result.state==='conflict'){setMessage('Check the original transfer before starting another.');return;}
       clearPendingRefundTransfer(original);setPending(false);
@@ -192,7 +206,7 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
     },'Saving the refund transfer…','Crest could not confirm the save. Check the original transfer before starting another.');
   }
 
-  const field=(name:keyof typeof empty,value:string)=>setForm(previous=>({...previous,[name]:value}));
+  const field=(name:keyof typeof empty,value:string)=>{setForm(previous=>({...previous,[name]:value}));setFeeIdentity(previous=>({...previous,confirmed:false}));};
   return <details className="direct-receipt invoice-credit service-refund" onToggle={event=>{
     if(event.target!==event.currentTarget)return;
     if(event.currentTarget.open)checkPending();else suspend();
@@ -201,9 +215,10 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
     <section aria-label={title} aria-busy={busy}>
       <p className="field-help">Use this when your bank or wallet returns a refund to you, or when a second refund attempt settles.</p>
       <p ref={status} role="status" tabIndex={-1}>{message}</p>
-      {pending?<button type="button" className="secondary" disabled={busy} onClick={()=>recover()}>Check original refund transfer</button>
+      {signedOut&&<FinancialAccessRecovery returnTo="schedule" label="Refund transfer access recovery"/>}
+      {pending?<button type="button" disabled={busy} onClick={()=>recover()}>Check original refund transfer</button>
         :<form onSubmit={event=>{event.preventDefault();load();}}>
-          <label>What happened?<select required disabled={busy} value={kind} onChange={event=>{
+          <label>What happened?<select aria-label="What happened?" required disabled={busy} value={kind} onChange={event=>{
             setKind(event.target.value as RefundTransferKind|'');resetDraft();
           }}>
             <option value="">Choose a transfer type</option>
@@ -220,8 +235,8 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
         <button type="submit" className="secondary" disabled={busy}>Close original attempt</button>
       </form>}
       {options&&options.refunds.length>0&&options.channels.length>0&&!pending&&<form onSubmit={event=>{event.preventDefault();save();}}>
-        <label>Prior transfer<select required disabled={busy} value={priorId} onChange={event=>{
-          setPriorId(event.target.value);setChoices({});setForm(empty);setFeeMapping(null);setFeeMessage('');
+        <label>Prior transfer<select aria-label="Prior transfer" required disabled={busy} value={priorId} onChange={event=>{
+          proofGeneration.current++;setFeeProof(null);setFeeAccounts([]);setFeeIdentity({account:'',namespace:'',id:'',confirmed:false});setPriorId(event.target.value);setChoices({});setForm(empty);setFeeMapping(null);setFeeMessage('');
         }}>
           <option value="">Choose the original transfer</option>
           {options.refunds.map(refund=><option key={refund.priorEventId} value={refund.priorEventId}>
@@ -252,8 +267,8 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
           <fieldset className="service-refund-evidence" disabled={busy}><legend>Bank or wallet evidence</legend>
             <label>{allowFees?'Amount deposited (USD)':'Settled amount (USD)'}<input required inputMode="decimal" maxLength={22} value={form.actualAmount}
               onChange={event=>field('actualAmount',event.target.value)}/></label>
-            <label>{options.kind==='recredit'?'Account recredited':'Account debited'}<select required value={form.channelId}
-              onChange={event=>field('channelId',event.target.value)}>
+            <label>{options.kind==='recredit'?'Account recredited':'Account debited'}<select aria-label={options.kind==='recredit'?'Account recredited':'Account debited'} required value={form.channelId}
+              onChange={event=>{field('channelId',event.target.value);setFeeIdentity(v=>({...v,confirmed:false}));}}>
               <option value="">Choose a verified account</option>
               {options.channels.map(item=><option key={item.channelId} value={item.channelId}>{item.label}</option>)}
             </select></label>
@@ -277,8 +292,17 @@ export function RefundTransferAdjustment({businessId,customerId}:{businessId:str
                 {feeMapping&&<p className="field-help">Fee account · {feeMapping.label}</p>}
                 <label>How you verified the withheld fee<textarea rows={3} maxLength={1000} value={form.feeConfirmation}
                   onChange={event=>field('feeConfirmation',event.target.value)}/></label>
+                {identityMode&&feeMapping&&<div className="direct-receipt-options">
+                  <h4>Original provider fee reference</h4><p className="field-help">Identify the fee in the provider’s records. This reference and the returned refund save together.</p>
+                  <label>Provider account<select aria-label="Provider account for the fee" required value={feeIdentity.account} onChange={event=>setFeeIdentity(v=>({...v,account:event.target.value,confirmed:false}))}><option value="">Choose the provider’s account</option>{feeAccounts.map(a=><option key={a.accountId+':'+a.providerNamespace} value={a.accountId+':'+a.providerNamespace}>{a.label} · {a.accountCode}</option>)}</select></label>
+                  <label>Original fee reference<input required maxLength={200} autoCapitalize="none" spellCheck={false} value={feeIdentity.id} onChange={event=>setFeeIdentity(v=>({...v,id:event.target.value,confirmed:false}))}/></label>
+                  <label>Original fee reference type<input required maxLength={80} pattern="[A-Za-z0-9][A-Za-z0-9_.-]*" autoCapitalize="none" spellCheck={false} value={feeIdentity.namespace} onChange={event=>setFeeIdentity(v=>({...v,namespace:event.target.value,confirmed:false}))}/></label>
+                  <label>Fee notice or return statement<input type="file" onChange={event=>void identifyFee(event.target.files?.[0])}/></label><p className="field-help">The file stays on your device. Keep the original with your business records.</p>
+                  {feeProof&&<label>Fee document reference<input required maxLength={200} value={feeProof.reference} onChange={event=>{setFeeProof({...feeProof,reference:event.target.value});setFeeIdentity(v=>({...v,confirmed:false}));}}/></label>}
+                  <label><input type="checkbox" checked={feeIdentity.confirmed} onChange={event=>setFeeIdentity(v=>({...v,confirmed:event.target.checked}))}/>I checked this fee reference, document, and returned amount against the provider’s records.</label>
+                </div>}
                 <details className="direct-receipt-options">
-                  <summary>Separate provider reference, if supplied</summary>
+                  <summary>Separate provider transaction reference, if supplied</summary>
                   <label>Fee reference type<input maxLength={80} value={form.feeNamespace} onChange={event=>field('feeNamespace',event.target.value)}/></label>
                   <label>Fee reference ID<input maxLength={200} value={form.feeTransactionId} onChange={event=>field('feeTransactionId',event.target.value)}/></label>
                   <label>Fee statement reference<input maxLength={1000} value={form.feeStatementReference} onChange={event=>field('feeStatementReference',event.target.value)}/></label>

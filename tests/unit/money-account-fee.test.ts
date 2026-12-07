@@ -1,0 +1,33 @@
+import {it,expect} from 'vitest';
+import {prepareMoneyAccountFee,parseEconomicFeeIdentity,economicFeeIdentityKey} from '../../src/bookkeeping/money-account-fee';
+let next=0;const id=()=> '00000000-0000-4000-8000-'+String(++next).padStart(12,'0');
+function fixture(){
+ const businessId=id(),operation={operationId:id(),recoveryEpoch:id(),feeId:id()},accountId=id();
+ const channel={schemaVersion:1,businessId,channelId:id(),ownerActorId:id(),version:'1',auditEventId:id(),accountId,kind:'bank',ownershipScope:'dedicated_business',providerNamespace:'synthetic_provider',maskedSuffix:'1234',label:'Synthetic bank',effectiveFrom:'2026-01-01',ownershipEvidence:'Synthetic dedicated bank verification',openingState:'verified_zero',openingOn:'2026-01-01',openingCents:'0',openingEvidence:'Synthetic verified opening',active:true,reason:'Synthetic setup'};
+ const economicFee={businessId,providerNamespace:channel.providerNamespace,externalAccountId:accountId,namespace:'EconomicFee',id:'Fee-Aa01',normalizationRule:'exact_case_v1'};
+ const input={schemaVersion:1,businessId,reference:operation,actualOn:'2026-01-15',sourceSha256:'a'.repeat(64),channel:{channelId:channel.channelId,version:'1'},cents:'1000',economicFee,debitEvidence:{namespace:'BankTransaction',id:'Debit-Bb02',rawReference:'Synthetic actual bank fee debit',confirmedOn:'2026-01-15',signedCents:'-1000',confirmation:'Actual separate fee debit independently verified'},feeEvidence:{reference:'Provider fee reference confirmation',sha256:'b'.repeat(64)},reason:'Record the separately charged business fee'};
+ const context={businessId,recoveryEpoch:operation.recoveryEpoch,businessOn:'2026-02-01',sourceSha256:input.sourceSha256,period:{id:id(),startsOn:'2026-01-01',throughOn:'2026-01-31',timeZone:'America/Indiana/Indianapolis',openingBoundary:false,operationId:id(),state:'open',generation:'0'},channel:{versionId:id(),effectiveUntil:null as string|null,channel},feeMapping:{schemaVersion:1,id:id(),purpose:'fee',version:'1',accountId:id(),effectiveFrom:'2026-01-01',reason:'Synthetic fee mapping',auditEventId:id(),accountCode:'5300',effectiveUntil:null as string|null,accountType:'expense',normalSide:'debit',controlKind:null,reportRole:'expense_operating',currency:'USD'},feeComponents:[] as unknown[]};
+ return{input,context};
+}
+type Fixture=ReturnType<typeof fixture>;
+const claim=(f:Fixture,mode='embedded')=>({componentId:id(),eventId:id(),operationId:id(),mode,cents:'1000',economicFee:{...f.input.economicFee},sourceSha256:'c'.repeat(64)});
+it('prepares P20 from the actual fee debit, with one expense and one money decrease',()=>{
+ const f=fixture(),p=prepareMoneyAccountFee(f.input,f.context);expect(p.template).toBe('P20');expect(p.mode).toBe('standalone');expect(p.journal).toEqual([{accountId:f.context.feeMapping.accountId,role:'fee',debitCents:'1000',creditCents:'0'},{accountId:f.context.channel.channel.accountId,role:'actual_money',debitCents:'0',creditCents:'1000'}]);expect(p.moneyMovements).toEqual([{accountId:f.context.channel.channel.accountId,signedCents:'-1000'}]);expect(p.debitEvidence.id).toBe('Debit-Bb02');expect(p.economicFee.id).toBe('Fee-Aa01');expect(p.postingAuthorized).toBe(false);expect(p.completeBooks).toBe(false);expect(Object.isFrozen(p.journal[0])).toBe(true);expect(Object.isFrozen(p.economicFee)).toBe(true);expect(p.planSha256).toMatch(/^[a-f0-9]{64}$/);
+});
+it.each(['embedded','standalone'])('refuses a second posting for an economic fee already retained as %s',mode=>{
+ const f=fixture();f.context.feeComponents=[claim(f,mode)];expect(()=>prepareMoneyAccountFee(f.input,f.context)).toThrow('MONEY_ACCOUNT_FEE_REVIEW_REQUIRED');
+});
+it('preserves fee identity case, namespace, account and business boundaries without delimiter aliases',()=>{
+ const f=fixture(),a=f.input.economicFee,key=economicFeeIdentityKey(a,f.input.businessId);for(const change of[{id:'Fee-aa01'},{namespace:'AnotherFee'},{externalAccountId:id()},{providerNamespace:'another_provider'}])expect(economicFeeIdentityKey({...a,...change},f.input.businessId)).not.toBe(key);
+ expect(()=>parseEconomicFeeIdentity({...a,businessId:id()},f.input.businessId)).toThrow();expect(()=>parseEconomicFeeIdentity({...a,normalizationRule:'lowercase'},f.input.businessId)).toThrow();expect(()=>parseEconomicFeeIdentity({...a,id:' Fee-Aa01'},f.input.businessId)).toThrow();
+});
+it('permits distinct evidenced fee components from one source operation, but refuses corrupted inventory',()=>{
+ const f=fixture(),a=claim(f),b={...claim(f),operationId:a.operationId,eventId:a.eventId,economicFee:{...f.input.economicFee,id:'Fee-Cc03'}};a.economicFee.id='Fee-Dd04';f.context.feeComponents=[a,b];expect(prepareMoneyAccountFee(f.input,f.context).cents).toBe('1000');f.context.feeComponents=[a,{...b,economicFee:a.economicFee}];expect(()=>prepareMoneyAccountFee(f.input,f.context)).toThrow();f.context.feeComponents=[{...a,economicFee:{...a.economicFee,businessId:id()}}];expect(()=>prepareMoneyAccountFee(f.input,f.context)).toThrow();
+});
+it('refuses unconfirmed, incorrect, zero, stale, foreign and caller-written postings',()=>{
+ const changes:((f:Fixture)=>void)[]=[f=>{f.input.cents='0';f.input.debitEvidence.signedCents='0';},f=>{f.input.debitEvidence.signedCents='1000';},f=>{f.input.debitEvidence.signedCents='-999';},f=>{f.input.debitEvidence.confirmation='';},f=>{f.input.debitEvidence.confirmedOn='2026-01-14';},f=>{f.input.reference.recoveryEpoch=id();},f=>{f.context.sourceSha256='d'.repeat(64);},f=>{f.context.businessOn='2026-01-14';},f=>{f.context.period.state='locked';},f=>{f.context.period.generation='1';},f=>{f.context.channel.effectiveUntil='2026-01-15';},f=>{f.context.channel.channel.active=false;},f=>{f.context.channel.channel.ownershipScope='mixed_personal';},f=>{f.context.channel.channel.kind='checks';},f=>{f.input.channel.version='0';},f=>{f.input.economicFee.externalAccountId=id();},f=>{f.input.economicFee.providerNamespace='another_provider';},f=>{f.context.feeMapping.effectiveUntil='2026-01-15';},f=>{f.context.feeMapping.accountId=f.context.channel.channel.accountId;},f=>{f.context.feeMapping.accountCode='5000';},f=>{Object.assign(f.input,{journal:[]});}];
+ for(const change of changes){const f=fixture();change(f);expect(()=>prepareMoneyAccountFee(f.input,f.context)).toThrow();}
+});
+it('does not round large fees and accepts a genuinely reopened even generation',()=>{
+ const f=fixture();f.input.cents='9223372036854775807';f.input.debitEvidence.signedCents='-9223372036854775807';f.context.period.generation='2';const p=prepareMoneyAccountFee(f.input,f.context);expect(p.journal[0]!.debitCents).toBe(f.input.cents);expect(p.moneyMovements[0]!.signedCents).toBe(f.input.debitEvidence.signedCents);expect(p.period.generation).toBe('2');
+});

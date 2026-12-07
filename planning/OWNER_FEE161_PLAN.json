@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 160,
+  "file": "planning/proposals/owner_fee161.sql",
+  "sha256": "afcbb84426e661f3a686f1e86603d949f6a983ae96d6fdc8ec811771ca30b411",
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_fee161_custody_only.sql",
+      "sha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161.sql",
+      "sha256": "a0b026630e2a2bcb7d692ba131c245e91f2bdffa829dbe924fe47d2ed1bad467"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161_matching.sql",
+      "sha256": "a7e7707c38d85bb404bec6fd1d14a24abf68243cc2ad96fedc16fbf746a3f619"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161_sources.sql",
+      "sha256": "1d85b1f1cf7b2a5b3d22f39d059578c12ed85cd839069d8ef1ce01ffe2b2650d"
+    },
+    {
+      "file": "planning/proposals/owner_fee161_runtime.sql",
+      "sha256": "93797298053590dd33b12b702fdf4b232fa5101ac227dd4fc54d837edb0f9dbf"
+    }
+  ],
+  "lookupPins": [
+    {
+      "name": "lookup_fictional_money_account_fee_original",
+      "sha256": "0cfce6649160335dcd632c3fdd544bd32f86a933aaefcf2f62c1ab3a542ad87f"
+    },
+    {
+      "name": "lookup_fictional_owner_custody_fee_original",
+      "sha256": "03337737593ee488b7879a42af71193a4c8f15da5eb162cfe675f711be52cbaa"
+    },
+    {
+      "name": "lookup_fictional_owner_mixed_fee_original",
+      "sha256": "c216d1dea899fb95241059b507d4616209278cc4ce9d8e96733f9028d3d7e325"
+    }
+  ],
+  "normalFeeCommandGrants": true,
+  "normalVocabulary19ReaderGrant": true,
+  "normalFormatRegistration": false,
+  "productionActivation": false
+}

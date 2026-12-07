@@ -12,21 +12,39 @@ const hasControl=(value:string)=>[...value].some(character=>{
  return code<32||code===127;
 });
 
-function parsePayable(value:unknown,throughOn:string){
- check(exact(value,supplierPayableRegisterColumns)&&expenseId(value.payableId)&&expenseId(value.billId)&&typeof value.vendor==='string'
+function parsePayable(value:unknown,throughOn:string,allowOpening:boolean){
+ const opening=allowOpening&&typeof value==='object'&&value!==null&&'opening' in value;
+ check(exact(value,[...supplierPayableRegisterColumns,...(opening?['opening']:[])])&&expenseId(value.payableId)
+  &&(opening?value.billId===null:expenseId(value.billId))&&typeof value.vendor==='string'
   &&value.vendor.length>0&&[...value.vendor].length<=200&&value.vendor===value.vendor.trim()&&!hasControl(value.vendor)
-  &&expenseDate(value.incurredOn)&&value.incurredOn<=throughOn&&customerDate(value.dueOn)&&count(value.overdueDays)
+  &&expenseDate(value.incurredOn)&&value.incurredOn<=throughOn&&(customerDate(value.dueOn)||opening&&value.dueOn===null)
+  &&(count(value.overdueDays)||opening&&value.overdueDays===null)
   &&amount(value.grossCents)&&value.grossCents!=='0'&&amount(value.paidCents)&&amount(value.remainingCents)
   &&BigInt(value.paidCents)+BigInt(value.remainingCents)===BigInt(value.grossCents));
- const overdueDays=value.remainingCents==='0'?0:Math.max(0,(Date.parse(throughOn)-Date.parse(value.dueOn))/86400000);
+ const overdueDays=value.remainingCents==='0'?0:value.dueOn===null?null:Math.max(0,(Date.parse(throughOn)-Date.parse(value.dueOn))/86400000);
  check(value.overdueDays===overdueDays);
- return {payableId:value.payableId,billId:value.billId,vendor:value.vendor,incurredOn:value.incurredOn,dueOn:value.dueOn,
+ const row={payableId:value.payableId,billId:value.billId,vendor:value.vendor,incurredOn:value.incurredOn,dueOn:value.dueOn,
   overdueDays,grossCents:value.grossCents,paidCents:value.paidCents,remainingCents:value.remainingCents};
+ if(opening){
+  const source=value.opening;
+  check(exact(source,['cutoverId','billId','reference','openedOn','unknownDueReason'])&&expenseId(source.cutoverId)&&expenseId(source.billId)
+   &&typeof source.reference==='string'&&source.reference.length>0&&[...source.reference].length<=200
+   &&source.reference===source.reference.trim()&&!hasControl(source.reference)
+   &&expenseDate(source.openedOn)&&source.openedOn>=value.incurredOn&&source.openedOn<=throughOn
+   &&(value.dueOn===null?typeof source.unknownDueReason==='string'&&source.unknownDueReason.length>0
+    &&source.unknownDueReason===source.unknownDueReason.trim()&&[...source.unknownDueReason].length<=1000&&!hasControl(source.unknownDueReason)
+    :source.unknownDueReason===null));
+  return {...row,billId:null,opening:{cutoverId:source.cutoverId,billId:source.billId,reference:source.reference,
+   openedOn:source.openedOn,unknownDueReason:typeof source.unknownDueReason==='string'?source.unknownDueReason:null}};
+ }
+ check(expenseId(value.billId)&&customerDate(value.dueOn));
+ const ordinary={...row,billId:value.billId,dueOn:value.dueOn};
+ return ordinary as typeof ordinary & {opening?:undefined};
 }
 
 export function parseSupplierPayableRegister(value:unknown,businessId:string,requestedOn:string|null,afterPayable:string|null){
  check(expenseId(businessId)&&(afterPayable===null||expenseId(afterPayable))&&exact(value,reportFields)
-  &&value.schemaVersion===1&&value.scope==='recorded_supplier_payables'&&value.businessId===businessId&&expenseDate(value.throughOn)&&(requestedOn===null||value.throughOn===requestedOn)
+  &&(value.schemaVersion===1||value.schemaVersion===2)&&value.scope==='recorded_supplier_payables'&&value.businessId===businessId&&expenseDate(value.throughOn)&&(requestedOn===null||value.throughOn===requestedOn)
   &&count(value.openCount)&&count(value.rowCount)&&value.openCount<=value.rowCount&&amount(value.outstandingCents)
   &&cents(value.ledgerPayableCents)&&value.ledgerAgrees===(value.outstandingCents===value.ledgerPayableCents)
   &&typeof value.sourceSha256==='string'&&/^[a-f0-9]{64}$/.test(value.sourceSha256)&&typeof value.hasMore==='boolean'
@@ -34,11 +52,11 @@ export function parseSupplierPayableRegister(value:unknown,businessId:string,req
  const throughOn=value.throughOn;
  let cursor=afterPayable;
  const rows=value.rows.map((item:unknown)=>{
-  const row=parsePayable(item,throughOn);
+  const row=parsePayable(item,throughOn,value.schemaVersion===2);
   check(cursor===null||cursor<row.payableId);
   cursor=row.payableId;
   return row;
  });
  const {scope,openCount,rowCount,outstandingCents,ledgerPayableCents,ledgerAgrees,sourceSha256,hasMore}=value;
- return {schemaVersion:1 as const,scope,businessId,throughOn,openCount,rowCount,outstandingCents,ledgerPayableCents,ledgerAgrees,sourceSha256,hasMore,rows};
+ return {schemaVersion:value.schemaVersion,scope,businessId,throughOn,openCount,rowCount,outstandingCents,ledgerPayableCents,ledgerAgrees,sourceSha256,hasMore,rows};
 }

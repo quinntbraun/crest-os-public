@@ -1,5 +1,5 @@
-import { requireFinanceAccount } from './finance-account-contract';
-import type { parseFictionalTrialBalance } from './trial-balance-contract';
+import { requireFinanceAccount } from './finance-account-contract.ts';
+import type { parseFictionalTrialBalance } from './trial-balance-contract.ts';
 
 type TrialBalance = ReturnType<typeof parseFictionalTrialBalance>;
 type Line = Pick<TrialBalance['rows'][number], 'accountId' | 'code' | 'name' | 'active'> & { cents: bigint };

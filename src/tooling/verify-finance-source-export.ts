@@ -1,3 +1,4 @@
+import {verifyOpeningPostedFinanceSource} from '../bookkeeping/opening-posted-finance-source.ts';
 import {isSupplierPayableOperation,supplierPayableFile,verifySupplierPayableSource} from '../bookkeeping/expenses/supplier-payable-source.ts';
 import {isOpeningReceivablesOperation,openingReceivablesFile,verifyOpeningReceivablesSource} from '../bookkeeping/opening-receivables-source.ts';
 import {isStatementMatchDraftOperation,statementMatchDraftFile,verifyStatementMatchDraftSource} from '../bookkeeping/statement-match-draft-source.ts';
@@ -48,6 +49,7 @@ function money(value:unknown){
 export function verifyFinanceSourceExport(manifestText:string,parts:readonly Part[],businessId:string){
   require(customerUuid(businessId)&&typeof manifestText==='string'&&Buffer.byteLength(manifestText)<=limit);
   const manifest=record(manifestText),version=manifest.schemaVersion;
+  if(version===24||version===25||version===26||version===27||version===28||version===29||version===30||version===31||version===32||version===33||version===34||version===35||version===36)return verifyOpeningPostedFinanceSource(manifestText,parts,businessId);
   require(exact(manifest,['schemaVersion','scope','businessId','currency','observedAt','historySnapshotToken','sourceTokens',
     'rowCounts','historyCounts','completePortableExport','referenceClosureComplete','completeBackup','files'])
     &&(version===1||version===2||version===3||version===4||version===5||version===6||version===7||version===8||version===9||version===10||version===11||version===12||version===13||version===14||version===15||version===16||version===17||version===18||version===19||version===20||version===21||version===22||version===23)

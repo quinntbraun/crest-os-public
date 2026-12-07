@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_cost_duplicates167.sql",
+      "sha256": "4c9123785fa536a6e90d1ba52994d8f603c012ac456efa9d9aa80cd1a6dc3b68"
+    }
+  ],
+  "native": {
+    "session": 33772,
+    "passed": true,
+    "durationMs": 182775.9753,
+    "directory": ".local/owner-fee161-runtime-98e18f31-f37b-47ff-b20c-38161c8c43d5",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "checks": {
+    "candidateSha256": "4c9123785fa536a6e90d1ba52994d8f603c012ac456efa9d9aa80cd1a6dc3b68",
+    "genuineExpenseReceiptAndSupplierDraftCommands": true,
+    "receiptReservationAndPublicationWaitForCloseFence": true,
+    "sameExpenseCopiesAreNotDuplicateCosts": true,
+    "differentExpenseRootsWithSameFileFlagged": true,
+    "exactSupplierDocumentFlagged": true,
+    "futureOnlyReceiptLeavesFingerprintUnchanged": true,
+    "ownerExceptionsAndOmissionRefusal": true,
+    "correctedUnpostedBillAndVoidedExpenseClearCandidatesWithHistory": true,
+    "browser": {
+      "actualReactComponent": true,
+      "actualValidatedDatabaseCosts": true,
+      "standaloneComponentOnly": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "filtersAndExistingExpenseLinks": true,
+      "noHorizontalOverflow": true,
+      "axeViolations": 0,
+      "authenticatedHttpComposition": false,
+      "physicalPhoneVerified": false
+    },
+    "postedSourceSurvivesLaterDraftOnlyUnitProof": true,
+    "explicitLegitimatelyDistinctCandidateReview": false,
+    "completeDuplicateInventory": false,
+    "completeExceptionInventory": false,
+    "normalRuntimeAdmission": false,
+    "realUseReady": false
+  },
+  "nativeScope": "Actual expense/receipt/bill commands, same authenticated app session on distinct owned database connections; reservation/publication wait behind finance close read, exact candidates and controlled unposted source corrections. No independent new sign-in or protected object-custody acceptance.",
+  "focusedUnits": {
+    "passed": 35,
+    "files": 6
+  },
+  "postedSourceScope": "Separate pure unit cases preserve posted supplier identity after a changed draft and posted expense identity after later date correction/void. Not native posted duplicate resolution.",
+  "typeCheck": true,
+  "affectedLint": true,
+  "portableSources": {
+    "count": 218,
+    "workbookSheets": 221,
+    "allRowsRoundTrip": true
+  },
+  "visualCaptures": {
+    "directory": ".local/owner-fee161-runtime-98e18f31-f37b-47ff-b20c-38161c8c43d5",
+    "widths": [
+      390,
+      1440
+    ],
+    "files": [
+      "duplicate-costs-390.png",
+      "duplicate-costs-1440.png"
+    ],
+    "phoneCaptureInspected": true
+  },
+  "priorFailures": [
+    {
+      "session": 28259,
+      "durationMs": 178640.4262,
+      "directory": ".local/owner-fee161-runtime-4ce493cb-f486-4cb8-a99a-8c2420e98ddc",
+      "reason": "Foreign-business helper passed owner scope to client adapter; correctly refused locally before PostgreSQL, conflicting with expected DB42501. Correct helper scope without weakening expected DB refusal. Source/preview dimensions also corrected and decoded fixture metadata asserted before final run."
+    },
+    {
+      "kind": "supplemental unit fixture",
+      "reason": "Expense void fixture also changed its date, correctly refused by existing expense-history guard. Corrected to separate date-correction revision then void revision; guard unchanged."
+    }
+  ],
+  "explicitLegitimatelyDistinctReview": false,
+  "completeDuplicateInventory": false,
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "normalRuntimeAdmission": false,
+  "normalCoordinatedRecovery": false,
+  "fullBuild": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spentUsd": 0
+}

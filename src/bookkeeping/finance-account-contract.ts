@@ -88,6 +88,7 @@ function parseAccount(value:unknown):FinanceAccount{
  parseFinanceAccountIdentity(Object.fromEntries(identityFields.map(field=>[field,value[field]])));
  return Object.freeze(value) as FinanceAccount;
 }
+export function parseFinanceAccount(value:unknown){return parseAccount(value);}
 export function parseFinanceAccountPage(value:unknown,businessId:string){
  requireFinanceAccount(exact(value,['schemaVersion','businessId','hasMore','rows'])&&value.schemaVersion===1
   &&value.businessId===businessId&&typeof value.hasMore==='boolean'&&Array.isArray(value.rows)&&value.rows.length<=25);

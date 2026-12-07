@@ -1,5 +1,6 @@
 import { customerDate, customerInstant, customerUuid, exactCustomerObject as exact } from '../customer/customer-contract.ts';
 import {projectSupplierReport} from './supplier-payable-report-contract.ts';
+import {projectOpeningReport} from './opening-posted-report-contract.ts';
 import { financeAccountCode, financeAccountReviewReason, requireFinanceAccount as check } from './finance-account-contract.ts';
 
 export const incomeSections = {
@@ -50,4 +51,10 @@ export function parseRecordedIncomeStatement(value: unknown,businessId:string,fr
 export function parseRecordedIncomeStatementV2(value:unknown,businessId:string,fromOn:string,throughOn:string){
  const report=parseRecordedIncomeStatement(projectSupplierReport(value,2,1),businessId,fromOn,throughOn);
  return {...report,schemaVersion:2 as const};
+}
+
+export function parseRecordedIncomeStatementV3(value:unknown,businessId:string,fromOn:string,throughOn:string){
+ const projected=projectOpeningReport(value,3,2);
+ const report=parseRecordedIncomeStatementV2(projected.report,businessId,fromOn,throughOn);
+ return {...report,schemaVersion:3 as const,openingBalancesIncluded:projected.openingBalancesIncluded,openingSourcesTie:true as const};
 }

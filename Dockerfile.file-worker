@@ -1,0 +1,20 @@
+ARG CREST_APPLICATION_IMAGE
+FROM node:24.22.0-bookworm-slim@sha256:a5f4366e834695d5f363b920c104953a535d3a9864d1bdf74566a0ebe01daee5 AS worker-cli
+WORKDIR /build
+COPY scripts/install-file-worker-cli.mjs scripts/fetch-release-asset.mjs ./scripts/
+COPY release/file-worker/runtime.json ./release/file-worker/runtime.json
+RUN node scripts/install-file-worker-cli.mjs
+
+FROM ${CREST_APPLICATION_IMAGE} AS trusted-file-worker
+ARG CREST_APPLICATION_SOURCE_SHA256
+USER root
+COPY --from=worker-cli /usr/bin/docker /usr/bin/docker
+COPY --from=worker-cli /opt/crest-file-worker /opt/crest-file-worker
+COPY scripts/start-file-worker.mjs /opt/crest-file-worker/start-file-worker.mjs
+COPY scripts/seal-file-worker-runtime.mjs /opt/crest-file-worker/seal-file-worker-runtime.mjs
+RUN node /opt/crest-file-worker/seal-file-worker-runtime.mjs "$CREST_APPLICATION_SOURCE_SHA256"
+LABEL org.crest.role="trusted-file-worker"
+USER node
+HEALTHCHECK NONE
+ENTRYPOINT ["node", "/opt/crest-file-worker/start-file-worker.mjs"]
+CMD []

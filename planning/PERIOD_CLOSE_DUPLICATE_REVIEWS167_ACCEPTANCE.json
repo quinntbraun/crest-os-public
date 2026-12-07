@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_duplicate_reviews167.sql",
+      "sha256": "8db668363ca1d431ca200704caf78eab29836e59ed89f5992e6f925d549b404d"
+    }
+  ],
+  "native": {
+    "session": 88437,
+    "passed": true,
+    "durationMs": 189564.0403,
+    "directory": ".local/owner-fee161-runtime-8bd91fec-53f1-407f-a1b2-1d358f19f57a",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "checks": {
+    "candidateSha256": "8db668363ca1d431ca200704caf78eab29836e59ed89f5992e6f925d549b404d",
+    "genuineCommittedDistinctAndReviewAgainDecisions": true,
+    "replayDoesNotResendChangedBody": true,
+    "explicitCurrentDecisionClearsOnlyItsCandidate": true,
+    "missingReviewAndUnapprovedExceptionOmissionRefused": true,
+    "concurrentReplacementOneWinner": true,
+    "losingAttemptCreatesNoOperation": true,
+    "browser": {
+      "actualReactComponent": true,
+      "actualValidatedDatabaseCosts": true,
+      "standaloneComponentOnly": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "filtersAndExistingExpenseLinks": true,
+      "noHorizontalOverflow": true,
+      "axeViolations": 0,
+      "authenticatedHttpComposition": false,
+      "physicalPhoneVerified": false
+    },
+    "sourceChangeInvalidates": true,
+    "oldEpochOriginalRecoveryAndAbsentRetirement": true,
+    "ledgerUnchanged": true,
+    "normalRuntimeAdmission": false,
+    "completeDuplicateInventory": false,
+    "completeExceptionInventory": false,
+    "realUseReady": false
+  },
+  "sourceHistory": {
+    "reviews": 4,
+    "retirements": 1,
+    "reviewChains": 2,
+    "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+    "historicalAuthorizationVerified": false,
+    "historicalWholeProjectionReconstructed": false,
+    "completeDuplicateInventory": false,
+    "lockAuthorized": false
+  },
+  "portableSources": {
+    "count": 218,
+    "workbookSheets": 221,
+    "allRowsRoundTrip": true
+  },
+  "focusedUnits": {
+    "passed": 55,
+    "files": 8
+  },
+  "typeCheck": true,
+  "affectedLint": true,
+  "visual": {
+    "directory": ".local/owner-fee161-runtime-8bd91fec-53f1-407f-a1b2-1d358f19f57a/duplicate-review-browser",
+    "widths": [
+      390,
+      1440
+    ],
+    "phoneCardInspected": true
+  },
+  "priorFailures": [
+    {
+      "session": 25599,
+      "durationMs": 133942.9254,
+      "directory": ".local/owner-fee161-runtime-5cb499e0-b0fb-46f4-8042-bd3f550c5e11",
+      "phase": "registered165 export before new review code",
+      "reason": "HTTP503 from existing posted-finance export; cause not yet reproduced/diagnosed. Optional sanitized internal diagnostics added; no clocks, source, handoff, privacy or size guard removed."
+    },
+    {
+      "session": 88920,
+      "durationMs": 173460.8295,
+      "directory": ".local/owner-fee161-runtime-d411c0e7-3587-422a-90ba-93e94198f259",
+      "phase": "first duplicate review COMMIT",
+      "reason": "candidate parameter ambiguous with receipt-table candidate column. Rename to reviewed_group, preserve qualified r.candidate and all original validation."
+    },
+    {
+      "session": 79580,
+      "durationMs": 171564.4099,
+      "directory": ".local/owner-fee161-runtime-1b5f1a26-2a35-4e63-b792-b5997a315ad1",
+      "phase": "existing registered166 browser before new review code",
+      "reason": "Load review accounts not found. Fixture now brings a real tab forward before navigation and records safe response/visibility/error data on failure; no retry/reload, lifecycle patch, timeout increase or product privacy change. Earlier failure remains undiagnosed."
+    }
+  ],
+  "scope": "Same authenticated app session across separate owned database connections; original recovery/retirement is database durability, not full HTTP lost-response/operator recovery.",
+  "remaining": {
+    "normalOwnerSaveEditor": true,
+    "normalHttpIntegration": true,
+    "explicitAccidentalDuplicateDraftDisposition": true,
+    "completeFinancialDuplicateCoverage": true,
+    "requiredTaxAndCustodyClosure": true,
+    "authoritativeClose": true,
+    "normal167Admission": true,
+    "coordinatedRecovery": true,
+    "packageWorkerCalendarOwnerDevicePilot": true,
+    "legacyExportAndBrowserFailuresStillOpen": true
+  },
+  "historicalAuthorizationVerified": false,
+  "historicalWholeProjectionReconstructed": false,
+  "completeBackup": false,
+  "fullBuild": false,
+  "normalRuntimeAdmission": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spentUsd": 0
+}

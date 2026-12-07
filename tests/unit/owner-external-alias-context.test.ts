@@ -1,0 +1,8 @@
+import {afterEach,it,expect,vi} from 'vitest';
+import {financeAccounts} from '../../src/client/finance-accounts';
+const auth=vi.hoisted(()=>vi.fn());vi.mock('../../src/client/authentication',()=>({authentication:{session:auth}}));
+const businessId='10000000-0000-4000-8000-000000000001',epoch='10000000-0000-4000-8000-000000000002',binding='a'.repeat(43),features=['owner-external-aliases','owner-external-matching','owner-external-evidence','owner-actual-returns','owner-money','owner-money-reports','fee-reports','opening-posted-reports','recorded-income-statement','business-transfers','opening-transfer-settlements','finance-money-channels','invoice-issue'];
+async function context(omit?:string,paused=false){auth.mockResolvedValue({csrfToken:binding,expiresAt:Date.now()+60000});vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({businessId,recoveryEpoch:paused?null:epoch,writeState:paused?'paused':'ready'}),{headers:{'content-type':'application/json','cache-control':'private, no-store','x-crest-edit-binding':binding,...Object.fromEntries(features.filter(name=>name!==omit).map(name=>['x-crest-'+name,'1']))}})));return financeAccounts.context(new AbortController().signal);}
+afterEach(()=>{vi.unstubAllGlobals();vi.resetAllMocks();});
+it('preserves coherent alias capability for ready saves and paused original reads',async()=>{expect((await context()).ownerExternalAliases).toBe(true);const paused=await context(undefined,true);expect(paused.ownerExternalAliases).toBe(true);expect(paused.recoveryEpoch).toBeNull();});
+it.each(['owner-external-matching','owner-money','fee-reports'])('refuses alias capability without coherent %s',async name=>{expect((await context(name)).ownerExternalAliases).toBeUndefined();});

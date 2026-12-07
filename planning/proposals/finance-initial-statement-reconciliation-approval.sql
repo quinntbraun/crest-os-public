@@ -12,7 +12,7 @@ CREATE TABLE crest.statement_reconciliations (
  operation_id uuid NOT NULL,
  approved_by uuid NOT NULL,
  approved_at timestamptz NOT NULL DEFAULT clock_timestamp() CHECK(isfinite(approved_at)),
- reason text NOT NULL CHECK(char_length(reason) BETWEEN 1 AND 1000 AND reason=btrim(reason) AND reason!~'[[:cntrl:]]'),
+ reason text NOT NULL CHECK(char_length(reason)>=1 AND char_length(reason)<=1000 AND reason=btrim(reason) AND reason!~'[[:cntrl:]]'),
  plan jsonb NOT NULL CHECK(jsonb_typeof(plan)='object'),
  UNIQUE(business_id,id,statement_id),UNIQUE(business_id,account_id,generation),UNIQUE(business_id,operation_id),
  FOREIGN KEY(business_id,account_id) REFERENCES crest.accounts(business_id,id),

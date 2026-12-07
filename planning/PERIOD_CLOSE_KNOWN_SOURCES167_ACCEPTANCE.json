@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-28",
+  "scope": "Candidate combined known billing/cost exceptions, optional owner response and conditional cost component; no complete source closure or authoritative lock/reopen",
+  "priorCostSqlSha256": "f0b8d1e8bf879b46a7c456a4ee893971fe39fd75b0eb730aad896f5b8d7f6c2c",
+  "native": {
+    "session": 11394,
+    "exitCode": 0,
+    "durationMs": 167969.3129,
+    "directory": ".local/owner-fee161-runtime-c190d856-2c59-4766-834e-235c45d3f2a2",
+    "proofFile": "held167-cost-inventory-proof.json",
+    "ownerWorkspaceIncludesBillingAndCosts": true,
+    "ownerWireRefusesOmittedCostException": true,
+    "browser": {
+      "actualReactComponent": true,
+      "actualValidatedDatabaseCosts": true,
+      "standaloneComponentOnly": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "filtersAndExistingExpenseLinks": true,
+      "noHorizontalOverflow": true,
+      "axeViolations": 0,
+      "authenticatedHttpComposition": false,
+      "physicalPhoneVerified": false
+    }
+  },
+  "serializedOwnerResponseFixture": "tests/fixtures/period-close167/synthetic-owner-cost-workspace.json",
+  "expectedCostSectionRequiredGuard": {
+    "validatedWithActualSerializedNativeFixture": true,
+    "nativeResponseWasValidBeforeOptionalGuardAdded": true,
+    "missingSectionAndExceptionAndStaleGenerationRefused": true,
+    "registeredClientServerCapabilityHandshakePending": true
+  },
+  "focusedUnitCases": 22,
+  "focusedUnitFiles": 4,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "preliminaryScreensVisuallyInspected": ".local/closing-cost-surface-51fc2d37-ca31-4f25-9cb4-d17d14613a2f",
+  "serverSourceDigestVerificationRetained": true,
+  "existingNormal166ProtocolPreserved": true,
+  "normalCostHttpAdmission": false,
+  "physicalPhoneVerified": false,
+  "completeExceptionInventory": false,
+  "authoritativeCloseCommand": false,
+  "realUseReady": false,
+  "spend": 0
+}

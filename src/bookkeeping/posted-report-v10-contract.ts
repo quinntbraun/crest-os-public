@@ -8,7 +8,7 @@ const adjustmentFields = ['refundTransferAdjustmentId', 'refundTransferKind', 'p
 const nonnegative = (value: unknown): value is string => typeof value === 'string' && /^(0|[1-9][0-9]{0,29})$/.test(value);
 export const fictionalJournalV10PageSize = fictionalJournalV9PageSize;
 
-function parseRefundDue(input: unknown, throughOn: string) {
+export function parseRefundDue(input: unknown, throughOn: string) {
   check(exact(input, ['count', 'totalCents', 'rows']) && nonnegative(input.count) && nonnegative(input.totalCents)
     && Array.isArray(input.rows));
   const count = BigInt(input.count), shown = BigInt(input.rows.length), total = BigInt(input.totalCents);

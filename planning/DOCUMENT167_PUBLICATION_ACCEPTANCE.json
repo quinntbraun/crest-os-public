@@ -1,0 +1,56 @@
+{
+  "profile": "crest.current167-opening-original-publication-acceptance.v1",
+  "sourceParent": "08b3cc6fbd9bad17ae9aaca0c266e61867ed8b91",
+  "native": {
+    "session": 68450,
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "elapsedMs": 65650.0982,
+    "totalMs": 67156.1259,
+    "directory": ".local/current-document-publication167-bb4b173b-f6de-4748-b7fc-1b31e4154016"
+  },
+  "sourceSchemaVersion": 167,
+  "genuineProviderMfa": true,
+  "actualHttpsAuthority": true,
+  "separateRestrictedWorkerLogin": true,
+  "actualMutualTls": true,
+  "actualSameReleaseDecoders": true,
+  "realSdkStorageWire": true,
+  "formats": [
+    "image/png",
+    "image/jpeg",
+    "application/pdf",
+    "image/heic"
+  ],
+  "exactPrivateOriginalBytes": true,
+  "corruptOriginalRefusedBeforeDownload": true,
+  "mismatchedUploadUnpublished": true,
+  "postCommitWorkerFailureRecoveredByStatus": true,
+  "noAutomaticResubmission": true,
+  "missingCsrfAndForeignPayloadRefused": true,
+  "revokedSessionRefusedBeforeObjectRead": true,
+  "liveStorageProviderVerified": false,
+  "browserUiVerified": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "ledgerUnchanged": true,
+  "counts": {
+    "intents": 5,
+    "originals": 4
+  },
+  "ownerDatabaseApplied": false,
+  "domain": "opening_originals",
+  "imageId": "sha256:a1adb4ea0e8b08c3478b240d9f6dfa3693d931d7a7942cf4dd3a96efe8766a58",
+  "applicationReleaseId": "6abbf20a1a7f35ddda9dca1ade2911990b7aa209",
+  "acknowledgementFault": "injected worker error after real publication commit",
+  "currentSupplierBillPublicationVerified": false,
+  "currentExpenseReceiptPublicationVerified": false,
+  "physicalIPhone": false,
+  "postNativeChange": {
+    "testOnlyPartialSetupCleanupHardened": true,
+    "fullNativeRerun": false
+  },
+  "completeBackup": false
+}

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "priorHead": "dde641d4",
+  "registeredBase": 166,
+  "registered": false,
+  "sql": "planning/proposals/period_close_owner_ownership167.sql",
+  "sqlSha256": "eec9a717603df1379a7c103fdc1b91d4b6889a8f729335a9d4cb8047fb98e915",
+  "native": {
+    "session": 84561,
+    "result": "pass",
+    "durationMs": 407032.0879,
+    "directory": ".local/owner-fee161-runtime-4358a0e8-01ea-4c31-b859-01eea401d40f",
+    "proof": {
+      "candidateSha256": "eec9a717603df1379a7c103fdc1b91d4b6889a8f729335a9d4cb8047fb98e915",
+      "ordinaryRoleDenials": true,
+      "zeroNetUnknownAllocationsBlock": true,
+      "nonwaivableException": true,
+      "completeRelevantRevisionHistory": true,
+      "movedDateCannotHideUnknownOwnership": true,
+      "futureOnlyRootLeavesFingerprintUnchanged": true,
+      "explicitPersonalClassificationClearsOnlyOwnership": true,
+      "historyRetained": true,
+      "foreignExpiredAndStaleGenerationRefused": true,
+      "timezoneAndDateStyleIndependent": true,
+      "missingSourceAndUndisclosedExceptionRefused": true,
+      "unexpectedSourceRefused": true,
+      "actualContextAndOwnerHttp": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "zeroNetUnknownStillShown": true,
+        "keyboard": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "noHorizontalOverflow": true,
+        "reducedMotion": true,
+        "pagehideClearsPrivateEvidence": true,
+        "physicalIPhone": false
+      },
+      "ledgerUnchanged": true,
+      "completeExceptionInventory": false,
+      "missingEvidenceCoverageVerified": false,
+      "externalMatchingVerified": false,
+      "lockAuthorized": false,
+      "normalRuntimeAdmission": false,
+      "realUseReady": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true,
+    "verified": {
+      "profile": "crest.supplied-period-reopening-records.v1",
+      "reopenings": 2,
+      "retirements": 1,
+      "draftCopies": 2,
+      "priorInitialReviews": 2,
+      "costReviews": {
+        "reviews": 5,
+        "retirements": 1,
+        "reviewChains": 2,
+        "originalItemsPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "completeExceptionInventory": false,
+        "lockAuthorized": false
+      },
+      "duplicateReviews": {
+        "reviews": 6,
+        "retirements": 2,
+        "reviewChains": 3,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "documentReviews": {
+        "reviews": 3,
+        "retirements": 1,
+        "reviewChains": 2,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "supplierCancellations": {
+        "cancellations": 4,
+        "retirements": 2,
+        "originalDraftsPayloadsAndAuditsVerified": true,
+        "noPostedTargetOrLaterRevision": true,
+        "acyclicRetainedBillReferences": true,
+        "historicalAuthorizationVerified": false,
+        "historicalCurrentHeadsReconstructed": false,
+        "closingInventoryIntegrated": false
+      },
+      "all218DeclaredBusinessSourcesRetained": true,
+      "originalLockDraftPayloadAndAuditVerified": true,
+      "normalRecoveryAdmission": false,
+      "historicalAuthorizationVerified": false,
+      "completeBackup": false,
+      "realUseReady": false
+    },
+    "historicalSourceScope": {
+      "registered165RetainedOriginalsVerified": true,
+      "historicalEvidenceMembershipCompletenessVerified": false,
+      "fullHistoricalSnapshotSourceVerified": false
+    },
+    "screenshotsInspected": [
+      "owner-ownership-390.png",
+      "owner-ownership-1440.png"
+    ]
+  },
+  "checks": {
+    "focusedCases": 62,
+    "focusedFiles": 13,
+    "types": "pass",
+    "affectedLint": "pass"
+  },
+  "priorFailures": [
+    {
+      "session": 53882,
+      "durationMs": 407962.1722,
+      "cause": "New ownership workflow passed; final export exposed per-envelope counters used as global historical membership",
+      "fixed": "Recorded immutable tuple verification and explicit limited proof scope"
+    },
+    {
+      "session": 88046,
+      "durationMs": 139106.9067,
+      "cause": "Obsolete registered165 proof expectation hidden by recovery lease wrapper",
+      "fixed": "Require verified originals and explicit membership limitation together"
+    },
+    {
+      "session": 39640,
+      "durationMs": 186744.8354,
+      "cause": "Auth/session400 before legacy browser save; private view cleared",
+      "fixed": false
+    },
+    {
+      "session": 96384,
+      "durationMs": 34315.2093,
+      "cause": "Database connect failure during CSRF before query/financial submission; unknown code,2ms,not aborted",
+      "fixed": false
+    }
+  ],
+  "limits": {
+    "historicalEvidenceMembershipCompletenessVerified": false,
+    "missingEvidenceCoverageVerified": false,
+    "externalMatchingVerified": false,
+    "completeExceptionInventory": false,
+    "authoritativeMonthClose": false,
+    "normalRuntimeAdmission": false,
+    "independentRecovery": false,
+    "physicalIPhone": false,
+    "productionBuild": false,
+    "ownerInstallation": false,
+    "realUseReady": false
+  }
+}
