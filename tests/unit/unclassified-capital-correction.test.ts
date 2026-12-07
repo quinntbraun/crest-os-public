@@ -25,4 +25,4 @@ it('requires the fresh advertised source capability, binds the read and never re
  for(const change of [{writeState:'paused'},{recoveryEpoch:null},{unclassifiedResolutionSources176:false},{unclassifiedResolutionReferences176:false}])await expect(api.unclassifiedCapitalReviewSource({...context,...change} as FinanceAccountContext,originId,signal)).rejects.toThrow();expect(post).toHaveBeenCalledOnce();
  post.mockRejectedValueOnce(Error('SYNTHETIC_LOST_REPLY'));await expect(api.unclassifiedCapitalReviewSource(context,originId,signal)).rejects.toThrow('SYNTHETIC_LOST_REPLY');expect(post).toHaveBeenCalledTimes(2);
 });
-it('does not silently prorate original purchase-tax facts for a smaller correction',()=>{expect(()=>prepare(parse(raw(),business,epoch,originId),{itemId,activeCents:'150',cents:'5',effectiveOn:'2026-11-01'})).toThrow('separate review');});
+it('preserves original purchase tax for a smaller explicitly reviewed correction',()=>{expect(prepare(parse(raw(),business,epoch,originId),{itemId,activeCents:'150',cents:'5',effectiveOn:'2026-11-01'}).cost.purchaseTaxCents).toBe('10');});

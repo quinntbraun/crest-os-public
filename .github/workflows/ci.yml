@@ -453,7 +453,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partition: [accounting, classifications, managed, storage]
+        partition: [accounting, classifications, corrections, managed, storage]
     env:
       CI: "true"
       NEXT_TELEMETRY_DISABLED: "1"
@@ -493,7 +493,7 @@ jobs:
         if: matrix.partition == 'accounting'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-accounting175-adoption.test.mjs tests/integration/unclassified174-catalog.test.mjs
       - name: Install verified browsers for accounting175 owner acceptance
-        if: matrix.partition == 'accounting' || matrix.partition == 'classifications'
+        if: matrix.partition == 'accounting' || matrix.partition == 'classifications' || matrix.partition == 'corrections'
         timeout-minutes: 18
         run: |
           bash tests/integration/ci-ubuntu-browser-deps.sh
@@ -523,17 +523,29 @@ jobs:
         timeout-minutes: 8
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-capital-http.test.mjs
       - name: Verify held176 full and partial cost corrections with original recovery
-        if: matrix.partition == 'classifications'
+        if: matrix.partition == 'corrections'
         timeout-minutes: 12
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-capital-correction-http.test.mjs
       - name: Verify held176 owner distribution correction with original recovery
-        if: matrix.partition == 'classifications'
+        if: matrix.partition == 'corrections'
         timeout-minutes: 12
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-distribution-correction-http.test.mjs
       - name: Verify held176 expense classification correction with original recovery
-        if: matrix.partition == 'classifications'
+        if: matrix.partition == 'corrections'
         timeout-minutes: 12
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-expense-correction-http.test.mjs
+      - name: Verify held176 fully paid vendor bill correction with original recovery
+        if: matrix.partition == 'corrections'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-payable-correction-http.test.mjs
+      - name: Verify held176 transfer identification correction with original recovery
+        if: matrix.partition == 'corrections'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-transfer-correction-http.test.mjs
+      - name: Verify held176 actual bank reversal debit and original recovery
+        if: matrix.partition == 'corrections'
+        timeout-minutes: 12
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-bank-reversal-http.test.mjs
       - name: Verify held176 vendor bill application through real MFA and HTTPS
         if: matrix.partition == 'classifications'
         timeout-minutes: 8
@@ -609,10 +621,10 @@ jobs:
           if-no-files-found: warn
 
       - name: Retain synthetic classification and complete-journal evidence
-        if: always() && matrix.partition == 'classifications'
+        if: always() && (matrix.partition == 'classifications' || matrix.partition == 'corrections')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: classification-reports-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          name: classification-reports-${{ matrix.partition }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: |
             .local/unclassified174-browser-*/*.png
             .local/unclassified174-browser-*/*accessibility.json

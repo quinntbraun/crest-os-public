@@ -14,8 +14,6 @@ export function prepareUnclassifiedExpenseCorrection(source:ReturnType<typeof pa
  const origin=parseUnclassifiedExpenseRequest(source.outcome.receipt.body,input.businessId);
  if(origin.action!=='classify')throw new UnclassifiedExpenseCorrectionError('expense-correction-target');
  if(!isFinanceCents(input.cents)||input.cents==='0'||BigInt(input.cents)>BigInt(input.activeCents)||BigInt(input.cents)>BigInt(origin.cents))throw new UnclassifiedExpenseCorrectionError('distribution-amount');
- // Retain the existing typed contract; do not invent a prorated tax fact.
- if(BigInt(input.cents)<BigInt(origin.cost.purchaseTaxCents))throw new UnclassifiedExpenseCorrectionError('distribution-amount','This small correction needs a separate review of the original purchase-tax details. Nothing has been recorded.');
  if(!customerDate(input.effectiveOn)||input.effectiveOn<origin.effectiveOn)throw new UnclassifiedExpenseCorrectionError('distribution-on');
  return origin;
 }
