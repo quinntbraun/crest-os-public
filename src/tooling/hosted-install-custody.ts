@@ -5,6 +5,7 @@ import pg from 'pg';
 import {S3Client,ListObjectVersionsCommand,PutObjectCommand,GetObjectCommand,GetObjectRetentionCommand} from '@aws-sdk/client-s3';
 import {schemaMigrationLock} from '../security/schema-migration-lock.ts';
 import {managedBackup169SourceProfile} from './managed-backup169-catalog.ts';
+import {resolutionReference176SourceProfile} from './resolution-reference176-identity.ts';
 import {createRecoveryVault} from './recovery-vault.ts';
 import type {RecoveryVaultArtifact} from './recovery-vault.ts';
 
@@ -20,7 +21,7 @@ function version(value:unknown):asserts value is string{require(typeof value==='
 export type HostedInstallBaseline=Readonly<{sourceCommit:string;migrationRegistrySha256:string;historySha256:string;source:RecoveryVaultArtifact;application:RecoveryVaultArtifact;history:RecoveryVaultArtifact}>;
 function baseline(value:unknown):HostedInstallBaseline{
  fields(value,['sourceCommit','migrationRegistrySha256','historySha256','source','application','history']);
- require(typeof value.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(value.sourceCommit)&&value.migrationRegistrySha256===managedBackup169SourceProfile.migrationRegistrySha256&&typeof value.historySha256==='string'&&sha.test(value.historySha256));
+ require(typeof value.sourceCommit==='string'&&/^[a-f0-9]{40}$/.test(value.sourceCommit)&&(value.migrationRegistrySha256===managedBackup169SourceProfile.migrationRegistrySha256||resolutionReference176SourceProfile.registered&&value.migrationRegistrySha256===resolutionReference176SourceProfile.migrationRegistrySha256)&&typeof value.historySha256==='string'&&sha.test(value.historySha256));
  const artifacts=['source','application','history'].map(name=>{
   const item=value[name];fields(item,['key','versionId','byteSize','sha256','retainUntil']);
   require(typeof item.key==='string'&&/^recovery\/[a-f0-9-]{36}\/artifacts\/[a-f0-9-]{36}\.age$/.test(item.key)&&Number.isSafeInteger(item.byteSize)&&(item.byteSize as number)>=21&&(item.byteSize as number)<=1073741824&&typeof item.sha256==='string'&&sha.test(item.sha256));version(item.versionId);date(item.retainUntil);return Object.freeze({...item}) as RecoveryVaultArtifact;

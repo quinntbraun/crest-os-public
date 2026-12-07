@@ -7,8 +7,12 @@ import {S3Client} from '@aws-sdk/client-s3';
 import {createHostedInstallCustody,withHostedInstallReservation} from '../../src/tooling/hosted-install-custody.ts';
 import {schemaMigrationLock} from '../../src/security/schema-migration-lock.ts';
 import {managedBackup169SourceProfile} from '../../src/tooling/managed-backup169-catalog.ts';
+import {resolutionReference176SourceProfile} from '../../src/tooling/resolution-reference176-identity.ts';
+import {currentAccounting175SourceProfile} from '../../src/tooling/current-accounting175-identity.ts';
 import {recoveryCluster} from '../support/recovery-drill.mjs';
 
+assert(process.env.CREST_TEST_HOSTED_INSTALL176===undefined||process.env.CREST_TEST_HOSTED_INSTALL176==='1');
+const sourceProfile=process.env.CREST_TEST_HOSTED_INSTALL176==='1'?resolutionReference176SourceProfile:managedBackup169SourceProfile;
 const signal=()=>new AbortController().signal;
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const failure={message:'HOSTED_INSTALL_CUSTODY_REVIEW_REQUIRED'};
@@ -32,7 +36,7 @@ function protocol(){
  };
  const retained=new Date(Date.now()+90*86400000).toISOString(),point=randomUUID();
  const artifact=()=>{const key='recovery/'+point+'/artifacts/'+randomUUID()+'.age',body=Buffer.from('age-encryption.org/v1\nfictional encrypted fixture'),item=put(key,body,new Date(retained));return{key,versionId:item.version,byteSize:body.length,sha256:hash(body),retainUntil:retained};};
- const baseline={sourceCommit:'a'.repeat(40),migrationRegistrySha256:managedBackup169SourceProfile.migrationRegistrySha256,historySha256:'b'.repeat(64),source:artifact(),application:artifact(),history:artifact()};
+ const baseline={sourceCommit:'a'.repeat(40),migrationRegistrySha256:sourceProfile.migrationRegistrySha256,historySha256:'b'.repeat(64),source:artifact(),application:artifact(),history:artifact()};
  const custody=createHostedInstallCustody(writer,reader,'fictional-private-installer');
  return{custody,baseline,objects,events,put,set lostIntent(value){lostIntent=value;},set lostCommit(value){lostCommit=value;},set truncate(value){truncate=value;},set readBroken(value){readBroken=value;},close(){writer.destroy();reader.destroy();}};
 }
@@ -61,8 +65,8 @@ test('installer custody uses a real PostgreSQL lease and retained versioned evid
   await t.test('lost database lock prevents commit acknowledgement',async()=>{
    const f=await fixture();try{await assert.rejects(withHostedInstallReservation(f.client,f.target,f.custody,f.baseline,signal(),async attempt=>{await f.client.query('SELECT pg_advisory_unlock($1::integer,$2::integer)',[...schemaMigrationLock]);await attempt.recordCommitAcknowledged();}),failure);assert.equal((await f.custody.inspect(f.target,signal())).commit,null);}finally{await f.close();}
   });
-  for(const kind of ['wrong-target','short-retention','changed-artifact','truncated-list','reader-failure','wrong-registry'])await t.test(kind+' refuses before any database callback',async()=>{
-   const f=await fixture();try{const input=structuredClone(f.baseline);let target=f.target;if(kind==='wrong-target')target='f'.repeat(64);if(kind==='short-retention')input.source.retainUntil=new Date(Date.now()+86400000).toISOString();if(kind==='changed-artifact')input.source.sha256='c'.repeat(64);if(kind==='truncated-list')f.p.truncate=true;if(kind==='reader-failure')f.p.readBroken=true;if(kind==='wrong-registry')input.migrationRegistrySha256='d'.repeat(64);await assert.rejects(withHostedInstallReservation(f.client,target,f.custody,input,signal(),async()=>assert.fail('unreviewed callback')),failure);assert.equal(f.events.filter(e=>e.startsWith('write:')).length,0);}finally{await f.close();}
+  for(const kind of ['wrong-target','short-retention','changed-artifact','truncated-list','reader-failure','wrong-registry','unregistered175','changed-accepted-registry'])await t.test(kind+' refuses before any database callback',async()=>{
+   const f=await fixture();try{const input=structuredClone(f.baseline);let target=f.target;if(kind==='wrong-target')target='f'.repeat(64);if(kind==='short-retention')input.source.retainUntil=new Date(Date.now()+86400000).toISOString();if(kind==='changed-artifact')input.source.sha256='c'.repeat(64);if(kind==='truncated-list')f.p.truncate=true;if(kind==='reader-failure')f.p.readBroken=true;if(kind==='wrong-registry')input.migrationRegistrySha256='d'.repeat(64);if(kind==='unregistered175')input.migrationRegistrySha256=currentAccounting175SourceProfile.migrationRegistrySha256;if(kind==='changed-accepted-registry')input.migrationRegistrySha256=(input.migrationRegistrySha256[0]==='0'?'1':'0')+input.migrationRegistrySha256.slice(1);await assert.rejects(withHostedInstallReservation(f.client,target,f.custody,input,signal(),async()=>assert.fail('unreviewed callback')),failure);assert.equal(f.events.filter(e=>e.startsWith('write:')).length,0);}finally{await f.close();}
   });
   await t.test('an extra historical intent version is never hidden by the current version',async()=>{
    const f=await fixture();try{await withHostedInstallReservation(f.client,f.target,f.custody,f.baseline,signal(),attempt=>attempt.recordCommitAcknowledged());const key='recovery/installer/v1/'+f.target+'/intent.json',row=f.objects.get(key)[0];f.put(key,row.body,row.retention);await assert.rejects(f.custody.inspect(f.target,signal()),failure);}finally{await f.close();}
