@@ -1,9 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
-// Test the future registered branch without activating the held candidate.
-vi.mock('../../src/tooling/resolution-reference176-identity.ts',async original=>{const actual=await original<typeof import('../../src/tooling/resolution-reference176-identity.ts')>();return {...actual,resolutionReference176SourceProfile:{...actual.resolutionReference176SourceProfile,registered:true}};});
-vi.mock('../../src/tooling/resolution-reference176-catalog.ts',async original=>{const actual=await original<typeof import('../../src/tooling/resolution-reference176-catalog.ts')>();return {...actual,resolutionReference176RecoveryCatalog:{...actual.resolutionReference176RecoveryCatalog,registered:true,normalRecoveryAdmission:true}};});
 import {resolutionReference176Identity,resolutionReference176SourceProfile as profile} from '../../src/tooling/resolution-reference176-identity.ts';
 import {unclassified174Identity} from '../../src/tooling/unclassified174-identity.ts';
 import {currentAccounting175Identity} from '../../src/tooling/current-accounting175-identity.ts';

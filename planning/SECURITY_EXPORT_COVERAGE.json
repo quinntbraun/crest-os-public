@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "migrationCount": 173,
+  "migrationCount": 176,
   "tables": [
     {
       "table": "crest.account_mapping_versions",
@@ -373,7 +373,8 @@
         "reason",
         "operation_id",
         "created_by",
-        "created_at"
+        "created_at",
+        "unclassified_dispatch_resolution_id"
       ],
       "excluded": [],
       "partialEvidenceGroup": null
@@ -945,7 +946,8 @@
         "owner_settlement_id",
         "owner_funding_correction_id",
         "owner_capital_return_reversal_id",
-        "owner_actual_capital_return_id"
+        "owner_actual_capital_return_id",
+        "unclassified_money_item_id"
       ],
       "excluded": [],
       "partialEvidenceGroup": null
@@ -1586,7 +1588,8 @@
         "opening_transfer_settlement_id",
         "money_account_fee_id",
         "custody_movement_id",
-        "owner_opening_obligation_id"
+        "owner_opening_obligation_id",
+        "unclassified_money_item_id"
       ],
       "excluded": [],
       "partialEvidenceGroup": null
@@ -2106,7 +2109,8 @@
         "signed_cents",
         "business_transfer_leg_id",
         "opening_transfer_settlement_id",
-        "money_account_fee_id"
+        "money_account_fee_id",
+        "unclassified_money_item_id"
       ],
       "excluded": [],
       "partialEvidenceGroup": null
@@ -5203,6 +5207,186 @@
         "reason",
         "operation_id",
         "recovery_epoch",
+        "created_by",
+        "created_at"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_money_items",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "kind",
+        "actual_on",
+        "cents",
+        "currency",
+        "channel_version_id",
+        "clearing_mapping_id",
+        "evidence_id",
+        "event_id",
+        "money_movement_id",
+        "funding_origin_id",
+        "evidence_reference",
+        "evidence_sha256",
+        "approved_by",
+        "approval_reference",
+        "approval_sha256",
+        "resolution_task_id",
+        "resolution_assigned_actor_id",
+        "resolution_due_on",
+        "resolution_reason",
+        "reason",
+        "operation_id",
+        "created_by",
+        "created_at",
+        "request",
+        "review_context"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_outflow_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "item_id",
+        "event_id",
+        "component_sequence",
+        "action",
+        "cause",
+        "cents",
+        "economic_on",
+        "reverses_id",
+        "original_source_sha256",
+        "source_sha256",
+        "external_evidence_id",
+        "money_movement_id",
+        "operation_id",
+        "created_by",
+        "created_at",
+        "revision",
+        "unresolved_after",
+        "previous_revision",
+        "previous_history_sha256",
+        "history_sha256"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_owner_distribution_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "owner_mapping_id",
+        "request"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_expense_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "category_mapping_id",
+        "incurred_on",
+        "description",
+        "vendor",
+        "unknown_vendor_reason",
+        "purchase_tax_cents",
+        "purchase_tax_treatment",
+        "request"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_capital_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "mapping_id",
+        "incurred_on",
+        "description",
+        "vendor",
+        "unknown_vendor_reason",
+        "purchase_tax_cents",
+        "purchase_tax_treatment",
+        "request",
+        "schedule",
+        "capital_schedule_id"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_bank_returns",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "channel_version_id",
+        "request"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_payable_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "payable_id",
+        "event_id",
+        "request"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.unclassified_transfer_dispatch_resolutions",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "transit_mapping_id",
+        "transfer_id",
+        "leg_id",
+        "request"
+      ],
+      "excluded": [],
+      "partialEvidenceGroup": null
+    },
+    {
+      "table": "crest.capital_recognition_events",
+      "scope": "business",
+      "required": [
+        "id",
+        "business_id",
+        "origin_id",
+        "event_id",
+        "kind",
+        "action",
+        "cents",
+        "starts_on",
+        "through_on",
+        "expense_mapping_id",
+        "control_mapping_id",
+        "reverses_id",
+        "original_source_sha256",
+        "source_sha256",
+        "request",
+        "operation_id",
         "created_by",
         "created_at"
       ],

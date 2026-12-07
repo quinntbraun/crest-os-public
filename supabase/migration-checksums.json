@@ -865,6 +865,21 @@
       "version": "20270528185600",
       "file": "20270528185600_current_closing_private_exports.sql",
       "sha256": "02ef0e0311a7932fcb0255d6938b1f594520fe482874011db310756117349477"
+    },
+    {
+      "version": "20270529185600",
+      "file": "20270529185600_unclassified_money_current_successor.sql",
+      "sha256": "a0cc4f459d56a2a376cf4435cdbaf3a4d180f0d10a0ac4bdd22075618a1e8e40"
+    },
+    {
+      "version": "20270530185600",
+      "file": "20270530185600_current_accounting_workspace_adoption.sql",
+      "sha256": "297dc936975047a0f9e9e04d870dff1ec593341f41e6d953d6f58410095e62cf"
+    },
+    {
+      "version": "20270531185600",
+      "file": "20270531185600_unclassified_resolution_reference_recovery.sql",
+      "sha256": "39b197678861840de417d9d13098b191dd2f5955801c17c2819ff45580c6dc33"
     }
   ]
 }

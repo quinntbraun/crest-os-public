@@ -1,3 +1,4 @@
+import {resolutionReference176RecoveryCatalog} from '../../src/tooling/resolution-reference176-catalog.ts';
 import {currentClosingExport173RecoveryCatalog} from '../../src/tooling/current-closing-export173-catalog.ts';
 import {currentPeriodClosing172RecoveryCatalog} from '../../src/tooling/current-period-closing172-catalog.ts';
 import {currentPeriodClosing171RecoveryCatalog} from '../../src/tooling/current-period-closing171-catalog.ts';
@@ -22,7 +23,7 @@ import {createRecoveryImageIdentityVerifier} from '../../src/tooling/recovery-im
 import {currentBusinessExport170RecoveryCatalog} from '../../src/tooling/current-business-export170-catalog.ts';
 const signal=()=>new AbortController().signal;
 export async function restoreRegisteredOwnerRun({input,result,prepared,target,destination,client}){
- assert.equal(process.env.CREST_ENV,'test');assert([152,153,154,155,156,157,161,162,163,164,165,166,167,170,171,172,173].includes(input.expected.sourceSchemaVersion));assert.equal(typeof input.actualImage,'boolean');
+ assert.equal(process.env.CREST_ENV,'test');assert([152,153,154,155,156,157,161,162,163,164,165,166,167,170,171,172,173,176].includes(input.expected.sourceSchemaVersion));assert.equal(typeof input.actualImage,'boolean');
  const application=preparedRecoveryApplication(result),image=verifiedRecoveryReleaseFile(application.archive);
  assert.equal(image.kind,'image');assert.equal(image.release.appReleaseId,input.expected.appReleaseId);assert.equal(image.release.containerImageId,application.buildManifest.containerImageId);assert.throws(()=>preparedRecoveryApplication({...result}));
  let imageIdentityVerification=null;
@@ -48,8 +49,8 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
  try{
   assert.equal((await target.query("SELECT count(*)::int AS n FROM pg_roles WHERE rolname~'^crest_'")).rows[0].n,0);
   assert.equal((await target.query("SELECT count(*)::int AS n FROM pg_namespace WHERE nspname IN('auth','crest','crest_private','crest_commands')")).rows[0].n,0);
-  const metadata=prepared.inventory;assert.equal(metadata.roles.length,input.expected.sourceSchemaVersion===173?73:72);
-  assert.equal(metadata.roles.some(role=>role.rolname==='crest_native_export_owner'),input.expected.sourceSchemaVersion===173);
+  const metadata=prepared.inventory;assert.equal(metadata.roles.length,[173,176].includes(input.expected.sourceSchemaVersion)?73:72);
+  assert.equal(metadata.roles.some(role=>role.rolname==='crest_native_export_owner'),[173,176].includes(input.expected.sourceSchemaVersion));
   assert.deepEqual([...metadata.roleCreationOrder].sort(),metadata.roles.map(role=>role.rolname).sort());
   await target.query('BEGIN');
   for(const name of metadata.roleCreationOrder){
@@ -59,7 +60,7 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
   }
   // Database dumps omit global role memberships. Restore only the reviewed
   // managed-reader exception for the exact170 profile, as in the database drill.
-  const managedProfile=input.expected.sourceSchemaVersion===173?currentClosingExport173RecoveryCatalog:input.expected.sourceSchemaVersion===172?currentPeriodClosing172RecoveryCatalog:input.expected.sourceSchemaVersion===171?currentPeriodClosing171RecoveryCatalog:input.expected.sourceSchemaVersion===170?currentBusinessExport170RecoveryCatalog:undefined;
+  const managedProfile=input.expected.sourceSchemaVersion===176?resolutionReference176RecoveryCatalog:input.expected.sourceSchemaVersion===173?currentClosingExport173RecoveryCatalog:input.expected.sourceSchemaVersion===172?currentPeriodClosing172RecoveryCatalog:input.expected.sourceSchemaVersion===171?currentPeriodClosing171RecoveryCatalog:input.expected.sourceSchemaVersion===170?currentBusinessExport170RecoveryCatalog:undefined;
   if(managedProfile){assert.equal(input.expected.migrationRegistrySha256,managedProfile.migrationRegistrySha256);await target.query('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');}
   await target.query('COMMIT');
   const dump=await readFile(prepared.database.path);try{assert.equal(createHash('sha256').update(dump).digest('hex'),prepared.database.sha256);await postgresTool('pg_restore',destination,['--exit-on-error','--single-transaction'],dump);}finally{dump.fill(0);}
@@ -77,7 +78,7 @@ export async function restoreRegisteredOwnerRun({input,result,prepared,target,de
   assert.equal(finance.forRecoveryTools().checkedEventCount,input.expectedEventCount);
   const accounts=await verifyRecoveryRestoredAccountControls({comparison:compared,client:await roleReader('crest_finance_account_owner',{ledger:true})},signal());
   assert.equal(accounts.forRecoveryTools().checkedBusinessCount,input.expectedBusinessCount);assert.equal(accounts.forRecoveryTools().openingBalancesIncluded,true);
-  if(input.expected.sourceSchemaVersion===157||input.expected.sourceSchemaVersion===161||input.expected.sourceSchemaVersion===162||input.expected.sourceSchemaVersion===163||input.expected.sourceSchemaVersion===164||(input.expected.sourceSchemaVersion===165||input.expected.sourceSchemaVersion===166||(input.expected.sourceSchemaVersion===167||input.expected.sourceSchemaVersion===170||(input.expected.sourceSchemaVersion===171||input.expected.sourceSchemaVersion===172||input.expected.sourceSchemaVersion===173))))for(const business of accounts.forRecoveryTools().businesses){
+  if(input.expected.sourceSchemaVersion===157||input.expected.sourceSchemaVersion===161||input.expected.sourceSchemaVersion===162||input.expected.sourceSchemaVersion===163||input.expected.sourceSchemaVersion===164||(input.expected.sourceSchemaVersion===165||input.expected.sourceSchemaVersion===166||(input.expected.sourceSchemaVersion===167||input.expected.sourceSchemaVersion===170||(input.expected.sourceSchemaVersion===171||input.expected.sourceSchemaVersion===172||(input.expected.sourceSchemaVersion===173||input.expected.sourceSchemaVersion===176)))))for(const business of accounts.forRecoveryTools().businesses){
    assert.equal(business.controls.feeSourcesTie,true);assert.equal(business.controls.ownerSourcesTie,true);
   }
   const spool=join(input.workspace,'object-spool-'+input.expected.pointId);await mkdir(spool,{mode:0o700});

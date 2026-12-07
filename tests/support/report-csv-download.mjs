@@ -5,8 +5,8 @@ import {createHash} from 'node:crypto';
 import {expect} from '@playwright/test';
 
 export async function verifyReportCsvDownload(page,directory,name,expected){
- assert(['ledger balances','balance sheet','loaded journal page','income statement','listed customer funds','listed receivable balances'].includes(name));
- const labels={'ledger balances':'Download account balances','loaded journal page':'Download this page','listed customer funds':'Download listed funds (CSV)','listed receivable balances':'Download listed balances (CSV)'};
+ assert(['ledger balances','balance sheet','loaded journal page','income statement','revenue and other income','recorded expenses','listed customer funds','listed receivable balances'].includes(name));
+ const labels={'ledger balances':'Download account balances','loaded journal page':'Download this page','listed customer funds':'Download listed funds (CSV)','listed receivable balances':'Download listed balances (CSV)','revenue and other income':'Revenue CSV','recorded expenses':'Expenses CSV'};
  const statuses=[],observe=response=>{if(new URL(response.url()).pathname==='/api/business/finance-accounts/report-download-access')statuses.push(response.status());};
  page.on('response',observe);
  let download;

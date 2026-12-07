@@ -12,6 +12,7 @@ import {ReportReadingSummary} from './report-reading-summary';
 import {ReportPdfDownload} from '../../report-pdf-download';
 import {ReportCsvDownload} from '../../report-csv-download';
 import {reportPeriod} from '../../../client/report-pdf-model';
+import {incomeDetailCsv} from '../../../client/income-detail-csv';
 import type {ReportPdf} from '../../../client/report-pdf';
 
 type Report=Awaited<ReturnType<typeof financeAccounts.readRecordedIncomeStatement>>;
@@ -107,7 +108,9 @@ export function RecordedIncomeStatement({businessId,initialFrom='',initialThroug
       details={<>{report.coverageStart&&<p className="field-help">First recorded posting {report.coverageStart}.</p>}<p className={styles.reportAmount}><span>Recorded-book net income</span> <strong>{usd(BigInt(report.netIncomeCents))}</strong></p></>}
       action={<>{pdfAvailable?<ReportCsvDownload reportName="income statement" label="Download income statement CSV" createReport={()=>({scope:{businessId,kind:'income',period:reportPeriod(report.fromOn,report.throughOn),observedAt:report.observedAt,timeZone:report.timeZone,filename:'crest-income-'+report.fromOn+'-to-'+report.throughOn+'.csv',units:'USD'},rows:csvRows()})}/>:<button type="button" className="secondary" onClick={download}>Download income statement CSV</button>}
        <ReportPdfDownload reportName="income statement" available={pdfAvailable} label="Income PDF" createReport={()=>pdf('income')}/>
+       {pdfAvailable&&<ReportCsvDownload reportName="revenue and other income" label="Revenue CSV" createReport={()=>incomeDetailCsv(report,'revenue',reportCoverage,report.schemaVersion>=2?supplierBasis:basis)}/>}
        <ReportPdfDownload reportName="revenue and other income" available={pdfAvailable} label="Revenue PDF" createReport={()=>pdf('revenue')}/>
+       {pdfAvailable&&<ReportCsvDownload reportName="recorded expenses" label="Expenses CSV" createReport={()=>incomeDetailCsv(report,'expenses',reportCoverage,report.schemaVersion>=2?supplierBasis:basis)}/>}
        <ReportPdfDownload reportName="recorded expenses" available={pdfAvailable} label="Expenses PDF" createReport={()=>pdf('expenses')}/></>}/>}</ReportReadingSummary>
       <form className={styles.incomeForm} onSubmit={event=>{event.preventDefault();void load();}}>
     <label>From date<input type="date" required value={from} disabled={busy}

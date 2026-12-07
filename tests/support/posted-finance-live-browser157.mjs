@@ -1,6 +1,8 @@
 import {exerciseExternalEvidenceBrowser158} from './owner-external-evidence-browser158.mjs';
 import {verifyReportPdfDownload} from './report-pdf-download.mjs';
 import {verifyReportCsvDownload,verifyReportCsvHandoffFailures} from './report-csv-download.mjs';
+import {verifyIncomeDetailCsvReconciliation} from './income-detail-csv-reconciliation.mjs';
+import {clickBufferedJsonResponse} from './click-buffered-json-response.mjs';
 // Actual export React/client against genuine local MFA/HTTPS; no response mocks.
 import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
@@ -24,7 +26,7 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
   if(/^\/[a-zA-Z0-9_.-]+[.]js$/.test(req.url??'')||req.url==='/app.css'){res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':'text/css');res.end(await readFile(join(directory,'bundle',req.url.slice(1))));return;}
   if(req.url!=='/'&&!([157,158].includes(expectedSourceSchemaVersion)&&(req.url==='/owner-reports'||req.url==='/owner-money'))){res.writeHead(404);res.end();return;}
   res.setHeader('content-type','text/html; charset=utf-8');res.setHeader('cache-control','no-store');res.end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crest financial records</title><style>body{max-width:1100px;margin:auto;padding:20px}*{box-sizing:border-box}</style><link rel="stylesheet" href="/app.css"><main><h1>Data &amp; exports</h1><div id="root"></div></main><script type="module" src="/app.js"></script></html>');
- },async exercise(origin,credential,ownerAction,preparePdfAccess,prepareEvidenceAccess){
+ },async exercise(origin,credential,ownerAction,preparePdfAccess,prepareEvidenceAccess,populatedReportScope=null){
   browser=await (browserEngine==='webkit'?webkit:chromium).launch({headless:true,...browserEngine==='chromium'&&process.env.CREST_TEST_BROWSER_EXECUTABLE?{executablePath:process.env.CREST_TEST_BROWSER_EXECUTABLE}:{}});
   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},acceptDownloads:true});await context.addCookies([{name:'__Host-crest_session',value:credential,url:origin,httpOnly:true,secure:true,sameSite:'Strict'}]);
   const page=await context.newPage(),errors=[],refusals=[];page.on('pageerror',error=>errors.push(error.name));page.on('response',response=>{if(response.status()>=400&&refusals.length<30){const path=new URL(response.url()).pathname;if(/^\/api\/[a-z/-]+$/.test(path))refusals.push({path,status:response.status()});}});await page.goto(origin);
@@ -51,17 +53,30 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    await load('Load journal','opening-report-journal');await expect(page.getByRole('heading',{name:'Transaction history',exact:true})).toBeVisible();
    pdfs.push(await verifyReportPdfDownload(page,directory,'loaded journal page',['Journal entries','Only the loaded journal page','2026-07-31']));
    csvs.push(await verifyReportCsvDownload(page,directory,'loaded journal page',['2026-07-31','USD']));
-   await page.getByRole('button',{name:'Income',exact:true}).click();await load('Load income statement','opening-report-income');await expect(page.getByRole('button',{name:'Download income statement CSV',exact:true})).toBeVisible();
+   await page.getByRole('button',{name:'Income',exact:true}).click();const incomeSource=await clickBufferedJsonResponse(page,origin+'/api/business/finance-accounts/opening-report-income',()=>page.getByRole('button',{name:'Load income statement',exact:true}).click());assert.equal(incomeSource.response.status(),200);await expect(page.getByRole('button',{name:'Download income statement CSV',exact:true})).toBeVisible();
    const netIncome=await page.getByRole('region',{name:'Income and expense totals'}).locator('tfoot td').innerText();
    pdfs.push(await verifyReportPdfDownload(page,directory,'income statement',['Income statement','Recorded-book net income',netIncome]));
    pdfs.push(await verifyReportPdfDownload(page,directory,'revenue and other income',['Revenue and other income','2026-07-01 to 2026-07-31']));
    pdfs.push(await verifyReportPdfDownload(page,directory,'recorded expenses',['Recorded expenses','2026-07-01 to 2026-07-31']));
    csvs.push(await verifyReportCsvDownload(page,directory,'income statement',['2026-07-01','2026-07-31','USD']));
+   csvs.push(await verifyReportCsvDownload(page,directory,'revenue and other income',['2026-07-01','2026-07-31','USD','Total revenue and other income']));
+   csvs.push(await verifyReportCsvDownload(page,directory,'recorded expenses',['2026-07-01','2026-07-31','USD','Total recorded expenses']));
+   let incomeCsvProof=await verifyIncomeDetailCsvReconciliation(directory,csvs,incomeSource.body);
+   if(populatedReportScope){
+    await page.getByLabel('From date',{exact:true}).fill(populatedReportScope.fromOn);await page.getByLabel('Through date',{exact:true}).fill(populatedReportScope.throughOn);
+    const loaded=await clickBufferedJsonResponse(page,origin+'/api/business/finance-accounts/opening-report-income',()=>page.getByRole('button',{name:'Load income statement',exact:true}).click());assert.equal(loaded.response.status(),200);assert.equal(loaded.body.netIncomeCents,populatedReportScope.netIncomeCents);
+    const details=[];for(const name of ['revenue and other income','recorded expenses'])details.push(await verifyReportCsvDownload(page,directory,name,[populatedReportScope.fromOn,populatedReportScope.throughOn,'USD']));
+    incomeCsvProof=await verifyIncomeDetailCsvReconciliation(directory,details,loaded.body);assert.equal(incomeCsvProof.revenueCents,populatedReportScope.revenueCents);assert.equal(incomeCsvProof.expenseCents,populatedReportScope.expenseCents);csvs.push(...details);
+    pdfs.push(await verifyReportPdfDownload(page,directory,'revenue and other income',['Revenue and other income','$250.00']));pdfs.push(await verifyReportPdfDownload(page,directory,'recorded expenses',['Recorded expenses','$7.89']));
+   }
 
-   for(const [label,width,height]of [['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
+   for(const [label,width,height]of [['narrow-phone',360,780],['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
     await page.setViewportSize({width,height});await page.evaluate(()=>window.scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const font=await page.evaluate(async()=>{await document.fonts.ready;return {family:getComputedStyle(document.querySelector('button')).fontFamily,loaded:document.fonts.check('16px "IBM Plex Sans"')};});assert(font.loaded&&font.family.includes('IBM Plex Sans'));
     await page.screenshot({path:join(directory,'income-'+label+'-top.png')});
     await page.getByRole('button',{name:'Income PDF',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:join(directory,'income-'+label+'-actions.png')});
+    for(const name of ['Revenue CSV','Expenses CSV']){const button=page.getByRole('button',{name,exact:true});await button.scrollIntoViewIfNeeded();const box=await button.boundingBox();assert(box&&box.width>=44&&box.height>=44&&box.x>=0&&box.x+box.width<=width);}
+    await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(directory,'income-'+label+'-full.png'),fullPage:true});
    }
    const reportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(reportAxe.violations.map(violation=>violation.id),[]);
    await page.setViewportSize({width:390,height:844});
@@ -71,10 +86,11 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
    await expect(page.getByText('Closing this month remains unavailable while required reviews are unfinished.',{exact:true})).toBeAttached();
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await page.screenshot({path:join(directory,'owner-reports-phone.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'owner-reports-desktop.png'),fullPage:true});
-   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true,pdfDownloads:pdfs,csvDownloads:csvs,csvFailureChecks:csvFailures,pdfBrowserEngine:browserEngine,pdfReportAxeViolations:0,pdfReportWidths:[390,768,1440]};
+   assert.deepEqual(errors,[]);ownerReportBrowserProof={actualOwnerReportClients:true,fiveReportRoutesLoaded:true,monthEndClientLoaded:true,ownerReportsPhoneAndDesktop:true,pdfDownloads:pdfs,csvDownloads:csvs,csvFailureChecks:csvFailures,incomeCsvProof,pdfBrowserEngine:browserEngine,pdfReportAxeViolations:0,pdfReportWidths:[360,390,768,1440]};
   }
   let receiptBrowserProof={};
   if(ownerAction){
+   if(populatedReportScope){assert.equal(typeof prepareEvidenceAccess,'function');await prepareEvidenceAccess();}
    await page.setViewportSize({width:390,height:844});await page.goto(origin+'/owner-money');await expect(page.getByRole('heading',{name:'Owner money',exact:true})).toBeVisible();
    await page.getByLabel('Through date',{exact:true}).fill('2026-07-01');await page.getByRole('button',{name:'Your contributions',exact:true}).click();
    const activity=page.locator('#owner-activity-button-'+ownerAction.rootId),record=page.locator('li').filter({has:activity});await record.locator(':scope > details > summary').click();await activity.click();

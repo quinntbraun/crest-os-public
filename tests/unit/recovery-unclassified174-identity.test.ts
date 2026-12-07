@@ -9,7 +9,7 @@ vi.mock('../../src/tooling/recovery-routine-catalog.ts',()=>({captureRecoveryRou
 vi.mock('../../src/tooling/recovery-schema-catalog.ts',()=>({captureRecoverySchemaCatalog:probes.schema}));
 import {verifyRecoveryUnclassified174Identity} from '../../src/tooling/recovery-unclassified174-identity';
 
-const registry=JSON.parse(readFileSync('supabase/migration-checksums.json','utf8')) as {migrations:{version:string;file:string}[]};
+const registry=JSON.parse(readFileSync('tests/support/registered173-migration-checksums.json','utf8')) as {migrations:{version:string;file:string}[]};
 const history=()=>[...registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),unclassified174Identity];
 function snapshot(rows:unknown[]){return {query:vi.fn(async()=>({rows}))} as unknown as RecoveryBackupSnapshot;}
 beforeEach(()=>{vi.clearAllMocks();probes.live.mockReturnValue(true);probes.routines.mockResolvedValue({routineCount:expected.routineCount,sha256:expected.routineSha256});probes.schema.mockResolvedValue({objectCount:expected.schemaObjectCount,sha256:expected.schemaSha256});});

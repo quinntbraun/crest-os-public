@@ -573,6 +573,10 @@ jobs:
         if: matrix.partition == 'accounting'
         timeout-minutes: 10
         run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/unclassified176-opening-payable-http.test.mjs
+      - name: Reconcile nonzero revenue and expense CSVs with their protected report snapshots
+        if: matrix.partition == 'accounting'
+        timeout-minutes: 8
+        run: node --conditions=react-server --test --test-reporter=tap --test-concurrency=1 tests/integration/income-detail-csv-browser.test.mjs
       - name: Verify complete accounting175 sources and actual restoration
         if: matrix.partition == 'managed'
         env:

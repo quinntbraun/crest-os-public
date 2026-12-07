@@ -1,4 +1,5 @@
 import {selectOwnerCapitalReturnSources} from '../../src/bookkeeping/owner-capital-return-selection.ts';
+import {seedIncomeDetailPostedFixture} from './income-detail-posted-fixture.mjs';
 import {waitForSessionAdmissionCapacity} from './session-admission-capacity.mjs';
 import {assembleReportDownloadAccess} from '../../scripts/assemble-report-download-access.mjs';
 import {reportDownloadAccessAvailable} from '../../src/bookkeeping/report-download-capability.ts';
@@ -30,7 +31,7 @@ import {exerciseAuthenticatedExternalEvidence158} from './owner-external-evidenc
 import {createOwnerExternalEvidence158FinanceSourceCollector,createOwnerActualReturn157FinanceSourceCollector} from '../../src/security/business-foundation-collector.ts';
 import {verifyFinanceSourceExport} from '../../src/tooling/verify-finance-source-export.ts';
 async function transaction(client,work){await client.query('BEGIN');try{const result=await work();await client.query('COMMIT');return result;}catch(error){await client.query('ROLLBACK');throw error;}}
-export async function exerciseActualReturnHttpScenario({schemaVersion=157,browserEngine='chromium'}={}){
+export async function exerciseActualReturnHttpScenario({schemaVersion=157,browserEngine='chromium',includePopulatedReportDetails=false}={}){
  assert([157,158].includes(schemaVersion));
  const cluster=await recoveryCluster(),sandbox=await migrationSandbox(cluster.testDatabaseUrl);let service,server,webLogin,exportLogin,financeLogin,credentialHash,http,browserBoundary;
  try{
@@ -62,6 +63,7 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157,browse
   await transaction(finance,()=>command(finance,'approve_fixed_finance_mapping',[...owner.auth(),owner.epoch,randomUUID(),'due_owner','0',opening.accountId,'2026-01-01','Synthetic explicitly approved due-owner mapping for funding correction']));
   const actions=await exerciseAuthenticatedOwnerActions({admin,finance,owner,call,registeredPermissions:true});
   await exerciseAuthenticatedMonthEnd156({admin,owner,call});
+  const populatedReportScope=includePopulatedReportDetails?await seedIncomeDetailPostedFixture({admin,web,finance,owner,service:serviceId}):null;
   const read=async(kind)=>{const response=await call('owner-money-directory',{kind,actualOn:'2026-07-01',afterId:null});assert.equal(response.status,200);const result=await response.json();assert.equal(result.schemaVersion,2);return result;};
   async function outgoing(){const capital=await read('contribution'),funds=await read('custody'),response=await call('owner-money-options',{actualOn:'2026-07-01'});assert.equal(response.status,200);const options=await response.json(),root=capital.rows.find(row=>BigInt(row.availableCents)>0n),channel=options.channels.find(row=>row.ownerId===root.ownerId&&funds.rows.some(lot=>lot.channelId===row.id&&BigInt(lot.availableCents)>0n));assert(root&&channel);const save={reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,settlementId:randomUUID()},channelId:channel.id,channelVersion:channel.version,actualOn:'2026-07-01',flow:'external',...selectOwnerCapitalReturnSources(root,funds.rows,channel,'1'),evidence:{reference:'Synthetic genuine outgoing capital',sha256:'b'.repeat(64)},reason:'Synthetic explicit capital return',externalIdentity:{namespace:'ActualHttpOutgoing',id:randomUUID(),rawReference:'Synthetic outgoing receipt precursor'}};const posted=await call('owner-money-capital-return-save',{reviewEpoch:owner.epoch,save});assert.equal(posted.status,200);const result=await posted.json();assert.equal(result.state,'committed');return {root,channel,receipt:result.receipt};}
   const original=await outgoing(),reviewResponse=await call('owner-money-return-reversal-review',{settlementId:original.receipt.settlementId,actualOn:'2026-07-01'});assert.equal(reviewResponse.status,200);const review=await reviewResponse.json(),input=prepareOwnerActualReturn(review,{reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,receiptId:randomUUID(),contributionLotId:randomUUID(),custodyLotId:randomUUID()},channelId:original.channel.id,channelVersion:original.channel.version,receivedCents:'1',fundingElection:'contribution',externalIdentity:{namespace:'ActualHttpIncoming',id:randomUUID(),rawReference:'Synthetic genuinely received capital'},evidence:{reference:'Synthetic independently retained incoming record',sha256:'e'.repeat(64)},reason:'Synthetic explicit receipt contribution',confirmedReceived:true,confirmedContribution:true});
@@ -111,10 +113,10 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157,browse
    finally{await admin.query('ROLLBACK');hash.fill(0);}
    return async (pdfs,csvs)=>{
     const rows=(await admin.query("SELECT actor_id,business_id,delta->'after' AS scope FROM crest_private.audit_events WHERE delta->'after'->>'profile'='crest.financial-report-download.v1' ORDER BY recorded_at,id")).rows;
-    assert.equal(pdfs.length,6);assert.equal(csvs.length,6);assert.equal(rows.length,pdfs.length+csvs.length);assert.equal(rows.length,12);
+    assert.equal(pdfs.length,populatedReportScope?8:6);assert.equal(csvs.length,populatedReportScope?10:8);assert.equal(rows.length,pdfs.length+csvs.length);assert.equal(rows.length,populatedReportScope?18:14);
     for(const pdf of [...pdfs,...csvs]){const row=rows.find(row=>row.scope.sha256===pdf.sha256);assert(row);assert.equal(row.actor_id,owner.actor);assert.equal(row.business_id,owner.business);assert.equal(row.scope.byteSize,pdf.bytes);assert.equal(row.scope.sourceSchemaVersion,schemaVersion);}
    };
-  },()=>waitForSessionAdmissionCapacity({client:admin,actor:owner.actor}));assert.equal(await count(),before+2);
+  },()=>waitForSessionAdmissionCapacity({client:admin,actor:owner.actor}),populatedReportScope);assert.equal(await count(),before+2);
   const directory='.local/owner-money-http'+schemaVersion+'-'+randomUUID();await mkdir(directory);await writeFile(directory+'/result.json',JSON.stringify({genuineMfa:true,ordinaryHttps:true,sourceSchemaVersion:schemaVersion,actualReceiptRecordedExactlyOnce:true,pausedOriginalLookup:true,absentRetirementBlocksDelayedSave:true,csrfRefusal:true,v2DirectoryProvenance:true,financeExportProfile:(schemaVersion===158?'crest.posted-finance-source.v30':'crest.posted-finance-source.v29'),...actions.proof,evidenceProof,browserProof,productionActivation:false},null,2)+'\n');console.log(JSON.stringify({directory}));
  }finally{await browserBoundary?.close();await http?.dispose();credentialHash?.fill(0);if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}await service?.close();for(const name of[webLogin,exportLogin,financeLogin])if(name)await sandbox.admin.query('DROP ROLE "'+name+'"');await sandbox.close();await cluster.close();}
 }

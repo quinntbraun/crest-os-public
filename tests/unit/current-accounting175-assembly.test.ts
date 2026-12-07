@@ -23,7 +23,7 @@ it('preserves all174 bytes and binds its separately measured fixed-search-path i
  expect(candidate.predecessorGuardSql).toContain('SET LOCAL search_path=pg_catalog;');expect(candidate.predecessorGuardSql).toContain("actual_count<>2085 OR actual_sha256<>'4100b59d11e5a8784ae9c8f2117b1398b1fc5e1e3b84d21db321d8805aec8592'");
  expect(candidate.sha256).toBe(createHash('sha256').update(candidate.sql).digest('hex'));
  expect(candidate.sha256).toBe(currentAccounting175SourceProfile.migrationSha256);expect(currentAccounting175SourceProfile.registered).toBe(false);
- const registry=JSON.parse(await readFile(new URL('../../supabase/migration-checksums.json',import.meta.url),'utf8'));expect(registry.migrations).toHaveLength(173);
+ const registry=JSON.parse(await readFile(new URL('../support/registered173-migration-checksums.json',import.meta.url),'utf8'));expect(registry.migrations).toHaveLength(173);
  expect(candidate.sourceSchemaVersion).toBe(174);expect(candidate.targetSchemaVersion).toBe(175);expect(candidate.normalRuntimeRegistered).toBe(false);expect(candidate.productionActivation).toBe(false);expect(candidate.completeBackup).toBe(false);
 });
 it('reuses current export and report protocols with an explicit new version and closed permissions',async()=>{

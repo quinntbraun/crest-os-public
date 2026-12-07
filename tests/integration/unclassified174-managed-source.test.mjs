@@ -3,9 +3,10 @@ import {test} from 'node:test';
 import {createHash,randomBytes} from 'node:crypto';
 import pg from 'pg';
 import {captureManagedProviderInstanceSources} from '../../src/tooling/managed-provider-instance-source.ts';
-import {captureCandidateInstanceSources176,formatCandidateInstanceSourceExport176,captureCandidateInstanceSources175,formatCandidateInstanceSourceExport175,captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
+import {captureInstanceSources176,formatInstanceSourceExport176,captureCandidateInstanceSources176,formatCandidateInstanceSourceExport176,captureCandidateInstanceSources175,formatCandidateInstanceSourceExport175,captureCandidateInstanceSources174,formatCandidateInstanceSourceExport174,formatInstanceSourceExport173} from '../../src/tooling/operator-source-export.ts';
 import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
 import {assembleResolutionReference176} from '../../scripts/assemble-resolution-reference176.mjs';
+import {resolutionReference176SourceProfile} from '../../src/tooling/resolution-reference176-identity.ts';
 import {populateResolutionReference176Attempts} from '../support/resolution-reference176-populated-attempts.mjs';
 import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
 import {verifyRecoveryFinancialSources} from '../../src/tooling/recovery-financial-sources.ts';
@@ -55,6 +56,7 @@ test('the exact held'+sourceVersion+' managed collector preserves every source a
    assert.throws(()=>JSON.stringify(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
    assert.throws(()=>formatCandidate({...result}),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
    assert.throws(()=>formatInstanceSourceExport173(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
+   if(resolution176)assert.throws(()=>formatInstanceSourceExport176(result),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
    const data=result.forManagedProviderRecoveryTools();assert.equal(data.sourceSchemaVersion,sourceVersion);assert.equal(data.registered,false);assert.equal(data.normalRecoveryAdmission,false);assert.equal(data.completeBackup,false);
    assert.equal(data.sources.length,252);assert.equal(data.references.length,1085);assert(data.references.every(row=>row.verification==='snapshot_no_orphans'));
    assert.equal(data.routines.routineCount,resolution176?2100:current175?2087:2085);assert.equal(data.schema.objectCount,20813);assert(data.recordCount>0);if(resolution176){assert.equal(opaqueAttempts.length,7);const operations=data.sources.find(source=>source.source==='crest_private.operations');assert(operations);for(const original of opaqueAttempts){const row=operations.rows.find(row=>row.operation_id===original.reference.operationId);assert(row);assert.equal(row.command_type,'operation.retire');}};
@@ -75,19 +77,33 @@ test('the exact held'+sourceVersion+' managed collector preserves every source a
    }
    return data;
   }
+  const normal176=resolution176&&resolutionReference176SourceProfile.registered;
+  async function collectRegistered(destination,expected){
+   const client=makeClient(destination);await client.connect();
+   const owned=await captureInstanceSources176({client,leaseBusinessId:owner.business,migrations:history},AbortSignal.timeout(120000)),data=owned.forManagedProviderRecoveryTools();
+   assert.equal(data.registered,true);assert.equal(data.normalRecoveryAdmission,true);assert.equal(data.completeBackup,false);
+   assert.throws(()=>formatCandidateInstanceSourceExport176(owned),{message:'OPERATOR_SOURCE_EXPORT_REVIEW_REQUIRED'});
+   const files=formatInstanceSourceExport176(owned),manifest=JSON.parse(Buffer.from(files['instance_manifest.json']).toString());assert.equal(manifest.profile,'crest.private-instance-csv176.v1');assert.equal(manifest.catalogRegistered,true);assert.equal(manifest.sourceCount,252);assert.equal(manifest.migrationRegistrySha256,resolutionReference176SourceProfile.migrationRegistrySha256);assert.equal(manifest.migrationSha256,resolutionReference176SourceProfile.migrationSha256);assert.equal(manifest.completeBackup,false);assert.equal(manifest.completePortableExport,false);assert(!Object.hasOwn(manifest,'candidateMigrationSha256'));
+   for(const key of ['sources','recordCount','references','routines','schema'])assert.deepEqual(data[key],expected[key]);
+   for(const key of ['centTotals','entries','trialBalance','journalDebitCents','journalCreditCents'])assert.deepEqual(data.financial[key],expected.financial[key]);
+   for(const key of ['objects','stagingReservations','pendingCount'])assert.deepEqual(data.originals[key],expected.originals[key]);
+   return data;
+  }
   try{
-   await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:history},AbortSignal.timeout(120000),sourceVersion),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
+   if(!normal176)await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:history},AbortSignal.timeout(120000),sourceVersion),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
    await assert.rejects(captureManagedProviderInstanceSources({client:makeClient(target),businessId:owner.business,migrations:[...history,{version:'20990101000000',name:'unknown_future'}]},AbortSignal.timeout(120000),sourceVersion,'candidate'),{message:'MANAGED_PROVIDER_INSTANCE_SOURCE_REQUIRED',stage:'identity'});
    const before=await collect(target,true);
+   if(normal176)await collectRegistered(target,before);
    const proof=await verifyUnclassified173RoundTrip({sandbox,target,successor174:!current175,currentAccounting175:current175&&!resolution176,resolutionReference176:resolution176,afterRestore:async destination=>{
     const after=await collect(destination);
     for(const key of ['sources','recordCount','references','routines','schema'])assert.deepEqual(after[key],before[key]);
     for(const key of ['centTotals','entries','trialBalance','journalDebitCents','journalCreditCents'])assert.deepEqual(after.financial[key],before.financial[key]);
     for(const key of ['objects','stagingReservations','pendingCount'])assert.deepEqual(after.originals[key],before.originals[key]);
     for(const key of ['roles','roleCreationOrder','membershipReferences','extensions','tables','rowCount'])assert.deepEqual(after.database[key],before.database[key]);
+    if(normal176)await collectRegistered(destination,after);
    }});
    assert.equal(proof.postedEventsRevalidated,51);
-   console.log(JSON.stringify({managedSources:252,foreignKeys:1085,postedEvents:51,actualRestore:true,completeFinancialChecks:true,originalMetadataCoverage:true,allDatabaseRowsCompared:true,unknownSuccessorRefused:true,normalRegistrationRefused:true,completeBackup:false,productionActivation:false}));
+   console.log(JSON.stringify({managedSources:252,foreignKeys:1085,postedEvents:51,actualRestore:true,completeFinancialChecks:true,originalMetadataCoverage:true,allDatabaseRowsCompared:true,unknownSuccessorRefused:true,normalRegistrationRefused:!normal176,normalRegisteredCaptureVerified:normal176,completeBackup:false,productionActivation:false}));
   }finally{await admin.query('DROP ROLE "'+login+'"');}
  }});
 });
