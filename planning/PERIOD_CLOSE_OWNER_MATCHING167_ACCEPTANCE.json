@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29",
+  "feature": "held167 retained owner matching in month close",
+  "candidate": {
+    "file": "planning/proposals/period_close_owner_matching167.sql",
+    "sha256": "9749cca8e82f11a2f546947d649fd1ffc700bae6d9af50c94c6fe83df314898b"
+  },
+  "native": {
+    "session": "41985",
+    "state": "PASS",
+    "directory": ".local/owner-fee161-runtime-5b40c6d7-4e1f-4632-b08b-ecee99bbe1ba",
+    "caseDurationMs": 475318.8704,
+    "totalDurationMs": 476862.0998,
+    "proof": {
+      "candidateSha256": "9749cca8e82f11a2f546947d649fd1ffc700bae6d9af50c94c6fe83df314898b",
+      "genuineCurrentSources": true,
+      "zeroNetUnknownBlocks": true,
+      "confirmedPersonalNeedsNoFinancialMatch": true,
+      "pendingPersonalStillBlocks": true,
+      "futureOnlySourceExcluded": true,
+      "movedDateCannotHide": true,
+      "unknownExceptionNotDuplicated": true,
+      "nonwaivableMatchingExceptions": true,
+      "checklistRecomputed": true,
+      "missingUnexpectedAndForgedSourceRefused": true,
+      "foreignExpiredStaleGenerationRefused": true,
+      "timezoneAndDateStyleIndependent": true,
+      "actualHttpCapability": true,
+      "browser": {
+        "actualOwnerHttpReact": true,
+        "widths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "noOverflow": true,
+        "keyboard": true,
+        "reducedMotion": true,
+        "privatePagehide": true,
+        "physicalPhone": false
+      },
+      "externalCoverageVerified": false,
+      "sourceCompletenessVerified": false,
+      "normal167": false,
+      "lockAuthorized": false,
+      "realUseReady": false
+    },
+    "ledgerUnchanged": true,
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 31,
+    "files": 6,
+    "typeCheck": "PASS",
+    "affectedLint": "PASS",
+    "screenshotsInspected": [
+      390,
+      1440
+    ]
+  },
+  "currentMatchedNativeObserved": true,
+  "currentLinkedAliasPositiveNativeClaimed": false,
+  "registered": false,
+  "normal167Runtime": false,
+  "fullProductionBuild": false,
+  "ownerInstalled": false,
+  "physicalIPhone": false,
+  "independentProductionRestore": false,
+  "realUseReady": false
+}

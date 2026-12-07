@@ -1,0 +1,42 @@
+{
+  "profile": "crest.held-session-metadata-locking167.v1",
+  "sql": "planning/proposals/session_metadata_locking167.sql",
+  "sha256": "358f1c2a790c9a58789666b9cc3efb290048c4ef0e02e7d42ad27c49c6ac32b5",
+  "registered": false,
+  "nativeFocused": {
+    "handle": 42711,
+    "passed": true,
+    "durationMs": 44086.8059,
+    "totalMs": 45468.5448,
+    "artifactDirectory": ".local/session-startup-availability167-0edbfd51-c11a-4117-b5e9-ef2060c1c6ab",
+    "sharedReadCoexists": true,
+    "exclusiveRootStillRefused": true,
+    "securityMetadataUnchanged": true,
+    "retainedProofCount": 8,
+    "overlappingChecks": 2,
+    "quota": 120,
+    "mixedProtocolContenders": 8,
+    "acceptedAt119": 1
+  },
+  "units": {
+    "cases": 91,
+    "files": 6,
+    "passed": true
+  },
+  "typecheck": true,
+  "affectedLint": true,
+  "combined": {
+    "handle": 93489,
+    "passed": false,
+    "durationMs": 457200.4311,
+    "totalMs": 458847.7152,
+    "artifactDirectory": ".local/owner-fee161-runtime-be6a9bde-ad1c-4bc6-ab63-a944c4d3c7b1",
+    "failure": "Owner matching panel exceeds original5000ms visibility deadline while loading; eventual catch snapshot includes panel.",
+    "latencyCauseProven": false,
+    "deadlineChanged": false,
+    "fullExportOrTaxTailAccepted": false
+  },
+  "normal167Adopted": false,
+  "ownerInstalled": false,
+  "realUseReady": false
+}

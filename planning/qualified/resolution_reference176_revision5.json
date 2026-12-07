@@ -1,0 +1,26 @@
+{
+  "profile": "crest.qualified-held-resolution176.v1",
+  "sourceSchemaVersion": 176,
+  "candidateRevision": 5,
+  "migrationVersion": "20270531185600",
+  "migrationName": "unclassified_resolution_reference_recovery",
+  "sha256": "5f45fd8c39fe86d1a72577cd5f4086c46113331453f94964ef1190e22a156c3c",
+  "registered": false,
+  "productionActivation": false,
+  "catalog": {
+    "sourceSchemaVersion": 176,
+    "migrationRegistrySha256": "e41738e80578cfda65b08f83c6d104fb0bda00c88168f330cc679ed66ba6cae1",
+    "migrationSha256": "5f45fd8c39fe86d1a72577cd5f4086c46113331453f94964ef1190e22a156c3c",
+    "migrationVersion": "20270531185600",
+    "migrationName": "unclassified_resolution_reference_recovery",
+    "sourceCount": 252,
+    "registered": false,
+    "routineCount": 2098,
+    "routineSha256": "3e49150d1d5f8b33d42418daa99f4024b2202a0daf61178932a7ff71a820f2d8",
+    "schemaObjectCount": 20813,
+    "schemaSha256": "811988a21848f6c939a1928e4dca077d1bd0e69a3f5a1aaa56a8529ffd5f087e",
+    "normalRecoveryAdmission": false,
+    "completeBackup": false,
+    "schemaNormalizationRequired": true
+  }
+}

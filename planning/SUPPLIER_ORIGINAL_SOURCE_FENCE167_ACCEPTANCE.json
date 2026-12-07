@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-28",
+  "registered": false,
+  "registeredBase": 166,
+  "sql": {
+    "file": "planning/proposals/supplier_original_source_fence167.sql",
+    "sha256": "7f7c84ea3d5dc09c1358078a0d2a6b3112f599cb471fd0cf1796f5ec78134962"
+  },
+  "native": {
+    "session": 59614,
+    "durationMs": 245767.8055,
+    "directory": ".local/owner-fee161-runtime-1dd84e11-e209-4897-8030-18223fef9d3c",
+    "passed": true,
+    "proof": {
+      "candidateSha256": "7f7c84ea3d5dc09c1358078a0d2a6b3112f599cb471fd0cf1796f5ec78134962",
+      "ownerAclAndConfigurationPreserved": true,
+      "noOrdinaryHelperExecute": true,
+      "blockedOperations": 7,
+      "realFinanceFenceSerializesReservationWriteAuthorizationAndPublication": true,
+      "syntheticLockedPeriodRefusesAllNewStages": true,
+      "cancellationRefusesNewReservationAuthorizationAndLatePublication": true,
+      "originalReserveAndPublishReplayAfterCancellationAndFixtureLock": true,
+      "publishedOriginalRemainsReadable": true,
+      "failedNewStagesLeaveNoOperation": true,
+      "distinctGenuineMfaAppAndProviderSessions": true,
+      "financeRowWaitProvenBeforeBillAdvisoryLock": true,
+      "independentLoginPublishedOriginalMetadataRead": true,
+      "independentLogin": true,
+      "actualPrivateObjectTransport": false,
+      "isolatedLinuxWorker": false,
+      "normalRuntimeAdmission": false,
+      "realUseReady": false
+    },
+    "cancellationIndependentLoginOriginal": true,
+    "sources": {
+      "candidateSha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba",
+      "verified": {
+        "profile": "crest.supplied-period-reopening-records.v1",
+        "reopenings": 2,
+        "retirements": 1,
+        "draftCopies": 2,
+        "priorInitialReviews": 2,
+        "costReviews": {
+          "reviews": 5,
+          "retirements": 1,
+          "reviewChains": 2,
+          "originalItemsPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "completeExceptionInventory": false,
+          "lockAuthorized": false
+        },
+        "duplicateReviews": {
+          "reviews": 6,
+          "retirements": 2,
+          "reviewChains": 3,
+          "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "historicalWholeProjectionReconstructed": false,
+          "completeDuplicateInventory": false,
+          "lockAuthorized": false
+        },
+        "supplierCancellations": {
+          "cancellations": 1,
+          "retirements": 1,
+          "originalDraftsPayloadsAndAuditsVerified": true,
+          "noPostedTargetOrLaterRevision": true,
+          "acyclicRetainedBillReferences": true,
+          "historicalAuthorizationVerified": false,
+          "historicalCurrentHeadsReconstructed": false,
+          "closingInventoryIntegrated": false
+        },
+        "all218DeclaredBusinessSourcesRetained": true,
+        "originalLockDraftPayloadAndAuditVerified": true,
+        "normalRecoveryAdmission": false,
+        "historicalAuthorizationVerified": false,
+        "completeBackup": false,
+        "realUseReady": false
+      },
+      "sourceCount": 218,
+      "workbookSheets": 221,
+      "allCsvWorkbookAndNeutralSqlRowsExact": true,
+      "missingReopeningAndDraftCopyRefused": true,
+      "alteredOriginalLockAndRetirementRefused": true,
+      "normal166FormatAdmissionRefused": true,
+      "registered": false,
+      "normalRuntimeAdmission": false,
+      "normalCoordinatedRecovery": false,
+      "realUseReady": false
+    }
+  },
+  "affectedFixtureSyntaxAndLint": true,
+  "priorFocusedEvidence": {
+    "file": "planning/PERIOD_CLOSE_CANCELLED_COSTS167_ACCEPTANCE.json",
+    "files": 15,
+    "cases": 88,
+    "rerunThisSqlOnlySlice": false
+  },
+  "limitations": {
+    "ownerCancellationHttpOrEditor": false,
+    "pendingDocumentWorkerTerminalHandlingNotAssumed": true,
+    "actualPrivateObjectTransport": false,
+    "isolatedLinuxWorker": false,
+    "normalRuntimeAdmission": false,
+    "normalCoordinatedRecovery": false,
+    "fullBuild": false,
+    "physicalIPhone": false,
+    "ownerInstall": false,
+    "realUseReady": false
+  },
+  "unresolvedReleaseFindings": [
+    "Earlier registered165 export503 remains undiagnosed",
+    "Earlier registered166 history browser missing-button remains undiagnosed"
+  ]
+}

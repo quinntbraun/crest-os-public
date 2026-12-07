@@ -4,6 +4,7 @@ import {leadVehicleColumns,parseLeadVehicle} from '../../src/customer/lead-vehic
 import {leadEventColumns,parseLeadEvent} from '../../src/customer/lead-state-contract.ts';
 import {parseLead,parseLeadSource,leadColumns,leadSourceColumns} from '../../src/customer/lead-contract.ts';
 import {verifyExportCoverage} from '../../src/tooling/export-coverage.ts';
+import {knownRecoveryPresentationMatches} from '../support/recovery-schema-comparison.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes,randomUUID } from 'node:crypto';
 import { chmod,copyFile,mkdir,readFile,readdir,unlink,writeFile } from 'node:fs/promises';
@@ -12,11 +13,12 @@ import { join } from 'node:path';
 import { after,before,test } from 'node:test';
 import { migrationSandbox } from '../support/migration-sandbox.mjs';
 import { installProviderSchema } from '../support/provider-schema.mjs';
-import { backupDatabase,connect,hash,inventory,keyPair,privateWorkspace,recoveryCluster,restoreDatabase,roleDefinitions,run,postgresTool,normalizedSchema } from '../support/recovery-drill.mjs';
+import { backupDatabase,connect,hash,inventory,keyPair,privateWorkspace,recoveryCluster,restoreDatabase,roleDefinitions,currentBackupReaderSchemaAllowed,run,postgresTool,normalizedSchema } from '../support/recovery-drill.mjs';
 import {captureObjectArchive,restoreObjectArchive} from '../../src/tooling/object-recovery.ts';
 import {objectDirectory,encryptor,decryptor} from '../support/object-recovery-drill.mjs';
 
 let sandbox,source,sourceUrl,sourceWeb,cluster,restored,restoredUrl,point,keys,emergencyKey,directory,backup,owner,original,sourceLogin,restoredLogin,liveSource,sourceLoginOwned=false,restoredLoginOwned=false;
+let appliedSchemaVersion,coverageManifest;
 let sourceObjects,vaultObjects,restoredObjects,objectInventory,postSnapshotObject;
 let snapshotCustomer,snapshotAddress,snapshotVehicle,snapshotAssociation,nextAssociation,snapshotLeadSource,snapshotLead,sourceReceipt,leadReceipt;
 const leadSourceOperation=randomUUID(),leadOperation=randomUUID(),leadStateOperation=randomUUID(),laterLeadStateOperation=randomUUID();
@@ -76,7 +78,9 @@ before(async()=>{
   directory=await privateWorkspace();const kit=join(directory,'emergency-kit');point=join(directory,'point');await mkdir(kit,{mode:0o700});await mkdir(point,{mode:0o700});
   keys=await keyPair(kit);emergencyKey=join(kit,'independent-key.txt');await copyFile(keys.path,emergencyKey);await chmod(emergencyKey,0o600);
   sandbox=await migrationSandbox();sourceUrl=await sandbox.database();source=await sandbox.connect(sourceUrl);
-  await sandbox.apply(sourceUrl,await sandbox.prefix(0),true);await installProviderSchema(source,sourceUrl);await sandbox.apply(sourceUrl);
+  await sandbox.apply(sourceUrl,await sandbox.prefix(0),true);await installProviderSchema(source,sourceUrl);
+  const applied=await sandbox.apply(sourceUrl);appliedSchemaVersion=applied.registry.migrations.length;
+  coverageManifest=JSON.parse(await readFile(new URL('../../planning/SECURITY_EXPORT_COVERAGE.json',import.meta.url),'utf8'));
   const bootstrap=(await source.query("SELECT id FROM crest_private.actors WHERE system_key='security_bootstrap'")).rows[0].id,subject=randomUUID();
   const actor=(await source.query("INSERT INTO crest_private.actors(kind,display_label,auth_provider_issuer,auth_user_id,created_by,updated_by,origin) VALUES('owner','Synthetic recovery owner',$1,$2,$3,$3,'manual') RETURNING id",[issuer,subject,bootstrap])).rows[0].id;
   await source.query('BEGIN');
@@ -136,8 +140,13 @@ before(async()=>{
   try{output=await run(process.execPath,['tests/support/restore-recovery-drill.mjs',point,emergencyKey],{env:{...process.env,CREST_TEST_DATABASE_URL:'',CREST_RECOVERY_DRILL_TARGET:restoredUrl,CREST_RECOVERY_DRILL_VAULT:join(directory,'vault-objects'),CREST_RECOVERY_DRILL_OBJECTS:join(directory,'restored-objects')}});}
   catch(error){
     if(error.message!=='SYNTHETIC_RECOVERY_TOOL_FAILED:schema')throw error;
-    const expected=normalizedSchema(await postgresTool('pg_dump',sourceUrl,['--schema-only'])),actual=normalizedSchema(await postgresTool('pg_dump',restoredUrl,['--schema-only']));
+    const policyRoleSets=backup.manifest.schemaPolicyRoles;
+    const expected=normalizedSchema(await postgresTool('pg_dump',sourceUrl,['--schema-only']),policyRoleSets),actual=normalizedSchema(await postgresTool('pg_dump',restoredUrl,['--schema-only']),policyRoleSets);
     assert.equal(hash(expected),backup.manifest.schemaSha256,'source schema changed after capture');
+    // Keep synthetic DDL private for offline diagnosis; never echo its bodies.
+    const expectedPath=join(directory,'source-schema-analysis.sql'),actualPath=join(directory,'restored-schema-analysis.sql');
+    await writeFile(expectedPath,expected,{flag:'wx',mode:0o600});await writeFile(actualPath,actual,{flag:'wx',mode:0o600});
+    await writeFile(new URL('../../.local/current-recovery-schema-analysis.json',import.meta.url),JSON.stringify({expectedPath,actualPath,expectedDigest:backup.manifest.schemaSha256,policyRoles:policyRoleSets})+'\n',{mode:0o600});
     const left=expected.split('\n'),right=actual.split('\n'),at=left.findIndex((line,i)=>line!==right[i]);
     // Only fixed public Crest DDL headers/grants and exact lines already in the
     // published customer migration may cross diagnostics. No source data, SQL
@@ -154,7 +163,13 @@ before(async()=>{
     // Fixed pg_dump object metadata identifies that case without emitting its
     // SQL body, source records, credentials or arbitrary comments.
     const header=lines=>{for(let i=at;i>=0;i--){if(!lines[i].startsWith('-- Name: '))continue;const m=lines[i].match(/^-- Name: ([A-Za-z0-9_ .(),\u005B\u005D-]{1,300}); Type: (ACL|DEFAULT ACL|POLICY|CONSTRAINT|FK CONSTRAINT|TABLE|FUNCTION|TRIGGER|INDEX|ROW SECURITY); Schema: (crest|crest_private|crest_commands); Owner: (crest_[a-z_]+)$/);return m?{name:m[1],type:m[2],schema:m[3],owner:m[4]}:null;}return null;};
-    throw new Error('SYNTHETIC_SCHEMA_REVIEW_REQUIRED:'+JSON.stringify({line:at+1,expectedObject:object(left),actualObject:object(right),expectedHeader:header(left),actualHeader:header(right),expectedLineSha256:hash(Buffer.from(left[at]??'')),actualLineSha256:hash(Buffer.from(right[at]??'')),expected:left.slice(Math.max(0,at-1),at+8).map(safe),actual:right.slice(Math.max(0,at-1),at+8).map(safe),expectedCustomerDdl:table(left),actualCustomerDdl:table(right)}),{cause:error});
+    const publicDefinition=await readFile(new URL('../../supabase/migrations/20270517185000_owner_actual_capital_return.sql',import.meta.url),'utf8');
+    const publicIdentifiers=new Set(publicDefinition.match(/[A-Za-z_][A-Za-z0-9_]*/g));
+    let knownRangeMatchesSource=false,knownRangeFailure=null;
+    try{knownRangeMatchesSource=knownRecoveryPresentationMatches(expected,actual,backup.manifest.schemaSha256,policyRoleSets);}catch(error){knownRangeFailure=['authenticated original schema differs','duplicate known constraint table','known constraint table set differs','duplicate known range constraint'].find(marker=>error.message.includes(marker))??'REFUSED';}
+    const changedConstraints=left.flatMap((line,i)=>{if(line===right[i])return [];const name=line.match(/^\s+CONSTRAINT ([a-z_0-9]+) CHECK /)?.[1];return name?[{name,sourceSha256:hash(line),restoredSha256:hash(right[i]??''),sourceCharacters:line.length,restoredCharacters:right[i]?.length??0}]:[];}).slice(0,12);
+    const structural=line=>({constraint:line?.match(/^\s+CONSTRAINT ([a-z_0-9]+) /)?.[1]??null,identifiers:(line?.replace(/'(?:[^']|'')*'/g,"''").match(/[A-Za-z_][A-Za-z0-9_]*/g)??[]).map(token=>publicIdentifiers.has(token)?token:'[other]'),characters:line?.length??0});
+    throw new Error('SYNTHETIC_SCHEMA_REVIEW_REQUIRED:'+JSON.stringify({line:at+1,expectedObject:object(left),actualObject:object(right),expectedHeader:header(left),actualHeader:header(right),knownRangeMatchesSource,knownRangeFailure,changedConstraints,expectedStructure:structural(left[at]),actualStructure:structural(right[at]),sameIgnoringWhitespace:(left[at]??'').replace(/\s/g,'')===(right[at]??'').replace(/\s/g,''),expectedLineSha256:hash(Buffer.from(left[at]??'')),actualLineSha256:hash(Buffer.from(right[at]??'')),expected:left.slice(Math.max(0,at-1),at+8).map(safe),actual:right.slice(Math.max(0,at-1),at+8).map(safe),expectedCustomerDdl:table(left),actualCustomerDdl:table(right)}),{cause:error});
   }
   assert.match(output.toString(),/^Synthetic isolated database restore and verification completed\s*$/);
   restored=await connect(restoredUrl);
@@ -166,15 +181,47 @@ after(async()=>{
   await restored?.end();await cluster?.close();await sandbox?.close();
 });
 
+test('schema recovery tolerates only display reordering of the exact policy roles',()=>{
+  const roles=['crest_booking_integrity_owner','crest_quote_integrity_owner'];
+  const roleSets=[{schemaName:'crest_private',tableName:'operations',policyName:'amendment_accept_operation_integrity',roles}];
+  const dump=(listed,predicate='schema_version = 1')=>Buffer.from(
+    '-- Name: operations amendment_accept_operation_integrity; Type: POLICY; Schema: crest_private; Owner: crest_schema_owner\n--\n\n'+
+    'CREATE POLICY amendment_accept_operation_integrity ON crest_private.operations FOR SELECT TO '+listed.join(', ')+' USING ('+predicate+');\n');
+  const ordered=dump(roles),reversed=dump([...roles].reverse());
+  assert.notEqual(normalizedSchema(ordered),normalizedSchema(reversed));
+  assert.equal(normalizedSchema(ordered,roleSets),normalizedSchema(reversed,roleSets));
+  assert.throws(()=>normalizedSchema(dump([roles[0],'crest_web']),roleSets));
+  assert.notEqual(normalizedSchema(ordered,roleSets),normalizedSchema(dump(roles,'schema_version = 2'),roleSets));
+});
 test('actual encrypted database recovery works in a fresh process and separate cluster',async()=>{
   assert.notEqual(new URL(sourceUrl).port,new URL(restoredUrl).port);
   assert.deepEqual(await inventory(restored),backup.manifest.rows);
-  assert.deepEqual(await roleDefinitions(restored),backup.manifest.roles);
+  assert.deepEqual(await roleDefinitions(restored,currentBackupReaderSchemaAllowed(appliedSchemaVersion)),backup.manifest.roles);
+  if(currentBackupReaderSchemaAllowed(appliedSchemaVersion))await assert.rejects(roleDefinitions(restored),/unexpected source role authority/,'historical default must refuse the new backup-reader exception');
   assert.equal((await restored.query('SELECT count(*)::int AS n FROM supabase_migrations.schema_migrations')).rows[0].n,backup.manifest.schemaVersion);
   assert.equal((await restored.query('SELECT count(*)::int AS n FROM auth.schema_migrations')).rows[0].n,(await source.query('SELECT count(*)::int AS n FROM auth.schema_migrations')).rows[0].n);
   assert.equal(backup.manifest.completeBackup,false); // vault/files/config/full release remain unfinished
-  assert.equal(backup.manifest.schemaVersion,53);
+  assert.equal(backup.manifest.schemaVersion,appliedSchemaVersion);
+  for(const reader of ['read_job_completion_context','read_unfulfilled_cancellation_context','read_job_work_time','read_job_work_start']){
+   const signature='crest_commands.'+reader+'(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)';
+   assert.equal((await restored.query("SELECT has_function_privilege('crest_web',$1,'EXECUTE') AND NOT has_function_privilege('anon',$1,'EXECUTE') AS closed",[signature])).rows[0].closed,true);
+  }
 });
+test('registered managed recovery restores only the exact predefined backup-read membership',async t=>{
+ assert([169,170,171,172,173].includes(appliedSchemaVersion));
+ const cases=[
+  ['admin','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN TRUE,INHERIT TRUE,SET FALSE'],
+  ['set','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET TRUE'],
+  ['non-inheriting','GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT FALSE,SET FALSE'],
+  ['missing','REVOKE pg_read_all_data FROM crest_backup_reader'],
+  ['foreign','CREATE ROLE recovery_unreviewed_read NOLOGIN; GRANT recovery_unreviewed_read TO crest_backup_reader']
+ ];
+ for(const [name,sql]of cases)await t.test(name,async()=>{
+  await restored.query('BEGIN');try{await restored.query(sql);await assert.rejects(roleDefinitions(restored,true),{code:'ERR_ASSERTION'});}finally{await restored.query('ROLLBACK');}
+  assert.deepEqual(await roleDefinitions(restored,true),backup.manifest.roles);
+ });
+});
+
 test('one exported snapshot preserves prior operations and excludes concurrent committed changes',async()=>{
   assert.equal((await restored.query('SELECT legal_name FROM crest.businesses WHERE id=$1',[owner.business])).rows[0].legal_name,original.name);
   assert.equal((await source.query('SELECT legal_name FROM crest.businesses WHERE id=$1',[owner.business])).rows[0].legal_name,'Synthetic committed after snapshot');
@@ -225,7 +272,7 @@ test('lead source snapshot, exact cents/microseconds, genuine customer and origi
   for(const role of ['crest_lead_owner','crest_lead_integrity_owner','crest_lead_source_owner','crest_lead_source_integrity_owner'])await assert.rejects(w.connection.query('SET ROLE '+role),e=>e.code==='42501');
   for(const table of ['leads','lead_sources'])await assert.rejects(w.connection.query('SELECT * FROM crest.'+table),e=>e.code==='42501');
  }finally{await w.connection.end();await restored.query('DROP ROLE '+w.login);}
- assert.equal((await restored.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('crest','crest_private') AND c.relkind='r'")).rows[0].n,68);
+ assert.equal((await restored.query("SELECT count(*)::int AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('crest','crest_private') AND c.relkind='r'")).rows[0].n,coverageManifest.tables.length);
  const quoteTables=['condition_assessments','quote_approvals','quote_families','quote_items','quote_revisions'];
  assert.deepEqual((await restored.query("SELECT c.relname AS name,c.relrowsecurity AND c.relforcerowsecurity AND c.relowner='crest_schema_owner'::regrole AND NOT has_table_privilege('crest_web',c.oid,'SELECT') AS closed FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='crest' AND c.relkind='r' AND c.relname=ANY($1::text[]) ORDER BY c.relname",[quoteTables])).rows,quoteTables.map(name=>({name,closed:true})));
  const commercialTables=['agreements','entitlement_versions','quote_acceptances','quote_family_commercial_state','quote_sends','scope_allocations','scope_entitlements'];
@@ -235,17 +282,38 @@ test('lead source snapshot, exact cents/microseconds, genuine customer and origi
 });
 
 test('registered coverage accounts for every actual source column and rejects omissions on the restored schema',async()=>{
- const manifest=JSON.parse(await readFile(new URL('../../planning/SECURITY_EXPORT_COVERAGE.json',import.meta.url),'utf8'));assert.equal(manifest.migrationCount,53);assert.deepEqual(manifest.tables.find(t=>t.table==='crest.lead_vehicles').required,[...leadVehicleColumns]);
+ const manifest=coverageManifest;assert.equal(manifest.migrationCount,appliedSchemaVersion);assert.deepEqual(manifest.tables.find(t=>t.table==='crest.lead_vehicles').required,[...leadVehicleColumns]);
  for(const spec of Object.values(expenseSourceTables)){const table='crest.'+spec.entity;assert.deepEqual(manifest.tables.find(t=>t.table===table).required,[...spec.columns]);assert.equal((await restored.query("SELECT relrowsecurity AND relforcerowsecurity AND relowner='crest_schema_owner'::regrole AS protected FROM pg_class WHERE oid=$1::regclass",[table])).rows[0].protected,true);}
  assert.deepEqual(manifest.tables.find(t=>t.table==='crest.lead_addresses').required,[...leadAddressColumns]);
  assert.deepEqual(manifest.tables.find(t=>t.table==='crest.lead_events').required,[...leadEventColumns]);
  assert.deepEqual(manifest.tables.find(t=>t.table==='crest.lead_sources').required,[...leadSourceColumns]);assert.deepEqual(manifest.tables.find(t=>t.table==='crest.leads').required,[...leadColumns]);
  const columns=(await restored.query(`SELECT n.nspname||'.'||c.relname AS "table",a.attname AS "column" FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid WHERE n.nspname IN ('crest','crest_private') AND c.relkind IN ('r','p') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,2`)).rows;
- assert.equal(columns.length,1068);assert.deepEqual(verifyExportCoverage(manifest,columns,53),{assurance:'schema_inventory_only',tables:68,requiredColumns:1058,excludedColumns:10,partialEvidenceTables:9,completePortableExport:false,completeBackup:false});
+ const requiredColumns=manifest.tables.reduce((total,entry)=>total+entry.required.length,0);
+ const excludedColumns=manifest.tables.reduce((total,entry)=>total+entry.excluded.length,0);
+ const priorCoverage=JSON.parse(await readFile(new URL('../support/registered124-export-coverage.json',import.meta.url),'utf8'));
+ const exclusions=value=>value.tables.flatMap(table=>table.excluded.map(entry=>({table:table.table,...entry}))).sort((a,b)=>a.table.localeCompare(b.table)||a.column.localeCompare(b.column));
+ const priorExclusions=exclusions(priorCoverage);assert.equal(priorExclusions.length,23,'frozen124 retains10 prior and13 reviewed Calendar exclusions');
+ assert.deepEqual(exclusions(manifest),[...priorExclusions,
+  {table:'crest_private.google_calendar_account_bindings',column:'provider_subject',reason:'calendar_account_identifier'},
+  {table:'crest_private.google_calendar_reconnection_stagings',column:'provider_subject',reason:'calendar_account_identifier'},
+  {table:'crest_private.google_calendar_reconnection_stagings',column:'reviewed_google_owner',reason:'calendar_account_identifier'}
+ ].sort((a,b)=>a.table.localeCompare(b.table)||a.column.localeCompare(b.column)),'exact prior exclusions plus the three reviewed account-binding/reconnect identifiers');
+ assert.equal(excludedColumns,26);
+ assert.equal(columns.length,requiredColumns+excludedColumns);
+ assert.deepEqual(verifyExportCoverage(manifest,columns,backup.manifest.schemaVersion),{assurance:'schema_inventory_only',tables:manifest.tables.length,requiredColumns,excludedColumns,partialEvidenceTables:9,completePortableExport:false,completeBackup:false});
+ const incompleteCalendar=structuredClone(manifest);
+ const credential=incompleteCalendar.tables.find(entry=>entry.table==='crest_private.google_calendar_credentials');
+ assert(credential.excluded.some(entry=>entry.column==='envelope'&&entry.reason==='calendar_grant'));
+ credential.excluded=credential.excluded.filter(entry=>entry.column!=='envelope');
+ assert.throws(()=>verifyExportCoverage(incompleteCalendar,columns,backup.manifest.schemaVersion),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
  assert.throws(()=>verifyExportCoverage(manifest,columns,52),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
- for(const [table,column]of [['crest.quote_acceptances','kind'],['crest.allocation_plan_versions','entitlement_version_id'],['crest.allocation_plan_versions','authorization_state']]){const row=manifest.tables.find(t=>t.table===table);assert(row.required.includes(column));assert(columns.some(c=>c.table===table&&c.column===column));const missing=structuredClone(manifest);missing.tables.find(t=>t.table===table).required=missing.tables.find(t=>t.table===table).required.filter(c=>c!==column);assert.throws(()=>verifyExportCoverage(missing,columns,53),/EXPORT_COVERAGE_REVIEW_REQUIRED/);}
- const withoutParent=structuredClone(manifest);const revisions=withoutParent.tables.find(t=>t.table==='crest.quote_revisions');assert(revisions.required.includes('parent_agreement_id'));revisions.required=revisions.required.filter(column=>column!=='parent_agreement_id');assert.throws(()=>verifyExportCoverage(withoutParent,columns,53),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
- for(const table of ['crest.expense_revisions','crest.expense_receipt_revisions','crest.leads','crest.agreements','crest.entitlement_versions','crest.quote_acceptances','crest.quote_family_commercial_state','crest.quote_sends','crest.scope_allocations','crest.scope_entitlements','crest.fulfillment_mode_versions','crest.jobs','crest.job_vehicles','crest.job_encounters','crest.appointments','crest.operator_controls','crest.schedule_reservations','crest.schedule_overrides','crest.schedule_override_conflicts','crest.allocation_plan_versions','crest.allocation_plan_parts','crest.job_events']){const missing=structuredClone(manifest);missing.tables.find(t=>t.table===table).required.pop();assert.throws(()=>verifyExportCoverage(missing,columns,53),/EXPORT_COVERAGE_REVIEW_REQUIRED/);}
+ assert.throws(()=>verifyExportCoverage(manifest,columns,60),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
+ assert.throws(()=>verifyExportCoverage(manifest,columns,65),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
+ for(const [table,column]of [['crest.quote_acceptances','kind'],['crest.allocation_plan_versions','entitlement_version_id'],['crest.allocation_plan_versions','authorization_state']]){const row=manifest.tables.find(t=>t.table===table);assert(row.required.includes(column));assert(columns.some(c=>c.table===table&&c.column===column));const missing=structuredClone(manifest);missing.tables.find(t=>t.table===table).required=missing.tables.find(t=>t.table===table).required.filter(c=>c!==column);assert.throws(()=>verifyExportCoverage(missing,columns,backup.manifest.schemaVersion),/EXPORT_COVERAGE_REVIEW_REQUIRED/);}
+ const withoutParent=structuredClone(manifest);const revisions=withoutParent.tables.find(t=>t.table==='crest.quote_revisions');assert(revisions.required.includes('parent_agreement_id'));revisions.required=revisions.required.filter(column=>column!=='parent_agreement_id');assert.throws(()=>verifyExportCoverage(withoutParent,columns,backup.manifest.schemaVersion),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
+ for(const table of ['crest.expense_revisions','crest.expense_receipt_revisions','crest.leads','crest.agreements','crest.entitlement_versions','crest.quote_acceptances','crest.quote_family_commercial_state','crest.quote_sends','crest.scope_allocations','crest.scope_entitlements','crest.fulfillment_mode_versions','crest.jobs','crest.job_vehicles','crest.job_encounters','crest.appointments','crest.operator_controls','crest.schedule_reservations','crest.schedule_overrides','crest.schedule_override_conflicts','crest.allocation_plan_versions','crest.allocation_plan_parts','crest.job_events']){const missing=structuredClone(manifest);missing.tables.find(t=>t.table===table).required.pop();assert.throws(()=>verifyExportCoverage(missing,columns,backup.manifest.schemaVersion),/EXPORT_COVERAGE_REVIEW_REQUIRED/);}
+ for(const row of manifest.tables.slice(68)){const table=row.table,column=row.required[0];assert(column);assert(columns.some(c=>c.table===table&&c.column===column));const missing=structuredClone(manifest);missing.tables.find(t=>t.table===table).required=missing.tables.find(t=>t.table===table).required.filter(c=>c!==column);assert.throws(()=>verifyExportCoverage(missing,columns,backup.manifest.schemaVersion),/EXPORT_COVERAGE_REVIEW_REQUIRED/);assert.equal((await restored.query("SELECT relrowsecurity AND relforcerowsecurity AND relowner='crest_schema_owner'::regrole AND NOT has_table_privilege('crest_web',oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS protected FROM pg_class WHERE oid=$1::regclass",[table])).rows[0].protected,true);}
+ assert.throws(()=>verifyExportCoverage(manifest,columns,53),/EXPORT_COVERAGE_REVIEW_REQUIRED/);
 });
 
 test('immutable18-column Lost event restores exactly before the later reopen',async()=>{

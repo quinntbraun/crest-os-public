@@ -1,0 +1,34 @@
+'use client';
+import type {parseCloseWorkDisclosures} from '../../../bookkeeping/period-close-work-disclosure-contract';
+import {CloseBalanceReviews} from './close-balance-reviews';
+import type {parsePeriodCloseBalanceControls} from '../../../bookkeeping/period-close-balance-contract';
+import type {parseCloseBalanceReviews} from '../../../bookkeeping/period-close-balance-review-contract';
+import {CloseWorkReviewEditor} from './close-work-review-editor';
+import type {CloseWorkSelection} from './close-work-review-editor';
+import type {FinanceAccountContext} from '../../../client/finance-accounts';
+import {useState} from 'react';
+import type {parsePeriodCloseWorkflowInventory} from '../../../bookkeeping/period-close-workflow-contract';
+import {periodCloseWorkTotals,periodCloseWorkCsvRows} from '../../../bookkeeping/period-close-work-review';
+import {downloadFinanceHistory} from '../../../client/finance-accounts';
+import {dollars} from './opening-worksheet-fields';
+import styles from './period-close-counts.module.css';
+type Inventory=ReturnType<typeof parsePeriodCloseWorkflowInventory>;
+export function PeriodCloseWorkReview({inventory,context,onAccessDenied,disclosures=null,onDecisionSaved,balances=null,balanceReviews=null}:{inventory:Inventory|null;context?:FinanceAccountContext;onAccessDenied?:()=>void;disclosures?:ReturnType<typeof parseCloseWorkDisclosures>|null;onDecisionSaved?:(()=>void)|undefined;balances?:ReturnType<typeof parsePeriodCloseBalanceControls>|null;balanceReviews?:ReturnType<typeof parseCloseBalanceReviews>|null}){
+ const [selected,setSelected]=useState<CloseWorkSelection|null>(null);
+ const [view,setView]=useState<'work'|'drafts'>('work'),[limit,setLimit]=useState(25);
+ if(!inventory)return <section className={styles.workReview} aria-labelledby="closing-work-heading"><h4 id="closing-work-heading">Work needing review</h4><p>This work inventory is unavailable. Reload the month before reviewing unfinished billing.</p></section>;
+ const decisionStatus=(kind:string,id:string)=>{const row=disclosures?.rows.find(r=>r.itemKind===kind&&r.itemId===id);return !row?'Decision status unavailable':!row.reviewOperationId?'Needs decision':!row.sourceCurrent?'Review changed':row.disclosureApproved?'Disclosure approved':'Reviewed · disclosure still needed';};
+ const totals=periodCloseWorkTotals(inventory),rows=view==='work'?inventory.unbilledWork:inventory.pendingDrafts;
+ return <><section className={styles.workReview} aria-labelledby="closing-work-heading">
+  <header><div><p className={styles.eyebrow}>BILLING AT MONTH-END</p><h4 id="closing-work-heading">Work needing review</h4><p>As of {inventory.throughOn}. Later invoices remain visible against this month.</p></div><button type="button" disabled={rows.length===0&&totals.pendingDraftCount===0&&totals.unbilledItemCount===0} onClick={()=>downloadFinanceHistory('crest-month-end-work.csv',periodCloseWorkCsvRows(inventory))}>Download work review (CSV)</button></header>
+  <div className={styles.metrics}><div><span>Unbilled completed work</span><strong>${dollars(totals.unbilledCents)}</strong><small>{totals.unbilledItemCount} completed {totals.unbilledItemCount===1?'item':'items'}</small></div><div><span>Pending invoice drafts</span><strong>{totals.pendingDraftCount}</strong><small>Drafts add no extra work value</small></div><div><span>Invoiced after this month</span><strong>{totals.invoicedLaterCount}</strong><small>Included in the month-end work above</small></div></div>
+  <p className={styles.workNote}>These are review items, not additional revenue or automatic invoices. This list covers work and drafts; other accounting exceptions still need review.</p>
+  {context?.closeWorkReviews&&<p role="status">{disclosures?disclosures.rows.filter(r=>r.disclosureApproved).length+' of '+disclosures.rows.length+' work items have current disclosure approval.':'Reload the month to check current decision status.'} Other month-end checks still apply.</p>}
+  <nav className={styles.workFilters} aria-label="Month-end work filters"><button type="button" aria-pressed={view==='work'} onClick={()=>{setView('work');setLimit(25);}}>Unbilled work ({totals.unbilledItemCount})</button><button type="button" aria-pressed={view==='drafts'} onClick={()=>{setView('drafts');setLimit(25);}}>Invoice drafts ({totals.pendingDraftCount})</button></nav>
+  {view==='work'?inventory.unbilledWork.length===0?<p>No completed work remains unbilled at this month-end.</p>:<ul className={styles.workItems}>{inventory.unbilledWork.slice(0,limit).map(row=><li key={row.outcomeId} data-work-item={row.outcomeId}><div><strong>{row.description}</strong><span>${dollars(row.completedCents)}</span></div><p>Completed <time dateTime={row.completedOn}>{row.completedOn}</time>{row.laterIssuedOn&&<> · Invoiced later on <time dateTime={row.laterIssuedOn}>{row.laterIssuedOn}</time></>}</p><small>{row.pendingDraftIds.length?row.pendingDraftIds.length+' pending draft'+(row.pendingDraftIds.length===1?' includes this work':'s include this work'):'No pending draft includes this work'}</small>{context?.closeWorkReviews&&<small>{decisionStatus('unbilled_work',row.outcomeId)}</small>}<a href={'/schedule?job='+encodeURIComponent(row.jobId)}>Open job</a>{context?.closeWorkReviews&&<button type="button" onClick={()=>setSelected({itemKind:'unbilled_work',itemId:row.outcomeId})}>Review decision</button>}</li>)}</ul>:inventory.pendingDrafts.length===0?<p>No pending invoice drafts in this review.</p>:<ul className={styles.workItems}>{inventory.pendingDrafts.slice(0,limit).map(row=><li key={row.draftRevisionId} data-work-item={row.draftRevisionId}><div><strong>Invoice draft · revision {row.revision}</strong><span>{row.selectedOutcomeIds.length} selected items</span></div><p>{row.dueOn?'Due '+row.dueOn:'No due date set'}</p><small>This draft has not been issued.</small>{context?.closeWorkReviews&&<small>{decisionStatus('pending_draft',row.draftRevisionId)}</small>}<a href={'/schedule?job='+encodeURIComponent(row.jobId)}>Review job and invoice</a>{context?.closeWorkReviews&&<button type="button" onClick={()=>setSelected({itemKind:'pending_draft',itemId:row.draftRevisionId})}>Review decision</button>}</li>)}</ul>}
+  {limit<rows.length&&<button type="button" onClick={()=>setLimit(n=>n+25)}>Show more {view==='work'?'work':'drafts'}</button>}
+ </section>
+  {context?.closeWorkReviews&&balances&&<CloseBalanceReviews balances={balances} reviews={balanceReviews} onSelect={itemId=>setSelected({itemKind:'balance_account',itemId})}/>}
+  {context?.closeWorkReviews&&<CloseWorkReviewEditor key={context.businessId+context.binding+context.recoveryEpoch+context.writeState+(selected?.itemKind??'')+(selected?.itemId??'')} context={context} inventory={selected?.itemKind==='balance_account'?balances:inventory} selected={selected} onClose={()=>setSelected(null)} onAccessDenied={onAccessDenied} onDecisionSaved={onDecisionSaved} pendingOnly={!selected}/>}
+ </>;
+}

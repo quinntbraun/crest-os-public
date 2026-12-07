@@ -265,6 +265,606 @@
       "version": "20261104180000",
       "file": "20261104180000_quote_amendment_acceptance.sql",
       "sha256": "5ecdf7ecab6563d908ae87fd69d59308241596efca7ffabfd289f01d10f39a1c"
+    },
+    {
+      "version": "20261105180000",
+      "file": "20261105180000_field_workspace.sql",
+      "sha256": "ebc88d2029dbac5815415a92f708e1213eaf3edbdcb342d583b925a4f3ff6524"
+    },
+    {
+      "version": "20261109180000",
+      "file": "20261109180000_work_completion_context.sql",
+      "sha256": "479f6ac8aabbd745e8d68d41824625ee9c24e4d1d6606619d64ca9c09d615f6c"
+    },
+    {
+      "version": "20261110180000",
+      "file": "20261110180000_job_mileage_trips.sql",
+      "sha256": "9f6b4737dd44c1db5f8864f7aec896c642193b024cc6705855f844ae642c6644"
+    },
+    {
+      "version": "20261111180000",
+      "file": "20261111180000_support_trip_readers.sql",
+      "sha256": "ca70018b1f433e0581f657386e999741f0bade8a830a149bb090a6d0d404d834"
+    },
+    {
+      "version": "20261112180000",
+      "file": "20261112180000_unfulfilled_cancellation_context.sql",
+      "sha256": "2ec86cffa0e1eb84f65027774a4ae12c90032c04e6fc448fcec0a5ef1fb65d77"
+    },
+    {
+      "version": "20261113180000",
+      "file": "20261113180000_job_work_time.sql",
+      "sha256": "15532963a33bc4ddf8a46b7581655fa8a956999b47fff3c5b8f1a5abe135e284"
+    },
+    {
+      "version": "20261114180000",
+      "file": "20261114180000_job_work_boundary_correction.sql",
+      "sha256": "dda35bb1a75989db4515e96867df36e975537c567152b2dc1ba3f6d9fe511fd7"
+    },
+    {
+      "version": "20261115180000",
+      "file": "20261115180000_job_work_start_correction.sql",
+      "sha256": "e98201cb8a0dee92ab7e36801956df369e71a3f22c6a932bd648c4df742a9565"
+    },
+    {
+      "version": "20261116180000",
+      "file": "20261116180000_job_work_end_correction.sql",
+      "sha256": "96cb65cfacf1ab7945c463f7ed6da7b8503b5c619b7245bef096b419dbb0f6d5"
+    },
+    {
+      "version": "20261117180000",
+      "file": "20261117180000_mobile_trip_departure_correction.sql",
+      "sha256": "5798f38f711981decd008faaa36253fcf2462d807c0d0ddf3b5e5998bd82565f"
+    },
+    {
+      "version": "20261118180000",
+      "file": "20261118180000_review_message_outcomes.sql",
+      "sha256": "81d56a4523719e25b51b71203b25a70a6082595be6968da8c73369e4c6df2280"
+    },
+    {
+      "version": "20261119180000",
+      "file": "20261119180000_review_message_history.sql",
+      "sha256": "65e96b587d22c3e9643131261560ba369659322ea31a5bff76f643551a619fa3"
+    },
+    {
+      "version": "20261120180000",
+      "file": "20261120180000_maintenance_follow_up.sql",
+      "sha256": "9a2bcb5c3b463cd3c0a8ffc15406a9013a304ea9309a13fc936bcbf1767b07a2"
+    },
+    {
+      "version": "20261121180000",
+      "file": "20261121180000_dropoff_custody.sql",
+      "sha256": "cd006b45b809ad13beb4d1b1cf1d5e9be7a41fe26765717c0b3124ccc444a981"
+    },
+    {
+      "version": "20261122180000",
+      "file": "20261122180000_dropoff_policy_revision.sql",
+      "sha256": "9e968b4ef0f9eb6e665d093f28a4f522c4512f8248e7a55ef94dd7739f36831b"
+    },
+    {
+      "version": "20261123180000",
+      "file": "20261123180000_pickup_custody.sql",
+      "sha256": "a752174e604d06ea777d64b697c5cda99af34b6d8edb02b2d80822cd8e9dc054"
+    },
+    {
+      "version": "20261124180000",
+      "file": "20261124180000_pickup_return_workflow.sql",
+      "sha256": "177298df23e2216a5daa4370f662e54ffb0ad996d62d59d5dc1f9a5f4293cec2"
+    },
+    {
+      "version": "20261125180000",
+      "file": "20261125180000_finance_account_configuration.sql",
+      "sha256": "940896bf6d34ff8d3fd72116241fcbc5065b4cd419ca4266e0e10ef71cd2be4d"
+    },
+    {
+      "version": "20261126180000",
+      "file": "20261126180000_finance_tax_profiles.sql",
+      "sha256": "8a747b6cb79950dcb8bcd5d626e88b7ae7d872c8e9793e6be9b6aff65dcb37fe"
+    },
+    {
+      "version": "20261127180000",
+      "file": "20261127180000_finance_expense_category_mappings.sql",
+      "sha256": "05a94db86b56b052461a4d85c639c4d1e107d3e12a641c461ba6dec8782945ae"
+    },
+    {
+      "version": "20261128180000",
+      "file": "20261128180000_finance_money_channels.sql",
+      "sha256": "cd1a8efb868e70b9362e58cefcec6dc6d0831da2441f6a694c0e126317fd2418"
+    },
+    {
+      "version": "20261129180000",
+      "file": "20261129180000_finance_invoice_preparation.sql",
+      "sha256": "254cc0b8324db939ed915d54fe745c17d8173228fff14c75437a2b0885482334"
+    },
+    {
+      "version": "20261130180000",
+      "file": "20261130180000_finance_invoice_drafts.sql",
+      "sha256": "013bbea2206f1f5888c0be7b2cdf57c236384fa548b4060b2be7e0e9fb273e53"
+    },
+    {
+      "version": "20261201180000",
+      "file": "20261201180000_finance_invoice_issue.sql",
+      "sha256": "57bf1c485cf1c29aec69171852753630e8bc0a75be1046a1cf880181af249314"
+    },
+    {
+      "version": "20261202180000",
+      "file": "20261202180000_finance_direct_receipts.sql",
+      "sha256": "a67a96a20d1ca7c314ec2a653839aede951911c69f71ab4ab0d4ee1e5dc3db85"
+    },
+    {
+      "version": "20261203180000",
+      "file": "20261203180000_finance_same_day_expenses.sql",
+      "sha256": "014a00bdd577f8e971b107a094967f0f988057bd5f6c725223d0c12911924471"
+    },
+    {
+      "version": "20261204180000",
+      "file": "20261204180000_finance_posted_reports.sql",
+      "sha256": "e273a9dcdc9dd6eb1c938a4e08014fb7c9a257b8d7e1ac10f37e4bb35f6d5048"
+    },
+    {
+      "version": "20261205180000",
+      "file": "20261205180000_finance_allocation_unapplication.sql",
+      "sha256": "b32cf544c783e7f7cadfb14f98a03fb4dd9c1fa7275670a7f45c4affa4ad783c"
+    },
+    {
+      "version": "20261206180000",
+      "file": "20261206180000_finance_customer_fund_application.sql",
+      "sha256": "4d2259b3a995c044e98c82eb39acfad13692ffa6ad927f786938f91fd122c6c1"
+    },
+    {
+      "version": "20261207180000",
+      "file": "20261207180000_finance_held_tip.sql",
+      "sha256": "ebe1ac1aa9743f55d6b1e1cfbf2ff48b7b7683c329b498f902e09645efd9469b"
+    },
+    {
+      "version": "20261208180000",
+      "file": "20261208180000_finance_invoice_credit.sql",
+      "sha256": "871acd348915589e7c84f5ad1371e32995792e43bcbfc9cf5e0d19769a2f9ce6"
+    },
+    {
+      "version": "20261209180000",
+      "file": "20261209180000_finance_paired_invoice_credit.sql",
+      "sha256": "3baea72bdec504a3bcfe8d83c89f15068985f5c14a2b648ccfafa71e44e15275"
+    },
+    {
+      "version": "20261210180000",
+      "file": "20261210180000_fictional_service_refund.sql",
+      "sha256": "edc38dfde81b21cb9148ea87553bf52f9f87bcda05f5c4d7f2f1019285d854f8"
+    },
+    {
+      "version": "20261211180000",
+      "file": "20261211180000_fictional_google_calendar.sql",
+      "sha256": "5fe52fd4f4d1af3640dbdf91f2a7fbe6efef027c1d8e582486db3f8ccd0f34bd"
+    },
+    {
+      "version": "20261212180000",
+      "file": "20261212180000_fictional_receivable_aging.sql",
+      "sha256": "b2659d621442bf3d0faf9021f0daa8a15395f19a4a1b7dadc609c9828b70dac7"
+    },
+    {
+      "version": "20261213180000",
+      "file": "20261213180000_posted_finance_owner_download.sql",
+      "sha256": "224ff6c65853992445042288c055fe47afed4e424e534d21d9451d3e9515e1c9"
+    },
+    {
+      "version": "20261214180000",
+      "file": "20261214180000_fictional_customer_funds.sql",
+      "sha256": "b6e40569e51dd9eb4df95d7b1227c02f1f0c6094b6a1f8fc64550bc45bcf59ea"
+    },
+    {
+      "version": "20261215180000",
+      "file": "20261215180000_fictional_excess_receipts.sql",
+      "sha256": "1fd3cf438515e8ed9c9bad8af475235cd102ebbb3d24b91891e7b629b433ad5a"
+    },
+    {
+      "version": "20261216180000",
+      "file": "20261216180000_fictional_apply_receipt_funds.sql",
+      "sha256": "b51a5675730e94e30720603cb910d7e65aee91e62e1af3baa0bb0a07b51c7a24"
+    },
+    {
+      "version": "20261217180000",
+      "file": "20261217180000_fictional_excess_return.sql",
+      "sha256": "6e4dc661a8241e49b5c4e7fe45b4bcd67e50da81cab7c212d014c2c4697ea324"
+    },
+    {
+      "version": "20261218180000",
+      "file": "20261218180000_fictional_tip_return.sql",
+      "sha256": "64c2bb2a7f239907d28ec7743c422de3cde16734b6badda9cb6f1ccca2583a8c"
+    },
+    {
+      "version": "20261219180000",
+      "file": "20261219180000_fictional_collection_failure.sql",
+      "sha256": "321d195d999b93e6895f7b0ca18e5e2857a98d3e20249c525c3c2b83a00e12d1"
+    },
+    {
+      "version": "20261220180000",
+      "file": "20261220180000_fictional_refund_transfer.sql",
+      "sha256": "52ec69175560b3e049ca376c6f8bcfcd07cf7897afb47e1147cd7ca543a0eac8"
+    },
+    {
+      "version": "20261221180000",
+      "file": "20261221180000_fictional_direct_receipt_tip.sql",
+      "sha256": "ae10cc68c1f365ca2fcf1aa6f92c6743b20eac989da8a02dbccdb378e3863895"
+    },
+    {
+      "version": "20261222180000",
+      "file": "20261222180000_fictional_refund_transfer_withheld_fee.sql",
+      "sha256": "8aedbff39ea12d2cea1008a4e4a1b63b4db80db6b3fb46d6743cc24af4c61fa0"
+    },
+    {
+      "version": "20261223180000",
+      "file": "20261223180000_fictional_collection_failure_held_recredit.sql",
+      "sha256": "d1f871aed731db515ca6385f6611cc1765cb2dfe696b6ff179a1df6450237f39"
+    },
+    {
+      "version": "20261224180000",
+      "file": "20261224180000_fictional_collection_failure_grouped_recredit.sql",
+      "sha256": "5bfc2b4916d3d51343615881f4c022b3c1a5e2d39322fc594fdd783e4c165d22"
+    },
+    {
+      "version": "20261225180000",
+      "file": "20261225180000_fictional_collection_failure_restored_tip.sql",
+      "sha256": "ee6881b8b40f07b683bcfe34b4d93e4c78a02d02b5075983fd3553da87eaebee"
+    },
+    {
+      "version": "20261226180000",
+      "file": "20261226180000_fictional_opening_worksheet.sql",
+      "sha256": "e7a3847ddcf1bbfe586d9618300c405c1f0d0e7de457a92ee041a7538866abed"
+    },
+    {
+      "version": "20261227180000",
+      "file": "20261227180000_fictional_statement_staging.sql",
+      "sha256": "8d195609ea1eb38f1e3e0628d7630e3b6fe47e28c8906ba7de3ff346d107eca9"
+    },
+    {
+      "version": "20261228180000",
+      "file": "20261228180000_fictional_recorded_income_statement.sql",
+      "sha256": "f332211497c0fc2d00c5292f4145f5e64d8a1c9a9f5246a1256559d989c452f3"
+    },
+    {
+      "version": "20261229180000",
+      "file": "20261229180000_fictional_opening_receivables_schedule.sql",
+      "sha256": "29724ab0a21eb5fa7acade8db765d1e1fb7130d899457879f8730f611335d9a3"
+    },
+    {
+      "version": "20261230180000",
+      "file": "20261230180000_fictional_statement_match_review.sql",
+      "sha256": "e87044b4ccbafef607401e027ef4aaee570c17672ec919bf99f7d3c1dc2d0392"
+    },
+    {
+      "version": "20261231180000",
+      "file": "20261231180000_fictional_statement_match_drafts.sql",
+      "sha256": "13c6254d98ccff631c9a73860b9170b0b87514d040e04da76c962d6f5111efba"
+    },
+    {
+      "version": "20270101180000",
+      "file": "20270101180000_fictional_supplier_bill_drafts.sql",
+      "sha256": "83d151f3a866ee33568e534aed594f0160113c92ac31d9da04eda1b7f35b2cc7"
+    },
+    {
+      "version": "20270102180000",
+      "file": "20270102180000_fictional_supplier_payables.sql",
+      "sha256": "756e6644ed8955c05b072203cb34a4b067a2baecb9cb0066453e352273b0904a"
+    },
+    {
+      "version": "20270103180000",
+      "file": "20270103180000_legacy_contact_saved_matches.sql",
+      "sha256": "7ee448d49ff56a41e7bf69f5bdf08db36d31ba1c1a76180e23c5b516a6b18a38"
+    },
+    {
+      "version": "20270104180000",
+      "file": "20270104180000_legacy_contact_import_batches.sql",
+      "sha256": "a1645bec52bcd4ef6297a8016321cd43d3e9cc3b3fa582fa6caea347f9eb028f"
+    },
+    {
+      "version": "20270105180000",
+      "file": "20270105180000_legacy_contact_effect_review.sql",
+      "sha256": "df50170450e10205881a5abddd89179cb37e23db319d2aef776d9a1a1c073093"
+    },
+    {
+      "version": "20270106180000",
+      "file": "20270106180000_legacy_contact_target_review.sql",
+      "sha256": "74b13b52a8bd4652f686bc750981e2b97d10c939bf8d7c379cc44ddc86541f56"
+    },
+    {
+      "version": "20270107180000",
+      "file": "20270107180000_legacy_contact_decisions.sql",
+      "sha256": "61b39afe5d1ce1bcbabc45d0b0d3b915e7b1dd8de58d9e9a17b64164ff2c9add"
+    },
+    {
+      "version": "20270108180000",
+      "file": "20270108180000_legacy_contact_approvals.sql",
+      "sha256": "aea31c73f8bea7461a72228586d7f006dadc80687920021cce23f9b5a8f9a8a0"
+    },
+    {
+      "version": "20270109180000",
+      "file": "20270109180000_legacy_contact_background_application.sql",
+      "sha256": "03ae76878e76618d8e95ea7dc68aaea4f338944edd05259a6f6c3217111710c0"
+    },
+    {
+      "version": "20270110180000",
+      "file": "20270110180000_legacy_contact_application_download.sql",
+      "sha256": "379eb66a4a764cf47ee1f5a65c7014fd94408e875cabe3ac3737ae072e22980f"
+    },
+    {
+      "version": "20270111180000",
+      "file": "20270111180000_lead_follow_up_queue.sql",
+      "sha256": "ad45787ce783f88e428fbfffdaf66fbe7d4b5c1c36979dcf1488bf014548aaa6"
+    },
+    {
+      "version": "20270112180000",
+      "file": "20270112180000_lead_match_review.sql",
+      "sha256": "273a49b133b9f66e9e062bda426d22058bee9ed1fd6d690e5cad467c99a11424"
+    },
+    {
+      "version": "20270113180000",
+      "file": "20270113180000_record_job_history.sql",
+      "sha256": "8fd6865c260f1b85d1b894e0d5dd51dadf5f802ef24e5a531b21426edf3492e1"
+    },
+    {
+      "version": "20270114180000",
+      "file": "20270114180000_customer_profile.sql",
+      "sha256": "4c9c3ac08e5c121f0af03bb9bbb9322501839f78af8ceaa65fee31c8efaa99c9"
+    },
+    {
+      "version": "20270115180000",
+      "file": "20270115180000_invoice_outstanding.sql",
+      "sha256": "a31c29b9e597c130ef8d14831b0edf6473e920e45aa024ba15caecaefeb91f30"
+    },
+    {
+      "version": "20270116180000",
+      "file": "20270116180000_finance_mapping_recording_history.sql",
+      "sha256": "a655e25d1c0a030e7babd4766b1726353abcdcfecfe6b00bcffe4a3450f3c2d0"
+    },
+    {
+      "version": "20270117180000",
+      "file": "20270117180000_finance_history_recording.sql",
+      "sha256": "80e002a2bd865e06ad95717e04dff462900ed368aaca7a484f9622125bae8c17"
+    },
+    {
+      "version": "20270118180000",
+      "file": "20270118180000_google_calendar_shared_admission.sql",
+      "sha256": "c3076759d7d1e040324b71e3da1796eb114bf9994b5eebd6a5415bbfb88d9981"
+    },
+    {
+      "version": "20270119180000",
+      "file": "20270119180000_google_calendar_disconnect_runtime.sql",
+      "sha256": "8da3f7cad081511f8408acf5565a42c3069d0c3da0413acd55f34d250801c265"
+    },
+    {
+      "version": "20270120180000",
+      "file": "20270120180000_google_calendar_unsent_restart.sql",
+      "sha256": "dbb42995d4b94d090049ac005d49aaf23cc831623696677a43af2a9c289b1a73"
+    },
+    {
+      "version": "20270121180000",
+      "file": "20270121180000_google_calendar_initial_identity.sql",
+      "sha256": "bbdafca2ff343ebb91e2cfd0cf0cf88925de141a6afe2b060c8ba20e6be8411f"
+    },
+    {
+      "version": "20270122180000",
+      "file": "20270122180000_google_calendar_verified_reconnect.sql",
+      "sha256": "80c801adb6662440017553c806b154ee238171a5328ce8a85640655818f61ac2"
+    },
+    {
+      "version": "20270123180000",
+      "file": "20270123180000_google_calendar_reconnect_result.sql",
+      "sha256": "72ba0c621e8e6687278d5e3ac16527608b0e8d457b17e6338fa138ea601469c9"
+    },
+    {
+      "version": "20270124180000",
+      "file": "20270124180000_google_calendar_current_source.sql",
+      "sha256": "b09d20b9454b3f036dae711681b38f1c2cc187cbe3bc0c67d1b14fd4b7272a9c"
+    },
+    {
+      "version": "20270125180000",
+      "file": "20270125180000_export_migration_metadata.sql",
+      "sha256": "1fdac8b0d46df10d526a636b140c0263ba3d5dd126ce80d28ad42722de5eff77"
+    },
+    {
+      "version": "20270126180000",
+      "file": "20270126180000_current_business_source.sql",
+      "sha256": "3f18ef277257168fad004bd7a9551fee2fa2f2c863698be15a1ac1b4ce578e25"
+    },
+    {
+      "version": "20270127180000",
+      "file": "20270127180000_current_source_export_jobs.sql",
+      "sha256": "1c4e38684b7bddac84da52ea3852c250d5fd8f912416457b1dda6d70305d4ece"
+    },
+    {
+      "version": "20270128180000",
+      "file": "20270128180000_provider_source_export.sql",
+      "sha256": "750e803bafcc4eba3300d16f64aba9e63b2c6f3029ca0bb0383c0ef7d2153cbb"
+    },
+    {
+      "version": "20270129180000",
+      "file": "20270129180000_source_export_original_membership.sql",
+      "sha256": "1bca73d8af8b8b842f0c92beb1a56fee5f2be366571a6798ac7c948a2c53635a"
+    },
+    {
+      "version": "20270130180000",
+      "file": "20270130180000_source_export_original_typed_reader.sql",
+      "sha256": "812b7f9f63a7f577cb554fd4c69223efba3429968dcb0cf4e11483ad5e312d0c"
+    },
+    {
+      "version": "20270131180000",
+      "file": "20270131180000_recovery_backup_reader.sql",
+      "sha256": "5751224fb82987c1e38546818c4f645c4149b6713cea9ab6827a86d57064fb28"
+    },
+    {
+      "version": "20270205183000",
+      "file": "20270205183000_fictional_opening_funds_sources.sql",
+      "sha256": "dc1f24a26ff12e0b599f779faf5d9c733c9f297b327fff40ca8031c9acfe9136"
+    },
+    {
+      "version": "20270206183000",
+      "file": "20270206183000_opening_funds_workspace_export.sql",
+      "sha256": "365b1bc6fec419a131f757da79a44211ec42d92fed472a716ff299f96e583b75"
+    },
+    {
+      "version": "20270217183000",
+      "file": "20270217183000_fictional_opening_supplier_sources.sql",
+      "sha256": "ab087b772c825b2c99521941444df8f94ba31cd727b69a5d85e1d4a3b852c6e8"
+    },
+    {
+      "version": "20270218185000",
+      "file": "20270218185000_opening_document_workspace.sql",
+      "sha256": "dd77400ae479eee8777c4d0a8dfdb3eb15f6d458c9e171e32822c4581e143a7f"
+    },
+    {
+      "version": "20270227185000",
+      "file": "20270227185000_opening_balance_details_workspace.sql",
+      "sha256": "bcbc0f885ba11480eb1450d55e0e6d00e30edad1897e54165330cb34f36a8db6"
+    },
+    {
+      "version": "20270401185000",
+      "file": "20270401185000_opening_posted_workspace.sql",
+      "sha256": "5dc8c2ed6877419ccce331bb62e1239459a9a181384d9cb97bd2a12bba77fe79"
+    },
+    {
+      "version": "20270405185000",
+      "file": "20270405185000_opening_journal_commands.sql",
+      "sha256": "20e78918fe554216222aa01eebca584ac4e8611037ecdc80981386a0bd5eaced"
+    },
+    {
+      "version": "20270413185000",
+      "file": "20270413185000_period_close_count_workspace.sql",
+      "sha256": "deb32235731f33cc4ebab5e660bdb6081a781f0e72f375b14fad301e1e260cd5"
+    },
+    {
+      "version": "20270419185000",
+      "file": "20270419185000_business_money_transfers.sql",
+      "sha256": "f0892a8c54af77efd687ca93badef2dbd0eae3c0ccbb5daa4e63ec40802a449e"
+    },
+    {
+      "version": "20270429185000",
+      "file": "20270429185000_opening_transfer_settlements.sql",
+      "sha256": "99af2b2ef23e322b57e471e305f9e4787cf1c0a668c0a97cd568b17a6cc07537"
+    },
+    {
+      "version": "20270502185000",
+      "file": "20270502185000_transfer_report_transit_controls.sql",
+      "sha256": "aa5d8526639ea217231e7a8d07455bdd9f18babdd15aa1e4fa59c012d93254f2"
+    },
+    {
+      "version": "20270503185000",
+      "file": "20270503185000_money_account_fees.sql",
+      "sha256": "1cfc3bca9c7fe919eb89ad4cd41aedaf8ca4b2b5170c80816f9aabcc9fa44a87"
+    },
+    {
+      "version": "20270511185000",
+      "file": "20270511185000_owner_money_workspace.sql",
+      "sha256": "73f3fbc04050c36b7f7042d2b66b18981ae1c0266c624dd8a3feb3453c5d2e44"
+    },
+    {
+      "version": "20270512185000",
+      "file": "20270512185000_existing_owner_custody_openings.sql",
+      "sha256": "53c976921051583386377f64dd743d51598d8f76e0111cc8632fd0c8e4763cbb"
+    },
+    {
+      "version": "20270513185000",
+      "file": "20270513185000_owner_finance_export_handoff.sql",
+      "sha256": "8e38439161b9ea9492a42e836fe027bdea1d6e6b9855c56becde90861d030e9a"
+    },
+    {
+      "version": "20270514185000",
+      "file": "20270514185000_owner_money_runtime_permissions.sql",
+      "sha256": "610e9eb26f5ff599ec5abf8d8b040891e631899217061f0ef9d29d8803aa5fc7"
+    },
+    {
+      "version": "20270515185000",
+      "file": "20270515185000_finance_runtime_permissions.sql",
+      "sha256": "a4b101f6281fbeb5ffe7947e3cd064d71367b805d28274d4f247d09182320102"
+    },
+    {
+      "version": "20270516185000",
+      "file": "20270516185000_owner_money_report_coverage.sql",
+      "sha256": "f502d82d07664fcfc03b51e1fc6944858bbc958cf31b5954f0f4a25fcaf212c3"
+    },
+    {
+      "version": "20270517185000",
+      "file": "20270517185000_owner_actual_capital_return.sql",
+      "sha256": "78849e9f489e0b021150cab8b3f76bcadcdf75bb54d7a01c53de9b66ce142f6f"
+    },
+    {
+      "version": "20270518185000",
+      "file": "20270518185000_owner_external_evidence.sql",
+      "sha256": "007614decb0eac0588cac2fe8a7fa2a5fc6f7c5ee6000cdd2d2451f58f90b4c5"
+    },
+    {
+      "version": "20270519185000",
+      "file": "20270519185000_owner_external_matching.sql",
+      "sha256": "5f70c27fe8c6f5c5821b3d71ba3239f6b9062c4c24f09beaddd74870d30d4107"
+    },
+    {
+      "version": "20270520185000",
+      "file": "20270520185000_owner_external_matching_corrections.sql",
+      "sha256": "faf21e4fe30f6f4f8e634880b3933fde0eb6e8a5c0f6188702022199916a0f3f"
+    },
+    {
+      "version": "20270521185000",
+      "file": "20270521185000_owner_funded_fees.sql",
+      "sha256": "8a739e56017c7ae1d50fa38bc4f3805f113b0676771134d025bedaf03e0f09ec"
+    },
+    {
+      "version": "20270522185000",
+      "file": "20270522185000_fee_original_current.sql",
+      "sha256": "ca0b907d71f241d4ff308d95905c10f4da47ddc4e994d969b530fc2effa0ab09"
+    },
+    {
+      "version": "20270523185000",
+      "file": "20270523185000_owner_reference_custody.sql",
+      "sha256": "6570e513bd500cd9bc6b10b24fc78cddac665f929c6ceaaee53a4da75e88db43"
+    },
+    {
+      "version": "20270524185000",
+      "file": "20270524185000_owner_custody_fee_report.sql",
+      "sha256": "72ac2506361ece751f2ec3cbd0d93bdaec7527609ad1a85e078930e1b9399ea8"
+    },
+    {
+      "version": "20270525185000",
+      "file": "20270525185000_owner_custody_interval_reviews.sql",
+      "sha256": "bc2ff9fdcb12056af39764ecb2385777fae8da2d2d03e835239456163a697a88"
+    },
+    {
+      "version": "20270526185000",
+      "file": "20270526185000_owner_custody_interval_history.sql",
+      "sha256": "d0f653ad813451e21154a4ab5397c5d4d0a2fb2cc8957f032001ca2f0134a44a"
+    },
+    {
+      "version": "20270527185000",
+      "file": "20270527185000_owner_workspace.sql",
+      "sha256": "96191f24dc2bb9ffd3d71c21300c98b6d9b1c057b79c9179df1ea4706e16c120"
+    },
+    {
+      "version": "20270528185100",
+      "file": "20270528185100_managed_provider_compatibility.sql",
+      "sha256": "973d7e455e8c1d63a13c6484b5b4061529bd47a4cf377f1967a5f9916534f051"
+    },
+    {
+      "version": "20270528185200",
+      "file": "20270528185200_managed_backup_read_access.sql",
+      "sha256": "4e89c4893ea1fc0140a1cc98b48a6fe5beb2a2d40e3340da7be044a604bc70a2"
+    },
+    {
+      "version": "20270528185300",
+      "file": "20270528185300_current_business_source_exports.sql",
+      "sha256": "f8f0c8f205b1394df792b45a15b36b5cee5bdd72d389e3cfcbe9dd07433505bc"
+    },
+    {
+      "version": "20270528185400",
+      "file": "20270528185400_period_closing_current.sql",
+      "sha256": "c23dcb79f03e588da4293d7a75afa538fc540e0930347c0fbda87794569b7828"
+    },
+    {
+      "version": "20270528185500",
+      "file": "20270528185500_period_closing_runtime_permissions.sql",
+      "sha256": "dca544c7218c1918506018743f9e45733ec8d55b7574d47e8177f7ff55d1e328"
+    },
+    {
+      "version": "20270528185600",
+      "file": "20270528185600_current_closing_private_exports.sql",
+      "sha256": "02ef0e0311a7932fcb0255d6938b1f594520fe482874011db310756117349477"
     }
   ]
 }

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "baseSourceSchemaVersion": 153,
+  "baseRegistrySha256": "d2aeacbc6e85f9f4db4f764e556f5c8cb161f7e5e9f72777a39cfa18f3787f67",
+  "baseRoutineSha256": "fc54c5028b0d33b53fce716e5381b4209721378064163895816addddd213e14c",
+  "file": "planning/proposals/20270514185000_owner_money_runtime_permissions.sql",
+  "sha256": "610e9eb26f5ff599ec5abf8d8b040891e631899217061f0ef9d29d8803aa5fc7",
+  "runtimeRole": "crest_finance_preview",
+  "signatures": [
+    "crest_commands.read_fictional_owner_money_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+    "crest_commands.read_fictional_owner_money_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+    "crest_commands.read_fictional_owner_money_action_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.reimburse_fictional_owner(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+    "crest_commands.lookup_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+    "crest_commands.retire_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.return_fictional_owner_capital(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+    "crest_commands.lookup_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+    "crest_commands.retire_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.correct_fictional_contribution_to_owner_payable(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+    "crest_commands.correct_fictional_owner_payable_to_contribution(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+    "crest_commands.lookup_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+    "crest_commands.lookup_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+    "crest_commands.retire_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.retire_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_commands.read_fictional_owner_return_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid)",
+    "crest_commands.reverse_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,date,text,jsonb,jsonb,jsonb,text,boolean)",
+    "crest_commands.lookup_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+    "crest_commands.retire_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)"
+  ],
+  "financialJournalChanged": false,
+  "newLogin": false,
+  "productionActivation": "blocked",
+  "registered": true,
+  "applied": false,
+  "routineBodyPinsPending": false,
+  "nativeAcceptancePending": false,
+  "routineBodies": [
+    {
+      "signature": "crest_commands.read_fictional_owner_money_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+      "sha256": "db12319311f2abdb3af564c922b34c1173dfb41147f759bedf801c8256be3a4c"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+      "sha256": "46bbdf64995dfc04877a793bd3bba352d9618b7435932d56a7f8415ea878c1f8"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_action_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "sha256": "739e35c3d9e1a232921aef6220ebe147343578c8fb45ace86808bcba55c7c191"
+    },
+    {
+      "signature": "crest_commands.reimburse_fictional_owner(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+      "sha256": "d7d942fdd2417a15a0beb2d2c4f04b18750a76a086d17b210afd139495700b29"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "99b5d6330d1cb1aefced9bc7c705dd33fbb8f39b0c19054bc2a663fcd73ba37e"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_repayment(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "7f9852eca071286bee4521662dc88b8363f8997c2e801db690138b8d708a49a8"
+    },
+    {
+      "signature": "crest_commands.return_fictional_owner_capital(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,date,text,jsonb,jsonb,jsonb,text,jsonb)",
+      "sha256": "5639348ad2bac53b6805d70d13b2b3195aa183c9c65c33df444d1609241a843a"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "a33d02db4c310fc755f71fc2655683c48fe6e49bca2d45d45520424e17b26917"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "0b5530e2de2ee62ab7431bfe77647077972272f97ebc2dfc1e901b366cf6d393"
+    },
+    {
+      "signature": "crest_commands.correct_fictional_contribution_to_owner_payable(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+      "sha256": "eba759a3a0047f3133aa41934cdd2b4083fa76bdb4be4083ce6651bd0abf4169"
+    },
+    {
+      "signature": "crest_commands.correct_fictional_owner_payable_to_contribution(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,date,jsonb,jsonb,text,boolean)",
+      "sha256": "9fdce8821c6fbc26f4652aaf5b092ce90d9e9e6d5981326ab5dbda35a81ab26b"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "7f76e6614691d28fc08aa1eb4954bd17ddfa8bcb5622be6797df1a41bd1eb47e"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "764f3efa11fb18ead1dc8c2a974759c1482bfc2f2c61d96cbaea774f1918a34d"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_funding_correction(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "c0d4f1b7b719cebfaead5a8f37b34d932181b992493c882ea608fcfe088d58d7"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_funding_restoration(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "476707c37628ba4491f39875ac84d7583c75a295e5d08e019bb3ddea25b10959"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_return_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid)",
+      "sha256": "9e7579e3ef80577b532575982faa770553357b83e31eedc403bd002e306a4db6"
+    },
+    {
+      "signature": "crest_commands.reverse_fictional_owner_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,date,text,jsonb,jsonb,jsonb,text,boolean)",
+      "sha256": "d3c56b44ae1548155c0c0ce8b87d790ea7a39d0b08b6b6bba5bbc2a17b02449e"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "sha256": "7979b66859e0d1d43de2ae95d02d3474b0d1d5ae61a3c7a1b1dc083402b9947e"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_capital_return_reversal(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "sha256": "fcde1e6c20ffb773e35615b81ed254e0535647189cd1738cd20674f8f6958a2e"
+    }
+  ],
+  "baselineEvidence": ".local/owner-money153-catalog-f8da784f-a7aa-4417-ba99-70ade14b7b32/catalog-proof.json",
+  "syntheticApplicationVerified": true,
+  "adoptionEvidence": "planning/OWNER_MONEY154_ADOPTION.json"
+}

@@ -1,0 +1,60 @@
+{
+  "profile": "crest.candidate168-closing-plan-storage.v1",
+  "sourceParent": "35cfa69c",
+  "baseRegisteredSchema": 167,
+  "candidateRegistered": false,
+  "sqlFile": "planning/proposals/period_close_evidence168.sql",
+  "sqlSha256": "fa3e5c7c102d73a38a1427e3a4106be8b50bd39390bf5691a92bd0d609c4f98f",
+  "native": {
+    "session": 1079,
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "elapsedMs": 47843.0889,
+    "totalMs": 49272.5569,
+    "directory": ".local/period-close-source-snapshot168-c460fa5c-ee83-46c1-acd3-b891c56e3696"
+  },
+  "precedingBusinessPlanNative": {
+    "session": 55419,
+    "passed": 1
+  },
+  "firstStorageFailure": {
+    "session": 1491,
+    "stage": "orphanLock",
+    "publicCode": "42501",
+    "cause": "synthetic administrative fixture omitted business context",
+    "sqlGuardsChanged": false
+  },
+  "unit": {
+    "cases": 15,
+    "passed": 15,
+    "files": 2
+  },
+  "knownSourceComponents": 18,
+  "postedEventCount": 8,
+  "remainingFixtureBlockers": 10,
+  "closePlanState": "blocked",
+  "existingControlBlockersPreserved": true,
+  "sourceAndPlanCapabilitiesVerified": true,
+  "ownerDeclarationSourceBound": true,
+  "independentExternalCoverageClaimed": false,
+  "normalRuntimeTableAccess": false,
+  "forcedRls": true,
+  "orphanLockRefused": true,
+  "updateDeleteTruncateRefused": true,
+  "journalAndLockHistoryUnchanged": true,
+  "positiveCloseEvidenceInsertionVerified": false,
+  "positiveCommittedCloseReceiptVerified": false,
+  "authoritativeSqlReadinessImplemented": false,
+  "closeCommandImplemented": false,
+  "closeOriginalRecoveryImplemented": false,
+  "normalExportRestoreCoverageImplemented": false,
+  "ownerUiImplemented": false,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "lockPerformed": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "spend": 0
+}

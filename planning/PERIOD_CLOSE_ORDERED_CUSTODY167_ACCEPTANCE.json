@@ -1,0 +1,89 @@
+{
+  "profile": "crest.period-close-ordered-custody167.v1",
+  "sourceParent": "7ed60da2",
+  "candidateFile": "planning/proposals/period_close_ordered_custody167.sql",
+  "candidateSha256": "dff463a993932508f78a005d82862d4f1c68ea4c2b274a58ac48aa9679d0f285",
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "implemented": {
+    "versionedMonthInventory": true,
+    "exactSavedHeadMembership": true,
+    "unchangedOriginalV1HashChecked": true,
+    "legacyRequiresFreshReview": true,
+    "existingBlockerPriorityPreserved": true,
+    "explicitHttpAndClientNegotiation": true,
+    "unsolicitedAndDowngradedSummaryRefused": true,
+    "securityDefinerOwnerRlsSearchPathUtcDateStyleCapabilityChecked": true
+  },
+  "focusedNative": {
+    "session": 30542,
+    "outcome": "pass",
+    "elapsedMs": 44367.3733,
+    "totalMs": 45756.0738,
+    "directory": ".local/ordered-custody-review167-e40f9aaf-7919-4359-aafd-b7f530adf522",
+    "legacyReviewCount": 2,
+    "orderedReviewCount": 2,
+    "laterEvidenceDoesNotChangeSavedMembership": true,
+    "laterEvidenceStillInvalidatesCurrentReview": true,
+    "rehashedOmittedHeadRefused": true,
+    "alteredRlsCapabilityRefused": true,
+    "sourceCount": 219,
+    "workbookSheetCount": 222,
+    "csvWorkbookNeutralSqlAllRowsExact": true,
+    "ledgerUnchanged": true
+  },
+  "localChecks": {
+    "unitCases": 34,
+    "unitFiles": 5,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "combinedNative": {
+    "accepted": false,
+    "failures": [
+      {
+        "session": 10002,
+        "elapsedMs": 320155.0611,
+        "totalMs": 321733.9754,
+        "stage": "existing-document-review-session-startup",
+        "safeDiagnostic": "connect/EADDRINUSE/2ms; session503",
+        "directory": ".local/owner-fee161-runtime-12c16300-5c6d-4901-9752-6da0a539cafb",
+        "causeOrRepairProven": false
+      },
+      {
+        "session": 32935,
+        "elapsedMs": 454801.584,
+        "totalMs": 456357.2273,
+        "stage": "new-fixture-superseded-head-expectation",
+        "corrected": "explicit-legacy-before-and-bound-after; preserve-original-history"
+      },
+      {
+        "session": 12597,
+        "elapsedMs": 461163.6788,
+        "totalMs": 462728.0671,
+        "stage": "reused-browser-selector-initial-review-family-label",
+        "directory": ".local/owner-fee161-runtime-69aef5e0-5b7a-49b3-94fc-2d702dbb3a32",
+        "legacyHttpAndFreshReviewInstructionRendered": true,
+        "phoneScreenshotInspected": true,
+        "corrected": "recognize-both-existing-review-family-labels"
+      },
+      {
+        "session": 20680,
+        "elapsedMs": 73991.083,
+        "totalMs": 75583.966,
+        "stage": "existing-migration-cli-prefix162",
+        "safeDiagnostic": "failed_review_required; no public migration/error code",
+        "attempt": "8423492d-38e1-4e19-a21d-8bdca47fbf5d",
+        "causeOrRepairProven": false
+      }
+    ]
+  },
+  "normal167Admission": false,
+  "coordinatedRecoveryAccepted": false,
+  "verifiedMembershipDesktopPhoneBrowserAccepted": false,
+  "externalCompletenessVerified": false,
+  "postingAuthorized": false,
+  "lockAuthorized": false,
+  "ownerInstalled": false,
+  "realUseReady": false
+}

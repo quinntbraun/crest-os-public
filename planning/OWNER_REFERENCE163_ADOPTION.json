@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "registered": true,
+  "registeredSourceOnly": true,
+  "baseSourceSchemaVersion": 162,
+  "sourceSchemaVersion": 163,
+  "migrationRegistrySha256": "5da726e4620ada48f8d7c769eb6ecd186382b01efa042e106f9110e789568368",
+  "migrationSha256": "6570e513bd500cd9bc6b10b24fc78cddac665f929c6ceaaee53a4da75e88db43",
+  "migrationVersion": "20270523185000",
+  "migrationName": "owner_reference_custody",
+  "sourceCount": 237,
+  "routineCount": 1794,
+  "routineSha256": "c8a2147fb0f35eaf70678b230cdf3c033b47c861e7811812bba68d20a3becd5a",
+  "schemaObjectCount": 19444,
+  "schemaSha256": "110366fa985af39c985b13a15512066ffdff210f0d1a7f8390d5e892f28f4029",
+  "businessVocabularyVersion": 20,
+  "financeFormatVersion": 34,
+  "businessSourceCount": 215,
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_interval163_inventory.sql",
+      "sha256": "66b034d91842dbb2c28a95d41384a1f1ebcf96caeddb245be091811ee8e31ac3"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_boundaries.sql",
+      "sha256": "bd2d06e6945082fe9ffc61d04d61f11b3124b110c99c109953c170148bc6e4ee"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_matching.sql",
+      "sha256": "0ab883e6c6ded79f9f4a47c2ffef587386492054e8d2daba019febd8f9757e7b"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_opening.sql",
+      "sha256": "bc76f4b08eeee2ab4263a6379a3a73ed6d5bb7f7f05ad5a64a163ef3889b2240"
+    },
+    {
+      "file": "planning/proposals/owner_custody_receipt163_plain_options.sql",
+      "sha256": "fcbff85a07d37c6add27e413e015784bebfc53d73a92beb799a0e6e20d725bbb"
+    },
+    {
+      "file": "planning/proposals/owner_custody_receipt163_cash_guard.sql",
+      "sha256": "f067c915a18c7534fb263658e580a993808e3ebf0cdb329c348e32e30ff6bf01"
+    },
+    {
+      "file": "planning/proposals/owner_custody_receipt163_options.sql",
+      "sha256": "8d5d061a416e546ee9343d8d1ae7f1c4def0ecb6a91a7f93412837e6e0fe06bb"
+    },
+    {
+      "file": "planning/proposals/owner_custody_receipt163_runtime.sql",
+      "sha256": "b4bc0aa8928152101a404b6cecbe48e69ec50753b5b301071af213bf52363f7b"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163.sql",
+      "sha256": "ad192082482a9e137cb68ad4fa582135579d8ddc5b81024eeaa7b5e9c4b21752"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_retirement.sql",
+      "sha256": "b879dbc58b749952845d928d087426fecf47a3ff37716b7ad06ed76e83ab6b86"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_workspace.sql",
+      "sha256": "9d0eba158e5882b0b6a31695b926733912b9f05e1b9f8b80825c639d4c0e1003"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_aliases.sql",
+      "sha256": "3ffb1b033bdfa0c9d69dd4cb63e55397a97874c22e9ceaf6fd55c7383cfccd6a"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_identity.sql",
+      "sha256": "81dfefdf19dad7607ae0c67a5c4bea32054b1c5b8c98dfb75846b6b2c75a1417"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_matching.sql",
+      "sha256": "a4500b45d0105c8d003e2caed8721fb9a714120e2cdc5c0acc189aaa77839e62"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_match_workspace.sql",
+      "sha256": "6e386348b37a2e33129161194eaaf33e8ba304aac7e1dab3882eca5f95d98abb"
+    },
+    {
+      "file": "planning/proposals/owner_external_alias163_source.sql",
+      "sha256": "adbc8004e12a4a8985da93abef907376a657eac0276e1cf8e03c8833f80177e8"
+    }
+  ],
+  "catalogAdmissionPending": false,
+  "normalCompositionPending": true,
+  "businessFinanceCompositionImplemented": true,
+  "operatorInstanceCompositionImplemented": true,
+  "normalFinancialRecoveryControlsImplemented": true,
+  "recoveryControlsAcceptance": "OWNER_REFERENCE163_RECOVERY_CONTROLS_ACCEPTANCE.json",
+  "businessFinanceAcceptance": "OWNER_REFERENCE163_FORMATS_ACCEPTANCE.json",
+  "applicationRestoreVerified": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "catalogAcceptance": "OWNER_REFERENCE163_CATALOG_ACCEPTANCE.json"
+}

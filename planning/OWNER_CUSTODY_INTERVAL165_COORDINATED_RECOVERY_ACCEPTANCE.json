@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-28",
+  "nativeSession": 31490,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 199888.2146,
+  "artifactDirectory": ".local/owner-fee161-runtime-35ad17a5-ed6c-49dc-ba4b-38af1aa24051",
+  "sourceSchemaVersion": 165,
+  "migrationRegistrySha256": "b0313d03b653282bf6e9491187e235e103ea99f74a6b2a1b18b0067aa5203a83",
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "sourceProfileUnits": {
+    "files": 1,
+    "tests": 12,
+    "passed": true
+  },
+  "normalRegisteredRecoveryPathVerified": true,
+  "freshProcessDatabaseOriginalsAndLocalFenceVerified": true,
+  "exactDatabaseAndFinancialStateVerified": true,
+  "tableCount": 266,
+  "roleCount": 72,
+  "financialEvents": 14,
+  "canonicalPostingAndAccountControlsVerified": true,
+  "savedReviewProofRequiredAndCompared": true,
+  "publishedOriginals": 8,
+  "quarantinedObjects": 2,
+  "localSessionsInvalidated": true,
+  "businessWritesDisabled": true,
+  "securityAndRecoveryEpochsRotated": true,
+  "revokedSessions": 1,
+  "providerSessionsRevoked": false,
+  "oldRuntimeCredentialsFenced": false,
+  "externalIncidentLogVerified": false,
+  "actualCompiledImageVerified": false,
+  "syntheticImageNotActivated": true,
+  "runtimeActivated": false,
+  "realUseReady": false,
+  "completeBackup": false,
+  "priorFailure": {
+    "session": 47891,
+    "durationMs": 161766.6741,
+    "reason": "Coordinator setup still reads older ownerAliasSourceConsistency; registered165 correctly emits ownerIntervalReviewSourceConsistency. Require the new full review proof and then check its retained baseline alias proof; retain old version checks unchanged."
+  }
+}

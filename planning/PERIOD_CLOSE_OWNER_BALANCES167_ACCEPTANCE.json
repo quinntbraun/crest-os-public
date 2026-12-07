@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "parentSource": "305e81bd",
+  "candidateFile": "planning/proposals/period_close_owner_balances167.sql",
+  "candidateSha256": "3f2fff4eaf0b7ce4bd0875293a12d38591eecdc6f5fdd89f9f3f99fceb2b5191",
+  "baselineV5BodySha256": "182c13b3ea2b66af8f696623f5353a76f80a7359930cf4d16684626004d7e4ab",
+  "native": {
+    "session": 86403,
+    "directory": ".local/owner-fee161-runtime-91453a49-0303-4d19-a451-c4d298ce63fa",
+    "status": "passed",
+    "durationMs": 437011.5931,
+    "totalDurationMs": 438531.3007,
+    "proof": {
+      "candidateSha256": "3f2fff4eaf0b7ce4bd0875293a12d38591eecdc6f5fdd89f9f3f99fceb2b5191",
+      "priorUnavailableSourceReproduced": true,
+      "ownerCustodyAndLiabilitySourcesTie": true,
+      "openingsNotDoubleCounted": true,
+      "nonownerRowsUnchanged": true,
+      "oldV5Unchanged": true,
+      "ordinaryRolesDenied": true,
+      "actualCountSaveLookupAndHistory": true,
+      "actualBalanceReviewSaveAndHistory": true,
+      "newSourceBindingsCurrent": true,
+      "foreignExpiredAndStaleGenerationRefused": true,
+      "actualOwnerHttpAndCapability": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "displayedStatus": "Recorded activity changed",
+        "unavailableSourcesRemainVisible": false,
+        "retainedReviewReference": true,
+        "keyboard": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "noHorizontalOverflow": true,
+        "reducedMotion": true,
+        "pagehideClearsPrivateReview": true,
+        "physicalIPhone": false
+      },
+      "ledgerUnchanged": true,
+      "lockAuthorized": false,
+      "normal167Admission": false,
+      "realUseReady": false
+    },
+    "rows": [
+      {
+        "kind": "owner_custody",
+        "bookCents": "192",
+        "sourceCents": "192",
+        "ownerCents": "92",
+        "ownerSourceCount": "6",
+        "uncoveredLineCount": "0",
+        "sourceState": "matched"
+      },
+      {
+        "kind": "due_owner",
+        "bookCents": "-101",
+        "sourceCents": "-101",
+        "ownerCents": "-1",
+        "ownerSourceCount": "5",
+        "uncoveredLineCount": "0",
+        "sourceState": "matched"
+      }
+    ],
+    "all218CsvAnd221WorkbookSheetsAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 38,
+    "files": 7,
+    "passed": true,
+    "typeCheckingPassed": true,
+    "affectedLintPassed": true,
+    "extraOwnerFieldsAndSumsRequired": true,
+    "unknownLinesStillUnavailable": true,
+    "olderProfilesRetained": true,
+    "negotiatedOlderProfileRefused": true
+  },
+  "editor": {
+    "resetScopeIdentityBoundToRecords": true,
+    "decisionSurvivesNextPaint": true,
+    "supplierTargetAndKeeperPreserved": true,
+    "privateClearingAndOriginalRecoveryRetained": true
+  },
+  "visual": {
+    "mobile390Inspected": true,
+    "desktop1440Inspected": true
+  },
+  "earlierFailure": {
+    "session": 59403,
+    "directory": ".local/owner-fee161-runtime-10a289f4-dccd-4efd-b7f9-b4f44692a1e9",
+    "durationMs": 244292.8185,
+    "newSqlReached": false,
+    "failure": "Duplicate review confirmation absent; required decision had returned to blank while file and note remained",
+    "apiResponsesAll200": true,
+    "ordinaryAdmissionCount": 35,
+    "browserErrors": []
+  },
+  "limitations": {
+    "currentMatchedOwnerActivityReview": false,
+    "sourceCompletenessVerified": false,
+    "historicalEvidenceMembershipComplete": false,
+    "lockAuthorized": false,
+    "normal167Registered": false,
+    "fullProductionBuildAccepted": false,
+    "ownerInstalled": false,
+    "physicalIPhone": false,
+    "realUseReady": false
+  }
+}

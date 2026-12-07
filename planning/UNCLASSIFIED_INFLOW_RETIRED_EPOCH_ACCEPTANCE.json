@@ -1,0 +1,99 @@
+{
+  "profile": "crest.initial-inflow-retired-epoch-prepared-correction.v1",
+  "checkedAt": "2026-12-03T09:38:39.958Z",
+  "baseCommit": "7810d6f97e2bb5ea19980fe2b15b0002e100a566",
+  "files": [
+    {
+      "path": "tests/support/unclassified-inflow-retired-epoch.mjs",
+      "sha256": "0da06bf4ed75636fcf133bd04607c42a959764d9bb36483b9e3c0b048774143e"
+    },
+    {
+      "path": "planning/proposals/unclassified_inflow_retired_epoch.patch",
+      "sha256": "9dbb9b4e1d9a760a13095acc4833d43334cf9b96e51f163a6d4237953ff1e523"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_RETIRED_EPOCH.md",
+      "sha256": "32cced4fd06f42041636b9227d5cbf399327be69ab3d76ac48c898f00626125d"
+    }
+  ],
+  "preparedEdits": [
+    {
+      "file": "src/bookkeeping/unclassified-inflow-contract.ts",
+      "originalSha256": "28e64f82495fc3b9d80e89dabc3c035b9d2fd7cc78ac2c3138bf16fc5a6511bc",
+      "preparedPath": ".local/unclassified-inflow-contract.retired-epoch.prepared.ts",
+      "preparedSha256": "9105d291d42da9bbc46f7b6e908de2a736a90573cff229cba613616046368eab",
+      "approvalPending": true
+    },
+    {
+      "file": "tests/unit/unclassified-inflow-command.test.ts",
+      "originalSha256": "20333c819c64db6faa0d29a8ceb6309b35f265ca02620a50b2a5724ea0375e2b",
+      "preparedPath": ".local/unclassified-inflow-command.retired-epoch.prepared.test.ts",
+      "preparedSha256": "a6ecfd9dd853ae50b896575a4fd12f54269b31ab676fda945400e1ebb66453dd",
+      "approvalPending": true
+    }
+  ],
+  "preparedNewRegression": {
+    "path": ".local/unclassified-inflow-retired-epoch.prepared.test.ts",
+    "target": "tests/unit/unclassified-inflow-retired-epoch.test.ts",
+    "sha256": "489ffe321ba84026c80f2912d64e0d2b69afffc25a33b483eece07e5b99eaaa0",
+    "cases": 7,
+    "before": {
+      "failed": 2,
+      "passed": 5
+    },
+    "after": {
+      "failed": 0,
+      "passed": 7
+    }
+  },
+  "nativeReproduction": {
+    "failed": 1,
+    "passed": 0,
+    "milliseconds": 27847.1581,
+    "rawDatabaseReceiptUnchanged": true,
+    "failure": "UNCLASSIFIED_INFLOW_REVIEW_REQUIRED",
+    "stage": "typed_original_1",
+    "logSha256": "9984ae10f08310329e297b9d50e32b7103aec938a42ed2bfa04c3866f420e51d"
+  },
+  "preparedNativeCorrection": {
+    "profile": "crest.initial-inflow-retirement-epoch.v1",
+    "controlledEpochRotations": 2,
+    "databaseReceiptNeverChanged": true,
+    "typedLookupPreservesRecordedEpoch": true,
+    "duplicateRetirementPreservesRecordedEpoch": true,
+    "oldAbsenceRequiresReview": true,
+    "wrongOriginalReferencesRefused": true,
+    "retirementAuditCount": 1,
+    "financialFootprintUnchanged": true,
+    "operatorRecoveryDrill": false,
+    "normalRuntimeEnabled": false,
+    "completeBackup": false,
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 23298.8125,
+    "logSha256": "9f015a18e38b9e0eea65289726dfc9b33df3273cb07419dcbf28963fb8aa7eab"
+  },
+  "preparedFocusedTests": {
+    "cases": 162,
+    "passed": 162,
+    "failed": 0,
+    "reportSha256": "b83a861ab04349cbd12c5c3ea9bf67b7a95726f253e2c228eaa5119a805e7e94",
+    "fullTypecheckPassed": true,
+    "affectedLintPassed": true
+  },
+  "isolatedReviewRoot": ".local/inflow-return-prepared-68714c46-fa1a-47b5-9577-4addfff06b82",
+  "reviewCopyArchiveBaseCommit": "884ca02b67bffff096b807c0b5641509fb508325",
+  "canonicalGitReleaseIdentity": false,
+  "fixtureCallbackApprovalStillPending": true,
+  "existingFilesChanged": false,
+  "mainCorrectionApplied": false,
+  "mainNativeCorrectionExecuted": false,
+  "databaseSqlChanged": false,
+  "storedReceiptsChanged": false,
+  "fullUnitSuiteRun": false,
+  "fullReleaseRun": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0,
+  "newSpendUsd": 0,
+  "completeBackup": false
+}
