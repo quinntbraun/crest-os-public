@@ -30,6 +30,9 @@ export function captureUnclassifiedBusinessExportComponents(businessId:string,ap
 export function captureCandidateAccounting175BusinessExportComponents(businessId:string,appReleaseId:string,query:Query,check:()=>void){
  return captureComponents(businessId,appReleaseId,query,check,175,false);
 }
+export function captureRegisteredAccounting175BusinessExportComponents(businessId:string,appReleaseId:string,query:Query,check:()=>void){
+ return captureComponents(businessId,appReleaseId,query,check,175,true);
+}
 async function captureComponents(businessId:string,appReleaseId:string,query:Query,check:()=>void,version:174|175,normalRuntimeAdmission:boolean){
  let stage='input';
  try{

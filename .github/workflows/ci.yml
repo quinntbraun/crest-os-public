@@ -487,6 +487,17 @@ jobs:
       - name: Verify populated accounting175 upgrade, rollback and predecessor protections
         if: matrix.partition == 'accounting'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-accounting175-adoption.test.mjs tests/integration/unclassified174-catalog.test.mjs
+      - name: Install verified browsers for accounting175 owner acceptance
+        if: matrix.partition == 'accounting'
+        timeout-minutes: 18
+        run: |
+          bash tests/integration/ci-ubuntu-browser-deps.sh
+          bash scripts/install-ci-browsers.sh
+      - name: Verify accounting175 owner MFA, phone and desktop recovery
+        if: matrix.partition == 'accounting'
+        env:
+          CREST_TEST_ACCOUNTING175_HTTP: '1'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-http-auth.test.mjs
       - name: Verify complete accounting175 sources and actual restoration
         if: matrix.partition == 'managed'
         env:

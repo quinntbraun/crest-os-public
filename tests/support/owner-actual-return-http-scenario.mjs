@@ -1,4 +1,5 @@
 import {selectOwnerCapitalReturnSources} from '../../src/bookkeeping/owner-capital-return-selection.ts';
+import {waitForSessionAdmissionCapacity} from './session-admission-capacity.mjs';
 import {assembleReportDownloadAccess} from '../../scripts/assemble-report-download-access.mjs';
 import {reportDownloadAccessAvailable} from '../../src/bookkeeping/report-download-capability.ts';
 import {prepareOwnerActualReturn} from '../../src/bookkeeping/owner-actual-return-contract.ts';
@@ -113,7 +114,7 @@ export async function exerciseActualReturnHttpScenario({schemaVersion=157,browse
     assert.equal(pdfs.length,6);assert.equal(csvs.length,6);assert.equal(rows.length,pdfs.length+csvs.length);assert.equal(rows.length,12);
     for(const pdf of [...pdfs,...csvs]){const row=rows.find(row=>row.scope.sha256===pdf.sha256);assert(row);assert.equal(row.actor_id,owner.actor);assert.equal(row.business_id,owner.business);assert.equal(row.scope.byteSize,pdf.bytes);assert.equal(row.scope.sourceSchemaVersion,schemaVersion);}
    };
-  });assert.equal(await count(),before+2);
+  },()=>waitForSessionAdmissionCapacity({client:admin,actor:owner.actor}));assert.equal(await count(),before+2);
   const directory='.local/owner-money-http'+schemaVersion+'-'+randomUUID();await mkdir(directory);await writeFile(directory+'/result.json',JSON.stringify({genuineMfa:true,ordinaryHttps:true,sourceSchemaVersion:schemaVersion,actualReceiptRecordedExactlyOnce:true,pausedOriginalLookup:true,absentRetirementBlocksDelayedSave:true,csrfRefusal:true,v2DirectoryProvenance:true,financeExportProfile:(schemaVersion===158?'crest.posted-finance-source.v30':'crest.posted-finance-source.v29'),...actions.proof,evidenceProof,browserProof,productionActivation:false},null,2)+'\n');console.log(JSON.stringify({directory}));
  }finally{await browserBoundary?.close();await http?.dispose();credentialHash?.fill(0);if(server){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}await service?.close();for(const name of[webLogin,exportLogin,financeLogin])if(name)await sandbox.admin.query('DROP ROLE "'+name+'"');await sandbox.close();await cluster.close();}
 }
