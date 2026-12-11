@@ -34,7 +34,7 @@ export async function runManagedInstallPreparationCommand(args:readonly string[]
    signal.throwIfAborted();const name='crest-install-prepare-'+randomUUID(),mount:string[]=[];
    if(selection!==undefined){const path=join(working,randomUUID()+'.list');await privateWrite(path,Buffer.from(selection));temporaryFiles.push(path);mount.push('--mount','type=bind,source='+path+',target=/selection.txt,readonly');}
    try{return await new Promise<string>((ok,no)=>{
-    const child=execFile('docker',['run','--pull=never','--rm','--interactive','--name',name,'--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--pids-limit=64','--memory=512m','--cpus=1','--tmpfs=/tmp:rw,noexec,nosuid,size=16m',...mount,image,'pg_restore',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:67108864,signal},(error,out)=>error?no(new ManagedInstallPreparationError()):ok(out));
+    const child=execFile('docker',['run','--pull=never','--rm','--interactive','--name',name,'--network=none','--read-only','--cap-drop=ALL',...(process.platform==='linux'?['--user',process.getuid!()+':'+process.getgid!()]:[]),'--security-opt=no-new-privileges','--pids-limit=64','--memory=512m','--cpus=1','--tmpfs=/tmp:rw,noexec,nosuid,size=16m',...mount,image,'pg_restore',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:67108864,signal},(error,out)=>error?no(new ManagedInstallPreparationError()):ok(out));
     child.stdin?.on('error',()=>{});child.stdin?.end(archive);
    });}finally{await new Promise<void>(done=>{execFile('docker',['rm','--force',name],{encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:65536},()=>done());});}
   };
