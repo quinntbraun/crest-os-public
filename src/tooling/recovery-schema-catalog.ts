@@ -15,6 +15,7 @@ import {ownerOpeningReasonConstraint,normalizeOwnerOpeningReasonDefinition} from
 import {ownerActualReturnReasonConstraint,normalizeOwnerActualReturnReasonDefinition} from './owner-actual-return-reason-definition.ts';
 import {verifyCurrent170RecoveryIdentity} from './recovery-current170-identity.ts';
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
+import {isLiveRecoveryCatalogSnapshot} from './recovery-catalog-session.ts';
 import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import {recoverySchemaRuntimeMembershipNames} from './recovery-schema-runtime-memberships.ts';
 type CatalogStage='snapshot'|'catalog'|'shape'|'opening_constraint'|'opening_identity'|'opening_kind'|'opening_definition'|'manifest';
@@ -22,7 +23,7 @@ export class RecoverySchemaCatalogError extends Error{readonly stage:CatalogStag
 export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapshot,signal:AbortSignal,candidate?:'ownerOpening'|'ownerActualReturn'|'ownerExternalEvidence'|'unclassifiedInflowReturn',runtimeMemberships?:unknown){
  let stage:CatalogStage='snapshot';
  try{
-  if(!isLiveRecoveryBackupSnapshot(snapshot))throw new RecoverySchemaCatalogError();signal.throwIfAborted();
+  if(!isLiveRecoveryBackupSnapshot(snapshot)&&!isLiveRecoveryCatalogSnapshot(snapshot))throw new RecoverySchemaCatalogError();signal.throwIfAborted();
   await snapshot.query('SET LOCAL search_path=pg_catalog');
   const state=(await snapshot.query("SELECT current_setting('transaction_read_only') AS read_only,current_setting('transaction_isolation') AS isolation,current_setting('server_version_num') AS version")).rows[0];
   if(state?.read_only!=='on'||state.isolation!=='repeatable read'||!/^17[0-9]{4}$/.test(state.version))throw new RecoverySchemaCatalogError();
@@ -106,7 +107,7 @@ export async function captureRecoverySchemaCatalog(snapshot:RecoveryBackupSnapsh
    FROM pg_default_acl d JOIN pg_roles owner ON owner.oid=d.defaclrole LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
    WHERE n.nspname IN('crest','crest_private','crest_commands') OR d.defaclnamespace=0 AND owner.rolname~'^crest_'
   ) SELECT kind,name,definition FROM observations ORDER BY kind COLLATE "C",name COLLATE "C",definition::text COLLATE "C" LIMIT 32769`)).rows;
-  stage='shape';signal.throwIfAborted();if(!isLiveRecoveryBackupSnapshot(snapshot)||rows.length===0||rows.length>32768||rows.some(row=>typeof row.name!=='string'||!row.name||!row.definition))throw new RecoverySchemaCatalogError();
+  stage='shape';signal.throwIfAborted();if((!isLiveRecoveryBackupSnapshot(snapshot)&&!isLiveRecoveryCatalogSnapshot(snapshot))||rows.length===0||rows.length>32768||rows.some(row=>typeof row.name!=='string'||!row.name||!row.definition))throw new RecoverySchemaCatalogError();
   const closingHistory=candidate===undefined&&rows.some(row=>row.kind==='relation'&&row.name==='crest.accounting_period_closes')?(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 177')).rows:undefined;
   const exactUnclassified173=unclassified173History(closingHistory);
   const exactUnclassified174=unclassified174History(closingHistory);

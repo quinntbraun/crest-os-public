@@ -91,9 +91,13 @@ export function createRecoveryDatabaseCapture(launch:RecoveryCaptureLauncher){
  };
 }
 
+async function pinnedRecoveryExecutable(path:string){
+ require(process.platform==='linux'&&typeof path==='string'&&isAbsolute(path));const file=await lstat(path);
+ require(file.isFile()&&(file.mode&0o111)!==0&&(file.mode&0o022)===0&&(file.uid===0||file.uid===process.getuid!()));
+}
 async function pinnedRecoveryLauncher(tools:Readonly<{pgDump:string;age:string}>):Promise<RecoveryCaptureLauncher>{
  require(process.platform==='linux'&&Object.keys(tools).sort().join(',')==='age,pgDump');
- for(const path of [tools.pgDump,tools.age]){require(isAbsolute(path));const file=await lstat(path);require(file.isFile()&&(file.mode&0o111)!==0&&(file.mode&0o022)===0&&(file.uid===0||file.uid===process.getuid!()));}
+ for(const path of [tools.pgDump,tools.age])await pinnedRecoveryExecutable(path);
  return(command,args,env)=>spawn(command==='pg_dump'?tools.pgDump:tools.age,args,{env:{...env,NODE_ENV:'production'},stdio:['pipe','pipe','pipe'],windowsHide:true});
 }
 export async function createPinnedRecoveryDatabaseCapture(tools:Readonly<{pgDump:string;age:string}>){
@@ -142,6 +146,15 @@ export function createRecoveryReleaseFileEncryption(launch:RecoveryCaptureLaunch
  };
 }
 export async function createPinnedRecoveryReleaseFileEncryption(tools:Readonly<{pgDump:string;age:string}>){return createRecoveryReleaseFileEncryption(await pinnedRecoveryLauncher(tools));}
+// Installer retention encrypts existing archives; no native pg_dump is needed.
+export async function createPinnedRecoveryReleaseAgeEncryption(age:string){
+ if(process.platform==='win32'){
+  const {assertPrivateWindowsFile}=await import('./private-windows-file.ts');await assertPrivateWindowsFile(age,'executable',AbortSignal.timeout(15000));
+ }else await pinnedRecoveryExecutable(age);
+ return createRecoveryReleaseFileEncryption((command,args,env)=>{
+  require(command==='age');return spawn(age,args,{env:{...env,NODE_ENV:'production'},stdio:['pipe','pipe','pipe'],windowsHide:true});
+ });
+}
 export class RecoveryReleaseRestoreError extends Error{constructor(){super('RECOVERY_RELEASE_RESTORE_REVIEW_REQUIRED');this.name='RecoveryReleaseRestoreError';}}
 export function createRecoveryReleaseArchiveRestore(launch:RecoveryCaptureLauncher){
  return async(input:Readonly<{archive:unknown;workspace:string;identityFile:string}>,vault:Pick<ReturnType<typeof createRecoveryVault>,'retrieveEncryptedFile'>,external:AbortSignal)=>{

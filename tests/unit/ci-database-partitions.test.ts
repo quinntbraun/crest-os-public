@@ -13,11 +13,20 @@ const closingChecks=['Verify complete closing business components and exact expo
 const nativeChecks=['Qualify the pinned native Storage test component','Verify native provider schema and least-privileged authority','Verify native exports, capacity contention, revocation and expired cleanup'];
 const closingRecoveryCheck='Verify exact closing export core, restricted sources, restore and atomic installation';
 const successorChecks=['Verify populated successor financial controls, source tampering and actual restoration','Verify complete successor operator CSV reimport and atomic managed installation','Verify complete successor business security and original metadata composition'];
-const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck,'Verify retained accounting successor without production admission',...successorChecks]);
+const custody176Check='Verify exact176 retained installer custody';
+const preparation176Check='Verify source-bound176 offline preparation and actual atomic rollback';
+const execution176Check='Verify synthetic retained176 install and read-only reconciliation';
+const extensions=new Set([...registeredSetup,'Verify field invariants, frozen recovery and registered End Job upgrade','Verify registered finance account configuration and independent restore',...closingChecks,...nativeChecks,closingRecoveryCheck,'Verify retained accounting successor without production admission',...successorChecks,custody176Check,preparation176Check,execution176Check]);
 describe('required database partitions preserve the complete original command plan',()=>{
+ it('requires the additional real psql and independent reconciliation scenario exactly once',()=>{
+  const step=commands.find(row=>row.name===execution176Check)!;
+  expect(step.condition).toBe("matrix.partition == 'storage'");
+  expect(step.run).toBe('        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/installer176-catalog-session.test.mjs tests/integration/hosted-install176-execution.test.mjs tests/integration/private-windows-file.test.mjs');
+  expect(commands.filter(row=>row.name===execution176Check)).toHaveLength(1);
+ });
  it('retains every exact command in order without filtering or substitution',()=>{
   expect(commands.filter(row=>!extensions.has(row.name)).map(({name,run})=>({name,run}))).toEqual(baseline.commands.map(({name,run})=>({name,run})));
-  expect(commands).toHaveLength(43);expect(new Set(commands.map(row=>row.name)).size).toBe(43);
+  expect(commands).toHaveLength(46);expect(new Set(commands.map(row=>row.name)).size).toBe(46);
  });
  it('runs each original business check exactly once and retains original failure-handling conditions',()=>{
   expect(database).toContain('partition: [domain, recovery, field, finance, storage, accounting-successor]');expect(database).toContain('fail-fast: false');
@@ -31,6 +40,14 @@ describe('required database partitions preserve the complete original command pl
  it('requires every new successor financial/source/installer scenario without removing a predecessor check',()=>{
   const runs=['        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-financial-controls.test.mjs','        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-managed-source.test.mjs tests/integration/unclassified174-managed-install.test.mjs','        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/unclassified174-business-components.test.mjs'];
   for(const [index,name]of successorChecks.entries()){const step=commands.find(row=>row.name===name)!;expect(step.condition).toBe("matrix.partition == 'accounting-successor'");expect(step.run).toBe(runs[index]);expect(commands.filter(row=>row.name===name)).toHaveLength(1);}
+ });
+ it('adds exact176 custody as a separate mandatory command while preserving the original169 invocation',()=>{
+  const step=commands.find(row=>row.name===custody176Check)!;expect(step.condition).toBe("matrix.partition == 'domain'");
+  expect(step.run).toBe('        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install176-custody.test.mjs');
+  expect(commands.filter(row=>row.name===custody176Check)).toHaveLength(1);
+ });
+ it('requires the real176 preparation and atomic rollback without replacing prior commands',()=>{
+  const step=commands.find(row=>row.name===preparation176Check)!;expect(step.condition).toBe("matrix.partition == 'domain'");expect(step.run).toBe('        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install176-preparation.test.mjs');expect(commands.filter(row=>row.name===preparation176Check)).toHaveLength(1);
  });
  it('retains both exact registered commands once in independent required matrix entries',()=>{
   const moved=[["field","Verify field invariants, frozen recovery and registered End Job upgrade","test:field-registered"],["finance","Verify registered finance account configuration and independent restore","test:finance-registered"]];for(const [partition,name,script]of moved){const row=commands.find(row=>row.name===name)!;expect(row.condition).toBe("matrix.partition == '"+partition+"'");expect(row.run).toBe('        run: npm run '+script);expect(workflow.split('run: npm run '+script)).toHaveLength(2);}

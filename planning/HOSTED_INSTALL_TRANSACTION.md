@@ -1,10 +1,10 @@
 # Retained, transactional hosted installation
 
-Status: locally implemented installer building blocks, not an installed application or production CLI acceptance. The actual hosted application remains empty and no real customers have been imported.
+Status: locally implemented installer building blocks, not an installed application or production CLI acceptance. Exact176 retained-receipt admission now has a separate local continuation with32 passing real-lock/protocol checks; see HOSTED_INSTALL176_CUSTODY_20261207.md. Its final code/package/hosted gates remain explicit. The actual hosted application remains empty and no real customers have been imported.
 
 ## Transaction boundary
 
-`src/tooling/managed-install-script.ts` compiles the empty169 baseline through the reviewed managed role/bootstrap recipe. Original migration bytes and CLI-created history remain unchanged. It creates an install-only NOLOGIN role, closed application roles and original namespaces; restores application objects and exact ACLs; restores authentic migration history; removes temporary grants and the installer; and establishes the separately reviewed read-only backup membership and four-column provider session bridge. Final checks reject unexpected role memberships or history.
+`src/tooling/managed-install-script.ts` has separately checked169 and current176 empty-baseline compilation paths through the reviewed managed role/bootstrap recipe. Original migration bytes and CLI-created history remain unchanged. It creates an install-only NOLOGIN role, closed application roles and original namespaces; restores application objects and exact ACLs; restores authentic migration history; removes temporary grants and the installer; and establishes the separately reviewed read-only backup membership and four-column provider session bridge. Final checks reject unexpected role memberships or history.
 
 Execution requires the pinned psql command with `-X --single-transaction --file=- --no-password --set=ON_ERROR_STOP=1`. Explicit `--file=-` is essential: standard input alone is not the documented single-transaction command/file mode. Both archive-derived SQL and role/bootstrap work share that transaction. The compiler is an operator tool; its SQL sections must come from pinned pg_restore output over independently retained, verified, empty baseline artifacts. Browser fields and private runtime profiles are not SQL inputs or release authority.
 

@@ -5,7 +5,10 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync,execFile} from 'node:child_process';
 import pg from 'pg';
 import {isDeepStrictEqual} from 'node:util';
-export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false,currentClosingExport173=false,currentUnclassified174=false,currentAccounting175=false,resolutionReference176=false}={}){
+/** @param {{atomic?:boolean,currentBusinessExport170?:boolean,currentPeriodClosing171?:boolean,currentPeriodClosing172?:boolean,currentClosingExport173?:boolean,currentUnclassified174?:boolean,currentAccounting175?:boolean,resolutionReference176?:boolean,install176?:null|((context:{client:import('pg').Client,database:string,scriptSha256:string,executeProgram:()=>Promise<unknown>})=>Promise<void>),prepare176?:null|((input:import('../../src/tooling/managed-install-script.ts').ManagedInstallScriptInput,source:{application:Buffer,history:Buffer,directory:string,emptyBusinessCount:number,historyRowsSha256:string,backupInventoryJson:string})=>Promise<{script:string,sha256:string,installerRole:string,productionReady:false,restoredSourceInventoryJson?:string}> )}} [options] */
+export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false,currentClosingExport173=false,currentUnclassified174=false,currentAccounting175=false,resolutionReference176=false,prepare176=null,install176=null}={}){
+assert(prepare176===null||typeof prepare176==='function'&&atomic&&resolutionReference176);
+assert(install176===null||typeof install176==='function'&&atomic&&resolutionReference176);
 assert.equal(process.env.CREST_ENV,'test');
 assert.equal(typeof resolutionReference176,'boolean');if(resolutionReference176)currentAccounting175=true;
 assert.equal(typeof currentAccounting175,'boolean');if(currentAccounting175)currentUnclassified174=true;
@@ -40,7 +43,7 @@ const {checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurr
 const checkReader=resolutionReference176?checkManagedResolutionReference176Reader:currentAccounting175?checkManagedCurrentAccounting175Reader:currentUnclassified174?checkManagedUnclassified174Reader:currentClosingExport173?checkManagedCurrentClosing173Reader:currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
 const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,compileCurrentClosingExport173ManagedInstallScript,compileUnclassified174ManagedInstallScript,compileCurrentAccounting175ManagedInstallScript,compileResolutionReference176ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
 const compileManagedInstallScript=resolutionReference176?compileResolutionReference176ManagedInstallScript:currentAccounting175?compileCurrentAccounting175ManagedInstallScript:currentUnclassified174?compileUnclassified174ManagedInstallScript:currentClosingExport173?compileCurrentClosingExport173ManagedInstallScript:currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
-let sourceBackupProof,targetBackupProof;
+let sourceBackupProof,targetBackupProof,restoredSourceInventoryJson=null;
 const plan=JSON.parse(await readFile('planning/MANAGED_PROVIDER_COMPATIBILITY_CANDIDATE.json','utf8'));
 assert.equal(hash(await readFile('tests/support/registered167-migration-checksums.json')),plan.priorRegistrySha256);
 assert.equal(hash(await readFile(plan.candidateFile)),plan.candidateSha256);
@@ -224,14 +227,16 @@ try{
    UNION SELECT n.nspname,r.rolname FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace JOIN pg_roles r ON r.oid=t.typowner)
    SELECT nspname AS schema,rolname AS role FROM owners WHERE nspname IN('crest','crest_private','crest_commands') AND NOT has_schema_privilege(rolname,nspname,'CREATE') ORDER BY nspname,rolname`)).rows;
   const extensionRows=(await source.query("SELECT rolname FROM pg_roles WHERE rolname=ANY($1) AND has_schema_privilege(oid,'extensions','USAGE') ORDER BY rolname",[roles])).rows;
-  phase='compile_atomic_install';const compiled=compileManagedInstallScript({database:new URL(targetUrl).pathname.slice(1),roles:roleRows.map(row=>({name:row.rolname,bypassRls:row.rolbypassrls})),namespaces:namespaceRows,temporaryCreates:createRows,extensionUsers:extensionRows.map(row=>row.rolname),applicationSql:await sql(application,'application'),privilegesSql:await sql(application,'privileges'),historySql:await sql(history,'history')});
+  phase='compile_atomic_install';const compilerInput={database:new URL(targetUrl).pathname.slice(1),roles:roleRows.map(row=>({name:row.rolname,bypassRls:row.rolbypassrls})),namespaces:namespaceRows,temporaryCreates:createRows,extensionUsers:extensionRows.map(row=>row.rolname),applicationSql:await sql(application,'application'),privilegesSql:await sql(application,'privileges'),historySql:await sql(history,'history')};
+  const compiled=prepare176?await prepare176(compilerInput,{application,history,directory,backupInventoryJson:JSON.stringify(sourceBackupProof),emptyBusinessCount:(await source.query('SELECT count(*)::integer AS count FROM crest.businesses')).rows[0].count,historyRowsSha256:hash(JSON.stringify((await source.query('SELECT version,name,statements FROM supabase_migrations.schema_migrations ORDER BY version')).rows))}):compileManagedInstallScript(compilerInput);
+  if('restoredSourceInventoryJson' in compiled){assert(install176);assert.equal(typeof compiled.restoredSourceInventoryJson,'string');restoredSourceInventoryJson=compiled.restoredSourceInventoryJson;}
   await writeFile(join(directory,'atomic-program.sql'),compiled.script,{flag:'wx',mode:0o600});await writeFile(join(directory,'application.dump'),application,{flag:'wx',mode:0o600});await writeFile(join(directory,'history.dump'),history,{flag:'wx',mode:0o600});
   const args=[...managedInstallPsqlArguments,'--host',process.platform==='win32'?'host.docker.internal':parentUrl.hostname,'--port',parentUrl.port,'--username',login,'--dbname',parentUrl.pathname.slice(1)];
   phase='atomic_late_failure_rollback';await assert.rejects(tool('psql',args,compiled.script+'\nSELECT 1/0;\n'));assert.equal(restoreDiagnostic.divisionByZero,true);restoreDiagnostic=null;
   assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_roles WHERE rolname LIKE 'crest\\_%' ESCAPE '\\' OR rolname=$1",[compiled.installerRole])).rows[0].count,0);
   assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_namespace WHERE nspname IN('crest','crest_private','crest_commands','supabase_migrations')")).rows[0].count,0);
   assert.equal((await target.query("SELECT count(*)::integer AS count FROM pg_policies WHERE schemaname='auth' AND policyname IN('crest_auth_reader_sessions','crest_native_export_factor_reader')")).rows[0].count,0);assert.equal(await retainedOwnerDigest(),originalOwnerDigest);
-  phase='atomic_successful_install';await tool('psql',args,compiled.script);
+  phase='atomic_successful_install';if(install176){const client=await connect(parentUrl.toString());await install176(Object.freeze({client,database:compilerInput.database,scriptSha256:compiled.sha256,executeProgram:()=>tool('psql',args,compiled.script)}));}else await tool('psql',args,compiled.script);
   assert.equal((await target.query('SELECT count(*)::integer AS count FROM pg_roles WHERE rolname=$1',[compiled.installerRole])).rows[0].count,0);
  }
  const defaultSql="SELECT r.rolname,n.nspname,d.defaclobjtype,d.defaclacl::text AS acl FROM pg_default_acl d JOIN pg_roles r ON r.oid=d.defaclrole LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace WHERE r.rolname LIKE 'crest%' ORDER BY r.rolname,n.nspname,d.defaclobjtype";
@@ -257,7 +262,13 @@ try{
    assert.equal(row.owner,proof.databaseOwner);return {...row,owner:'verified_database_owner'};
   }return row;
  });
- assert.deepEqual(appTables(targetBackupProof),appTables(sourceBackupProof));
+ phase='current_restored_application_inventory';
+ // A retained baseline can originate in a different disposable source. Preserve
+ // every structural/count assertion, then compare all fingerprints with that
+ // original source instead of a new source's random bootstrap identifiers.
+ const expectedInventory=restoredSourceInventoryJson===null?sourceBackupProof:JSON.parse(restoredSourceInventoryJson);
+ if(restoredSourceInventoryJson!==null){const structure=proof=>appTables(proof).map(({rowMultisetSha256,...row})=>{assert.match(rowMultisetSha256,/^[a-f0-9]{64}$/);return row;});assert.deepEqual(structure(expectedInventory),structure(sourceBackupProof));}
+ assert.deepEqual(appTables(targetBackupProof),appTables(expectedInventory));
  assert.equal(await retainedOwnerDigest(),originalOwnerDigest);
  let catalogProof;
  if(full){

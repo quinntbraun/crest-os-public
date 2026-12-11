@@ -164,6 +164,15 @@ jobs:
       - name: Prove registered atomic conversion, source export and encrypted recovery
         if: matrix.partition == 'domain'
         run: node --conditions=react-server --test --test-concurrency=1 tests/integration/lead-conversion.test.mjs
+      - name: Verify exact176 retained installer custody
+        if: matrix.partition == 'domain'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install176-custody.test.mjs
+      - name: Verify source-bound176 offline preparation and actual atomic rollback
+        if: matrix.partition == 'domain'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install176-preparation.test.mjs
+      - name: Verify synthetic retained176 install and read-only reconciliation
+        if: matrix.partition == 'storage'
+        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/installer176-catalog-session.test.mjs tests/integration/hosted-install176-execution.test.mjs tests/integration/private-windows-file.test.mjs
       - name: Qualify the pinned native Storage test component
         if: matrix.partition == 'storage'
         run: node scripts/install-native-storage-test-image.mjs

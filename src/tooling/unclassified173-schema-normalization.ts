@@ -1,5 +1,6 @@
 import {isDeepStrictEqual} from 'node:util';
 import {isLiveRecoveryBackupSnapshot} from './recovery-backup-lease.ts';
+import {isLiveRecoveryCatalogSnapshot} from './recovery-catalog-session.ts';
 import type {RecoveryBackupSnapshot} from './recovery-backup-lease.ts';
 import {createHash} from 'node:crypto';
 import {normalizeOwnerOpeningReasonDefinition} from './owner-opening-reason-definition.ts';
@@ -22,13 +23,14 @@ const targets:readonly Target[]=Object.freeze([
 ]);
 
 export async function normalizeUnclassified173SchemaPresentation(snapshot:RecoveryBackupSnapshot,source:readonly Row[],signal:AbortSignal,heldExtension?:'unclassifiedInflowReturn'|'unclassified174'|'currentAccounting175'|'resolutionReference176'){
- require(isLiveRecoveryBackupSnapshot(snapshot));signal.throwIfAborted();require(source.length===(heldExtension==='unclassified174'||heldExtension==='currentAccounting175'||heldExtension==='resolutionReference176'?20813:heldExtension==='unclassifiedInflowReturn'?20976:20803));
+ const live=()=>isLiveRecoveryBackupSnapshot(snapshot)||isLiveRecoveryCatalogSnapshot(snapshot);
+ require(live());signal.throwIfAborted();require(source.length===(heldExtension==='unclassified174'||heldExtension==='currentAccounting175'||heldExtension==='resolutionReference176'?20813:heldExtension==='unclassifiedInflowReturn'?20976:20803));
  const history=(await snapshot.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version LIMIT 177')).rows;
  require(heldExtension==='resolutionReference176'?resolutionReference176History(history):heldExtension==='currentAccounting175'?currentAccounting175History(history):heldExtension==='unclassified174'?unclassified174History(history):heldExtension==='unclassifiedInflowReturn'?unclassified173History(history):currentPeriodClosing172History(history)||unclassified173History(history));
  const rows=structuredClone(source) as Row[],groups=new Set<string>();
  const selectedTargets:readonly Target[]=heldExtension==='unclassifiedInflowReturn'?[...targets,...unclassified173SchemaPresentationRules.filter(rule=>rule.id.includes('.unclassified_outflow_retire_audit_')).map(rule=>({id:rule.id.replaceAll('unclassified_outflow','unclassified_inflow'),kind:rule.kind,schema:rule.schema,table:rule.table,name:rule.name.replaceAll('unclassified_outflow','unclassified_inflow'),field:rule.field,normalize:(value:unknown)=>{const original=rule.original.replaceAll('unclassified_outflow','unclassified_inflow'),restored=rule.restored.replaceAll('unclassified_outflow','unclassified_inflow');require(value===original||value===restored);return original;}}))]:targets;
  for(const rule of selectedTargets){
-  signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));
+  signal.throwIfAborted();require(live());
   // Resolve full identities in PostgreSQL; the historical catalog's truncated
   // name cannot distinguish all constraints or the two audit policies.
   const observed=rule.kind==='constraint'?(await snapshot.query(`SELECT format('%I.%I.%I',n.nspname,c.relname,k.conname) AS full_name,format('%I.%I.%I',n.nspname,c.relname,k.conname)::name::text AS catalog_name,jsonb_build_object('kind',k.contype,'definition',pg_get_constraintdef(k.oid,false),'validated',k.convalidated,'deferrable',k.condeferrable,'deferred',k.condeferred,'noInherit',k.connoinherit) AS definition FROM pg_constraint k JOIN pg_namespace n ON n.oid=k.connamespace JOIN pg_class c ON c.oid=k.conrelid WHERE n.nspname=$1 AND c.relname=$2 AND k.conname=$3`,[rule.schema,rule.table,rule.name])).rows:
@@ -39,13 +41,13 @@ export async function normalizeUnclassified173SchemaPresentation(snapshot:Recove
   groups.add(rule.kind+'\0'+observed[0].catalog_name);
  }
  for(const identity of groups){
-  signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));
+  signal.throwIfAborted();require(live());
   const [kind,name]=identity.split('\0'),indexes=rows.flatMap((row,index)=>row.kind===kind&&row.name===name?[index]:[]),group=indexes.map(index=>rows[index]!);
   require(group.length>0&&group.length<=256);const encoded=JSON.stringify(group.map(row=>row.definition));require(Buffer.byteLength(encoded)<=1048576);
   const order=(await snapshot.query('SELECT ordinality::integer AS position FROM jsonb_array_elements($1::jsonb) WITH ORDINALITY ORDER BY value::text COLLATE "C",ordinality',[encoded])).rows.map(row=>row.position as number);
   require(order.length===group.length&&new Set(order).size===group.length&&order.every(position=>Number.isInteger(position)&&position>=1&&position<=group.length));
   indexes.forEach((index,position)=>{rows[index]=group[order[position]!-1]!;});
  }
- signal.throwIfAborted();require(isLiveRecoveryBackupSnapshot(snapshot));const encoded=JSON.stringify(rows);require(Buffer.byteLength(encoded)<=16777216);
+ signal.throwIfAborted();require(live());const encoded=JSON.stringify(rows);require(Buffer.byteLength(encoded)<=16777216);
  return Object.freeze({profile:heldExtension==='resolutionReference176'?'crest.held-resolution-reference176-schema-presentation.v1' as const:heldExtension==='currentAccounting175'?'crest.held-current-accounting175-schema-presentation.v1' as const:heldExtension==='unclassified174'?'crest.held-unclassified174-schema-presentation.v1' as const:heldExtension==='unclassifiedInflowReturn'?'crest.held-unclassified-inflow-return-schema-presentation.v1' as const:'crest.held-unclassified173-schema-presentation.v1' as const,objectCount:rows.length,sha256:createHash('sha256').update(encoded).digest('hex'),registeredHistoryVersion:history.length as 172|173|174|175|176,heldTargetVersion:heldExtension==='resolutionReference176'?176 as const:heldExtension==='currentAccounting175'?175 as const:heldExtension==='unclassified174'?174 as const:173 as const,recognizedAdditionalPairs:heldExtension==='unclassifiedInflowReturn'?12 as const:10 as const,normalRecoveryAdmission:false as const,completeBackup:false as const});
 }

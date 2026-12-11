@@ -16,6 +16,10 @@ export async function openRecoveryReleaseFile(path:string){
   require(before.isFile()&&before.size>0&&before.size<=recoveryReleaseFileLimit&&link.dev===before.dev&&link.ino===before.ino);
   const source=file;let streamed=false,closed=false;
   return Object.freeze({byteSize:before.size,
+   async readRange(offset:number,byteSize:number,signal:AbortSignal){
+    require(!closed&&Number.isSafeInteger(offset)&&offset>=0&&Number.isSafeInteger(byteSize)&&byteSize>0&&byteSize<=1048576&&offset+byteSize<=before.size);
+    const bytes=Buffer.alloc(byteSize);let position=0;while(position<byteSize){signal.throwIfAborted();const result=await source.read(bytes,position,byteSize-position,offset+position);require(result.bytesRead>0);position+=result.bytesRead;}signal.throwIfAborted();return bytes;
+   },
    stream(signal:AbortSignal,range?:Readonly<{offset:number;byteSize:number}>){require(!streamed&&!closed);signal.throwIfAborted();if(range)require(Number.isSafeInteger(range.offset)&&range.offset>=0&&Number.isSafeInteger(range.byteSize)&&range.byteSize>0&&range.offset+range.byteSize<=before.size);streamed=true;return source.createReadStream({start:range?.offset??0,...(range?{end:range.offset+range.byteSize-1}:{}),autoClose:false,signal});},
    async verifyUnchanged(){require(!closed);const after=await source.stat();require(before.dev===after.dev&&before.ino===after.ino&&before.size===after.size&&before.mtimeMs===after.mtimeMs&&before.ctimeMs===after.ctimeMs);},
    async close(){if(!closed){closed=true;await source.close();}}
