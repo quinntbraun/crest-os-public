@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 144,
+  "registeredSourceOnly": true,
+  "reason": "Register verified typed opening journals, origins and statement reconciliation with their explicit source, financial audit and recovery formats. Source registration does not approve owner balances, post an owner journal or activate production.",
+  "migration": {
+    "version": "20270401185000",
+    "file": "supabase/migrations/20270401185000_opening_posted_workspace.sql",
+    "sha256": "5dc8c2ed6877419ccce331bb62e1239459a9a181384d9cb97bd2a12bba77fe79",
+    "registrySha256": "29d425d40e4765052dc03151316bd9a0b7779d7de05d0f5def2bdcb71a91a9db"
+  },
+  "parts": [
+    {
+      "path": "planning/proposals/20270228180000_opening_journal_source_closure.sql",
+      "offset": 181,
+      "bytes": 20787,
+      "sha256": "1e101b9b68fbf8e4e7996d48f89476326f2029ac9347e6bf54092ee56e02e602"
+    },
+    {
+      "path": "planning/proposals/20270301180000_opening_journal_database_plan.sql",
+      "offset": 21165,
+      "bytes": 6937,
+      "sha256": "b20c595a002bd57f36b59630b455aef91850e37e1ad1858d96df05d67ff852ad"
+    },
+    {
+      "path": "planning/proposals/20270302180000_opening_journal_approval.sql",
+      "offset": 28293,
+      "bytes": 19098,
+      "sha256": "47882ae8cf288762b63e5cb226826cb667957bf600d04e55c0d172a3a6918f97"
+    },
+    {
+      "path": "planning/proposals/20270303180000_opening_posting_components.sql",
+      "offset": 47579,
+      "bytes": 8090,
+      "sha256": "0fc00f79fb5c01991e08d53cf9d90559e01382def30ff0add979e4703f9e687c"
+    },
+    {
+      "path": "planning/proposals/20270304180000_opening_posting_storage.sql",
+      "offset": 55856,
+      "bytes": 11077,
+      "sha256": "0197804f2979d2f78408a3406a2762b0a323d15fe6b1a5cccdab9d71e9b77b23"
+    },
+    {
+      "path": "planning/proposals/20270305180000_opening_posting_integrity.sql",
+      "offset": 67119,
+      "bytes": 20270,
+      "sha256": "aea825ff87b5ec1b4cce0c0def62dd791fce6b4de0c0059c4e1635410ec0d1bf"
+    },
+    {
+      "path": "planning/proposals/20270306180000_opening_posting_command.sql",
+      "offset": 87575,
+      "bytes": 19338,
+      "sha256": "498896e55e1cf234b357a597c2dead536a277802f7a08be0a17569dc087a3708"
+    },
+    {
+      "path": "planning/proposals/20270307180000_opening_posting_dispatch.sql",
+      "offset": 107098,
+      "bytes": 10260,
+      "sha256": "69e9dab73ef520618dc0108ae7f91f8e5811f84066c8d28a5721a9882aad7798"
+    },
+    {
+      "path": "planning/proposals/20270308170000_opening_source_origins.sql",
+      "offset": 117542,
+      "bytes": 3171,
+      "sha256": "a45f99146067743c18303ecc25d32a30d3d1996fb84a05e8a915b936d9b86424"
+    },
+    {
+      "path": "planning/proposals/20270308180000_opening_receivable_collection.sql",
+      "offset": 120902,
+      "bytes": 39479,
+      "sha256": "7999c33eb16105f7a877cded4f5d456403dc9962f1100a56cdaa1878793f2c57"
+    },
+    {
+      "path": "planning/proposals/20270309180000_opening_funds_application.sql",
+      "offset": 160573,
+      "bytes": 18318,
+      "sha256": "65067a419f56fe9a050a674599389764a35f877a94ac83bf416222d718451386"
+    },
+    {
+      "path": "planning/proposals/20270310180000_opening_funds_workspace.sql",
+      "offset": 179077,
+      "bytes": 10208,
+      "sha256": "0cc3f2e2553369170603ab4aedf785139838fe4ce13f253508804ea41d686309"
+    },
+    {
+      "path": "planning/proposals/20270311180000_opening_funds_return.sql",
+      "offset": 189466,
+      "bytes": 21373,
+      "sha256": "51ce1ef59028d7ee600325082eff43da0621abd2fa4ab6b149d86dfe44d89f7b"
+    },
+    {
+      "path": "planning/proposals/20270312180000_opening_funds_return_options.sql",
+      "offset": 211025,
+      "bytes": 5668,
+      "sha256": "fc8ff9f62ab14ce313eea07e67f6c6d456bc296c420869fc1437706c721d5e6a"
+    },
+    {
+      "path": "planning/proposals/20270313180000_opening_supplier_consumption.sql",
+      "offset": 216887,
+      "bytes": 21066,
+      "sha256": "ca27cdda4f5127199300d801f850ba3ad3d62712fb5746ff2343d3c9f3332f6f"
+    },
+    {
+      "path": "planning/proposals/20270314180000_opening_supplier_settlement_options.sql",
+      "offset": 238154,
+      "bytes": 3694,
+      "sha256": "154d2ec31b38580f070e3522513f95e1cc29c09bbc2b939479e12191a896a750"
+    },
+    {
+      "path": "planning/proposals/20270315180000_opening_supplier_control.sql",
+      "offset": 242045,
+      "bytes": 2465,
+      "sha256": "1fd620e1c404f60101cf4d22060abfd0b3a56b26a682d41a9f51b4c0e47beff1"
+    },
+    {
+      "path": "planning/proposals/20270316180000_opening_report_context.sql",
+      "offset": 244694,
+      "bytes": 29202,
+      "sha256": "20005acea451830e8edeb6548e85ee37043178c5b0a4b8bc7714f0016e0b0faf"
+    },
+    {
+      "path": "planning/proposals/20270317180000_opening_receivable_aging.sql",
+      "offset": 274080,
+      "bytes": 4413,
+      "sha256": "f91d0061763d318fd56d914f12f718ae2e52ebac6d490605670cf6b8f41ad5d7"
+    },
+    {
+      "path": "planning/proposals/20270318180000_opening_journal_history.sql",
+      "offset": 278678,
+      "bytes": 11668,
+      "sha256": "7335f2b933949dd72c9a20734e4ea47d24d4b86c4a7c51368f2ff424a8f5ac47"
+    },
+    {
+      "path": "planning/proposals/20270319180000_opening_ledger_source_read.sql",
+      "offset": 290533,
+      "bytes": 3615,
+      "sha256": "8bfee2fbcb8a47158ff96cb00f939473219ae473a71ebac936e517c792cfb1b7"
+    },
+    {
+      "path": "planning/proposals/20270320180000_opening_customer_funds_report.sql",
+      "offset": 294341,
+      "bytes": 5165,
+      "sha256": "4fa46c98791c9cc878c5ba39b93dbea373da62695ad2d07c48a39e16a7dc5137"
+    },
+    {
+      "path": "planning/proposals/20270321180000_opening_recorded_income.sql",
+      "offset": 299696,
+      "bytes": 4048,
+      "sha256": "7f57430d9cddd784ccdfb466de99cbac1f36b819ee90a9311b49f151089ea922"
+    },
+    {
+      "path": "planning/proposals/20270322180000_opening_invoice_outstanding.sql",
+      "offset": 303932,
+      "bytes": 3775,
+      "sha256": "23fa6d8d2d7e30a54142ec154ad58d6f6aad4afd5658a03996883c74c1bf674d"
+    },
+    {
+      "path": "planning/proposals/20270323180000_opening_statement_match_review.sql",
+      "offset": 307902,
+      "bytes": 3373,
+      "sha256": "07d270fb18f3f5612f3aaffe85b7aa668b1a75bae8f2057dcf23226326efa104"
+    },
+    {
+      "path": "planning/proposals/20270324180000_opening_statement_reconciliation_review.sql",
+      "offset": 311482,
+      "bytes": 15547,
+      "sha256": "3437c1527f90332d051602681b90598bfb6812c6b382c081c166dc7ab8a224a8"
+    },
+    {
+      "path": "planning/proposals/finance-initial-statement-reconciliation-preview.sql",
+      "offset": 327239,
+      "bytes": 9333,
+      "sha256": "a6de24c1982b77e50c13adc290779b0df03d3998e38f383afaff6c9201808c74"
+    },
+    {
+      "path": "planning/proposals/finance-initial-statement-reconciliation-approval.sql",
+      "offset": 336777,
+      "bytes": 19549,
+      "sha256": "9f052cc497bf69ae61589010f57f5599a608928502d0eb1d17be5015bfe38752"
+    },
+    {
+      "path": "planning/proposals/20270325180000_opening_statement_reconciliation_approval.sql",
+      "offset": 356539,
+      "bytes": 25320,
+      "sha256": "ad91984ff03bde27ef10072351a89c944dce4341f33e534e9e4c32f31464cebd"
+    },
+    {
+      "path": "planning/proposals/20270326180000_empty_statement_match_drafts.sql",
+      "offset": 382066,
+      "bytes": 8521,
+      "sha256": "30fb186c31178c53b2fc341cd050aa36095ed61eb52ef16aba88ee2a595fe3b8"
+    },
+    {
+      "path": "planning/proposals/20270327180000_continuing_statement_reconciliation_review.sql",
+      "offset": 390795,
+      "bytes": 37878,
+      "sha256": "db965be5e231da07963d1fe5ea6dee3d5de5ed84894b3d7cb51b7bc84dbc08b9"
+    },
+    {
+      "path": "planning/proposals/20270328180000_continuing_statement_reconciliation_approval.sql",
+      "offset": 428897,
+      "bytes": 31445,
+      "sha256": "719edf27af91b4b2ecef30ba1cb884730f08966568461f3762d131c6ddde0aef"
+    },
+    {
+      "path": "planning/proposals/20270329180000_statement_reconciliation_workspace.sql",
+      "offset": 460558,
+      "bytes": 16838,
+      "sha256": "ee885d3dc7b8f10ae175ab3bb0a1b5f5f7017c0b74398460bc26ea673bcb0ae3"
+    },
+    {
+      "path": "planning/proposals/20270330180000_reconciliation_original_recovery.sql",
+      "offset": 477600,
+      "bytes": 15671,
+      "sha256": "90a01a1e9bc9bbb2d9fc09acacb5b49fe493cdfce9bd00ac7eb4ab53275427ed"
+    },
+    {
+      "path": "planning/proposals/20270331180000_opening_posted_workspace_source.sql",
+      "offset": 493472,
+      "bytes": 9572,
+      "sha256": "5b481a3253ca258a14ebee4bd76823e95cb7e4ee26f1931ac0fe0619ce1653f6"
+    },
+    {
+      "path": "planning/proposals/20270401180000_opening_posted_recovery_read.sql",
+      "offset": 503241,
+      "bytes": 492,
+      "sha256": "1d29bf5756eefaaae0fc93c0df715e9e24738c94d111fd728d92a120760d686b"
+    },
+    {
+      "path": "planning/proposals/20270402180000_opening_posted_workspace_jobs.sql",
+      "offset": 503928,
+      "bytes": 20433,
+      "sha256": "02c67fcaf6a12f05ce8518f7346890e126e97ec79eacc8163406aa9a25816bf5"
+    },
+    {
+      "path": "planning/proposals/20270403180000_opening_posted_finance_download.sql",
+      "offset": 524559,
+      "bytes": 5615,
+      "sha256": "4aa5231a27c061e614eed5b1c66db618e0e3614927a78a57a78bf25cb4c1ee11"
+    }
+  ],
+  "previousRegistry": {
+    "file": "tests/support/registered143-migration-checksums.json",
+    "sha256": "8ec16eed3608061baa7c51fd880f2fd6b0eb4eb25d0a1b7aa4a9dd53971caa44"
+  },
+  "previousCoverage": {
+    "file": "tests/support/registered143-security-export-coverage.json",
+    "sha256": "bc992dfcac56d7b07d7f84194afe6ac298937c13389afb9df185f0dfe9936312"
+  },
+  "previousCompatibility": {
+    "file": "tests/support/registered143-compatibility.json",
+    "sha256": "af29fe2ea25a8640421621b8ee31d5e619eb6834f44cce9536f23c1599389922"
+  },
+  "sourceCount": 209,
+  "businessSourceCount": 187,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": "blocked",
+  "openingBalancesApproved": false,
+  "openingJournalPosted": false,
+  "completePortableExport": false,
+  "completeBackup": false,
+  "requiredAcceptance": [
+    "Exact registered143-to144 populated upgrade and retained prior migration bytes",
+    "Registered209-source instance CLI and187-source owner delivery",
+    "Registered coordinated database/original/configuration/source recovery",
+    "Exact image/source release checks",
+    "Remaining V1 workflows and actual provider/off-host/key/phone/owner setup"
+  ]
+}

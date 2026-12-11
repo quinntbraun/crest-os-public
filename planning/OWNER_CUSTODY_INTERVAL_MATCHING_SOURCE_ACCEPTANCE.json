@@ -1,0 +1,564 @@
+{
+  "date": "2026-11-28",
+  "session": 58775,
+  "durationMs": 103076.3547,
+  "evidenceDirectory": ".local/owner-fee161-runtime-bf152cc0-ec58-47a3-b072-b28fcd6f093b",
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "focusedTests": {
+    "file": "tests/unit/owner-custody-interval-matching-sources.test.ts",
+    "passed": 4,
+    "scope": "Saved finance cutoff, prefix lot coordinates, partial and adjacent ranges, actual component hash, foreign/future/out-of-capacity and overlapping/out-of-lot refusal"
+  },
+  "nativeScope": "Five real database review snapshots; gross and receipt fee matching components; all CSV/workbook/neutral SQL source values; coordinated false-boundary and false-matching-source-hash refusal. Correction range edge cases are focused synthetic source tests, not an additional native correction dataset.",
+  "candidateSha256": "5febf71d313371a04f6e85e014d2b127870f371d9b15a8d8f22b8687ae9c8eae",
+  "registered": false,
+  "baseSourceSchemaVersion": 164,
+  "businessSources": 216,
+  "excelSheets": 219,
+  "allCsvWorkbookAndNeutralReimportRowsExact": true,
+  "allReviewRecordsAndRetirementsRetained": true,
+  "independentOriginalPayloadAuditAndLineageVerified": true,
+  "historicalFinancialBoundariesReconstructed": true,
+  "historicalEvidenceAndAliasOriginalsVerified": true,
+  "coordinatedFalseBoundaryRewriteRefused": true,
+  "missingAndChangedReviewSourcesRefused": true,
+  "verification": {
+    "profile": "crest.supplied-custody-interval-review-records.v1",
+    "reviews": 5,
+    "retirements": 2,
+    "retainedSnapshots": 5,
+    "originalPayloadAuditAndLineageVerified": true,
+    "historicalFinancialBoundariesAndSourceComponentsVerified": true,
+    "evidenceMatchingAndAliasOriginalsAtWatermarkVerified": true,
+    "historicalMatchingCorrectionClaimsVerified": true,
+    "fullHistoricalSnapshotSourceVerified": false,
+    "baselineOwnerSourceProof": {
+      "aliases": {
+        "profile": "crest.supplied-owner-external-alias-sources.v1",
+        "actions": 3,
+        "links": 2,
+        "releases": 1,
+        "retirements": 1,
+        "activeLinks": 1,
+        "originalSourcePayloadAndAuditVerified": true,
+        "immutableTopologyReplayed": true,
+        "historicalAuthorizationVerified": false,
+        "externalCoverageVerified": false,
+        "completeBackup": false
+      },
+      "owner": {
+        "feeSources": {
+          "ledger": {
+            "embeddedAttributions": 2,
+            "standaloneFees": 5,
+            "custodyStandaloneFees": 1,
+            "mixedStandaloneFees": 3,
+            "retirements": 2,
+            "receiptFeePostingProof": false,
+            "fullFeePostingProof": false,
+            "assurance": "internal_consistency_only"
+          },
+          "allDeclaredBusinessSourcesRetained": true,
+          "fullOwnerSourceConsistencyVerified": false,
+          "globalCustodyAndPersonalCapacityVerified": false,
+          "completeBackup": false,
+          "normalRecoveryAdmission": false
+        },
+        "ownerSources": {
+          "profile": "crest.supplied-owner-external-match-corrections.v1",
+          "baseline": {
+            "matching": {
+              "profile": "crest.supplied-owner-external-match-sources.v1",
+              "actions": 4,
+              "matches": 3,
+              "releases": 1,
+              "retirements": 0,
+              "activeMatches": 2,
+              "staleActiveMatches": 0,
+              "sliceCount": 6,
+              "exactBusinessCoverageVerified": true,
+              "componentCapacityAndReceiptBasisReplayed": true,
+              "originalReceiptsPayloadsAndAuditsVerified": true,
+              "financialPostingsAbsentVerified": true,
+              "historicalAuthorizationVerified": false,
+              "externalCoverageVerified": false,
+              "closeAuthorized": false,
+              "assurance": "internal_consistency_only",
+              "completeBackup": false
+            },
+            "evidenceAndFinance": {
+              "evidence": {
+                "profile": "crest.supplied-owner-external-evidence-sources.v1",
+                "envelopes": 3,
+                "revisions": 3,
+                "retirements": 0,
+                "allocationCount": 6,
+                "investigationItems": 0,
+                "unconfirmedEnvelopes": 0,
+                "canonicalIdentityVerified": true,
+                "exactPartitionsVerified": true,
+                "revisionChainsVerified": true,
+                "originalReceiptsPayloadsAndAuditsVerified": true,
+                "financialPostingsAbsentVerified": true,
+                "historicalAuthorizationVerified": false,
+                "allocationMatchesVerified": false,
+                "externalCoverageVerified": false,
+                "assurance": "internal_consistency_only",
+                "completeBackup": false
+              },
+              "financial": {
+                "transfers": {
+                  "transfers": 0,
+                  "legs": 0,
+                  "retirements": 0,
+                  "principalCents": "0",
+                  "remainingTransitCents": "0",
+                  "assurance": "internal_consistency_only",
+                  "completeBackup": false
+                },
+                "ledger": {
+                  "embeddedAttributions": 2,
+                  "standaloneFees": 5,
+                  "custodyStandaloneFees": 1,
+                  "mixedStandaloneFees": 3,
+                  "retirements": 2,
+                  "receiptFeePostingProof": false,
+                  "fullFeePostingProof": false,
+                  "assurance": "internal_consistency_only"
+                },
+                "receipts": {
+                  "feeReceipts": 2,
+                  "positiveNetReceipts": 1,
+                  "zeroNetReceipts": 1,
+                  "unknownBankReferences": 0,
+                  "unknownCustodyReferences": 0,
+                  "tipReceipts": 0,
+                  "receiptFeePostingProof": true,
+                  "assurance": "internal_consistency_only",
+                  "completeBackup": false
+                },
+                "workReviews": {
+                  "reviews": 0,
+                  "reviewChains": 0,
+                  "retirements": 0,
+                  "financialPostingAuthorized": false,
+                  "lockAuthorized": false,
+                  "completeExceptionInventory": false
+                },
+                "ownerSources": {
+                  "profile": "crest.supplied-owner-return-posting-sources.v1",
+                  "corrections": 1,
+                  "retiredOriginals": 0,
+                  "settlements": {
+                    "profile": "crest.supplied-owner-settlement-posting-sources.v1",
+                    "reimbursements": 0,
+                    "capitalReturns": 2,
+                    "retiredOriginals": 0,
+                    "settlementPostingSourcesVerified": true,
+                    "originalReceiptsAndPayloadHashesVerified": true,
+                    "retainedAuditPayloadsVerified": true,
+                    "wholeLedgerCapacityReplayed": false,
+                    "sourceAuthorizationVerified": false,
+                    "assurance": "internal_consistency_only",
+                    "completeBackup": false
+                  },
+                  "fundingCorrections": {
+                    "profile": "crest.supplied-owner-funding-posting-sources.v1",
+                    "forwardCorrections": 1,
+                    "inverseCorrections": 2,
+                    "retiredOriginals": 0,
+                    "recordedMappingsAndJournalVerified": true,
+                    "originalReceiptsAndPayloadHashesVerified": true,
+                    "retainedAuditPayloadsVerified": true,
+                    "correctionPostingSourcesVerified": true,
+                    "sourceAuthorizationVerified": false,
+                    "fullBusinessReconciliationVerified": false,
+                    "assurance": "internal_consistency_only",
+                    "completeBackup": false
+                  },
+                  "pairedRestorationSourcesVerified": true,
+                  "originalAccountContraVerified": true,
+                  "originalEvidenceDispositionVerified": true,
+                  "originalReceiptsPayloadsAndAuditsVerified": true,
+                  "custodyConsumeMirrorsVerified": true,
+                  "wholeLedgerCapacityReplayed": false,
+                  "sourceAuthorizationVerified": false,
+                  "assurance": "internal_consistency_only",
+                  "completeBackup": false
+                },
+                "actualReceipts": {
+                  "profile": "crest.supplied-owner-actual-return-posting-sources.v1",
+                  "actualReceipts": 0,
+                  "retiredOriginals": 0,
+                  "newLotsAndJournalVerified": true,
+                  "sharedActualAndNoMovementRangesVerified": true,
+                  "originalReceiptsPayloadsAndAuditsVerified": true,
+                  "wholeLedgerCapacityReplayed": false,
+                  "historicalAuthorizationVerified": false,
+                  "externalCoverageVerified": false,
+                  "assurance": "internal_consistency_only",
+                  "completeBackup": false
+                },
+                "ownerCapacity": {
+                  "profile": "crest.supplied-actual-return-owner-source-capacity.v1",
+                  "businessId": "fb90562d-037c-4830-a940-e03773840a2a",
+                  "funding": {
+                    "profile": "crest.supplied-owner-actual-capital-return-capacity.v1",
+                    "capitalReturnReversals": [
+                      {
+                        "id": "6413bb9b-2c80-4720-82e0-0ee07a68df84",
+                        "eventId": "a2189e4c-ea85-4b2b-b879-dcbef788f14a",
+                        "originalSettlementId": "a7812f52-4b4a-4c00-8d80-a10e83ebb7cd",
+                        "originalEventId": "013e979b-e368-4345-82c7-f3c1e8381e21",
+                        "cents": "1",
+                        "slices": [
+                          {
+                            "originId": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                            "offsetCents": "0",
+                            "cents": "1"
+                          }
+                        ],
+                        "evidence": {
+                          "reference": "Synthetic verification: no movement actually took place",
+                          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                        },
+                        "reason": "Synthetic correction of erroneously recorded return"
+                      }
+                    ],
+                    "capitalReturns": [
+                      {
+                        "id": "a7812f52-4b4a-4c00-8d80-a10e83ebb7cd",
+                        "eventId": "013e979b-e368-4345-82c7-f3c1e8381e21",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "slices": [
+                          {
+                            "originId": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                            "offsetCents": "0",
+                            "cents": "1"
+                          }
+                        ],
+                        "remainingReversibleCents": "0"
+                      },
+                      {
+                        "id": "7b4d9c9c-a926-4770-988c-5e265779e432",
+                        "eventId": "3e694542-5dee-4465-9d02-6fe875334746",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "slices": [
+                          {
+                            "originId": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                            "offsetCents": "1",
+                            "cents": "1"
+                          }
+                        ],
+                        "remainingReversibleCents": "1"
+                      }
+                    ],
+                    "custodyRestorationVerified": false,
+                    "capitalReturnReceipts": [],
+                    "actualExternalReceiptVerified": false,
+                    "fundingElection": "contribution",
+                    "businessId": "fb90562d-037c-4830-a940-e03773840a2a",
+                    "throughOn": "2026-07-01",
+                    "contributionAccountId": "3d7651f0-144e-49d6-9b59-ce17987c3794",
+                    "obligationAccountId": "af57bdeb-456e-4295-8aa4-2d90c160ca9b",
+                    "contributions": [
+                      {
+                        "id": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "3",
+                        "availableCents": "2",
+                        "returnedCents": "1",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "0",
+                        "availableSlices": [
+                          {
+                            "offsetCents": "0",
+                            "cents": "1"
+                          },
+                          {
+                            "offsetCents": "2",
+                            "cents": "1"
+                          }
+                        ],
+                        "source": {
+                          "kind": "obligation_reclassification",
+                          "id": "e36bcd7a-b6b9-42e4-9dee-87fadfdd259d",
+                          "slices": [
+                            {
+                              "originId": "8abc72fa-4ecf-44ac-acf0-7cb99d99aafe",
+                              "offsetCents": "0",
+                              "cents": "3"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "271ba0a5-ec3d-460f-82f3-42afea7d937a",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "1",
+                        "availableCents": "1",
+                        "returnedCents": "0",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "0",
+                        "availableSlices": [
+                          {
+                            "offsetCents": "0",
+                            "cents": "1"
+                          }
+                        ],
+                        "source": {
+                          "kind": "original_funding",
+                          "id": "c30b7637-8f8e-454d-9847-d1d04cb8daf1",
+                          "slices": []
+                        }
+                      }
+                    ],
+                    "obligations": [
+                      {
+                        "id": "8abc72fa-4ecf-44ac-acf0-7cb99d99aafe",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "100",
+                        "availableCents": "97",
+                        "returnedCents": "0",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "3",
+                        "availableSlices": [
+                          {
+                            "offsetCents": "3",
+                            "cents": "97"
+                          }
+                        ],
+                        "source": {
+                          "kind": "approved_opening",
+                          "id": "8abc72fa-4ecf-44ac-acf0-7cb99d99aafe",
+                          "slices": []
+                        }
+                      },
+                      {
+                        "id": "ad3b2da4-f926-4a98-a2c8-f33622dcdbea",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "1",
+                        "availableCents": "0",
+                        "returnedCents": "0",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "1",
+                        "availableSlices": [],
+                        "source": {
+                          "kind": "contribution_conversion",
+                          "id": "09a1f2b5-593d-4be6-be46-00851a6fe3f4",
+                          "slices": [
+                            {
+                              "originId": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                              "offsetCents": "0",
+                              "cents": "1"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "5cb113d7-aa54-4ddf-b4d7-83a83aaa29f8",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "2",
+                        "availableCents": "2",
+                        "returnedCents": "0",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "0",
+                        "availableSlices": [
+                          {
+                            "offsetCents": "0",
+                            "cents": "2"
+                          }
+                        ],
+                        "source": {
+                          "kind": "original_funding",
+                          "id": "9633a688-c8bf-458c-b677-59543e1166dd",
+                          "slices": []
+                        }
+                      },
+                      {
+                        "id": "b705bc18-1ec9-4be1-8d43-b2948247f561",
+                        "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                        "originalCents": "2",
+                        "availableCents": "2",
+                        "returnedCents": "0",
+                        "convertedCents": "0",
+                        "reimbursedCents": "0",
+                        "reclassifiedCents": "0",
+                        "availableSlices": [
+                          {
+                            "offsetCents": "0",
+                            "cents": "2"
+                          }
+                        ],
+                        "source": {
+                          "kind": "original_funding",
+                          "id": "795b518e-2d34-4a26-9a4f-ff417b78c038",
+                          "slices": []
+                        }
+                      }
+                    ],
+                    "corrections": [
+                      {
+                        "eventId": "9b205ce2-9acf-493f-b036-eea7d0178bee",
+                        "kind": "to_contribution",
+                        "cents": "3",
+                        "debitAccountId": "af57bdeb-456e-4295-8aa4-2d90c160ca9b",
+                        "creditAccountId": "3d7651f0-144e-49d6-9b59-ce17987c3794",
+                        "evidence": {
+                          "reference": "Synthetic reviewed funding classification",
+                          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "reason": "Synthetic explicit source classification correction",
+                        "restoredSlices": [],
+                        "createdOriginId": "ebe7f0eb-8289-4047-9885-7eeed16173ea"
+                      },
+                      {
+                        "eventId": "d4be6d8f-20ef-48eb-b8a9-0c9e12a530f2",
+                        "kind": "to_obligation",
+                        "cents": "1",
+                        "debitAccountId": "3d7651f0-144e-49d6-9b59-ce17987c3794",
+                        "creditAccountId": "af57bdeb-456e-4295-8aa4-2d90c160ca9b",
+                        "evidence": {
+                          "reference": "Synthetic reviewed funding classification",
+                          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "reason": "Synthetic explicit source classification correction",
+                        "restoredSlices": [],
+                        "createdOriginId": "ad3b2da4-f926-4a98-a2c8-f33622dcdbea"
+                      },
+                      {
+                        "eventId": "aec91bc6-ed84-4eb2-b941-17ec885b7e02",
+                        "kind": "to_contribution",
+                        "cents": "1",
+                        "debitAccountId": "af57bdeb-456e-4295-8aa4-2d90c160ca9b",
+                        "creditAccountId": "3d7651f0-144e-49d6-9b59-ce17987c3794",
+                        "evidence": {
+                          "reference": "Synthetic reviewed funding classification",
+                          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "reason": "Synthetic explicit source classification correction",
+                        "restoredSlices": [
+                          {
+                            "originId": "ebe7f0eb-8289-4047-9885-7eeed16173ea",
+                            "offsetCents": "0",
+                            "cents": "1"
+                          }
+                        ],
+                        "createdOriginId": null
+                      }
+                    ],
+                    "availableContributionCents": "3",
+                    "unpaidObligationCents": "101",
+                    "suppliedCapacityVerified": true,
+                    "sourceAuthorizationVerified": false,
+                    "journalPostingVerified": false,
+                    "cashAvailabilityVerified": false,
+                    "completeOwnerFundingHistoryVerified": false,
+                    "postingAuthorized": false
+                  },
+                  "custodyLots": [
+                    {
+                      "id": "25f7635f-2fe0-4765-8e24-5aef51926a84",
+                      "channelId": "c58ecf23-02b1-47c6-bdfc-1d85d1cbdf29",
+                      "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                      "accountId": "8a87b7d1-ad8f-457f-a7b7-8aed3a294617",
+                      "originalCents": "100",
+                      "availableCents": "98",
+                      "availableSlices": [
+                        {
+                          "offsetCents": "2",
+                          "cents": "98"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "b8258c80-eea9-411f-a14e-8074bacaa7e9",
+                      "channelId": "c58ecf23-02b1-47c6-bdfc-1d85d1cbdf29",
+                      "ownerId": "fd0f258f-06f1-412f-9ef8-031068068ff1",
+                      "accountId": "8a87b7d1-ad8f-457f-a7b7-8aed3a294617",
+                      "originalCents": "95",
+                      "availableCents": "95",
+                      "availableSlices": [
+                        {
+                          "offsetCents": "0",
+                          "cents": "95"
+                        }
+                      ]
+                    }
+                  ],
+                  "custodyAvailableCents": "193",
+                  "custodyConsumptions": 3,
+                  "custodyRestorations": 1,
+                  "ownerFundingAndCustodyCapacityReplayed": true,
+                  "derivedCustodyRangesMatched": true,
+                  "journalControlBalancesMatched": true,
+                  "sourcePostingSourcesVerified": false,
+                  "sourceAuthorizationVerified": false,
+                  "completeOwnerFundingHistoryVerified": false,
+                  "personalAccountBalanceVerified": false,
+                  "completeBackup": false
+                },
+                "sourceConsistencyVerified": true,
+                "historicalAuthorizationVerified": false,
+                "externalCoverageVerified": false,
+                "assurance": "internal_consistency_only",
+                "completeBackup": false
+              },
+              "sourceConsistencyVerified": true,
+              "historicalAuthorizationVerified": false,
+              "allocationMatchesVerified": false,
+              "externalCoverageVerified": false,
+              "completeBackup": false
+            },
+            "sourceConsistencyVerified": true,
+            "historicalAuthorizationVerified": false,
+            "externalCoverageVerified": false,
+            "closeAuthorized": false,
+            "completeBackup": false
+          },
+          "correctedMovements": 1,
+          "correctedCents": "1",
+          "correctionVersionMatches": 3,
+          "legacyMatches": 0,
+          "legacyClaimsCorrectedAtSave": 0,
+          "affectedActiveMatches": 0,
+          "exactCorrectionRangesReplayed": true,
+          "originalRulesPreserved": true,
+          "sourceConsistencyVerified": true,
+          "historicalAuthorizationVerified": false,
+          "externalCoverageVerified": false,
+          "closeAuthorized": false,
+          "completeBackup": false
+        },
+        "fullOwnerSourceConsistencyVerified": true,
+        "globalCustodyAndPersonalCapacityVerified": true,
+        "normalRecoveryAdmission": false,
+        "completeBackup": false
+      },
+      "allDeclaredBusinessSourcesRetained": true,
+      "fullOwnerSourceConsistencyVerified": true,
+      "globalCustodyAndPersonalCapacityVerified": true,
+      "historicalAuthorizationVerified": false,
+      "externalCoverageVerified": false,
+      "normalRecoveryAdmission": false,
+      "completeBackup": false
+    },
+    "all216DeclaredBusinessSourcesRetained": true,
+    "normalRecoveryAdmission": false,
+    "sourceCompletenessVerified": false,
+    "closeAuthorized": false,
+    "completeBackup": false
+  },
+  "historicalMatchingCorrectionClaimReconstructionVerified": true,
+  "coordinatedFalseMatchingClaimRefused": true,
+  "fullHistoricalSnapshotSourceVerified": false,
+  "applicationRestoreVerified": false,
+  "normalRuntimeGrants": false,
+  "productionActivation": false
+}

@@ -1,0 +1,14 @@
+import {expect,it} from 'vitest';
+import {prepareUnclassifiedExpenseEntry,UnclassifiedExpenseEntryError} from '../../src/client/unclassified-expense-editor-draft';
+const input=()=>({categoryPurpose:'category_supplies',incurredOn:'2026-11-01',description:'Synthetic detailing supplies',vendor:'Synthetic supplier',vendorUnknown:false,unknownVendorReason:'',purchaseTaxTreatment:'verified_nonrecoverable',purchaseTaxCents:'1000',purchaseTaxConfirmed:true,cents:'11000',effectiveOn:'2026-11-02'});
+it('retains purchase tax inside the reviewed gross amount without inferring a recovery policy',()=>{
+ const result=prepareUnclassifiedExpenseEntry(input());expect(result).toEqual({categoryPurpose:'category_supplies',cost:{incurredOn:'2026-11-01',description:'Synthetic detailing supplies',vendor:'Synthetic supplier',unknownVendorReason:null,purchaseTaxCents:'1000',purchaseTaxTreatment:'verified_nonrecoverable'}});expect(Object.isFrozen(result.cost)).toBe(true);
+ expect(prepareUnclassifiedExpenseEntry({...input(),purchaseTaxTreatment:'none',purchaseTaxCents:'0',purchaseTaxConfirmed:false}).cost.purchaseTaxTreatment).toBe('none');
+});
+it('keeps unknown vendors explicit and refuses an invented or blank vendor',()=>{
+ const result=prepareUnclassifiedExpenseEntry({...input(),vendorUnknown:true,vendor:'ignored stale vendor',unknownVendorReason:'Synthetic original receipt is illegible'});expect(result.cost.vendor).toBeNull();expect(result.cost.unknownVendorReason).toBe('Synthetic original receipt is illegible');
+ expect(()=>prepareUnclassifiedExpenseEntry({...input(),vendor:''})).toThrow(expect.objectContaining({field:'expense-vendor'}));expect(()=>prepareUnclassifiedExpenseEntry({...input(),vendorUnknown:true})).toThrow(expect.objectContaining({field:'expense-unknown-vendor'}));
+});
+it.each([
+ [{categoryPurpose:'category_other'},'expense-category'],[{categoryPurpose:'owner_draw'},'expense-category'],[{incurredOn:'2026-11-03'},'expense-incurred'],[{incurredOn:'2026-02-30'},'expense-incurred'],[{description:''},'expense-description'],[{description:'x'.repeat(501)},'expense-description'],[{vendor:'x'.repeat(201)},'expense-vendor'],[{purchaseTaxTreatment:''},'expense-tax-treatment'],[{purchaseTaxTreatment:'recoverable'},'expense-tax-treatment'],[{purchaseTaxTreatment:'unknown'},'expense-tax-treatment'],[{purchaseTaxCents:'11001'},'expense-tax'],[{purchaseTaxCents:'0'},'expense-tax'],[{purchaseTaxTreatment:'none'},'expense-tax'],[{purchaseTaxCents:'-1'},'expense-tax'],[{purchaseTaxConfirmed:false},'expense-tax-confirmed'],
+] as const)('identifies the affected field for %j',(change,field)=>{try{prepareUnclassifiedExpenseEntry({...input(),...change});throw Error('EXPECTED_REFUSAL');}catch(error){expect(error).toBeInstanceOf(UnclassifiedExpenseEntryError);expect(error).toMatchObject({field});}});

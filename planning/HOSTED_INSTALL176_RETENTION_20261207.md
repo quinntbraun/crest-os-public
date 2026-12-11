@@ -1,0 +1,31 @@
+# Installer baseline encryption and retained-object connection — December 7, 2026
+
+This local continuation connects the branded accepted-source baseline to the existing age-file encryptor and immutable, version-pinned recovery vault. It is private operator tooling, with no production database target, credential field, account provisioning, billing activation, complete-backup authority or installation permission.
+
+## Portable source envelope
+
+The installed fflate0.8.3/MIT `Zip` and `ZipPassThrough` APIs stream a standard four-entry ZIP: the untouched release manifest, bound baseline manifest, software-admission metadata and the original accepted candidate ZIP. [The versioned upstream API](https://github.com/101arrowz/fflate/blob/v0.8.3/README.md#usage) documents adding each file stream before pushing data and ending the archive explicitly. Existing dependency pins and attribution remain unchanged. There is no new dependency or decompressor surface in the application.
+
+The original source/image distribution, including its manifest-bound hashes and candidate logs, stays inside the accepted ZIP. The envelope adds provenance; it does not rebuild or relabel that distribution. Its source ZIP is limited to512MiB, each of the three metadata files to1MiB and pending output to4MiB. One open source handle is streamed and SHA256-checked against the authenticated API descriptor, including unchanged-file checks. Output uses exclusive private creation, bounded writes and file synchronization; partial output is removed on failure. Fixed filenames and standard ZIP storage avoid custom archive formats. Larger future releases require separately qualified limits or multipart packaging; they are refused here.
+
+Software-admission JSON is audit metadata, not a capability that can restore CI acceptance. The original published source and tested merge remain separately named. The baseline's sourceCommit remains the exact tested distribution commit; it is not rewritten to the PR head.
+
+## Encrypted retention ordering
+
+The retainer requires an actual in-memory baseline proof. It owns and rehashes copies of both manifests and both raw dumps, and compares the on-disk inputs before creating an exclusive, synced retention-attempt marker. This marker precedes every upload and never authorizes retry. Existing or interrupted attempts refuse another upload from that same baseline directory. Creating a new baseline is not authority to repeat a target installation; the separate database identity/retained-intent boundary still applies.
+
+The trusted operator supplies the existing pinned age encryptor and separate vault writer/reader interfaces. The requested deletion protection must be an explicit canonical timestamp at least35 days ahead, within the existing500-day vault maximum. This is retention of empty installer material; it does not select or replace the daily/month-end business-backup policy.
+
+Three files are encrypted separately: the software/provenance envelope, the application archive and authentic migration history. Each encryption result must match its exact plaintext digest, safe private output path and actual ciphertext digest. The existing writer uploads a version-pinned COMPLIANCE-protected object and verifies it; a separate reader then verifies its bytes and retention again. Returned object references, versions, sizes, digests and retention must match exactly. The completion receipt is written last, only after all three independent checks and owned temporary-file cleanup. Lost replies, changed bytes, invalid references or reader failures leave the attempt unresolved and produce no completion receipt.
+
+The resulting branded object contains the original custody baseline shape and exact history-archive hash, ready for the existing one-attempt intent component. It explicitly keeps `operatorReleaseAccepted`, `providerQualified`, `installationAuthorized`, `productionReady` and `completeBackup` false. A JSON receipt cannot recreate the retained capability. Trusted port composition and actual provider/account qualification remain separate requirements; a protocol test cannot assert those gates.
+
+## Verification and remaining boundary
+
+The27 focused tests pass against explicit fictional baseline/encryption/vault seams. They check exact standard ZIP content and whole-file hashes, bounded input/metadata, source changes, cancellation, forged/changed proof, changed on-disk archives, shared-reader refusal, ordering, lost uploads, independent-reader drift/failure, altered object references/retention and duplicate-attempt refusal. Those unit seams are not real encryption or cloud qualification claims.
+
+The first genuine accepted-source/age rehearsal completes145596ms. The final152825ms rehearsal constructs a fresh real accepted6466 baseline, uses the existing pinned age1.3.2 processes and real vault mechanics against an explicit local retained-version SDK protocol, and decrypts/rehashes all three outputs. It also joins the actual retained references to the existing real PostgreSQL lease and versioned intent/acknowledgement mechanism. A read-only transaction is acknowledged; no application installation is claimed. A second attempt on the same target is refused. Python's independent zipfile implementation verifies all four envelope CRCs, both original manifest hashes and the embedded279291569-byte accepted candidate ZIP/SHA637350d1385a499d9f1d470fbfddeb604a5b8fe024f91f693166ca7f729c7813. Both native proof files and the separate Python result remain private.
+
+Full13050 units/905files pass141.92s. Final production app/server build, subsequent type checking and full lint pass. These are local code/protocol gates for the new source, not hosted acceptance or real B2 retention. Exact-source packaging/recovery and hosted operator qualification remain required.
+
+Actual B2 baseline retention, retained target intent, provider preflight, acknowledged transaction execution and uncertain-commit reconciliation are still required before a hosted installation. Primary originals/worker hosting, complete operational backups and independent-host/offline-key acceptance remain unqualified. All fullV1 workflow/reporting/performance/device requirements stay in the release matrix. No real customer, cloud write, production SQL, financial activation or spending is part of this local rehearsal.

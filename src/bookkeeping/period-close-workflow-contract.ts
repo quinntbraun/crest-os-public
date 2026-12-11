@@ -1,0 +1,26 @@
+import {customerDate,customerInstant,customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract.ts';
+type Binding=Readonly<{businessId:string;periodId:string;generation:string;startsOn:string;throughOn:string;timeZone:string;state:'open'|'locked'}>;
+function require(value:unknown):asserts value{if(!value)throw Error('PERIOD_CLOSE_INVENTORY_REVIEW_REQUIRED');}
+function ids(value:unknown,max:number){require(Array.isArray(value)&&value.length<=max&&value.every(customerUuid)&&new Set(value).size===value.length);return Object.freeze([...value] as string[]);}
+export function parsePeriodCloseWorkflowInventory(input:unknown,binding:Binding){
+ require(customerUuid(binding.businessId)&&customerUuid(binding.periodId)&&customerVersion(binding.generation,true)&&customerDate(binding.startsOn)&&customerDate(binding.throughOn));
+ require((binding.state==='open'||binding.state==='locked')&&(BigInt(binding.generation)%2n===1n)===(binding.state==='locked'));
+ require(exact(input,['profile','businessId','periodId','periodGeneration','periodState','startsOn','throughOn','timeZone','pendingDrafts','unbilledWork','workflowInventoryComplete','completeExceptionInventory','postingAuthorized','lockPerformed','sourceSha256'])&&input.profile==='crest.period-close-workflow-inventory.v1'&&input.businessId===binding.businessId&&input.periodId===binding.periodId&&input.periodGeneration===binding.generation&&input.periodState===binding.state&&input.startsOn===binding.startsOn&&input.throughOn===binding.throughOn&&input.timeZone===binding.timeZone&&input.workflowInventoryComplete===true&&input.completeExceptionInventory===false&&input.postingAuthorized===false&&input.lockPerformed===false&&typeof input.sourceSha256==='string'&&/^[a-f0-9]{64}$/.test(input.sourceSha256));
+ require(Array.isArray(input.pendingDrafts)&&input.pendingDrafts.length<=10000&&Array.isArray(input.unbilledWork)&&input.unbilledWork.length<=10000);
+ const drafts=new Set<string>(),revisions=new Set<string>(),outcomes=new Set<string>();
+ const pendingDrafts=input.pendingDrafts.map(row=>{
+  require(exact(row,['draftRevisionId','draftId','revision','jobId','customerId','createdAt','dueOn','selectedOutcomeIds'])&&customerUuid(row.draftRevisionId)&&customerUuid(row.draftId)&&customerVersion(row.revision)&&customerUuid(row.jobId)&&customerUuid(row.customerId)&&customerInstant(row.createdAt)&&(row.dueOn===null||customerDate(row.dueOn))&&!drafts.has(row.draftId)&&!revisions.has(row.draftRevisionId));
+  drafts.add(row.draftId);revisions.add(row.draftRevisionId);return Object.freeze({draftRevisionId:row.draftRevisionId,draftId:row.draftId,revision:row.revision,jobId:row.jobId,customerId:row.customerId,createdAt:row.createdAt,dueOn:row.dueOn,selectedOutcomeIds:ids(row.selectedOutcomeIds,180)});
+ });
+ const draftsByOutcome=new Map<string,(typeof pendingDrafts)[number][]>();for(const draft of pendingDrafts)for(const outcome of draft.selectedOutcomeIds){const linked=draftsByOutcome.get(outcome)??[];linked.push(draft);draftsByOutcome.set(outcome,linked);}
+ const calendar=new Intl.DateTimeFormat('en-US',{timeZone:binding.timeZone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
+ const unbilledWork=input.unbilledWork.map(row=>{
+  require(exact(row,['outcomeId','jobId','customerId','completedAt','completedOn','completedCents','description','laterInvoiceId','laterIssuedOn','pendingDraftIds'])&&customerUuid(row.outcomeId)&&!outcomes.has(row.outcomeId)&&customerUuid(row.jobId)&&customerUuid(row.customerId)&&customerInstant(row.completedAt)&&customerDate(row.completedOn)&&row.completedOn<=binding.throughOn&&typeof row.completedCents==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(row.completedCents)&&BigInt(row.completedCents)<=9223372036854775807n&&typeof row.description==='string'&&row.description.trim().length>0&&[...row.description].length<=2000&&!row.description.includes('\0'));
+  require(row.laterInvoiceId===null&&row.laterIssuedOn===null||customerUuid(row.laterInvoiceId)&&customerDate(row.laterIssuedOn)&&row.laterIssuedOn>binding.throughOn);
+  const parts=Object.fromEntries(calendar.formatToParts(new Date(row.completedAt)).map(part=>[part.type,part.value]));require([parts.year!.padStart(4,'0'),parts.month,parts.day].join('-')===row.completedOn);
+  const pendingDraftIds=ids(row.pendingDraftIds,10000),pendingIds=new Set(pendingDraftIds),linked=draftsByOutcome.get(row.outcomeId as string)??[];
+  require(linked.length===pendingDraftIds.length&&linked.every(draft=>pendingIds.has(draft.draftId)&&draft.jobId===row.jobId&&draft.customerId===row.customerId));
+  outcomes.add(row.outcomeId);return Object.freeze({outcomeId:row.outcomeId,jobId:row.jobId,customerId:row.customerId,completedAt:row.completedAt,completedOn:row.completedOn,completedCents:row.completedCents,description:row.description,laterInvoiceId:row.laterInvoiceId,laterIssuedOn:row.laterIssuedOn,pendingDraftIds});
+ });
+ return Object.freeze({profile:'crest.period-close-workflow-inventory.v1' as const,...binding,sourceSha256:input.sourceSha256,pendingDrafts:Object.freeze(pendingDrafts),unbilledWork:Object.freeze(unbilledWork),workflowInventoryComplete:true as const,completeExceptionInventory:false as const,postingAuthorized:false as const,lockPerformed:false as const});
+}

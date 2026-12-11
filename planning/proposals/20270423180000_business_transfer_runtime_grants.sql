@@ -1,0 +1,5 @@
+-- Exact transfer command surface for the existing restricted finance role.
+-- Every function still resolves live owner/session/business/recovery authority.
+-- Application production exposure additionally requires the registered147 build.
+RESET ROLE;
+GRANT EXECUTE ON FUNCTION crest_commands.retire_fictional_business_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text),crest_commands.read_fictional_business_transfer_options(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date),crest_commands.read_fictional_business_transfer_directory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint),crest_commands.record_fictional_business_transfer(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb),crest_commands.lookup_fictional_business_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid),crest_commands.read_fictional_business_transfer_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid) TO crest_finance_preview;

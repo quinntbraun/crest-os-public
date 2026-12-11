@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {seedCustodyIntervalReceipts} from './owner-custody-interval-receipts163.mjs';
+import {command} from './invoice-outstanding-fixture.mjs';
+import {readOwnerExternalMatchWorkspace} from '../../src/bookkeeping/owner-external-match-workspace.ts';
+import {saveOwnerExternalMatch} from '../../src/bookkeeping/owner-external-match-command.ts';
+async function tx(client,work){await client.query('BEGIN');try{const value=await work();await client.query('COMMIT');return value;}catch(error){await client.query('ROLLBACK');throw error;}}
+export async function seedOwnerReference163Recovery({admin,finance,owner}){
+ const epoch=(await admin.query('SELECT active_epoch FROM crest_private.business_recovery_authorities WHERE business_id=$1',[owner.business])).rows[0].active_epoch;
+ const selected=(await admin.query("SELECT channel_id FROM crest.money_channel_versions WHERE business_id=$1 AND ownership_scope='mixed_personal' AND kind IN('bank','wallet') AND active AND owner_actor_id=$2 AND effective_from<=DATE '2026-07-01' ORDER BY effective_from DESC,version DESC LIMIT 1",[owner.business,owner.auth()[2]])).rows[0];assert(selected);
+ const seeded=await seedCustodyIntervalReceipts({admin,finance,owner,epoch,channel:selected.channel_id}),canonical=seeded.receipts[0];
+ const query=async(sql,args)=>(await finance.query(sql,args)).rows[0].result,call=(name,body)=>tx(finance,()=>command(finance,name,[...owner.auth(),epoch,body]));
+ const workspace=await tx(finance,()=>readOwnerExternalMatchWorkspace(query,owner.auth(),owner.business,{envelopeId:canonical.envelopeId,fromOn:'2026-07-01',throughOn:'2026-07-31'}));assert.equal(workspace.state,'workspace');assert(workspace.activeMatch?.actionKind==='match');
+ const original=workspace.activeMatch,source=workspace.snapshot;
+ assert.equal((await call('release_fictional_owner_external_match',{reference:{operationId:randomUUID(),recoveryEpoch:epoch,releaseId:randomUUID()},matchId:original.actionId,reason:'Synthetic registered recovery fixture explicitly reviews another provider reference'})).state,'committed');
+ const allocationIds=new Map(source.receipt.content.allocations.map(row=>[row.id,randomUUID()])),target={reference:{operationId:randomUUID(),recoveryEpoch:epoch,envelopeId:randomUUID(),revisionId:randomUUID()},channelId:source.receipt.channelId,channelVersion:source.channel.version,identity:{namespace:'RegisteredRecovery163',id:randomUUID()},previousRevisionId:null,content:{...source.receipt.content,reason:'Synthetic independent canonical provider export',allocations:source.receipt.content.allocations.map(row=>({...row,id:allocationIds.get(row.id)}))}};
+ assert.equal((await call('save_fictional_owner_external_evidence',target)).state,'committed');
+ const reference=()=>({operationId:randomUUID(),recoveryEpoch:epoch,actionId:randomUUID()}),body={reference:reference(),actionKind:'link',aliasEnvelopeId:canonical.envelopeId,aliasRevisionId:source.reference.revisionId,canonicalEnvelopeId:target.reference.envelopeId,canonicalRevisionId:target.reference.revisionId,targetLinkId:null,evidence:{reference:'Synthetic registered recovery duplicate reference evidence',sha256:'d'.repeat(64)},reason:'Synthetic owner verified provider references before recovery'};
+ const linked=await call('record_fictional_owner_external_alias',body);assert.equal(linked.state,'committed');
+ const save={...original.body,reference:{operationId:randomUUID(),recoveryEpoch:epoch,matchId:randomUUID()},envelopeId:target.reference.envelopeId,revisionId:target.reference.revisionId,expectedFinanceSequence:(await admin.query('SELECT max(commit_sequence)::text AS sequence FROM crest.atomic_finance_groups WHERE business_id=$1',[owner.business])).rows[0].sequence,slices:original.body.slices.map(row=>({...row,allocationId:allocationIds.get(row.allocationId)})),aliasReview:{sequence:linked.receipt.sequence,linkIds:[linked.receipt.actionId]},reason:'Synthetic registered receipt/fee match retains its exact alias original'};
+ const matched=await tx(finance,()=>saveOwnerExternalMatch(query,owner.auth(),owner.business,epoch,save));assert.equal(matched.state,'committed');
+ const released=await call('record_fictional_owner_external_alias',{...body,reference:reference(),actionKind:'release',targetLinkId:linked.receipt.actionId,reason:'Synthetic released link must remain in recovered match history'});assert.equal(released.state,'committed');
+ const missing={...reference(),actionKind:'link'},retired=await tx(finance,()=>command(finance,'retire_fictional_owner_external_alias',[...owner.auth(),epoch,missing.recoveryEpoch,missing.operationId,missing.actionId,missing.actionKind,'Synthetic never-saved reference attempt closed before recovery']));assert.equal(retired.state,'retired');
+ const changed=await tx(finance,()=>readOwnerExternalMatchWorkspace(query,owner.auth(),owner.business,{envelopeId:target.reference.envelopeId,fromOn:'2026-07-01',throughOn:'2026-07-31'}));assert.equal(changed.matchingState,'alias_changed');
+ return {linked,released,matched,retired,actualRegisteredCustodyReceipts:2,aliasActions:2,aliasRetirements:1,actualSchema3GrossFeeMatch:true,productionActivation:false};
+}

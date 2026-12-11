@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-28",
+  "registered": false,
+  "registeredBase": 166,
+  "sql": {
+    "file": "planning/proposals/period_close_cancelled_costs167.sql",
+    "sha256": "74a50a6a28cdea6e3b6f01266f3d8ec1477467c634110dbc5f3141bc3889ba27"
+  },
+  "native": {
+    "session": 5538,
+    "durationMs": 245047.4663,
+    "directory": ".local/owner-fee161-runtime-f87598ee-f461-4df0-939a-9dbaf5ec1010",
+    "passed": true,
+    "proof": {
+      "candidateSha256": "74a50a6a28cdea6e3b6f01266f3d8ec1477467c634110dbc5f3141bc3889ba27",
+      "oldV2WireAndConsumerOwnerAclConfigurationPreserved": true,
+      "explicitV3WithCompleteRelevantCancellations": true,
+      "cancelledPendingAndDuplicateSourcesRemoved": true,
+      "originalHistoryRetained": true,
+      "freshReviewInvalidatedByCancellation": true,
+      "ownerWireAndHttp": true,
+      "normalRuntimeAdmission": false,
+      "completeExceptionInventory": false,
+      "realUseReady": false,
+      "cancelledDraftDisclosureRefusedWithoutOperation": true,
+      "missingSectionAndRetainedPendingExceptionRefused": true,
+      "foreignExpiredAndStaleScopeRefused": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "explicitV3ContextNegotiated": true,
+        "cancelledHistoryAndRetainedOriginalVisible": true,
+        "reloadPreservesSavedDecision": true,
+        "keyboardTabSelection": true,
+        "pagehideClearsPrivateHistory": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "reducedMotion": true,
+        "noHorizontalOverflow": true,
+        "axeViolations": 0,
+        "physicalIPhone": false
+      }
+    },
+    "sources": {
+      "candidateSha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba",
+      "verified": {
+        "profile": "crest.supplied-period-reopening-records.v1",
+        "reopenings": 2,
+        "retirements": 1,
+        "draftCopies": 2,
+        "priorInitialReviews": 2,
+        "costReviews": {
+          "reviews": 5,
+          "retirements": 1,
+          "reviewChains": 2,
+          "originalItemsPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "completeExceptionInventory": false,
+          "lockAuthorized": false
+        },
+        "duplicateReviews": {
+          "reviews": 6,
+          "retirements": 2,
+          "reviewChains": 3,
+          "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "historicalWholeProjectionReconstructed": false,
+          "completeDuplicateInventory": false,
+          "lockAuthorized": false
+        },
+        "supplierCancellations": {
+          "cancellations": 1,
+          "retirements": 1,
+          "originalDraftsPayloadsAndAuditsVerified": true,
+          "noPostedTargetOrLaterRevision": true,
+          "acyclicRetainedBillReferences": true,
+          "historicalAuthorizationVerified": false,
+          "historicalCurrentHeadsReconstructed": false,
+          "closingInventoryIntegrated": false
+        },
+        "all218DeclaredBusinessSourcesRetained": true,
+        "originalLockDraftPayloadAndAuditVerified": true,
+        "normalRecoveryAdmission": false,
+        "historicalAuthorizationVerified": false,
+        "completeBackup": false,
+        "realUseReady": false
+      },
+      "sourceCount": 218,
+      "workbookSheets": 221,
+      "allCsvWorkbookAndNeutralSqlRowsExact": true,
+      "missingReopeningAndDraftCopyRefused": true,
+      "alteredOriginalLockAndRetirementRefused": true,
+      "normal166FormatAdmissionRefused": true,
+      "registered": false,
+      "normalRuntimeAdmission": false,
+      "normalCoordinatedRecovery": false,
+      "realUseReady": false
+    }
+  },
+  "focused": {
+    "files": 15,
+    "cases": 88,
+    "passed": true,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "visualInspection": {
+    "widths": [
+      390,
+      1440
+    ],
+    "confirmationHistoryInspected": true
+  },
+  "limitations": {
+    "ownerCancellationWriteControls": false,
+    "ownerCancellationInterruptedSaveHttp": false,
+    "supplierOriginalSourceFences": false,
+    "normalRuntimeAdmission": false,
+    "normalCoordinatedRecovery": false,
+    "independentLogin": false,
+    "physicalIPhone": false,
+    "fullBuild": false,
+    "ownerInstall": false,
+    "completeExceptionInventory": false,
+    "authoritativeClose": false,
+    "realUseReady": false
+  },
+  "evidenceScope": "The supplier cancellation source verifier checks retained facts only; its older closingInventoryIntegrated:false field is not the v3 integration result. The dedicated native.proof records actual v3 owner-workspace/HTTP integration.",
+  "unresolvedReleaseFindings": [
+    "Earlier registered165 export503 remains undiagnosed",
+    "Earlier registered166 history browser missing-button remains undiagnosed"
+  ]
+}

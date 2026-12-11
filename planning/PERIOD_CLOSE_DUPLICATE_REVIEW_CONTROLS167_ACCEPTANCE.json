@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "developmentGateOnly": true,
+  "native": {
+    "session": 32990,
+    "durationMs": 221523.7256,
+    "directory": ".local/owner-fee161-runtime-4a5ae500-0963-4c30-b9d2-8ea56da52f72",
+    "passed": true,
+    "proof": {
+      "candidateSha256": "8db668363ca1d431ca200704caf78eab29836e59ed89f5992e6f925d549b404d",
+      "genuineCommittedDistinctAndReviewAgainDecisions": true,
+      "replayDoesNotResendChangedBody": true,
+      "explicitCurrentDecisionClearsOnlyItsCandidate": true,
+      "missingReviewAndUnapprovedExceptionOmissionRefused": true,
+      "httpBrowser": {
+        "actualAuthenticatedHttp": true,
+        "realCommittedLostResponseRecovered": true,
+        "exactOriginalReferencePreserved": true,
+        "absentAttemptExplicitlyRetired": true,
+        "noAutomaticResend": true,
+        "opaqueSessionReferenceOnly": true,
+        "pagehideClearsPrivateDraft": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "reducedMotion": true,
+        "keyboardConfirmation": true,
+        "noHorizontalOverflow": true,
+        "axeViolations": 0,
+        "physicalIPhone": false
+      },
+      "concurrentReplacementOneWinner": true,
+      "losingAttemptCreatesNoOperation": true,
+      "browser": {
+        "actualReactComponent": true,
+        "actualValidatedDatabaseCosts": true,
+        "standaloneComponentOnly": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "filtersAndExistingExpenseLinks": true,
+        "noHorizontalOverflow": true,
+        "axeViolations": 0,
+        "authenticatedHttpComposition": false,
+        "physicalPhoneVerified": false
+      },
+      "sourceChangeInvalidates": true,
+      "oldEpochOriginalRecoveryAndAbsentRetirement": true,
+      "ledgerUnchanged": true,
+      "normalRuntimeAdmission": false,
+      "completeDuplicateInventory": false,
+      "completeExceptionInventory": false,
+      "realUseReady": false
+    },
+    "source": {
+      "candidateSha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba",
+      "verified": {
+        "profile": "crest.supplied-period-reopening-records.v1",
+        "reopenings": 2,
+        "retirements": 1,
+        "draftCopies": 2,
+        "priorInitialReviews": 2,
+        "costReviews": {
+          "reviews": 5,
+          "retirements": 1,
+          "reviewChains": 2,
+          "originalItemsPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "completeExceptionInventory": false,
+          "lockAuthorized": false
+        },
+        "duplicateReviews": {
+          "reviews": 5,
+          "retirements": 2,
+          "reviewChains": 2,
+          "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+          "historicalAuthorizationVerified": false,
+          "historicalWholeProjectionReconstructed": false,
+          "completeDuplicateInventory": false,
+          "lockAuthorized": false
+        },
+        "all218DeclaredBusinessSourcesRetained": true,
+        "originalLockDraftPayloadAndAuditVerified": true,
+        "normalRecoveryAdmission": false,
+        "historicalAuthorizationVerified": false,
+        "completeBackup": false,
+        "realUseReady": false
+      },
+      "sourceCount": 218,
+      "workbookSheets": 221,
+      "allCsvWorkbookAndNeutralSqlRowsExact": true,
+      "missingReopeningAndDraftCopyRefused": true,
+      "alteredOriginalLockAndRetirementRefused": true,
+      "normal166FormatAdmissionRefused": true,
+      "registered": false,
+      "normalRuntimeAdmission": false,
+      "normalCoordinatedRecovery": false,
+      "realUseReady": false
+    }
+  },
+  "focused": {
+    "files": 12,
+    "cases": 70,
+    "passed": true,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "screenshotsInspected": [
+    390,
+    1440
+  ],
+  "unchangedSqlSha256": "8db668363ca1d431ca200704caf78eab29836e59ed89f5992e6f925d549b404d",
+  "failuresRetained": [
+    {
+      "session": 61962,
+      "durationMs": 213940.3134,
+      "directory": ".local/owner-fee161-runtime-2ba67216-de88-4794-ad13-a4444b1594d9",
+      "reason": "Decision label included option text; fixed with explicit label association"
+    },
+    {
+      "session": 38433,
+      "durationMs": 204358.926,
+      "directory": ".local/owner-fee161-runtime-2c8396a9-2e18-4198-b648-d8aaeb3185a7",
+      "reason": "Clearing pending state hid cancellation confirmation; resolved outcome now retained independently"
+    }
+  ],
+  "limitations": {
+    "normal167Runtime": false,
+    "normal167CoordinatedRecovery": false,
+    "physicalIPhone": false,
+    "independentLoginRecovery": false,
+    "completeDuplicateInventory": false,
+    "completeExceptionInventory": false,
+    "authoritativeClose": false,
+    "fullBuild": false,
+    "ownerInstall": false,
+    "realUseReady": false
+  },
+  "unresolvedReleaseFindings": [
+    "Earlier registered165 export503 remains undiagnosed",
+    "Earlier registered166 history browser missing-button remains undiagnosed"
+  ]
+}

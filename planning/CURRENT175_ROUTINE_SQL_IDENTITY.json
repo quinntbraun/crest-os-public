@@ -1,0 +1,10 @@
+{
+  "sourceSchemaVersion": 175,
+  "migrationRegistrySha256": "aceb947375eb840e4d57013ebf54afeba396ff5a0ad08c0d8e95678122bb6739",
+  "migrationSha256": "297dc936975047a0f9e9e04d870dff1ec593341f41e6d953d6f58410095e62cf",
+  "searchPath": "pg_catalog",
+  "routineCount": 2087,
+  "routineSqlSha256": "25fdcf4a951768427007d0e90fe508606963fb11590eb6a615ed1f3cfc368fb0",
+  "registered": false,
+  "productionActivation": false
+}

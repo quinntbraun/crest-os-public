@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-outflow-retirement-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "source": {
+    "path": "planning/proposals/unclassified_outflow_retirement.sql",
+    "byteSize": 10726,
+    "sha256": "49479833429e0295e0ff5d4f8352a7413dddd78a2e2436ecae4a05507fdd63b6"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "caseMilliseconds": 26592.3588,
+    "totalMilliseconds": 26842.7804,
+    "retirementDdlLateFailureCatalogRollbackVerified": true,
+    "retirementTransactionLateRollbackVerified": true,
+    "sameEpochAbsentThenRetiredVerified": true,
+    "retiredLookupAndReplayVerified": true,
+    "mismatchedItemRefused": true,
+    "retiredOriginalSaveCannotPost": true,
+    "postedOriginalReturnedUnchanged": true,
+    "crossEpochReferenceRequiresReview": true,
+    "crossEpochReferenceExplicitRetirementVerified": true,
+    "retirementAuditPairs": 2,
+    "financialCountsUnchanged": true,
+    "normalRuntimeAccessDeniedBeforeTestOnlyGrant": true,
+    "actualEpochRotationPerformed": false,
+    "authenticationScope": "Disposable seeded authority fixture, not genuine provider MFA or browser login."
+  },
+  "unitTests": {"passed": 19, "failed": 0, "files": 3},
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "63c4d1fdd12f5d019d9f134f27580230cdaf2579e35b2f26ba4d34b066b6ab84",
+  "builtIdentityMatches": true,
+  "pendingSaveUiConnected": false,
+  "completeSourceClosureAndRecoveryAccepted": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

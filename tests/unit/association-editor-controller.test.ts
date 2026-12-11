@@ -28,6 +28,38 @@ beforeEach(()=>{
  session=vi.fn<typeof authentication.session>().mockResolvedValue({csrfToken:randomBytes(32).toString('base64url'),expiresAt:Date.now()+60000});id=vi.fn<()=>string>().mockReturnValueOnce(operationId).mockReturnValue(newAssociationId);
 });
 it('keeps an idle private panel until an explicit load and bounds label reads to the link page',async()=>{const c=controller();expect(c.view().phase).toBe('idle');expect(session).not.toHaveBeenCalled();await c.load();expect(api.list.mock.calls[0]![1]).toEqual({vehicleId,afterId:null,pageSize:10});expect(customerApi.history.mock.calls[0]![1]).toEqual({customerId:row.customer_id,afterVersion:'0',pageSize:1});expect(c.view().rows[0]!.customer).toEqual({id:customer.id,label:customer.display_name,archived:false});expect(JSON.stringify(c.view())).not.toContain('phone');expect(JSON.stringify(c.view())).not.toContain('csrfToken');expect(memory.size).toBe(0);});
+it('prepares a link for the exact authorized customer while keeping commercial selections and the first write explicit',async()=>{
+ api.list.mockResolvedValue({associations:[],hasMore:false});
+ const c=controller();
+ await c.load(other.id);
+ expect(customerApi.history.mock.calls[0]!.slice(0,2)).toEqual([businessId,{customerId:other.id,afterVersion:'0',pageSize:1}]);
+ expect(api.context).toHaveBeenCalledTimes(2);
+ expect(c.view()).toMatchObject({phase:'ready',selectedCustomer:{id:other.id,label:other.display_name,archived:false},
+  draft:{action:'open',customerId:other.id,relationship:null,isBilling:null,effectiveAt:'',evidence:null},canSave:false});
+ expect(api.save).not.toHaveBeenCalled();
+ expect(id).not.toHaveBeenCalled();
+ expect(store.read()).toBeNull();
+});
+it.each(['archived','missing','mismatch','recovery changed'] as const)('rejects the shortcut when the customer is %s',async scenario=>{
+ api.list.mockResolvedValue({associations:[],hasMore:false});
+ customerApi.history.mockResolvedValue(scenario==='missing'?{state:'absent'}:{state:'found',
+  customer:{...other,id:scenario==='mismatch'?customer.id:other.id,archived_at:scenario==='archived'?'2026-10-25T00:00:00.000000Z':null},history:[],hasMore:false});
+ if(scenario==='recovery changed')api.context.mockResolvedValueOnce(context()).mockResolvedValueOnce({...context(),context:{...context().context,recoveryEpoch:randomUUID()}});
+ const c=controller();
+ await c.load(other.id);
+ expect(c.view()).toMatchObject({phase:scenario==='archived'?'ready':'unavailable',selectedCustomer:null,draft:null,canSave:false});
+ expect(api.save).not.toHaveBeenCalled();
+});
+it.each(['pending','paused'] as const)('does not prefill an association with %s authority',async condition=>{
+ api.list.mockResolvedValue({associations:[],hasMore:false});
+ if(condition==='pending')store.write(reference());
+ else api.context.mockResolvedValue({...context(),context:{...context().context,writeState:'paused',recoveryEpoch:null}});
+ const c=controller();
+ await c.load(other.id);
+ expect(c.view()).toMatchObject({phase:condition==='pending'?'pending':'ready',draft:null,canSave:false});
+ expect(customerApi.history).not.toHaveBeenCalled();
+ expect(api.save).not.toHaveBeenCalled();
+});
 it.each(['open','close','transfer'] as const)('secures only opaque metadata before explicit %s and pins the exact original draft',async action=>{
  const c=await prepared(action);expect(c.view().canSave).toBe(true);
  api.save.mockImplementation(async(_,input)=>{expect(input).toEqual(command(action));expect(store.read()).toEqual(reference(input));expect(JSON.stringify([...memory.values()])).not.toContain('Synthetic evidence');expect(c.view().draft).toBeNull();expect(Object.isFrozen(input.body)).toBe(true);return result(input);});
@@ -51,4 +83,16 @@ it('a late label response cannot reopen a suspended private panel',async()=>{let
 it('a failed label/proof check clears private content and keeps pending references',async()=>{customerApi.history.mockResolvedValue({state:'absent'});const c=controller();await c.load();expect(c.view()).toMatchObject({phase:'unavailable',rows:[]});store.write(reference());session.mockRejectedValue(new Error('private'));await c.load();expect(store.read()).not.toBeNull();expect(c.view().phase).toBe('unavailable');});
 it('literal customer search preserves archived identities and pages only the current search',async()=>{const c=controller();await c.load();await c.begin('open');customerApi.list.mockResolvedValue({customers:[other],hasMore:true});await c.searchCustomers('001 %_');expect(customerApi.list.mock.calls.at(-1)![1]).toEqual({search:'001 %_',afterId:null,includeArchived:true,pageSize:25});await c.searchCustomers('001 %_',true);expect(customerApi.list.mock.calls.at(-1)![1]).toEqual({search:'001 %_',afterId:other.id,includeArchived:true,pageSize:25});const count=customerApi.list.mock.calls.length;await c.searchCustomers('different',true);expect(customerApi.list).toHaveBeenCalledTimes(count);});
 it('shows retained history and pages source UUIDs without using names as identity',async()=>{const c=controller();api.list.mockResolvedValue({associations:[row],hasMore:true});await c.load();await c.inspect(row.id);expect(c.view().history!.association.id).toBe(row.id);api.list.mockResolvedValue({associations:[],hasMore:false});await c.more();expect(api.list.mock.calls.at(-1)![1]).toEqual({vehicleId,afterId:row.id,pageSize:10});expect(c.view()).toMatchObject({rows:[],selected:null,draft:null,history:null});});
+it('reuses only the customer label from the current link page while reviewing fresh link history',async()=>{
+ const c=controller();await c.load();await c.begin('close',row.id);
+ expect(c.view().selectedCustomer?.id).toBe(row.customer_id);
+ await c.inspect(row.id);
+ expect(c.view().history?.association.id).toBe(row.id);
+ expect(api.history).toHaveBeenCalledTimes(2);
+ expect(customerApi.history).toHaveBeenCalledTimes(1);
+ api.history.mockResolvedValueOnce({state:'found',association:{...row,customer_id:other.id},history:[],hasMore:false});
+ await c.inspect(row.id);
+ expect(c.view()).toMatchObject({phase:'unavailable',history:null,selectedCustomer:null});
+ expect(customerApi.history).toHaveBeenCalledTimes(1);
+});
 it('oversized valid raw evidence stays available for correction without creating an operation',async()=>{const c=await prepared();c.edit({...c.view().draft!,evidence:'😀'.repeat(2000)});expect(c.view().draftIssue).toContain('too large');await c.save();expect(api.save).not.toHaveBeenCalled();expect(id).not.toHaveBeenCalled();c.edit({...c.view().draft!,evidence:'Corrected 😀'});expect(c.view().canSave).toBe(true);});

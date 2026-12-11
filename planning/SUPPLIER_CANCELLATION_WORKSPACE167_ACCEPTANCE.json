@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "registeredBase": 166,
+  "priorHead": "e20777ab",
+  "sql": "planning/proposals/owner_supplier_cancellation_controls167.sql",
+  "sqlSha256": "f44aceb7c803e7883891f9c4a7de5a6dd6aaf4548e6dfcd3ca8d50935a73233f",
+  "native": {
+    "session": 69942,
+    "result": "pass",
+    "durationMs": 247517.4625,
+    "directory": ".local/owner-fee161-runtime-cb824381-f886-4ac9-9cae-2ac607035b77",
+    "proof": {
+      "candidateSha256": "f44aceb7c803e7883891f9c4a7de5a6dd6aaf4548e6dfcd3ca8d50935a73233f",
+      "actualBatchRead": true,
+      "orderedActiveCancelledAbsent": true,
+      "retainedOriginalMetadata": true,
+      "ordinaryRoleDenials": true,
+      "capacityAndDuplicateRefusals": true,
+      "actualHttpContextNegotiation": true,
+      "normalRuntimeClosed": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "authoritativeOpen": true,
+        "cancelledRecordReadOnly": true,
+        "originalMetadataPreserved": true,
+        "retainedBillNavigation": true,
+        "keyboard": true,
+        "privatePagehideClearing": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "physicalIPhone": false
+      }
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "files": 4,
+    "tests": 23,
+    "result": "pass"
+  },
+  "typecheck": "pass",
+  "affectedLint": "pass",
+  "gitDiffCheck": "pass",
+  "uploadEligibility": "focused publication-before-cancellation race, terminal unpublished cancellation, active and failed/aborted reads; actual deployed byte transport not proved",
+  "imagesInspected": [
+    ".local/owner-fee161-runtime-cb824381-f886-4ac9-9cae-2ac607035b77/supplier-cancelled-390.png",
+    ".local/owner-fee161-runtime-09cd9149-2009-4c0f-b842-7373381f7190/supplier-cancelled-1440.png"
+  ],
+  "failuresRetained": [
+    {
+      "session": 79526,
+      "durationMs": 223760.99,
+      "directory": ".local/owner-fee161-runtime-d003a4f0-6969-48c1-9c74-b2f974ccfca4",
+      "reason": "restricted capability probe private-schema resolution; catalog-only probe correction; original42501 reproduced"
+    },
+    {
+      "session": 26741,
+      "durationMs": 237802.8351,
+      "directory": ".local/owner-fee161-runtime-09cd9149-2009-4c0f-b842-7373381f7190",
+      "reason": "test requested active editor form before opening collapsed editor"
+    },
+    {
+      "session": 81379,
+      "durationMs": 234713.7212,
+      "directory": ".local/owner-fee161-runtime-f4262517-26aa-426f-ab78-d157d90c61ef",
+      "reason": "test waited for removed last-page Load more button; now waits for persistent directory load completion"
+    }
+  ],
+  "ownerSaveRecoveryEditor": false,
+  "newHttpMutationJourneys": false,
+  "privateByteRecovery": false,
+  "physicalIPhone": false,
+  "fullProductionBuild": false,
+  "normal167Runtime": false,
+  "ownerInstallation": false,
+  "realUseReady": false
+}

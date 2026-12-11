@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-29",
+  "baseCommit": "1df9e1d9",
+  "scope": "focused original tax-source collection, current-period review UI and normal166 data exports",
+  "sql": {
+    "file": "planning/proposals/period_close_tax_classifications167.sql",
+    "sha256": "188c4a12b08724e45e38b4e23a7463de8a2a6d35639bbf455626d1f904c23b09",
+    "immutableAfterThisAcceptance": true,
+    "registered": false
+  },
+  "native": {
+    "session": "35324",
+    "state": "PASS",
+    "test": "tests/integration/period-close-tax-classifications167.test.mjs",
+    "directory": ".local/tax-classifications167-9d1b8a32-33a7-41a7-a1f8-71ca96cda7ff",
+    "caseDurationMs": 62668.8285,
+    "totalDurationMs": 64109.5497,
+    "observedCounts": {
+      "profiles": 2,
+      "invoiceItems": "2",
+      "tips": "1",
+      "postedExpenses": "1",
+      "supplierBills": "1",
+      "openingPayables": "2",
+      "issues": 2
+    },
+    "proof": {
+      "tax": {
+        "candidateSha256": "188c4a12b08724e45e38b4e23a7463de8a2a6d35639bbf455626d1f904c23b09",
+        "actualPostedInvoiceTipAndCostSources": true,
+        "countsTie": true,
+        "openingDebtsUseRetainedCutoverEvidence": true,
+        "openingDebtNotNewPurchaseTax": true,
+        "originalProfilesRetained": true,
+        "unusedUnresolvedProfileExcluded": true,
+        "syntheticProfilesCannotAuthorizeRealUse": true,
+        "verifiedTaxBalanceCannotWaiveTaxClassification": true,
+        "currentTaxReviewSeparateFromFinalMonthClose": true,
+        "pastMonthTaxClosingNative": false,
+        "nonwaivableTaxExceptions": true,
+        "missingUnexpectedCorruptAndForgedSourcesRefused": true,
+        "foreignExpiredStaleGenerationRefused": true,
+        "timezoneAndDateStyleIndependent": true,
+        "actualHttpAndCapability": true,
+        "browser": {
+          "actualOwnerHttpReact": true,
+          "widths": [
+            390,
+            1440
+          ],
+          "axeViolations": 0,
+          "noOverflow": true,
+          "keyboard": true,
+          "reducedMotion": true,
+          "privatePagehide": true,
+          "physicalPhone": false
+        },
+        "realProfileNativePositive": false,
+        "actualTaxTreatmentChosen": false,
+        "normal167": false,
+        "lockAuthorized": false,
+        "realUseReady": false
+      },
+      "supplier": {
+        "genuineDraftOriginalWorkerReviewAndPosting": true,
+        "syntheticTaxCents": "2"
+      },
+      "formats": {
+        "sourceSchemaVersion": 166,
+        "rowVocabularyVersion": 21,
+        "financeFormatVersion": 35,
+        "businessSources": 216,
+        "workbookSheets": 219,
+        "csvSourceRoundTripExact": true,
+        "businessAndFinanceWorkbookCellsExact": true,
+        "allNormalBusinessAndFinanceCsvValuesEqual": true,
+        "neutralReimportAllRowsExact": true,
+        "priorAndUnknownBindingsRefused": true,
+        "finance35CannotRelabel164": true,
+        "actualHttpDownloadVerified": true,
+        "consecutiveDownloadsIncludePriorDeliveryHistory": true,
+        "auditedArchiveAndManifestDigestsExact": true,
+        "delivered": [
+          {
+            "archiveSha256": "f8b5f870c8897975497c09af42f687c15811c8c75158c5f1cae33b3e23723065",
+            "manifestSha256": "988dab9ed89a16026913839ae93c447bdb693b2888995d9bff6707ac7f10cf58",
+            "archiveBytes": 669036
+          },
+          {
+            "archiveSha256": "e9a6f8ef5a5bfb8531540c918cf4046f4803acc759c6b231df348b388ab578a2",
+            "manifestSha256": "5fa9423bb64aa507e0fcd2e264f11bac5e570fbd05f0ec4e4e504d75626cb98a",
+            "archiveBytes": 670716
+          }
+        ],
+        "completePortableExport": false,
+        "completeBackup": false,
+        "productionActivation": false
+      },
+      "ledgerUnchanged": true,
+      "heldReadRemovedBeforeNormal166Exports": true,
+      "fullHeld167Release": false,
+      "pastMonthTaxClosingNative": false,
+      "realUseReady": false
+    },
+    "screenshotsInspected": [
+      390,
+      1440
+    ]
+  },
+  "focused": {
+    "cases": 151,
+    "files": 18,
+    "fullTypeCheck": true,
+    "affectedLint": true,
+    "diffCheck": true
+  },
+  "capabilityTransactions": {
+    "actualHttpUnitCohortBefore": 38,
+    "after": 1,
+    "parentDenialsAndNoPartialHeaders": true,
+    "isolatedTaxRequiresOwnCapabilityAndExistingCohort": true,
+    "noPermissionRelaxation": true,
+    "noAutomaticRetry": true,
+    "rootConnectionFailureEliminated": false
+  },
+  "diagnosticProbe": {
+    "guardedReads": 1200,
+    "failures": 0,
+    "reproducedPriorStartupFailure": false
+  },
+  "latestFullHeld167Run": {
+    "session": "36937",
+    "state": "FAIL",
+    "caseDurationMs": 329943.8963,
+    "totalDurationMs": 331479.299,
+    "stage": "document-review browser startup; admission database connect",
+    "safeCode": "INTERNAL_FAILURE",
+    "elapsedMs": 2,
+    "exactTransportCauseUnknown": true
+  },
+  "privatePhoneAccess": {
+    "checkedReadOnly": true,
+    "daemonStatus": "NeedsLogin",
+    "managementConnected": false,
+    "signalConnected": false,
+    "connectedPeers": 0,
+    "ownerSignInPending": true,
+    "physicalPhoneVerified": false
+  },
+  "limits": {
+    "fullHeld167Release": false,
+    "normal167": false,
+    "productionBuild": false,
+    "realTaxPolicyChosen": false,
+    "realProfileAdmission": false,
+    "pastMonthTaxClosingNative": false,
+    "completeBackup": false,
+    "ownerInstallation": false,
+    "realUseReady": false
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "businessId": "60641580-e580-4b7d-b20c-33c53e341fc0",
+  "sources": [
+    {
+      "source": "crest_private.audit_events",
+      "columns": [
+        "id",
+        "business_id",
+        "operation_id",
+        "actor_id",
+        "entity_kind",
+        "entity_id",
+        "entity_version",
+        "action",
+        "reason",
+        "effective_at",
+        "delta",
+        "created_at",
+        "recorded_at",
+        "created_by",
+        "origin",
+        "import_row_id",
+        "database_principal",
+        "payload",
+        "hash_input",
+        "event_hash"
+      ],
+      "types": {
+        "id": "uuid",
+        "delta": "jsonb",
+        "action": "text",
+        "origin": "text",
+        "reason": "text",
+        "payload": "jsonb",
+        "actor_id": "uuid",
+        "entity_id": "uuid",
+        "created_at": "timestamp with time zone",
+        "created_by": "uuid",
+        "event_hash": "text",
+        "hash_input": "text",
+        "business_id": "uuid",
+        "entity_kind": "text",
+        "recorded_at": "timestamp with time zone",
+        "effective_at": "timestamp with time zone",
+        "operation_id": "uuid",
+        "import_row_id": "uuid",
+        "entity_version": "bigint",
+        "database_principal": "text"
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "1682072b-59da-4134-9209-98aeafc7e9db",
+          "delta": "{\"after\": {\"billId\": \"95a64382-7da5-4cc5-ba0b-1716265ef0cc\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"profile\": \"crest.supplier-bill-cancellation-retirement.v1\", \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"reviewEpoch\": \"2909f80e-1065-4948-a5c3-8a6f88f58940\", \"auditEventId\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"originalEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"schemaVersion\": 1}, \"before\": null, \"schemaVersion\": 1}",
+          "action": "retire",
+          "origin": "manual",
+          "reason": "Synthetic owner cancels an absent cancellation attempt",
+          "payload": "{\"id\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"delta\": {\"after\": {\"billId\": \"95a64382-7da5-4cc5-ba0b-1716265ef0cc\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"profile\": \"crest.supplier-bill-cancellation-retirement.v1\", \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"reviewEpoch\": \"2909f80e-1065-4948-a5c3-8a6f88f58940\", \"auditEventId\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"originalEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"schemaVersion\": 1}, \"before\": null, \"schemaVersion\": 1}, \"action\": \"retire\", \"origin\": \"manual\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"entityId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"createdBy\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"entityKind\": \"supplier_draft_cancellations\", \"hashFormat\": \"pg17-jsonb-text-utf8-v1\", \"recordedAt\": \"2026-11-29T00:43:16.378692Z\", \"effectiveAt\": null, \"importRowId\": null, \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"entityVersion\": \"1\", \"schemaVersion\": 1, \"databasePrincipal\": \"supabase_admin\"}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "entity_id": "068c75e9-62fb-4d9d-9413-41636384c499",
+          "created_at": "2026-11-29T00:43:16.378692Z",
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "event_hash": "0f55d2ddbb2796e675a608b4cac02aeb68c951d1f72e4481d53e547a355b4c83",
+          "hash_input": "{\"id\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"delta\": {\"after\": {\"billId\": \"95a64382-7da5-4cc5-ba0b-1716265ef0cc\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"profile\": \"crest.supplier-bill-cancellation-retirement.v1\", \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"reviewEpoch\": \"2909f80e-1065-4948-a5c3-8a6f88f58940\", \"auditEventId\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"originalEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"schemaVersion\": 1}, \"before\": null, \"schemaVersion\": 1}, \"action\": \"retire\", \"origin\": \"manual\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"entityId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"createdBy\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"entityKind\": \"supplier_draft_cancellations\", \"hashFormat\": \"pg17-jsonb-text-utf8-v1\", \"recordedAt\": \"2026-11-29T00:43:16.378692Z\", \"effectiveAt\": null, \"importRowId\": null, \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"entityVersion\": \"1\", \"schemaVersion\": 1, \"databasePrincipal\": \"supabase_admin\"}",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "entity_kind": "supplier_draft_cancellations",
+          "recorded_at": "2026-11-29T00:43:16.378692Z",
+          "effective_at": null,
+          "operation_id": "068c75e9-62fb-4d9d-9413-41636384c499",
+          "import_row_id": null,
+          "entity_version": "1",
+          "database_principal": "supabase_admin"
+        },
+        {
+          "id": "f49b74a5-3952-4ee7-9621-f323fed271bd",
+          "delta": "{\"after\": {\"draft\": {\"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:14.525184Z\", \"operationId\": \"20a3315e-69d7-437e-bd5d-6e84222390ac\"}, \"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"profile\": \"crest.supplier-bill-duplicate-cancellation.v1\", \"evidence\": {\"sha256\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", \"reference\": \"Synthetic owner original supplier evidence\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:16.029256Z\", \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"auditEventId\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"recoveryEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"retainedDraft\": {\"billId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": null, \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": \"Synthetic retained bill correction before cancellation\", \"purchaseTaxCents\": null, \"unknownDueReason\": \"Synthetic due date not yet documented\", \"documentReference\": null, \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"2\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:15.949685Z\", \"operationId\": \"bb5a2347-8d55-4843-8b16-7f7627c3f3a5\"}, \"schemaVersion\": 1, \"retainedBillId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"retainedRevision\": \"2\", \"financialPostingAuthorized\": false}, \"before\": null, \"schemaVersion\": 1}",
+          "action": "review",
+          "origin": "manual",
+          "reason": "Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation",
+          "payload": "{\"id\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"delta\": {\"after\": {\"draft\": {\"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:14.525184Z\", \"operationId\": \"20a3315e-69d7-437e-bd5d-6e84222390ac\"}, \"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"profile\": \"crest.supplier-bill-duplicate-cancellation.v1\", \"evidence\": {\"sha256\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", \"reference\": \"Synthetic owner original supplier evidence\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:16.029256Z\", \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"auditEventId\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"recoveryEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"retainedDraft\": {\"billId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": null, \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": \"Synthetic retained bill correction before cancellation\", \"purchaseTaxCents\": null, \"unknownDueReason\": \"Synthetic due date not yet documented\", \"documentReference\": null, \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"2\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:15.949685Z\", \"operationId\": \"bb5a2347-8d55-4843-8b16-7f7627c3f3a5\"}, \"schemaVersion\": 1, \"retainedBillId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"retainedRevision\": \"2\", \"financialPostingAuthorized\": false}, \"before\": null, \"schemaVersion\": 1}, \"action\": \"review\", \"origin\": \"manual\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"entityId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"createdBy\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"entityKind\": \"supplier_draft_cancellations\", \"hashFormat\": \"pg17-jsonb-text-utf8-v1\", \"recordedAt\": \"2026-11-29T00:43:16.136479Z\", \"effectiveAt\": null, \"importRowId\": null, \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"entityVersion\": \"1\", \"schemaVersion\": 1, \"databasePrincipal\": \"supabase_admin\"}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "entity_id": "6108530a-f7e1-45a0-9344-cb56ed64fa92",
+          "created_at": "2026-11-29T00:43:16.136479Z",
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "event_hash": "a026e4082d2ac848d2670007a2735ef07a838020dfb5939960141f19fd4d1981",
+          "hash_input": "{\"id\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"delta\": {\"after\": {\"draft\": {\"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:14.525184Z\", \"operationId\": \"20a3315e-69d7-437e-bd5d-6e84222390ac\"}, \"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"profile\": \"crest.supplier-bill-duplicate-cancellation.v1\", \"evidence\": {\"sha256\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", \"reference\": \"Synthetic owner original supplier evidence\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:16.029256Z\", \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"auditEventId\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"recoveryEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"retainedDraft\": {\"billId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": null, \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": \"Synthetic retained bill correction before cancellation\", \"purchaseTaxCents\": null, \"unknownDueReason\": \"Synthetic due date not yet documented\", \"documentReference\": null, \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"2\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:15.949685Z\", \"operationId\": \"bb5a2347-8d55-4843-8b16-7f7627c3f3a5\"}, \"schemaVersion\": 1, \"retainedBillId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"retainedRevision\": \"2\", \"financialPostingAuthorized\": false}, \"before\": null, \"schemaVersion\": 1}, \"action\": \"review\", \"origin\": \"manual\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"entityId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"createdBy\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"entityKind\": \"supplier_draft_cancellations\", \"hashFormat\": \"pg17-jsonb-text-utf8-v1\", \"recordedAt\": \"2026-11-29T00:43:16.136479Z\", \"effectiveAt\": null, \"importRowId\": null, \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"entityVersion\": \"1\", \"schemaVersion\": 1, \"databasePrincipal\": \"supabase_admin\"}",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "entity_kind": "supplier_draft_cancellations",
+          "recorded_at": "2026-11-29T00:43:16.136479Z",
+          "effective_at": null,
+          "operation_id": "6108530a-f7e1-45a0-9344-cb56ed64fa92",
+          "import_row_id": null,
+          "entity_version": "1",
+          "database_principal": "supabase_admin"
+        }
+      ]
+    },
+    {
+      "source": "crest_private.operations",
+      "columns": [
+        "id",
+        "business_id",
+        "operation_id",
+        "actor_id",
+        "command_type",
+        "schema_version",
+        "recovery_epoch",
+        "payload_hash",
+        "state",
+        "result_schema_version",
+        "result",
+        "committed_at",
+        "created_at",
+        "created_by",
+        "origin",
+        "import_row_id"
+      ],
+      "types": {
+        "id": "uuid",
+        "state": "text",
+        "origin": "text",
+        "result": "jsonb",
+        "actor_id": "uuid",
+        "created_at": "timestamp with time zone",
+        "created_by": "uuid",
+        "business_id": "uuid",
+        "command_type": "text",
+        "committed_at": "timestamp with time zone",
+        "operation_id": "uuid",
+        "payload_hash": "text",
+        "import_row_id": "uuid",
+        "recovery_epoch": "uuid",
+        "schema_version": "integer",
+        "result_schema_version": "integer"
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "0f4c9dab-25d1-41e9-ae20-63e5eb913629",
+          "state": "committed",
+          "origin": "manual",
+          "result": "{\"draft\": {\"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:14.525184Z\", \"operationId\": \"20a3315e-69d7-437e-bd5d-6e84222390ac\"}, \"billId\": \"3138b909-ee30-49ec-9843-1cf74bd4bdb8\", \"reason\": \"Synthetic owner identifies an accidental duplicate; the retained bill is the actual obligation\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"profile\": \"crest.supplier-bill-duplicate-cancellation.v1\", \"evidence\": {\"sha256\": \"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\", \"reference\": \"Synthetic owner original supplier evidence\"}, \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:16.029256Z\", \"operationId\": \"6108530a-f7e1-45a0-9344-cb56ed64fa92\", \"auditEventId\": \"f49b74a5-3952-4ee7-9621-f323fed271bd\", \"recoveryEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"retainedDraft\": {\"billId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"actorId\": \"79f744db-e902-4c1c-a543-d390f7d5cb44\", \"payload\": {\"dueOn\": null, \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": \"Synthetic retained bill correction before cancellation\", \"purchaseTaxCents\": null, \"unknownDueReason\": \"Synthetic due date not yet documented\", \"documentReference\": null, \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}, \"revision\": \"2\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"recordedAt\": \"2026-11-29T00:43:15.949685Z\", \"operationId\": \"bb5a2347-8d55-4843-8b16-7f7627c3f3a5\"}, \"schemaVersion\": 1, \"retainedBillId\": \"7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89\", \"retainedRevision\": \"2\", \"financialPostingAuthorized\": false}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "created_at": "2026-11-29T00:43:16.028696Z",
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "command_type": "finance.supplier_draft.cancel",
+          "committed_at": "2026-11-29T00:43:16.142305Z",
+          "operation_id": "6108530a-f7e1-45a0-9344-cb56ed64fa92",
+          "payload_hash": "3399dd3f27427af17dc07dfaaa009ee0c1cbb98ad67df66a4b3483ab3dfd04b3",
+          "import_row_id": null,
+          "recovery_epoch": "f5a3f5b6-f5aa-4a55-9547-3d21c4639997",
+          "schema_version": "1",
+          "result_schema_version": "1"
+        },
+        {
+          "id": "0f53055c-4ae0-4add-906b-b042378e90e0",
+          "state": "committed",
+          "origin": "manual",
+          "result": "{\"billId\": \"95a64382-7da5-4cc5-ba0b-1716265ef0cc\", \"reason\": \"Synthetic owner cancels an absent cancellation attempt\", \"profile\": \"crest.supplier-bill-cancellation-retirement.v1\", \"revision\": \"1\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"operationId\": \"068c75e9-62fb-4d9d-9413-41636384c499\", \"reviewEpoch\": \"2909f80e-1065-4948-a5c3-8a6f88f58940\", \"auditEventId\": \"1682072b-59da-4134-9209-98aeafc7e9db\", \"originalEpoch\": \"f5a3f5b6-f5aa-4a55-9547-3d21c4639997\", \"schemaVersion\": 1}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "created_at": "2026-11-29T00:43:16.297455Z",
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "command_type": "finance.supplier_draft.cancel_retire",
+          "committed_at": "2026-11-29T00:43:16.382171Z",
+          "operation_id": "068c75e9-62fb-4d9d-9413-41636384c499",
+          "payload_hash": "c3c576b53245107fab47dbc7ea51419e50ef7d0c3cc19aa8d1dfcf5fc1a23a4c",
+          "import_row_id": null,
+          "recovery_epoch": "2909f80e-1065-4948-a5c3-8a6f88f58940",
+          "schema_version": "1",
+          "result_schema_version": "1"
+        }
+      ]
+    },
+    {
+      "source": "crest.atomic_finance_groups",
+      "columns": [
+        "id",
+        "business_id",
+        "commit_sequence",
+        "recovery_epoch",
+        "created_by",
+        "operation_id",
+        "created_at"
+      ],
+      "types": {
+        "id": "uuid",
+        "created_at": "timestamp with time zone",
+        "created_by": "uuid",
+        "business_id": "uuid",
+        "operation_id": "uuid",
+        "recovery_epoch": "uuid",
+        "commit_sequence": "bigint"
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "rows": []
+    },
+    {
+      "source": "crest.supplier_bill_draft_revisions",
+      "columns": [
+        "business_id",
+        "bill_id",
+        "revision",
+        "previous_revision",
+        "operation_id",
+        "actor_id",
+        "recorded_at",
+        "payload"
+      ],
+      "types": {
+        "bill_id": "uuid",
+        "payload": "jsonb",
+        "actor_id": "uuid",
+        "revision": "bigint",
+        "business_id": "uuid",
+        "recorded_at": "timestamp with time zone",
+        "operation_id": "uuid",
+        "previous_revision": "bigint"
+      },
+      "primaryKey": [
+        "business_id",
+        "bill_id",
+        "revision"
+      ],
+      "rows": [
+        {
+          "bill_id": "3138b909-ee30-49ec-9843-1cf74bd4bdb8",
+          "payload": "{\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "revision": "1",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "recorded_at": "2026-11-29T00:43:14.525184Z",
+          "operation_id": "20a3315e-69d7-437e-bd5d-6e84222390ac",
+          "previous_revision": null
+        },
+        {
+          "bill_id": "7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89",
+          "payload": "{\"dueOn\": \"2026-08-02\", \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": null, \"purchaseTaxCents\": \"0\", \"unknownDueReason\": null, \"documentReference\": \"SYN-CANCEL-DUPLICATE-1\", \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "revision": "1",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "recorded_at": "2026-11-29T00:43:14.544865Z",
+          "operation_id": "908087ae-c374-4c51-a561-e64d682a3f7a",
+          "previous_revision": null
+        },
+        {
+          "bill_id": "7a7f7ea0-f3ae-4238-93f8-7ff65bcddd89",
+          "payload": "{\"dueOn\": null, \"splits\": [{\"category\": \"supplies\", \"grossCents\": \"41\"}], \"vendor\": \"Synthetic bill supplier\", \"purpose\": \"Synthetic closing supplier bill\", \"grossCents\": \"41\", \"incurredOn\": \"2026-07-02\", \"changeReason\": \"Synthetic retained bill correction before cancellation\", \"purchaseTaxCents\": null, \"unknownDueReason\": \"Synthetic due date not yet documented\", \"documentReference\": null, \"unknownVendorReason\": null, \"missingReceiptReason\": \"Synthetic draft awaiting document review\"}",
+          "actor_id": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "revision": "2",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "recorded_at": "2026-11-29T00:43:15.949685Z",
+          "operation_id": "bb5a2347-8d55-4843-8b16-7f7627c3f3a5",
+          "previous_revision": "1"
+        }
+      ]
+    },
+    {
+      "source": "crest.supplier_payables",
+      "columns": [
+        "id",
+        "business_id",
+        "bill_id",
+        "bill_revision",
+        "original_id",
+        "payable_account_id",
+        "payable_mapping_id",
+        "gross_cents",
+        "review",
+        "duplicate_payable_ids",
+        "distinct_reason",
+        "operation_id",
+        "created_by",
+        "recorded_at",
+        "opening_bill_id",
+        "opening_cutover_id"
+      ],
+      "types": {
+        "id": "uuid",
+        "review": "jsonb",
+        "bill_id": "uuid",
+        "created_by": "uuid",
+        "business_id": "uuid",
+        "gross_cents": "bigint",
+        "original_id": "uuid",
+        "recorded_at": "timestamp with time zone",
+        "operation_id": "uuid",
+        "bill_revision": "bigint",
+        "distinct_reason": "text",
+        "opening_bill_id": "uuid",
+        "opening_cutover_id": "uuid",
+        "payable_account_id": "uuid",
+        "payable_mapping_id": "uuid",
+        "duplicate_payable_ids": "uuid[]"
+      },
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "73429ae4-da8e-4852-ae85-999474209eb9",
+          "review": "{\"billId\": \"4b39735c-fe64-480c-a7ae-c28973eb8579\", \"profile\": \"crest.opening-payable-reference.v1\", \"cutoverId\": \"49fdcb42-78e9-4990-a87d-e3391b16f83f\"}",
+          "bill_id": null,
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "gross_cents": "3000",
+          "original_id": null,
+          "recorded_at": "2026-11-29T00:40:06.484426Z",
+          "operation_id": "472f03b9-8574-472b-b8e2-633360211755",
+          "bill_revision": null,
+          "distinct_reason": null,
+          "opening_bill_id": "4b39735c-fe64-480c-a7ae-c28973eb8579",
+          "opening_cutover_id": "49fdcb42-78e9-4990-a87d-e3391b16f83f",
+          "payable_account_id": "08243d68-22f3-4b3d-a6f9-ffddbd963ae1",
+          "payable_mapping_id": "3ab04bf1-df3d-4f6b-a8bc-2e21d26a97f4",
+          "duplicate_payable_ids": "{}"
+        },
+        {
+          "id": "d2a3f940-eb6a-4976-838f-efe542d101e4",
+          "review": "{\"dueOn\": \"2026-08-02\", \"lines\": [{\"category\": \"supplies\", \"accountId\": \"d8278820-90b0-46f6-8958-d2c5f1d2cffa\", \"mappingId\": \"bad48d25-5f97-421d-a142-d2ff0ad856ab\", \"debitCents\": \"41\", \"creditCents\": \"0\"}, {\"category\": null, \"accountId\": \"08243d68-22f3-4b3d-a6f9-ffddbd963ae1\", \"mappingId\": \"3ab04bf1-df3d-4f6b-a8bc-2e21d26a97f4\", \"debitCents\": \"0\", \"creditCents\": \"41\"}], \"state\": \"entry_preview\", \"billId\": \"caf3a074-3191-400e-891e-edba745dde3d\", \"vendor\": \"Synthetic bill supplier\", \"currency\": \"USD\", \"periodId\": \"17cd57f5-4103-4cc2-ad6a-d55f2b20de10\", \"revision\": \"1\", \"template\": \"P14\", \"businessId\": \"60641580-e580-4b7d-b20c-33c53e341fc0\", \"incurredOn\": \"2026-07-02\", \"planSha256\": \"b989745f2630d45cff0660093a7ad89f84f441701524ac92227357983cde5f18\", \"reviewReason\": \"Synthetic supplier original and ordinary expense reviewed\", \"schemaVersion\": 1, \"documentSha256\": \"7e7db540debb09598e7c4ef8f3ab81d5e538afb55682b3999aa07a562ab94550\", \"totalDebitCents\": \"41\", \"periodGeneration\": \"0\", \"totalCreditCents\": \"41\", \"unknownDueReason\": null, \"documentReference\": \"SYN-POSTED-SUPPLIER-1\", \"purchaseTaxTreatment\": \"none\", \"approvalRequiresOriginal\": true, \"includedPurchaseTaxCents\": \"0\"}",
+          "bill_id": "caf3a074-3191-400e-891e-edba745dde3d",
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "gross_cents": "41",
+          "original_id": "0de463f1-65e6-4eac-8031-551f1435bb90",
+          "recorded_at": "2026-11-29T00:43:15.187719Z",
+          "operation_id": "2dff3556-9b6e-4e7d-a551-5eeb24693a4c",
+          "bill_revision": "1",
+          "distinct_reason": null,
+          "opening_bill_id": null,
+          "opening_cutover_id": null,
+          "payable_account_id": "08243d68-22f3-4b3d-a6f9-ffddbd963ae1",
+          "payable_mapping_id": "3ab04bf1-df3d-4f6b-a8bc-2e21d26a97f4",
+          "duplicate_payable_ids": "{}"
+        },
+        {
+          "id": "e8939dde-34cd-4d14-a873-432729d375a2",
+          "review": "{\"billId\": \"cf1944d7-996c-4138-be20-d9128706deaa\", \"profile\": \"crest.opening-payable-reference.v1\", \"cutoverId\": \"49fdcb42-78e9-4990-a87d-e3391b16f83f\"}",
+          "bill_id": null,
+          "created_by": "79f744db-e902-4c1c-a543-d390f7d5cb44",
+          "business_id": "60641580-e580-4b7d-b20c-33c53e341fc0",
+          "gross_cents": "2000",
+          "original_id": null,
+          "recorded_at": "2026-11-29T00:40:06.432578Z",
+          "operation_id": "472f03b9-8574-472b-b8e2-633360211755",
+          "bill_revision": null,
+          "distinct_reason": null,
+          "opening_bill_id": "cf1944d7-996c-4138-be20-d9128706deaa",
+          "opening_cutover_id": "49fdcb42-78e9-4990-a87d-e3391b16f83f",
+          "payable_account_id": "08243d68-22f3-4b3d-a6f9-ffddbd963ae1",
+          "payable_mapping_id": "3ab04bf1-df3d-4f6b-a8bc-2e21d26a97f4",
+          "duplicate_payable_ids": "{}"
+        }
+      ]
+    }
+  ]
+}

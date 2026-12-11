@@ -1,0 +1,152 @@
+{
+  "profile": "crest.owner-workspace167-database-handoff-acceptance.v1",
+  "sourceParent": "8ed1d9b6",
+  "native": {
+    "session": 4774,
+    "cases": 2,
+    "passed": 2,
+    "closedCoreElapsedMs": 40872.6276,
+    "handoffElapsedMs": 45974.163,
+    "totalMs": 88252.7619,
+    "directory": ".local/owner-workspace167-handoff-f5c6795c-34dc-4e42-80ba-766101dd20d7"
+  },
+  "candidateSha256": "f5124845b52a965d2055a4106166af56e8f90886608baac6c51eb87088041b01",
+  "handoffSha256": "c1fbeeed398a1dd97d848b4c876f936d6744130f7239a1e1ecf00ed5bb606253",
+  "coreSha256": "4c396114a35de8e3b4f369ab1ba6ffb75d9c8de4125a36fdcf2e9eb5a2352a78",
+  "observed": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1929,
+      "sha256": "90fee7e3b72c5842cf2506e8998a667d6e7a13a8e597c37939816c4776998ab0",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "29bbbade98f86afea18ffce9250ef9ba2e89b54adcb0500be1e11aab63337681",
+      "completeBackup": false
+    }
+  },
+  "handoff": {
+    "commandCount": 53,
+    "onlyFixedFinanceRoleGranted": true,
+    "unusedCommandsRemainClosed": true,
+    "sourceV25All220ReadAndVerified": true,
+    "sourceVerification": {
+      "profile": "crest.supplied-ordered-reopening-records.v1",
+      "reopenings": 0,
+      "retirements": 0,
+      "draftCopies": 0,
+      "priorInitialReviews": 0,
+      "costReviews": {
+        "reviews": 0,
+        "retirements": 0,
+        "reviewChains": 0,
+        "originalItemsPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "completeExceptionInventory": false,
+        "lockAuthorized": false
+      },
+      "duplicateReviews": {
+        "reviews": 0,
+        "retirements": 0,
+        "reviewChains": 0,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "documentReviews": {
+        "reviews": 0,
+        "retirements": 0,
+        "reviewChains": 0,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "supplierCancellations": {
+        "cancellations": 0,
+        "retirements": 0,
+        "originalDraftsPayloadsAndAuditsVerified": true,
+        "noPostedTargetOrLaterRevision": true,
+        "acyclicRetainedBillReferences": true,
+        "historicalAuthorizationVerified": false,
+        "historicalCurrentHeadsReconstructed": false,
+        "closingInventoryIntegrated": false
+      },
+      "all218DeclaredBusinessSourcesRetained": true,
+      "originalLockDraftPayloadAndAuditVerified": true,
+      "normalRecoveryAdmission": false,
+      "historicalAuthorizationVerified": false,
+      "completeBackup": false,
+      "realUseReady": false,
+      "orderedCustody": {
+        "profile": "crest.supplied-ordered-custody-review-records.v1",
+        "originals": {
+          "profile": "crest.supplied-custody-initial-review-records.v1",
+          "reviews": 0,
+          "retirements": 0,
+          "retainedSnapshots": 0,
+          "originalPayloadAuditAndLineageVerified": true,
+          "retainedHistoricalInitialSnapshotSourcesVerified": true,
+          "historicalEvidenceMembershipCompletenessVerified": false,
+          "fullHistoricalInitialSnapshotSourceVerified": false,
+          "all217DeclaredBusinessSourcesRetained": true,
+          "historicalAuthorizationVerified": false,
+          "normalRecoveryAdmission": false,
+          "sourceCompletenessVerified": false,
+          "closeAuthorized": false,
+          "completeBackup": false
+        },
+        "orderedReviews": 1,
+        "legacyReviews": 1,
+        "proofs": [
+          {
+            "reviewId": "b646abdb-535c-4b81-8c66-2ae43fe1c4cf",
+            "kind": "interval",
+            "state": "ordered",
+            "historicalEvidenceMembershipCompletenessVerified": true
+          },
+          {
+            "reviewId": "c452a38d-9b8f-4ec2-95dc-cb8a08e14025",
+            "kind": "interval",
+            "state": "legacy",
+            "historicalEvidenceMembershipCompletenessVerified": false
+          }
+        ],
+        "all219DeclaredBusinessSourcesRetained": true,
+        "newSnapshotMembershipAtCapturedOrderVerified": true,
+        "legacyHistoricalMembershipVerified": false,
+        "historicalAuthorizationVerified": false,
+        "sourceCompletenessVerified": false,
+        "normalRecoveryAdmission": false,
+        "completeBackup": false,
+        "closeAuthorized": false
+      },
+      "all220DeclaredBusinessSourcesRetained": true
+    },
+    "backupRestrictedLoginGuardPassed": true,
+    "all242InstanceTablesSelectableWithoutWritesOrDefinerExecute": true,
+    "actualHeldOwnerHttpCapabilities": true,
+    "normal167RegistryOrRuntimeComposition": false,
+    "coordinatedRecovery": false
+  },
+  "exactOriginalCoreBytes": true,
+  "originalReviewsAndBaselinePreserved": true,
+  "ledgerUnchanged": true,
+  "newPublicExecutePrivileges": false,
+  "duplicatePackageRefusedWithoutChanges": true,
+  "databaseRuntimePermissionsImplemented": true,
+  "databaseDictionaryV25Implemented": true,
+  "databaseBackupTableGrantsImplemented": true,
+  "normalTypeScriptRuntimeComposition": false,
+  "normalSourceFormatComposition": false,
+  "financeExportHandoff": false,
+  "normalRegistryAdopted": false,
+  "coordinatedRecovery": false,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false
+}

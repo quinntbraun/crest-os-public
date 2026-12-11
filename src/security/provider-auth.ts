@@ -17,7 +17,7 @@ export type ProviderBinding={ subject:string; sessionId?:string };
 export type ProviderPasswordSessionReference=Readonly<{issuer:string;subject:string;sessionId:string;passwordAt:number;expiresAt:number}>;
 export type ProviderPasswordSessionObserver=(reference:ProviderPasswordSessionReference,signal:AbortSignal)=>Promise<void>;
 export type ExistingProviderBinding={subject:string;sessionId:string};
-export type ProviderConfiguration={ issuer:string; publicKey:string; environment:"production"|"test" };
+export type ProviderConfiguration={ issuer:string; publicKey:string; environment:"production"|"test";testDiagnostic?:(detail:Readonly<{component:'provider-verification';stage:string;code:string;status:number|null;elapsedMs:number;aborted:boolean}>)=>void };
 // Trusted server adapter only: implement using the narrow provider-session reader,
 // never a browser claim, getUser alone, or a cached cross-request boolean.
 export type LiveProviderSessionLookup=(subject:string,sessionId:string,signal:AbortSignal)=>Promise<boolean>;
@@ -160,12 +160,19 @@ export function createProviderBoundary(config:ProviderConfiguration,liveSession:
     return result;
   }
   async function verify(client:InstanceType<typeof AuthClient>,signal:AbortSignal,access:string,binding:ProviderBinding):Promise<ProviderIdentity> {
+    const started=Date.now();let stage='signed-claims',status:number|null=null;
+    try{
     const identity=await claims(access,binding,true);
+    stage='current-user';
     const {data,error}=await client.getUser(access);
+    status=typeof error?.status==='number'&&Number.isSafeInteger(error.status)&&error.status>=100&&error.status<=599?error.status:null;
     if(error||!userIsCurrent(data.user,identity.subject,Date.now())) throw new ProviderAuthenticationError();
+    stage='live-provider-session';
     const exists=await liveSession(identity.subject,identity.sessionId,signal);
+    stage='live-provider-session-result';
     if(exists!==true||signal.aborted||Date.now()>=identity.expiresAt) throw new ProviderAuthenticationError();
     return Object.freeze({...identity,state:'provider_verified',localSessionAndTenantVerificationRequired:true});
+    }catch(error){if(config.environment==='test')try{const names=['JWTExpired','JWTClaimValidationFailed','JWSSignatureVerificationFailed','JWKSTimeout','ProviderSessionLookupError','ProviderAuthenticationError','AbortError','TimeoutError'];config.testDiagnostic?.(Object.freeze({component:'provider-verification',stage,code:error instanceof Error&&names.includes(error.name)?error.name:'REFUSED',status,elapsedMs:Date.now()-started,aborted:signal.aborted}));}catch{/* Diagnostic metadata cannot change authentication. */}throw error;}
   }
   return Object.freeze({
     issuerForServerBinding:()=>issuer.toString(),

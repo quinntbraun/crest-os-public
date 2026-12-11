@@ -1,0 +1,35 @@
+{
+  "profile": "crest.current167-finance-format-acceptance.v1",
+  "sourceParent": "97105816",
+  "financeProfile": "crest.posted-finance-source.v36",
+  "sourceSchemaVersion": 167,
+  "rowProfile": 25,
+  "native": {
+    "session": 67575,
+    "cases": 2,
+    "passed": 2,
+    "totalMs": 91462.6581,
+    "coreElapsedMs": 41307.2409,
+    "financeElapsedMs": 48754.6623,
+    "directory": ".local/owner-workspace167-handoff-629ebd07-a2e8-4dea-b4f9-0e668a11aef8"
+  },
+  "full220SourceManifestVerified": true,
+  "journalDebitsAndCreditsTie": true,
+  "all223WorkbookSheetsExact": true,
+  "rehashedSemanticForgeryRefused": true,
+  "v35RelabelRefused": true,
+  "localChecks": {
+    "unitCases": 28,
+    "unitFiles": 13,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "normalHttp167ExplicitlyClosed": true,
+  "normalCollector": false,
+  "auditedAccessHandoff": false,
+  "registry167Adopted": false,
+  "coordinatedRecovery": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spend": 0
+}

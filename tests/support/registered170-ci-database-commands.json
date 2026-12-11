@@ -1,0 +1,151 @@
+{
+  "source": "957ef32c138ab2c358933d6b5cb76de2b6f1a110",
+  "workflowSha256": "3fca607edd913dc7b26d18af2e0f3fc0cda2a8f2f912365309823bbbf8b3c52a",
+  "setup": [
+    "Verify runtime and install exact lockfile",
+    "Install verified database tooling",
+    "Install pinned recovery tooling"
+  ],
+  "commands": [
+    {
+      "name": "Verify runtime and install exact lockfile",
+      "condition": null,
+      "run": "        run: |\n          test \"$(node --version)\" = \"v24.22.0\"\n          test \"$(npm --version)\" = \"11.19.1\"\n          npm ci --ignore-scripts --no-fund"
+    },
+    {
+      "name": "Install verified database tooling",
+      "condition": null,
+      "run": "        run: node scripts/install-tools.mjs"
+    },
+    {
+      "name": "Prove proposed immutable catalog storage and audit integrity",
+      "condition": null,
+      "run": "        run: npm run test:catalog-storage-proposal"
+    },
+    {
+      "name": "Prove proposed trusted catalog saves, retries and scoped history",
+      "condition": null,
+      "run": "        run: npm run test:catalog-commands-proposal"
+    },
+    {
+      "name": "Prove exact proposed quote pricing against the independent application calculator",
+      "condition": null,
+      "run": "        run: npm run test:quote-pricing-proposal"
+    },
+    {
+      "name": "Prove proposed typed Draft storage, exact audits and independent aggregate checks",
+      "condition": null,
+      "run": "        run: npm run test:quote-storage-proposal"
+    },
+    {
+      "name": "Prove trusted owner Draft saves, replay, concurrency and scoped history",
+      "condition": null,
+      "run": "        run: npm run test:quote-commands-proposal"
+    },
+    {
+      "name": "Prove typed quote original-save review without weakening historical kinds",
+      "condition": null,
+      "run": "        run: npm run test:quote-resolution-proposal"
+    },
+    {
+      "name": "Install pinned recovery tooling",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: node scripts/install-recovery-tools.mjs"
+    },
+    {
+      "name": "Prove proposed catalog source CSV and independent encrypted recovery",
+      "condition": null,
+      "run": "        run: npm run test:catalog-source-proposal\n      # Independent disposable source fixture still reports its result when\n      # a separate quote validator fails. The failed prerequisite keeps the\n      # job/release blocked; this gathers evidence instead of hiding failures."
+    },
+    {
+      "name": "Prove quote domain source CSV and candidate encrypted recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-source-proposal"
+    },
+    {
+      "name": "Prove actual registered45 Draft upgrade, workflow and independent recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-registered"
+    },
+    {
+      "name": "Prove exact owner review, approval, immutable history and interrupted-action retirement",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-review-proposal"
+    },
+    {
+      "name": "Prove review source CSV and independent encrypted recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-review-source"
+    },
+    {
+      "name": "Prove registered46 upgrade, source, refusal and independent recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-review-registered"
+    },
+    {
+      "name": "Prove actual sharing, exact whole-quote acceptance and immutable agreements",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-commercial-proposal"
+    },
+    {
+      "name": "Prove commercial source retrieval, exact CSV reimport and independent restore",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-commercial-source"
+    },
+    {
+      "name": "Prove registered48 upgrade, refusal, source and independent recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:quote-commercial-registered"
+    },
+    {
+      "name": "Prove registered49 expense upgrade, source history and independent receipt recovery",
+      "condition": "${{ !cancelled() }}",
+      "run": "        run: npm run test:expenses-registered"
+    },
+    {
+      "name": "Prove registered44 catalog upgrade, retained workflow and independent recovery",
+      "condition": null,
+      "run": "        run: npm run test:catalog-registered"
+    },
+    {
+      "name": "Run isolated regression group",
+      "condition": null,
+      "run": "        run: |\n          npm run test:db\n          npm run test:migrations\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-compatibility.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider-baseline.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-provider168-source.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-baseline.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-backup169-source.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/hosted-install-custody.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/managed-install-atomic.test.mjs\n          npm run test:security-db\n          npm run test:identity-db\n          npm run test:sessions-db\n          npm run test:provider-db\n          npm run test:session-commands-db\n          npm run test:login-admission-db\n          npm run test:tenant-read-db\n          npm run test:mutation-fence-db\n          npm run test:operation-storage-db\n          npm run test:operation-lookup-db\n          npm run test:business-name-db\n          npm run test:business-settings-db\n          npm run test:customers-db\n          npm run test:addresses-db\n          npm run test:vehicles-db\n          npm run test:associations-db\n          npm run test:leads-db\n          npm run test:lead-state-db\n          npm run test:lead-vehicles-db\n          npm run test:lead-addresses-db"
+    },
+    {
+      "name": "Verify held current export, exact sources and independent encrypted recovery",
+      "condition": null,
+      "run": "        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/current-business-export170.test.mjs tests/integration/current-business-export170-http.test.mjs tests/integration/current-business-export170-catalog.test.mjs tests/integration/current-business-export170-instance.test.mjs tests/integration/current-business-export170-recovery.test.mjs tests/integration/current-business-export170-registered-source.test.mjs tests/integration/current-business-export170-managed-install.test.mjs"
+    },
+    {
+      "name": "Prove registered original-operation retirement, complete source and independent encrypted recovery",
+      "condition": null,
+      "run": "        run: npm run test:operation-resolution-db"
+    },
+    {
+      "name": "Prove registered atomic conversion, source export and encrypted recovery",
+      "condition": null,
+      "run": "        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/lead-conversion.test.mjs"
+    },
+    {
+      "name": "Encrypted isolated database recovery drill",
+      "condition": null,
+      "run": "        run: |\n          node --conditions=react-server --test tests/integration/recovery-distribution-version.test.mjs\n          npm run test:recovery-db\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-controller.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-command.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-capture-status.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-journal-context.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-journal-source-closure.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-funds-candidate139.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/workspace-export140.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-payables-sources.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-supplier-candidate141.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/workspace-supplier141.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/opening-document-custody.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-scheduled-capture.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/recovery-alert-dispatch.test.mjs\n          node --conditions=react-server --test --test-concurrency=1 tests/integration/operator-source-export.test.mjs"
+    },
+    {
+      "name": "Prove proposed durable export requests and fenced lease attempts",
+      "condition": null,
+      "run": "        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-jobs.test.mjs"
+    },
+    {
+      "name": "Prove registered43 journal upgrade, full workflow matrix and independent encrypted recovery",
+      "condition": null,
+      "run": "        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-registered.test.mjs"
+    },
+    {
+      "name": "Prove proposed atomic execution admission and mixed request concurrency",
+      "condition": null,
+      "run": "        run: node --conditions=react-server --test --test-concurrency=1 tests/integration/source-export-execution-admission.test.mjs"
+    }
+  ]
+}
