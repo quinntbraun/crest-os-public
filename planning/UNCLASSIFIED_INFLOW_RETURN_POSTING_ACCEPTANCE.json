@@ -1,0 +1,87 @@
+{
+  "profile": "crest.unclassified-inflow-return-posting-acceptance.v1",
+  "checkedAt": "2026-12-03T08:30:52.952Z",
+  "baseCommit": "d8851e83a44e4a11b85570e5f537e737e4581673",
+  "files": [
+    {
+      "path": "planning/proposals/unclassified_inflow_return.sql",
+      "sha256": "964f104172f8033eb0f17aa5755210ddfc53244ed7d2fdf66c7e37b30371478a"
+    },
+    {
+      "path": "scripts/assemble-unclassified-inflow-return.mjs",
+      "sha256": "0aa71593855bb473364f15ee5b15b895904117496f79822f21010565fa253c38"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-return-command.ts",
+      "sha256": "a313016a4e175948b405c6d77ed871ae07b5a70714e6c593d767aed95fd7bbe4"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-return-contract.ts",
+      "sha256": "2b22183208b7d7658e5fe93039b7f774ebeb5c3d7e2324e77e8996d2147ff63e"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-return-source.ts",
+      "sha256": "cb59e0691e2c0d1032996cd51b5f401b6292e8211215e6a240e4dc37c4929473"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return.test.mjs",
+      "sha256": "0ae21e9d3e178f9a7b97f370e1ccccf12eaafab345a916ac3d4ae144be365c0d"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-return-command.test.ts",
+      "sha256": "4c2289de21f9ee7e43ee0d92ca198d5f674f1af2e27be829948850843b20e621"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-return-source.test.ts",
+      "sha256": "e21e273ea795fdd081bbda9f428516fa83e4f17e88903fb0cf878500352026e0"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_RETURN_POSTING.md",
+      "sha256": "9372e059c6b418560de0617e4dd8883377d6f702d22afadbc6b1235d5f47a6ce"
+    }
+  ],
+  "assemblySha256": "bdd9d275e50ee90a3a4d468dcbfae195f74c04a5356c977248f240d92ed4270a",
+  "returnSourceSha256": "964f104172f8033eb0f17aa5755210ddfc53244ed7d2fdf66c7e37b30371478a",
+  "unitCases": 101,
+  "unitFailures": 0,
+  "fullTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "native": {
+    "sourceSha256": "bdd9d275e50ee90a3a4d468dcbfae195f74c04a5356c977248f240d92ed4270a",
+    "actualDeposit": "1000",
+    "actualReturn": "900",
+    "actualBankRecredit": "200",
+    "remainingUnidentified": "300",
+    "duplicateNoPosting": true,
+    "originalReceiptUnchanged": true,
+    "staleReviewRefused": true,
+    "parentCapacityEnforced": true,
+    "duplicateBankEvidenceRefused": true,
+    "lateRollback": true,
+    "extraJournalRefused": true,
+    "backdatedReuseRefused": true,
+    "concurrentReturnsSerialized": true,
+    "rootPreserved": true,
+    "normalRuntimeEnabled": false,
+    "completeBackup": false,
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 23307.6715,
+    "logSha256": "0fffabbb5e529e69ef3f73d305b53f7f4e235d5d9bb341ad388b99acb52abfb2"
+  },
+  "fullUnitSuiteRun": false,
+  "fullReleaseRun": false,
+  "sourceInventoryIntegrated": false,
+  "restrictedBackupReaderAccepted": false,
+  "neutralReimportAccepted": false,
+  "independentRestoreAccepted": false,
+  "returnRetirementAccepted": false,
+  "errorCorrectionWithoutBankMovementAccepted": false,
+  "ownerScreenImplemented": false,
+  "registered": false,
+  "normalRuntimeEnabled": false,
+  "completeBackup": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0,
+  "newSpendUsd": 0
+}

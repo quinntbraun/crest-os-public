@@ -1,0 +1,29 @@
+# Month-end pending-cost review decisions
+
+Held167 against registered166. Implements ACCOUNTING §11 permission to disclose known unfinished drafts in a visibly qualified period; it grants no posting or month-lock authority and makes no new tax or accounting classification. Normal runtime/HTTP/client activation remains closed.
+
+## Retained decisions
+
+Reuse the existing immutable operation/audit framework used by work reviews. An owner with recent finance authority selects an expense or supplier-bill root, the current cost-source fingerprint, even period generation and expected prior review. Under the exclusive finance fence the command rereads the cost inventory, selects the actual latest eligible unposted item and records its full original revision with evidence, reason and either reviewed or disclose_for_qualified_close. Never accept a caller-supplied item, amount, source-current flag or ready flag. Take mutation authority before original lookup to avoid session-lock upgrade deadlocks.
+
+A separate complete register contains every current pending cost. A review is current only when its period generation, source fingerprint and retained item still match. A reviewed-only note does not approve disclosure. A source revision invalidates affected current decisions; unchanged originals remain recoverable. A new replacement appends a contiguous review sequence with the exact prior operation. Competing replacements serialize and the loser creates no operation.
+
+The closing basis combines exact approved billing IDs with the current cost revision operation IDs. Bind the combined evidence to the complete closing source fingerprint, which already contains both registers; no second hashing protocol is introduced in the browser. Boundary/opening exceptions remain nonwaivable, all control requirements remain separate, and completeExceptionInventory/lockAuthorized/completeBooks stay false. Older166 workspace responses retain their prior behavior when the new optional capability is absent. Required-section parsing rejects an omitted cost-review register.
+
+## Recovery and source verification
+
+Standalone original lookup is read-only and supports old epochs. A fresh current-epoch owner action can retire a genuinely absent interrupted review with a retained reason/audit; it cannot retire an existing save. Retired operation IDs cannot be reused. Deferred database checks reconstruct the original cost revision, period scope, payload hash, review lineage and audit. No financial event/group or period lock may be attached to a cost-review operation. This adds no table or new money effect.
+
+The218-source candidate verifier independently binds every saved cost review/retirement to the retained original expense or bill revision, payload, audit and complete sequence. The original whole-inventory fingerprint is bound by the authoritative save and audit; offline verification does not claim to reconstruct every historical inventory at that instant or prove historical authorization/external completeness. Current writes still recompute the actual complete known-cost collector under the fence. All cost decisions remain in the existing operations/audits source tables; page23/its fixed dictionary are unchanged.
+
+## Executed acceptance
+
+Native36933 PASS175779.2216ms, .local/owner-fee161-runtime-6580a58a-b7e2-41bf-ba11-89df784a69ec. Actual expense/bill reviews, reviewed-only refusal to qualify,31-to32-cent source revision invalidating both earlier decisions, immutable original recovery, zero-operation stale-source refusal, concurrent replacement winner/loser, combined closing disclosure/omission refusal, old-epoch absent retirement with fresh-connection lookup, committed-original and retired-ID protections, and unchanged posted-history fingerprints pass. The same run verifies five saved cost reviews, one retirement and two chains, preserving all218 sources across CSV,221-sheet Excel/long-cell references and neutral SQL reimport.
+
+Fourteen focused units in three files, full types and affected lint pass. Saved approval/stale/unreviewed labels are connected to the existing cost component. After the native run, presentation-only changes were rendered with the actual validated database response at390/1440 in .local/reviewed-cost-surface-978f722c-8eba-4300-852a-26d43af373b9: filters/expense links, approved-disclosure labels, no horizontal overflow and zero tagged Axe violations pass. This is a standalone component, not full authenticated HTTP or a physical iPhone check. The component continues to state that review/disclosure does not post a cost or complete the month.
+
+Prior signature and JSON-expression failures are retained in PERIOD_CLOSE_COST_REVIEWS167_ACCEPTANCE.json. Earlier recorded export503/browser private-state failures remain undiagnosed by these scoped passes. No new ordinary execute grants, registered catalog/runtime/operator admission, build, installation or owner-data activation follows. Spend0.
+
+## Next essential closure
+
+Finish the global source/exception register and every finance-affecting source fence, then implement the authoritative close with frozen control/report/reconciliation/exception evidence and normal recovery/source coverage. In particular, existing cost inventory labels pre-cutover references using the initial-period flag; before closing later months, compare against the actual approved cutover as well so an old reference cannot become an ordinary waivable pending cost. Current incomplete-inventory/lock gates prevent premature activation. Complete normal167 migration/catalog/runtime/HTTP/client/export/coordinated recovery, real owner controls, volume-limit compatibility, worker/package deployment, live Calendar, independent protected restore/provider fencing and owner/iPhone acceptance. Actual Crest use is not ready.

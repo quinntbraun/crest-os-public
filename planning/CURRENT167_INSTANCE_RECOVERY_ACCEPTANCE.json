@@ -1,0 +1,97 @@
+{
+  "profile": "crest.current167-instance-database-recovery-acceptance.v1",
+  "sourceParent": "28686fda",
+  "native": {
+    "session": 19193,
+    "cases": 1,
+    "passed": 1,
+    "elapsedMs": 90271.8992,
+    "totalMs": 91700.597,
+    "directory": ".local/owner-workspace167-registered-44b20371-9d67-4ed1-9b6f-c30bd6e1c319"
+  },
+  "candidateSha256": "7bd5438db35acb055aa7c5a276bf47a6e763d59eedbfac13be0702f6a1888f7f",
+  "registrySha256": "9b4f643ae8648014d0cff962133e6bba3d7d1cee6bf99fc0292efaa0eaa3ad0c",
+  "ordinaryCli167RegisteredInDisposableTarget": true,
+  "ordinaryCliLateFailureRollsBackAllSchemaMetadataGrantsAndLedger": true,
+  "rollbackCatalog": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1814,
+      "sha256": "d0154758cdc36d364de64632c134b1dac6d2c277c7ae2b632a2fe6a02d4a36a1",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19556,
+      "sha256": "c2d692b8a205160afbd231e6353145c9baeaad1175d950d5d91fbc1aa76da7d1",
+      "completeBackup": false
+    }
+  },
+  "old166HistoryAndNoOpPreserved": true,
+  "observed": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1930,
+      "sha256": "61236d54a9534b5e6ede5cf7df531d07cf63a9a4fc7e252e33bb9083de1c50a3",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "29bbbade98f86afea18ffce9250ef9ba2e89b54adcb0500be1e11aab63337681",
+      "completeBackup": false
+    }
+  },
+  "metadataColumnOnlyRead": {
+    "usage": true,
+    "create": false,
+    "version": true,
+    "name": true,
+    "statements": false,
+    "writes": false
+  },
+  "sourceSchema167AndFinance36Verified": true,
+  "archiveDigestAndBytesExact": true,
+  "receiptOperationAuditPayloadExact": true,
+  "wrongSchemaExpiredAndForeignActorRefused": true,
+  "noRefusedAccessOrFinancialRows": true,
+  "postHandoffSourceProofVerified": true,
+  "ledgerUnchanged": true,
+  "rootRegistryAdopted": false,
+  "normalHttpConfigured": true,
+  "actualHttpsSessionCsrfContextAndDownload": true,
+  "actualRestrictedExportCollector": true,
+  "actualHttpArchiveAuditDigestExact": true,
+  "productionAdmission": false,
+  "fullApplicationRuntime167": false,
+  "instanceSummary": {
+    "sources": 242,
+    "records": 445,
+    "foreignKeys": 1041,
+    "journalBalanced": true,
+    "all220BusinessSourceSemanticsVerified": true,
+    "actualRestrictedSnapshotDumpEncrypted": true,
+    "actualDecryptionDigestVerified": true,
+    "freshDatabaseRestoreAndAll242SourcesExact": true,
+    "restoredCatalogReferencesFullTableFingerprintsAndFinancialControlsExact": true,
+    "sameClusterRolesOnly": true,
+    "offLaptopOrProviderRecovery": false,
+    "newFamilyRowCounts": {
+      "crest.accounting_period_reopenings": 0,
+      "crest.owner_custody_initial_reviews": 0,
+      "crest.owner_external_evidence_order_entries": 0,
+      "crest.owner_external_evidence_order_heads": 1
+    },
+    "coordinatedRecovery": false
+  },
+  "coordinatedRecovery": false,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false,
+  "localChecks": {
+    "unitCases": 20,
+    "unitFiles": 4,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "spend": 0
+}

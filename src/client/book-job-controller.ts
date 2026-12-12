@@ -20,19 +20,20 @@ export type BookingAgreement=Exclude<Awaited<ReturnType<typeof scheduling.agreem
 type Store=ReturnType<typeof createPendingSchedulingStore>;
 type Phase='loading'|'ready'|'pending'|'review'|'signed-out'|'unavailable'|'blocked'|'committed';
 type QuoteChoice=Readonly<{familyId:string;title:string;state:string}>;
-export type BookJobView=Readonly<{phase:Phase;busy:boolean;message:string;context:Context|null;agreement:BookingAgreement|null;work:BookingWork|null;quoteRows:readonly QuoteChoice[];quotesMore:boolean;vehicleRows:readonly Vehicle[];vehiclesMore:boolean;jobId:string;reference:string;canRetry:boolean;savedJobId:string;addresses:readonly CustomerAddress[];addressesMore:boolean;addressesAvailable:boolean}>;
+export type BookJobView=Readonly<{phase:Phase;busy:boolean;message:string;selectionNeeded?:true;context:Context|null;agreement:BookingAgreement|null;work:BookingWork|null;quoteRows:readonly QuoteChoice[];quotesMore:boolean;vehicleRows:readonly Vehicle[];vehiclesMore:boolean;jobId:string;reference:string;canRetry:boolean;savedJobId:string;addresses:readonly CustomerAddress[];addressesMore:boolean;addressesAvailable:boolean}>;
 export const initialBookJobView:BookJobView=Object.freeze({phase:'loading',busy:true,message:'Checking accepted scope and booking access…',context:null,agreement:null,work:null,quoteRows:[],quotesMore:false,vehicleRows:[],vehiclesMore:false,jobId:'',reference:'',canRetry:false,savedJobId:'',addresses:[],addressesMore:false,addressesAvailable:false});
 export function createBookJobController(deps:{store:Store;blockers?:readonly Store[];change:(view:BookJobView)=>void;api?:typeof scheduling;session?:typeof authentication.session;lookup?:typeof lookupSchedulingOriginal;addressApi?:typeof addresses;quoteApi?:typeof quotes;vehicleApi?:typeof vehicles;id?:()=>string}){
  const api=deps.api??scheduling,session=deps.session??authentication.session,lookup=deps.lookup??lookupSchedulingOriginal,addressApi=deps.addressApi??addresses,id=deps.id??(()=>crypto.randomUUID());
+ let selectionNeeded=false;
  let alive=true,active:AbortController|null=null,phase:Phase='loading',message=initialBookJobView.message,context:Context|null=null,agreement:BookingAgreement|null=null,pending:PendingScheduling|null=null,original:BookJobCommand|null=null,jobId='',savedJobId='',canRetry=false,rows:readonly CustomerAddress[]=[],addressesMore=false,addressesAvailable=false;
  const quoteApi=deps.quoteApi??quotes,vehicleApi=deps.vehicleApi??vehicles;
  let selected:readonly BookingAgreement[]=[],extraVehicles:readonly BookingVehicleChoice[]=[],quoteRows:readonly QuoteChoice[]=[],vehicleRows:readonly Vehicle[]=[],quotesMore=false,vehiclesMore=false,quoteSearch='',vehicleSearch='',quoteCursor:string|null=null,vehicleCursor:string|null=null;
  const work=()=>combineBookingWork(selected,extraVehicles);
  const eligible=()=>!!pending&&!!context&&pending.businessId===context.context.businessId&&pending.binding===context.binding;
  const same=(a:Context,b:Context)=>a.binding===b.binding&&a.context.businessId===b.context.businessId&&a.context.operatorId===b.context.operatorId&&a.amendedSchedulingAvailable===b.amendedSchedulingAvailable&&a.context.writeState===b.context.writeState&&a.context.recoveryEpoch===b.context.recoveryEpoch;
- const view=():BookJobView=>Object.freeze({phase,busy:!!active,message,context:phase==='ready'?context:null,agreement:phase==='ready'?agreement:null,work:phase==='ready'&&agreement?work():null,quoteRows:phase==='ready'?quoteRows:[],quotesMore:phase==='ready'&&quotesMore,vehicleRows:phase==='ready'?vehicleRows:[],vehiclesMore:phase==='ready'&&vehiclesMore,jobId:phase==='ready'?jobId:'',reference:phase==='pending'&&eligible()?pending!.reference.operationId:'',canRetry:phase==='pending'&&!active&&canRetry,savedJobId:phase==='committed'||phase==='pending'&&eligible()?savedJobId:'',addresses:phase==='ready'?rows:[],addressesMore:phase==='ready'&&addressesMore,addressesAvailable:phase==='ready'&&addressesAvailable});
+ const view=():BookJobView=>Object.freeze({phase,busy:!!active,message,...phase==='blocked'&&selectionNeeded?{selectionNeeded:true as const}:{},context:phase==='ready'?context:null,agreement:phase==='ready'?agreement:null,work:phase==='ready'&&agreement?work():null,quoteRows:phase==='ready'?quoteRows:[],quotesMore:phase==='ready'&&quotesMore,vehicleRows:phase==='ready'?vehicleRows:[],vehiclesMore:phase==='ready'&&vehiclesMore,jobId:phase==='ready'?jobId:'',reference:phase==='pending'&&eligible()?pending!.reference.operationId:'',canRetry:phase==='pending'&&!active&&canRetry,savedJobId:phase==='committed'||phase==='pending'&&eligible()?savedJobId:'',addresses:phase==='ready'?rows:[],addressesMore:phase==='ready'&&addressesMore,addressesAvailable:phase==='ready'&&addressesAvailable});
  const emit=()=>{if(alive)deps.change(view());};
- function clearPrivate(){agreement=null;selected=[];extraVehicles=[];quoteRows=[];vehicleRows=[];quotesMore=false;vehiclesMore=false;quoteSearch='';vehicleSearch='';quoteCursor=null;vehicleCursor=null;original=null;rows=[];addressesMore=false;addressesAvailable=false;jobId='';canRetry=false;savedJobId='';}
+ function clearPrivate(){selectionNeeded=false;agreement=null;selected=[];extraVehicles=[];quoteRows=[];vehicleRows=[];quotesMore=false;vehiclesMore=false;quoteSearch='';vehicleSearch='';quoteCursor=null;vehicleCursor=null;original=null;rows=[];addressesMore=false;addressesAvailable=false;jobId='';canRetry=false;savedJobId='';}
  function pendingMessage(text:string){clearPrivate();phase='pending';message=text;}
  const live=(signal:AbortSignal)=>{if(!alive||signal.aborted||active?.signal!==signal)throw Error();};
  async function fresh(signal:AbortSignal){const proof=await session(signal);live(signal);const next=await api.workspace(proof,signal);live(signal);return {proof,next};}
@@ -50,7 +51,7 @@ export function createBookJobController(deps:{store:Store;blockers?:readonly Sto
    message=saved?'The server confirmed this job was saved. Local reference cleanup could not be verified. Review the saved job and check the original before another booking.':'No booking was saved. Local reference cleanup could not be verified. Review the original request before preparing another booking.';return;
   }
   pending=null;
-  if(result.state==='conflict'){clearPrivate();context=null;phase='review';message=result.reason==='review'?'The schedule or travel review changed. No booking was saved. Reload accepted scope and review the schedule before another attempt.':'The '+result.reason+' facts changed or are unavailable. No booking was saved. Reload current accepted scope.';return;}
+  if(result.state==='conflict'){clearPrivate();context=null;phase='review';message=result.reason==='review'?'The schedule or travel review changed. No booking was saved. Reload accepted scope and review the schedule before another attempt.':result.reason==='pickup_policy'?'Set a pickup handoff policy in Service arrangements before booking Pickup + Return. No booking was saved.':'The '+result.reason+' facts changed or are unavailable. No booking was saved. Reload current accepted scope.';return;}
   const saved=result.receipt.jobId;clearPrivate();context=null;savedJobId=saved;phase='committed';message='Confirmed job saved. Open its retained visit details in Schedule.';
  }
  async function inspect(proof:Awaited<ReturnType<typeof authentication.session>>,signal:AbortSignal){
@@ -58,7 +59,7 @@ export function createBookJobController(deps:{store:Store;blockers?:readonly Sto
   const result=await lookup({schemaVersion:1,businessId:pending.businessId,commandType:'operations.job.book',reference:pending.reference},proof,signal);live(signal);
   if(result.state!=='absent'){
    // The command-specific parser and client bind the exact original identity.
-   if(!('jobId'in result.receipt)||result.receipt.version!=='1')throw Error();
+   if(!('jobId'in result.receipt)||!('version'in result.receipt)||result.receipt.version!=='1')throw Error();
    finish(result as Awaited<ReturnType<typeof api.book>>);return;
   }
   canRetry=!!original&&context?.context.writeState==='ready'&&context.context.recoveryEpoch===pending.reference.recoveryEpoch;
@@ -68,7 +69,7 @@ export function createBookJobController(deps:{store:Store;blockers?:readonly Sto
   clearPrivate();context=null;phase='loading';message='Loading current accepted scope…';pending=deps.store.read();const {proof,next}=await fresh(signal);context=next;
   if(pending){phase='pending';message='Checking the original booking…';if(eligible())await inspect(proof,signal);else message='The original booking belongs to a different authenticated context. Return to that context for review.';return;}
   if(deps.blockers?.some(store=>store.read()!==null)){phase='blocked';message='Review the other interrupted scheduling change before booking a new visit.';return;}
-  if(!customerUuid(familyId)){phase='blocked';message='Open an accepted quote and choose “Book a visit” to select its agreed work.';return;}
+  if(!customerUuid(familyId)){selectionNeeded=true;phase='blocked';message='Open an accepted quote and choose “Book a visit” to select its agreed work.';return;}
   const current=await api.agreement(next.context.businessId,familyId,proof,signal);live(signal);
   if('state'in current){phase='blocked';message='No current accepted agreement is available. Reopen the saved quote and check its acceptance.';return;}
   if(current.customer.archived_at!==null){phase='blocked';message='This customer is archived. Review the customer record before booking another visit.';return;}
@@ -160,7 +161,7 @@ export function createBookJobController(deps:{store:Store;blockers?:readonly Sto
   if(phase!=='pending'||!pending||!original||!canRetry)return;canRetry=false;const request=original,{proof,next}=await fresh(signal);context=next;
   if(!eligible()||next.context.writeState!=='ready'||next.context.recoveryEpoch!==request.recoveryEpoch)throw Error();deps.store.require(pending);
   const found=await lookup({schemaVersion:1,businessId:pending.businessId,commandType:'operations.job.book',reference:pending.reference},proof,signal);live(signal);
-  if(found.state!=='absent'){if(!('jobId'in found.receipt)||found.receipt.version!=='1')throw Error();finish(found as Awaited<ReturnType<typeof api.book>>);return;}
+  if(found.state!=='absent'){if(!('jobId'in found.receipt)||!('version'in found.receipt)||found.receipt.version!=='1')throw Error();finish(found as Awaited<ReturnType<typeof api.book>>);return;}
   const result=await api.book(request,proof,signal);live(signal);finish(result);
  },failedSave);
  function suspend(){active?.abort();active=null;clearPrivate();context=null;phase=pending?'pending':'review';message=pending?'Private booking details cleared. Load and check the original request before continuing.':'Private booking form cleared. Reload current accepted scope before continuing.';emit();}

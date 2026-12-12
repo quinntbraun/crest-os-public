@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "registeredSourceOnly": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": "blocked",
+  "completeBackup": false,
+  "completePortableExport": false,
+  "previousRegistry": {
+    "file": "tests/support/registered149-migration-checksums.json",
+    "sha256": "e563b3732fde07147445fa02b6616a0793b07a1314a9813539e7b00ada2bf7dc"
+  },
+  "previousCoverage": {
+    "file": "tests/support/registered149-security-export-coverage.json",
+    "sha256": "e3959c15425ba3c789ffb29535bf9191c9d7d2eafdd1d53c8515125283313ecc"
+  },
+  "previousCompatibility": {
+    "file": "tests/support/registered149-compatibility.json",
+    "sha256": "b15e82380d8c823af35db68917fc4b5058bf163d8f97520afa68eef191121214"
+  },
+  "migration": {
+    "version": "20270503185000",
+    "file": "supabase/migrations/20270503185000_money_account_fees.sql",
+    "sha256": "1cfc3bca9c7fe919eb89ad4cd41aedaf8ca4b2b5170c80816f9aabcc9fa44a87"
+  },
+  "parts": [
+    {
+      "path": "planning/proposals/20270503170000_fee_identity_attribution.sql",
+      "offset": 0,
+      "bytes": 21452,
+      "sha256": "3e07bcd1b468d3de0ffe76d21466d69df0d8f89a7dfbcdcf1d6ac700c6c5396c"
+    },
+    {
+      "path": "planning/proposals/20270503173000_fee_attribution_recovery.sql",
+      "offset": 21465,
+      "bytes": 11901,
+      "sha256": "2322771fb7cf1311e2d481617af97d3ce755fb3cf5e8324eb6906ec0ab2007b9"
+    },
+    {
+      "path": "planning/proposals/20270503180000_money_account_fee_storage.sql",
+      "offset": 33379,
+      "bytes": 9602,
+      "sha256": "0a987619f5972a8f9551c33219ed2d305bce856e74ea850c724a747da161b22d"
+    },
+    {
+      "path": "planning/proposals/20270503181000_money_account_fee_posting.sql",
+      "offset": 42994,
+      "bytes": 12863,
+      "sha256": "19f5dc3bbe4897cf4ce127c9638c448ce4ffae2af335aa0b06cedafe1949d987"
+    },
+    {
+      "path": "planning/proposals/20270503182000_money_account_fee_command.sql",
+      "offset": 55870,
+      "bytes": 10289,
+      "sha256": "66a4fe375f0c49399b2ea3dfc4b862fbc5bc94d31566c99f690d181afaa441cc"
+    },
+    {
+      "path": "planning/proposals/20270503183000_money_account_fee_recovery.sql",
+      "offset": 66172,
+      "bytes": 12334,
+      "sha256": "66e988bfa78d3cb14bf15f0730d333c57fbbbb68766b26ae924aaed861dbdaec"
+    },
+    {
+      "path": "planning/proposals/20270503184000_embedded_fee_identity_gate.sql",
+      "offset": 78519,
+      "bytes": 5169,
+      "sha256": "78a3dc3a5a7a5ef0e81c882356dd2122588d3a3db3c8b00fe646e988e01ff6b5"
+    },
+    {
+      "path": "planning/proposals/20270504170000_receipt_fee_storage.sql",
+      "offset": 83701,
+      "bytes": 4809,
+      "sha256": "a34987543880e0d1bda1effe283989746fb8a6e1ad479ec672135aaada655f71"
+    },
+    {
+      "path": "planning/proposals/20270504171000_receipt_fee_posting.sql",
+      "offset": 88523,
+      "bytes": 33402,
+      "sha256": "1309dfc53fec017001e3e7cc3781c8c60bdc93caa3a1e6fba79d9e651145f099"
+    },
+    {
+      "path": "planning/proposals/20270504172000_receipt_fee_command.sql",
+      "offset": 121938,
+      "bytes": 25216,
+      "sha256": "7e6b91d83029271d9e5f5d88589f9ea7747909ae8a676afc461809506b099438"
+    },
+    {
+      "path": "planning/proposals/20270504173000_receipt_zero_net_evidence.sql",
+      "offset": 147167,
+      "bytes": 5084,
+      "sha256": "2d573ec35efb8bdbe8bfd1d39b6e9eda2eb55c6a34fe69815e540458572de93d"
+    },
+    {
+      "path": "planning/proposals/20270504180000_fee_source_vocabulary.sql",
+      "offset": 152264,
+      "bytes": 7971,
+      "sha256": "d11a821e97fe1106a8b6f871765836d9bee14bbf9b89a3a8e6cb1355e517607c"
+    },
+    {
+      "path": "planning/proposals/20270505170000_fee_report_history.sql",
+      "offset": 160248,
+      "bytes": 61554,
+      "sha256": "faf169f1177134d9c2a4d71b30f6a0c000fc95eb9dc3313e01672dd55ed056fa"
+    },
+    {
+      "path": "planning/proposals/20270506170000_fee_journal_history.sql",
+      "offset": 221815,
+      "bytes": 23352,
+      "sha256": "252326b8028e4399849a824eb2d7b32c1641eb0c826114ef624f9578af5fa292"
+    },
+    {
+      "path": "planning/proposals/20270506180000_fee_period_counts.sql",
+      "offset": 245180,
+      "bytes": 15830,
+      "sha256": "989d20390f45fb5af6012ef903d179c4ea8255bea7eb5d85c6d5524cc2eb4dd1"
+    },
+    {
+      "path": "planning/proposals/20270506190000_money_account_fee_workspace.sql",
+      "offset": 261023,
+      "bytes": 6813,
+      "sha256": "3a002daf7c5c66b75cf2ba6fff63668ba70ec96552afbb8106dd7becf1b60fe9"
+    },
+    {
+      "path": "planning/proposals/20270506200000_transfer_fee_options.sql",
+      "offset": 267849,
+      "bytes": 1965,
+      "sha256": "5409f924fc80cae2f569c3fe0e51612697883eb9daf5170869621a63e3e59763"
+    },
+    {
+      "path": "planning/proposals/20270506210000_fee_finance_export_handoff.sql",
+      "offset": 269827,
+      "bytes": 4470,
+      "sha256": "beac784b6f3c0626e24f1efc97db2dd071f58fdcc039b1ad82366a0bc81a54dd"
+    },
+    {
+      "path": "planning/proposals/20270506220000_fee_reference_review.sql",
+      "offset": 274310,
+      "bytes": 9344,
+      "sha256": "0b97403fe2f56f36e8d7030b6367671c3d091fb0c02880a523b8766402ee6148"
+    },
+    {
+      "path": "planning/proposals/20270507170000_period_close_work_review.sql",
+      "offset": 283667,
+      "bytes": 22325,
+      "sha256": "289909584f060c7cd228d107072e6f2775b2583613e9aaf75e6d275aa6f27ce2"
+    },
+    {
+      "path": "planning/proposals/20270507180000_period_close_work_disclosures.sql",
+      "offset": 306005,
+      "bytes": 3994,
+      "sha256": "9722ab0f1b834ba0da3eca0fe77dac805101385acd62e6a5aa192e4d3c4e5380"
+    },
+    {
+      "path": "planning/proposals/20270507190000_period_close_outstanding_inventory.sql",
+      "offset": 310012,
+      "bytes": 2996,
+      "sha256": "67388b92898361642badc0f33f406777751c5dee1376fa2086a6b7c1e8c8aa39"
+    },
+    {
+      "path": "planning/proposals/20270507200000_period_close_balance_reviews.sql",
+      "offset": 313021,
+      "bytes": 3414,
+      "sha256": "1a7c6a383ee243813cbdf14d756cc25f805e74730f899b357d5780c8c0e7fb0b"
+    }
+  ],
+  "separator": "\nRESET ROLE;\n",
+  "coverage": {
+    "file": "planning/SECURITY_EXPORT_COVERAGE.json",
+    "sha256": "cf04d9636bca5ab8ac92be08c9b196eb5aac6364ec91ca74ed5e0feb652e211a"
+  },
+  "evidence": {
+    "heldPopulatedFeeSourceDirectory": ".local/fee150-attribution-d8dd6cd2-40f2-4859-a035-5d7da460188e",
+    "heldPopulatedFeeSourcePassed": true,
+    "currentOwnerMoneySource": "c242f510",
+    "currentOwnerMoneyRestoreDirectory": ".local/owner-custody-expense-5f2d92f3-3684-4b97-b6dd-cb36737c4dd6",
+    "registeredAcceptancePending": false,
+    "installed": false,
+    "registeredNativeSourceCommit": "4bad8ab3",
+    "registeredNativeDirectory": ".local/fee150-attribution-8e4e10e1-4eb2-4462-b297-bac8ec934263",
+    "registeredNativePassed": true,
+    "registeredNativeDurationMs": 97357.627,
+    "registeredUpgradeAndPrivateExportRestore": true,
+    "normalRecoveryRunAdmissionAccepted": false,
+    "sourceStorageBytesVerified": true
+  }
+}

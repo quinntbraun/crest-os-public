@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "sourceSchemaVersion": 165,
+  "sourceCommit": "f84c7a960661192ebf3411a944d2a4d00c1edd86",
+  "nativeSession": 70386,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 220697.5705,
+  "artifactDirectory": ".local/owner-fee161-runtime-e867ea75-dfd7-4656-9373-c0220b3acc11",
+  "rawProofSha256": "a89473377333c15950e6be9c815b54387e098d1873b4b5af84bd48c91086f3e5",
+  "genuineReactAndMfa": true,
+  "actualImmutableSave": true,
+  "responseLostAfterRealCommit": true,
+  "opaqueReferenceOnly": true,
+  "reloadOriginalRecovery": true,
+  "currentStatusVerified": true,
+  "replacementPreparationVerified": true,
+  "privateStateClearedOnPageHide": true,
+  "phoneWidth": 390,
+  "desktopWidth": 1440,
+  "noHorizontalOverflow": true,
+  "axeViolations": 0,
+  "reducedMotion": true,
+  "physicalPhoneVerified": false,
+  "fullNextApplicationVerified": false,
+  "productionActivation": false,
+  "captures": [
+    {
+      "width": 390,
+      "file": ".local/owner-fee161-runtime-e867ea75-dfd7-4656-9373-c0220b3acc11/custody-period-review-390.png",
+      "sha256": "89a48b7deed5c3a26d7119ad5ee86ccfd87d73edeb9e32f3e72d0bea46f26440",
+      "visuallyInspected": true
+    },
+    {
+      "width": 1440,
+      "file": ".local/owner-fee161-runtime-e867ea75-dfd7-4656-9373-c0220b3acc11/custody-period-review-1440.png",
+      "sha256": "c9c009307d19419c8620166a6aa80f40c1739c66e965af677ee1b200e1ae6e2d",
+      "visuallyInspected": true
+    }
+  ],
+  "focusedCases": 10,
+  "focusedFiles": 3,
+  "limitations": {
+    "fullSavedReviewHistoryDirectoryPending": true,
+    "authoritativeCloseReopenPending": true,
+    "fullOwnerWorkflowCompletion": false,
+    "actualCompiledImageUpdated": false,
+    "syntheticBusinessData": true
+  },
+  "ownerDatabaseApplied": false,
+  "realUseReady": false
+}

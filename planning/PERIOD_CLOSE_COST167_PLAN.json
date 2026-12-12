@@ -1,0 +1,33 @@
+{
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "file": "planning/proposals/period_close_cost_inventory167.sql",
+  "sha256": "f0b8d1e8bf879b46a7c456a4ee893971fe39fd75b0eb730aad896f5b8d7f6c2c",
+  "purpose": "Include retained paid-expense and supplier-bill draft histories in closing source review; prevent insertion/date movement into or out of locked periods.",
+  "scope": "Known relevant cost roots and complete revision histories, including voids, posted original links, moved-out and pre-cutover sources. Not a full exception register or close approval.",
+  "periodFence": "Use the finance fence before source reads and before cost revision insertion; inspect both prior and new effective dates against the latest period lock.",
+  "preFinanceSetup": "Cost recording remains possible before finance setup; configured locked dates are still checked.",
+  "futureScope": "A new root whose only source dates are later than period end is excluded. Changes to previously relevant roots remain visible.",
+  "pendingOpeningReview": "Pre-cutover references are retained separately; this module does not create opening costs or decide their completeness.",
+  "nativeAccepted": true,
+  "ownerUiAndNormalRuntimeAdmission": false,
+  "completeExceptionInventory": false,
+  "lockAuthorized": false,
+  "realUseReady": false,
+  "sourceTimeZone": "UTC within collector; business period zone retained separately",
+  "nativeEvidence": "planning/PERIOD_CLOSE_COST167_ACCEPTANCE.json",
+  "remaining": [
+    "Complete source/exception register including suspense/duplicates/required tax reviews and qualified cost disclosures",
+    "Complete all finance-affecting source fences for authoritative close",
+    "Registered client/server capability handshake and authenticated complete-screen test",
+    "Normal167 catalog/runtime/source/recovery adoption",
+    "Authoritative close/reopen with immutable original evidence"
+  ],
+  "ownerWorkspaceKnownExceptionIntegration": {
+    "implemented": true,
+    "candidateAccepted": true,
+    "evidence": "planning/PERIOD_CLOSE_KNOWN_SOURCES167_ACCEPTANCE.json",
+    "conditionalComponent": true,
+    "normalHttpAdmission": false
+  }
+}

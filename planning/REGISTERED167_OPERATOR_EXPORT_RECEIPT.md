@@ -1,0 +1,9 @@
+# Correct registered167 operator-export delivery identity
+
+The ordinary operator command already selected `captureInstanceSources167` and `formatInstanceSourceExport167`, and required the instance request format for registered167. Its final delivery metadata chain stopped at166. A successful167 export therefore received the old generic instance-delivery profile and omitted sourceSchemaVersion/catalogRegistered, despite using the correct registered capture and formatter.
+
+The receipt now selects `crest.private-instance167-export-delivery.v1` and includes sourceSchemaVersion167/catalogRegistered:true under the existing registered167 branch. Older delivery branches, file contents, manifest hashes, counts, capture/catalog checks, private-file handling and source-snapshot behavior are unchanged. There is no candidate168 admission, SQL/schema/grant change, export rewrite or new completeness claim; existing referenceClosureVerified/completePortableExport/completeBackup remain false. No separate closed receipt consumer in the current source/scripts required an update.
+
+Types, affected lint, whitespace and optimized Next/server build pass. Source/host build fingerprint matches571df9259e95031cf56ab030f3a9cb3a893c5075e48bd226009660dc38017d04, registered167. This small receipt-only correction did not rerun a full native export/capture suite, and no new native CLI acceptance is claimed. Source capture/formatter acceptance remains scoped to its prior evidence. Future schema adoption must keep capture, formatter and delivery-profile/schema annotation branches aligned.
+
+This fixes operator identification of a completed export; it does not resolve remaining runtime/provider/key custody, normal candidate release, business/capacity, recovery or owner/device launch gates. No installed app, real data, publication or spend changed; real use remains NOT READY.

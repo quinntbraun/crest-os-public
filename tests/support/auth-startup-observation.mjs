@@ -1,0 +1,5 @@
+// Failure metadata only. A Docker State object may contain private error text.
+export function authStartupObservation(stage,health,state){
+ const count=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000?value:null;
+ return Object.freeze({profile:'crest.synthetic-auth-startup-failure.v1',stage:['signing_keys','container_create','container_start','health','admin_client'].includes(stage)?stage:'other',attempts:count(health?.attempts),probeFailures:count(health?.probeFailures),lastStatus:Number.isInteger(health?.lastStatus)&&health.lastStatus>=100&&health.lastStatus<=599?health.lastStatus:null,expectedHealth:health?.expectedHealth===true,process:state&&typeof state==='object'?Object.freeze({running:state.Running===true,oomKilled:state.OOMKilled===true,exitCode:Number.isInteger(state.ExitCode)&&state.ExitCode>=-255&&state.ExitCode<=255?state.ExitCode:null,status:['created','running','paused','restarting','removing','exited','dead'].includes(state.Status)?state.Status:'other'}):null});
+}

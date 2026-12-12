@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {unzipSync,strFromU8} from 'fflate';
+import {verifyPeriodClosingCandidateSource,formatPeriodClosingCandidateSource} from '../../src/bookkeeping/period-closing-source.ts';
+import {captureHeldOwnerCandidateSource} from '../../src/bookkeeping/held-owner-source.ts';
+import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
+import {captureAndCompletePeriodClosingExport} from '../../src/tooling/period-closing-export-capture.ts';
+import {parseClosingExportRoot,parseClosingExportVolume} from '../../src/tooling/period-closing-export-manifest.ts';
+import {readCurrentBusinessCsv} from '../../src/security/current-business-source-csv.ts';
+import {sheetRows} from './owner-custody-source-candidate.mjs';
+export async function exercisePeriodClosingSource168({sandbox,target,owner,directory}){
+ let stage='capture';const reader=await sandbox.connect(target);let envelope;
+ try{
+  await reader.query('SET ROLE crest_export');await reader.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  envelope=await captureHeldOwnerCandidateSource('closing',owner.business,async(sql,args)=>(await reader.query(sql,args)).rows,()=>{});
+  // Synthetic business rows only; never auth/provider metadata. Retain locally
+  // for offline verifier diagnosis without repeatedly recreating the database.
+  await writeFile(directory+'/closing-source-capture.synthetic.json',JSON.stringify(envelope.forRecoveryTools())+'\n');
+  await verifyPeriodClosingCandidateSource(envelope.forRecoveryTools());
+ // eslint-disable-next-line preserve-caught-error -- Database failures may contain private values; retain only source module/line diagnostics.
+ }catch(error){const frames=[...String(error.stack??'').matchAll(/[\\/]([a-z][a-z0-9-]+)\.ts:(\d+):/g)].map(m=>({module:m[1],line:Number(m[2])}));console.log(JSON.stringify({closeExportStage:stage,sourceFrames:frames}));throw Error('PERIOD_CLOSING_EXPORT_CAPTURE_REQUIRED',{cause:{sourceFrames:frames}});}finally{await reader.query('ROLLBACK');await reader.end();}
+ try{
+  const data=envelope.forRecoveryTools();stage='verify';const checked=await verifyPeriodClosingCandidateSource(data);assert.equal(checked.closes,2);assert(checked.retirements>=2);assert(checked.postedOriginals>0);assert(checked.componentReceipts>0);assert(checked.componentOperationReferences>=checked.componentReceipts);assert.equal(checked.retainedCostInventoryMembershipVerified,true);assert.equal(checked.retainedReviewSelectionsVerified,true);assert(checked.selectedOriginalReviews>0);assert.equal(data.sources.length,221);
+  stage='format';const formatted=await formatPeriodClosingCandidateSource(envelope,'a'.repeat(40)),manifest=JSON.parse(formatted.manifest),escapes=JSON.parse(Buffer.from(formatted.files['source_escape_map.json']).toString('utf8'));
+  for(const file of manifest.files){assert.equal(formatted.files[file.name].byteLength,file.bytes);assert.equal(createHash('sha256').update(formatted.files[file.name]).digest('hex'),file.sha256);}
+  stage='csv';for(const source of data.sources){const name=source.source.replace('.','_')+'.csv';assert.deepEqual(readCurrentBusinessCsv(Buffer.from(formatted.files[name]).toString('utf8'),source.columns,escapes[name]),source.rows);}
+  stage='workbook';const book=unzipSync(formatted.files['business_records.xlsx']),source=data.sources.at(-1),matrix=sheetRows(strFromU8(book['xl/worksheets/sheet'+(data.sources.length+3)+'.xml']),source.columns.length);assert.deepEqual(matrix[0],source.columns);assert.equal(matrix.length,source.rows.length+1);
+  for(const [i,row]of source.rows.entries())for(const [j,column]of source.columns.entries()){const value=row[column];if(value!==null&&value.length>32767)assert(matrix[i+1][j].includes('Full value in crest_accounting_period_closes.csv'));else assert.equal(matrix[i+1][j],value);}
+  stage='neutralReimport';const neutral=await sandbox.connect(await sandbox.database());try{await neutral.query(Buffer.from(formatted.files['neutral_reimport.sql']).toString('utf8'));for(const source of data.sources){const table='crest_closing_candidate_source.'+source.source.replace('.','_'),order=source.primaryKey.map(key=>'"'+key+'" COLLATE "C"').join(',');assert.deepEqual((await neutral.query('SELECT * FROM '+table+' ORDER BY '+order)).rows,source.rows);}assert.equal((await neutral.query("SELECT count(*)::int AS count FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='crest_closing_candidate_source'")).rows[0].count,0);}finally{await neutral.end();}
+  stage='tamper';for(const mutate of [row=>{row.source_snapshot_sha256='0'.repeat(64);},row=>{row.reconciliation_ids='[]';},row=>{row.report_original='{}';}]){const changed=structuredClone(data);mutate(changed.sources.at(-1).rows[0]);await assert.rejects(verifyPeriodClosingCandidateSource(changed));}
+  stage='streamedVolumes';const streamingReader=await sandbox.connect(target),streamedNeutral=await sandbox.connect(await sandbox.database()),volumeHashes=new Map(),baseSql=[];let streamed;
+  try{await streamingReader.query('SET ROLE crest_export');await withRecoveryBackupLease(streamingReader,owner.business,new AbortController().signal,lease=>captureAndCompletePeriodClosingExport(lease,owner.business,'a'.repeat(40),{writeVolume:async(name,volume)=>{const parsed=parseClosingExportVolume(volume.manifest,name);volumeHashes.set(name,createHash('sha256').update(volume.manifest).digest('hex'));if(parsed.basePart){for(const f of parsed.files)if(f.sourceName==='neutral_reimport.sql')baseSql.push(Buffer.from(volume.files[f.name]));if(parsed.basePart.ordinal===parsed.basePart.partCount)await streamedNeutral.query(Buffer.concat(baseSql).toString('utf8'));}else await streamedNeutral.query(Buffer.from(volume.files['neutral_reimport.sql']).toString('utf8'));},finishCommittedSnapshot:async(manifest)=>{assert.equal((await streamingReader.query("SELECT current_setting('transaction_read_only') AS read_only")).rows[0].read_only,'off');streamed={manifest};return{directory:'synthetic-memory-stage',manifestSha256:createHash('sha256').update(manifest).digest('hex'),volumeCount:volumeHashes.size,completeBackup:false,normalRecoveryAdmission:false};}}));
+   parseClosingExportRoot(streamed.manifest);const root=JSON.parse(streamed.manifest);assert.equal(root.schemaVersion,3);assert.equal(root.profile,'crest.period-closing-source-volumes.v3');assert.equal(root.sourceComponentHistoryLinksVerified,true);assert.equal(root.closingRecordCount,2);assert.equal(root.sourceCount,221);assert.equal(root.volumes.length,3);assert.equal(root.recordCount,data.recordCount);for(const volume of root.volumes)assert.equal(volume.manifestSha256,volumeHashes.get(volume.name));
+   for(const source of data.sources){const table='crest_closing_candidate_source.'+source.source.replace('.','_'),order=source.primaryKey.map(key=>'"'+key+'" COLLATE "C"').join(',');assert.deepEqual((await streamedNeutral.query('SELECT * FROM '+table+' ORDER BY '+order)).rows,source.rows);}await writeFile(directory+'/closing-stream-root.synthetic.json',streamed.manifest);
+  }finally{await streamingReader.end().catch(()=>{});await streamedNeutral.end();}
+  const proof={closeSourcesCaptured:221,retainedClosesVerified:checked.closes,retirementsVerified:checked.retirements,postedOriginalsVerified:checked.postedOriginals,allSourceCsvRoundTripsVerified:true,closeWorkbookValuesOrExplicitSidecarsVerified:true,neutralTextReimportAllSourcesVerified:true,tamperedCloseEvidenceRefused:true,streamedBaseAndClosePartsVerified:true,streamedAllSourceNeutralReimportVerified:true,completeBackup:false,normalRecoveryAdmission:false};await writeFile(directory+'/closing-source-proof.json',JSON.stringify(proof,null,2)+'\n');return proof;
+ }catch{console.log(JSON.stringify({closeExportStage:stage}));throw Error('PERIOD_CLOSING_EXPORT_REVIEW_REQUIRED');}
+}

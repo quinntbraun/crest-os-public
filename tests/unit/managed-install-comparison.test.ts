@@ -1,0 +1,6 @@
+import {expect,it} from 'vitest';
+import {comparableManagedInstallScript} from '../support/managed-install-comparison.mjs';
+const role='managed_install_'+'a'.repeat(16),sample=(keys=['a','b','c'])=>'CREATE ROLE '+role+';\n'+keys.map(key=>'\\restrict '+key.repeat(63)+'\nSELECT 1;\n\\unrestrict '+key.repeat(63)).join('\n');
+it('compares only validated fresh safety keys and the generated installer role',()=>{expect(comparableManagedInstallScript(sample(),role)).toBe(comparableManagedInstallScript(sample(['d','e','f']),role));});
+it('keeps altered SQL visible',()=>{expect(comparableManagedInstallScript(sample().replace('SELECT 1','SELECT 2'),role)).not.toBe(comparableManagedInstallScript(sample(),role));});
+it.each(['missing-end','wrong-end','duplicate','short-key'])('refuses %s safety-token structure',kind=>{let value=sample();if(kind==='missing-end')value=value.replace('\\unrestrict '+('c'.repeat(63)),'');if(kind==='wrong-end')value=value.replace('\\unrestrict '+('c'.repeat(63)),'\\unrestrict '+('d'.repeat(63)));if(kind==='duplicate')value=sample(['a','a','c']);if(kind==='short-key')value=value.replace('\\restrict '+('a'.repeat(63)),'\\restrict short');expect(()=>comparableManagedInstallScript(value,role)).toThrow();});

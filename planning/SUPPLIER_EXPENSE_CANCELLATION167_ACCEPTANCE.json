@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "priorHead": "b613f9ab",
+  "registeredBase": 166,
+  "registered": false,
+  "sql": "planning/proposals/supplier_expense_cancellation167.sql",
+  "sqlSha256": "13c2d892ca5689515f7edd7c4b71d72c5eda00e47241dd9aeb1a833f868e8896",
+  "native": {
+    "session": 97983,
+    "result": "pass",
+    "durationMs": 418090.6505,
+    "directory": ".local/owner-fee161-runtime-c65a1951-263b-4e2e-bc31-73752d599767",
+    "proof": {
+      "candidateSha256": "13c2d892ca5689515f7edd7c4b71d72c5eda00e47241dd9aeb1a833f868e8896",
+      "typedExpenseOriginalRetained": true,
+      "sameCancellationUniquenessAndPostingGuards": true,
+      "staleExpenseCreatesNoOperation": true,
+      "exactOriginalReplay": true,
+      "changedBodyRefused": true,
+      "mixedCandidateRemoved": true,
+      "expenseSourceAndPostingHistoryUnchanged": true,
+      "cancelledSupplierOriginalMetadataRetained": true,
+      "ordinaryRoleDenials": true,
+      "oldEpochOriginalLookup": true,
+      "ownerEditor": false,
+      "normalRuntimeAdmission": false,
+      "realUseReady": false
+    },
+    "ledgerUnchanged": true,
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true,
+    "verified": {
+      "profile": "crest.supplied-period-reopening-records.v1",
+      "reopenings": 2,
+      "retirements": 1,
+      "draftCopies": 2,
+      "priorInitialReviews": 2,
+      "costReviews": {
+        "reviews": 5,
+        "retirements": 1,
+        "reviewChains": 2,
+        "originalItemsPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "completeExceptionInventory": false,
+        "lockAuthorized": false
+      },
+      "duplicateReviews": {
+        "reviews": 6,
+        "retirements": 2,
+        "reviewChains": 3,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "documentReviews": {
+        "reviews": 3,
+        "retirements": 1,
+        "reviewChains": 2,
+        "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+        "historicalAuthorizationVerified": false,
+        "historicalWholeProjectionReconstructed": false,
+        "completeDuplicateInventory": false,
+        "lockAuthorized": false
+      },
+      "supplierCancellations": {
+        "cancellations": 4,
+        "retirements": 2,
+        "originalDraftsPayloadsAndAuditsVerified": true,
+        "noPostedTargetOrLaterRevision": true,
+        "acyclicRetainedBillReferences": true,
+        "historicalAuthorizationVerified": false,
+        "historicalCurrentHeadsReconstructed": false,
+        "closingInventoryIntegrated": false
+      },
+      "all218DeclaredBusinessSourcesRetained": true,
+      "originalLockDraftPayloadAndAuditVerified": true,
+      "normalRecoveryAdmission": false,
+      "historicalAuthorizationVerified": false,
+      "completeBackup": false,
+      "realUseReady": false
+    }
+  },
+  "checks": {
+    "focusedCases": 29,
+    "focusedFiles": 5,
+    "types": "pass",
+    "affectedLint": "pass"
+  },
+  "limits": {
+    "ownerAction": false,
+    "explicitExpenseCapabilityNegotiation": false,
+    "browserInterruptedMixedSave": false,
+    "normalRuntimeAdmission": false,
+    "independentRestore": false,
+    "physicalIPhone": false,
+    "productionBuild": false,
+    "ownerInstallation": false,
+    "completeDuplicateInventory": false,
+    "authoritativeMonthClose": false,
+    "realUseReady": false
+  }
+}

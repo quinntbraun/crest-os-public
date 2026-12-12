@@ -1,0 +1,58 @@
+{
+  "profile": "crest.historical170-export-fixture-fix.v1",
+  "checkedAt": "2026-12-03T19:11:20.398Z",
+  "baseLocalSource": "6733541191f54f77551d5faf6ab50d045714e3ce",
+  "publicHeadBeforeFix": "4ddc5051e6d3ac53b01460915fa6c5fa4b3c8cc0",
+  "hostedRun": 47178537036,
+  "failedJob": 144511020875,
+  "failuresReproducedExactly": true,
+  "frozenCoverageSha256": "3859a30b920545b6461f7f6e57b034326ac8a5f7e19e2272e35d88e75d230f5d",
+  "allOriginalAssertionsRetained": true,
+  "records": [
+    {
+      "path": ".local/held170-export-before.log",
+      "sha256": "4fcaa9385f4ef27bebc8d7e692b2f46d67e59e97ae0a27357508f40212db1f91",
+      "tests": 3,
+      "pass": 1,
+      "fail": 2,
+      "skipped": 0,
+      "durationMs": 44456.2427
+    },
+    {
+      "path": ".local/held170-export-after.log",
+      "sha256": "c19d178bd3a101c06f55877e8e24535f2877a9fa8e3ad4c72facc3894112b7ad",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 92402.1996
+    }
+  ],
+  "sources": [
+    {
+      "path": "tests/support/recovery-drill.mjs",
+      "sha256": "eb76f0820e5905f9bd22397965581b549eb71b1cb540794a92c3cf0a2cf1ce83"
+    },
+    {
+      "path": "tests/integration/current-business-export170-registered-source.test.mjs",
+      "sha256": "b1871b70414ef5f48f79fab6540a4ad8bbd5209465b62e59fb849684299c04d1"
+    }
+  ],
+  "focusedUnitsPassed": 15,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "sourceSchemaVersion": 172,
+  "applicationAndMigrationsUnchanged": true,
+  "publishedFix": false,
+  "fullHostedAcceptance": false,
+  "productionActivated": false,
+  "realCustomersImported": 0,
+  "newSpend": 0
+}

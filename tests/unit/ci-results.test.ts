@@ -5,17 +5,19 @@ const successful = () => ({
   database_foundation: { result: "success", outputs: {} },
   database_provider: { result: "success", outputs: {} },
   authentication: { result: "success", outputs: {} },
-  browser_workflows: { result: "success", outputs: {} }
+  browser_workflows: { result: "success", outputs: {} },
+  current_accounting175: { result: "success", outputs: {} }
 });
 
 describe("required CI prerequisite gate", () => {
-  it("accepts all four completed groups, independent of property order", () => {
+  it("accepts all five completed groups, independent of property order", () => {
     const needs = successful();
     expect(() => verifyCiResults(JSON.stringify({
       authentication: needs.authentication,
       database_provider: needs.database_provider,
       database_foundation: needs.database_foundation,
-      browser_workflows: needs.browser_workflows
+      browser_workflows: needs.browser_workflows,
+      current_accounting175: needs.current_accounting175
     }))).not.toThrow();
   });
 

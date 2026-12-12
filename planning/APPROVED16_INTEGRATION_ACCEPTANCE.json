@@ -1,0 +1,171 @@
+{
+  "profile": "crest.approved16-integration-acceptance.v1",
+  "checkedAt": "2026-12-03T14:37:45.736Z",
+  "baseCommit": "6aaf07746db55c58bc55daaf7f3b0449ba91ba74",
+  "ownerApproval": "User reply: I approve, following the consolidated sixteen-file review.",
+  "reviewPatchSha256": "0622c3fbd4f942e2cc807256eac65952d47398ed895f20c6683bb4bab0ef4b23",
+  "applied": [
+    {
+      "path": "src/bookkeeping/fee-source-hashes.ts",
+      "sha256": "db166ea7d9f453b7c131b9cf7ad94fa2104897aa5eab24e4f7808db9e7ad697b"
+    },
+    {
+      "path": "src/bookkeeping/embedded-fee-command.ts",
+      "sha256": "a81b96bcd895560b585e331900833ebf808e026160a84e1eed55b6605de0bc3a"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return.test.mjs",
+      "sha256": "ffb1e1af4b7c2ae7dd692169c919061e9e004c7f98292902f1ef85a682c7bfb9"
+    },
+    {
+      "path": "src/tooling/recovery-schema-catalog.ts",
+      "sha256": "05abff6dbe47f516da3ae9946686bd595481c2246088c6eb637229b066856940"
+    },
+    {
+      "path": "src/tooling/unclassified173-schema-normalization.ts",
+      "sha256": "3e09862d8955146bdf194a0101c83109a5e72f4f4f1918530e3d08d9888bc672"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-contract.ts",
+      "sha256": "9105d291d42da9bbc46f7b6e908de2a736a90573cff229cba613616046368eab"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-command.test.ts",
+      "sha256": "a6ecfd9dd853ae50b896575a4fd12f54269b31ab676fda945400e1ebb66453dd"
+    },
+    {
+      "path": "src/bookkeeping/direct-receipt-fee-command.ts",
+      "sha256": "683be176872f199d705a9d250669e53011679c1565ced146deada83d73ed4e45"
+    },
+    {
+      "path": "src/bookkeeping/owner-custody-receipt-command.ts",
+      "sha256": "b19f62a10c7612e53476c4e7f72e19b69074d494bfbfece57f22db66e5ba4888"
+    },
+    {
+      "path": "src/bookkeeping/owner-capital-return-command.ts",
+      "sha256": "b43bdaa73045b7535371b4f37709021f34dc0d73a255f2c7126107e2739ddab6"
+    },
+    {
+      "path": "src/bookkeeping/owner-capital-return-reversal-command.ts",
+      "sha256": "b88302886871bdba94e46bf8ec7dadc17d90a1363b961306b5fed9ce84ac5016"
+    },
+    {
+      "path": "src/bookkeeping/owner-repayment-command.ts",
+      "sha256": "b46ce774a623dfcb41ac8249778105023b60cda0571667ec0f38974643e24e5a"
+    },
+    {
+      "path": "src/bookkeeping/expenses/owner-custody-expense-command.ts",
+      "sha256": "3034304d90206da8a22869d8443b5d694fa823e84c2b22ae65f33844f36cb100"
+    },
+    {
+      "path": "src/bookkeeping/expenses/mixed-owner-expense-command.ts",
+      "sha256": "7eb12eea5ff7686a0217527ccf7093282cf15216902cdd6142df3910136d46ac"
+    },
+    {
+      "path": "tests/unit/owner-capital-return-reversal.test.ts",
+      "sha256": "4ad576a994a2bf677319b6e03498702db6d57b556f2ef7114dad263973b9c302"
+    },
+    {
+      "path": "src/bookkeeping/finance-account-http.ts",
+      "sha256": "9beb36b63daa9c101ff8e74251c05111f3c89255ecd88d105f9f4055945b14de"
+    }
+  ],
+  "added": [
+    {
+      "path": "tests/unit/unclassified-inflow-retired-epoch.test.ts",
+      "sha256": "489ffe321ba84026c80f2912d64e0d2b69afffc25a33b483eece07e5b99eaaa0"
+    },
+    {
+      "path": "tests/unit/financial-retirement-epochs.test.ts",
+      "sha256": "1cf66d157e63bcc3ddcd035e5f48a25aa4be2376c433a8d57dce971309080872"
+    },
+    {
+      "path": "tests/unit/financial-retirement-http-matrix.test.ts",
+      "sha256": "fdcb470d7481bc5627d2896d4da67673d4c447a17e2eae2a3ba391c8ca927ce9"
+    },
+    {
+      "path": "tests/integration/financial-retirement-authenticated.test.mjs",
+      "sha256": "5c59516c5431195a2fd5bf76677b556c80853268b7598410c92276e532c960d2"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-journal.test.mjs",
+      "sha256": "cbb9e254ce385ea8d162331556e4a879d4e809bb5aae80a69f12b2a94a9c2767"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return-integrated.test.mjs",
+      "sha256": "112d7abcd7e4e430b8bdc87c1c7d69758f11586f60b408a4dea927b6b8bfc5fb"
+    },
+    {
+      "path": "tests/integration/financial-retirement-epochs.test.mjs",
+      "sha256": "f861fa23a0a4c765c593e4ae3a7e98888f52868deb7f53caa148200e9ed8ce44"
+    }
+  ],
+  "checks": {
+    "fullUnitsPassed": 12189,
+    "focusedUnitsPassed": 408,
+    "nativeCasesPassed": 9,
+    "skipped": 0,
+    "typecheckPassed": true,
+    "fullLintPassed": true,
+    "productionBuildPassed": true,
+    "canonicalVerified": true,
+    "publicationBoundaryVerified": true,
+    "migrationRegistryVerified": true,
+    "dependencyPinsLicensesVerified": true,
+    "dependencyVulnerabilities": 0,
+    "sourceSecretFindings": 0
+  },
+  "sourceScan": {
+    "files": 5545,
+    "scannedBytes": 72423193,
+    "findings": 0,
+    "privateLocalFilesIncluded": false,
+    "publicPublication": false
+  },
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "logs": [
+    {
+      "path": ".local/approved16-full-units.json",
+      "sha256": "f078e3737e0c40d44a8e753e010aa15c53c81e661e425f0d7c3675f90c767b4b"
+    },
+    {
+      "path": ".local/approved16-focused.json",
+      "sha256": "05d9949a96576126193cffe419f139424f3216d64858bbca3cca7369e5647e84"
+    },
+    {
+      "path": ".local/approved16-native.log",
+      "sha256": "c50c009624329fb0a624df0c64aedd524f5244112885bdbe3a8a08b9007ac486"
+    },
+    {
+      "path": ".local/approved16-full-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".local/approved16-build.log",
+      "sha256": "931e71788a4358de70d4f8ef35f5f7afafa3cdd3a00a925f6f700a487b2b9e76"
+    },
+    {
+      "path": ".local/approved16-dependency-audit.json",
+      "sha256": "ea6116869040a0d3dc2a2120f212a0da73d9e91243894ab4c00bbefd91128907"
+    },
+    {
+      "path": ".local/approved16-source-scan-r2.log",
+      "sha256": "ecd7e87cb6ae2c39f5d58b1d9e7e93691eb47e52496fc8b4fd3aae4b4aaaab62"
+    }
+  ],
+  "registeredSchemaVersion": 172,
+  "heldProposalVersion": 173,
+  "fullHostedGateRun": false,
+  "actualApplicationWorkerRecoveryAcceptance": false,
+  "independentHostRecovery": false,
+  "productionActivation": false,
+  "publicPublication": false,
+  "realCustomersImported": 0,
+  "newSpending": 0
+}

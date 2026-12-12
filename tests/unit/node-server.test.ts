@@ -1,10 +1,14 @@
 import {request as httpRequest} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {workspaceRuntimeMode} from '../../src/server/workspace-runtime-mode';
 import {describe,it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
 vi.mock('../../src/commercial/quote-amendment-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/commercial/quote-amendment-http.ts')>(),createQuoteAmendmentHttp:()=>flow.quoteAmendments}));
 vi.mock('../../src/operations/scheduling-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/operations/scheduling-http.ts')>(),createSchedulingHttp:()=>flow.scheduling}));
 const flow=vi.hoisted(()=>({beginLogin:vi.fn(),business:vi.fn(),customers:vi.fn(),addresses:vi.fn(),vehicles:vi.fn(),associations:vi.fn(),leads:vi.fn(),leadSources:vi.fn(),originalOperations:vi.fn(),services:vi.fn(),quotes:vi.fn(),quoteReview:vi.fn(),quoteCommercial:vi.fn(),quoteAmendments:vi.fn(),holds:vi.fn(),expenses:vi.fn(),scheduling:vi.fn()}));
 vi.mock('../../src/security/browser-session-flow.ts',()=>({createBrowserSessionFlow:()=>flow}));
+vi.mock('../../src/bookkeeping/finance-account-http.ts',async original=>({...await original<typeof import('../../src/bookkeeping/finance-account-http.ts')>(),createFinanceAccountHttp:()=>vi.fn()}));
+vi.mock('../../src/security/posted-finance-owner-export-http.ts',async original=>({...await original<typeof import('../../src/security/posted-finance-owner-export-http.ts')>(),createPostedFinanceOwnerExportHttp:()=>vi.fn()}));
 vi.mock('../../src/security/business-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/security/business-http.ts')>(),createBusinessHttp:()=>flow.business}));
 vi.mock('../../src/customer/customer-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/customer/customer-http.ts')>(),createCustomerHttp:()=>flow.customers}));
 vi.mock('../../src/customer/customer-address-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/customer/customer-address-http.ts')>(),createCustomerAddressHttp:()=>flow.addresses}));
@@ -21,8 +25,63 @@ vi.mock('../../src/operations/appointment-hold-http.ts',async importOriginal=>({
 vi.mock('../../src/commercial/quote-commercial-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/commercial/quote-commercial-http.ts')>(),createQuoteCommercialHttp:()=>flow.quoteCommercial}));
 import {createBoundedNodeServer,bindApplicationHandler,requestTarget} from '../../src/server/node-server.ts';
 import type {NodeConfiguration} from '../../src/server/node-server.ts';
+import {financeRuntimeFeatureNames} from '../../src/bookkeeping/finance-runtime-configuration.ts';
 
 const origin='https://crest.example.com';
+it.each([
+ {schema:144,opening:true,trial:true,accepted:true},
+ {schema:144,opening:false,trial:true,accepted:false},
+ {schema:143,opening:true,trial:true,accepted:false},
+ {schema:145,opening:true,trial:true,accepted:true},
+ {schema:145,opening:false,trial:true,accepted:false},
+ {schema:145,opening:true,trial:false,accepted:false},
+ {schema:146,opening:true,trial:true,accepted:true},
+ {schema:146,opening:false,trial:true,accepted:false},
+ {schema:146,opening:true,trial:false,accepted:false},
+ {schema:147,opening:true,trial:true,accepted:true},
+ {schema:147,opening:false,trial:true,accepted:false},
+ {schema:147,opening:true,trial:false,accepted:false},
+ {schema:148,opening:true,trial:true,accepted:true},
+ {schema:148,opening:false,trial:true,accepted:false},
+ {schema:148,opening:true,trial:false,accepted:false},
+ {schema:149,opening:true,trial:true,accepted:true},
+ {schema:149,opening:false,trial:true,accepted:false},
+ {schema:149,opening:true,trial:false,accepted:false},
+ {schema:150,opening:true,trial:true,accepted:true},
+ {schema:150,opening:true,trial:true,feeReports:false,accepted:false},
+ {schema:151,opening:true,trial:true,accepted:false},
+ {schema:144,opening:true,trial:false,accepted:false},
+])('selects explicit posted opening runtime only with its complete contract: %j',(row)=>{
+ const {schema,opening,trial,accepted}=row,fees='feeReports' in row?row.feeReports:schema===150;
+ const server=createBoundedNodeServer();
+ const config:NodeConfiguration={origin,environment:'test',business:{businessId:'11111111-1111-4111-8111-111111111111'},
+  authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never},
+  customers:true,vehicles:true,associations:true,operationResolution:true,syntheticCatalog:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,syntheticQuoteAmendments:true,syntheticQuoteAmendmentAcceptance:true,syntheticScheduling:true,syntheticFieldSessions:true,syntheticJobCompletion:true,syntheticExpenses:true,
+  syntheticFinanceAccounts:{connectionString:'postgres://crest_finance@127.0.0.1/crest_fixture',...Object.fromEntries(financeRuntimeFeatureNames.filter(name=>name!=='ownerMoneyReports'&&name!=='ownerActualReturns').map(name=>[name,true])),openingPostedReports:opening,trialBalance:trial,feeReports:fees,moneyAccountFees:fees,embeddedTransferFees:fees,embeddedReceiptFees:fees,feeAttribution:fees},
+  syntheticPostedFinanceExport:{connectionString:'postgres://crest_export@127.0.0.1/crest_fixture',appReleaseId:'a'.repeat(40),sourceSchemaVersion:schema}};
+ try{const bind=()=>bindApplicationHandler(server,config,async()=>{});if(accepted)expect(bind).not.toThrow();else expect(bind).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(accepted?1:0);}finally{server.close();}
+});
+it.each([117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144])('requires a reviewed supplier finance source when launching schema %i',sourceSchemaVersion=>{
+ const server=createBoundedNodeServer();
+ const config:NodeConfiguration={origin,environment:'test',business:{businessId:'11111111-1111-4111-8111-111111111111'},
+  authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never},
+  syntheticFinanceAccounts:{connectionString:'postgres://crest_finance@127.0.0.1/crest_fixture',moneyChannels:true,statementStaging:true,statementMatchReview:true,statementMatchDrafts:true,supplierBillDrafts:true,supplierPayableReview:true,supplierPayablePosting:true},
+  syntheticPostedFinanceExport:{connectionString:'postgres://crest_export@127.0.0.1/crest_fixture',appReleaseId:'a'.repeat(40),sourceSchemaVersion}};
+ try{
+  const bind=()=>bindApplicationHandler(server,config,async()=>{});
+  if(sourceSchemaVersion===144){
+   expect(bind).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');
+   expect(server.listenerCount('request')).toBe(0);
+  }else{
+   expect(bind).not.toThrow();
+   expect(server.listenerCount('request')).toBe(1);
+  }
+ }finally{server.close();}
+});
+it.each(['/api/business/opening-documents/status','/api/business/%6fpening-documents/status','/api/business/opening-documents%2Foriginal'])('keeps unconfigured opening document route private and away from Next: %s',async path=>{
+ const server=createBoundedNodeServer();await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address();if(!address||typeof address==='string')throw Error();const local='http://127.0.0.1:'+address.port,pages=vi.fn();
+ try{bindApplicationHandler(server,{origin:local,environment:'test'},pages);const response=await fetch(local+path,{method:'POST',body:'{}'});expect(response.status).toBe(503);expect(response.headers.get('cache-control')).toContain('no-store');expect(await response.json()).toEqual({error:'OPENING_DOCUMENT_REQUEST_UNCONFIRMED'});expect(pages).not.toHaveBeenCalled();}finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
 it('amendment preparation requires explicit synthetic CRM/commercial/original recovery composition',()=>{
  const base={origin,environment:'test',syntheticQuoteAmendments:true,customers:true,vehicles:true,operationResolution:true,syntheticQuotes:true,syntheticQuoteReview:true,syntheticQuoteCommercial:true,business:{businessId:'synthetic'},authentication:{configuration:{ingress:{kind:'direct'}},provider:{},tokens:{}}};
  for(const patch of [{environment:'production'},{syntheticQuoteAmendments:'yes'},{authentication:undefined},{business:undefined},{customers:false},{vehicles:false},{operationResolution:false},{syntheticQuotes:false},{syntheticQuoteReview:false},{syntheticQuoteCommercial:false}]){const server=createBoundedNodeServer();expect(()=>bindApplicationHandler(server,{...base,...patch} as NodeConfiguration,async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(0);server.close();}
@@ -45,6 +104,11 @@ it.each([undefined,false,true])('review routes remain separate from draft activa
  bindApplicationHandler(server,{origin:local,environment:'test',syntheticQuotes:true,...enabled===undefined?{}:{syntheticQuoteReview:enabled},business:{businessId:'explicit-synthetic'},authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never}},pages);
  try{const draft=await fetch(local+'/api/business/quotes/list',{method:'POST',body:'{}'});expect(draft.status).toBe(200);await draft.text();const review=await fetch(local+'/api/business/quotes/review/read',{method:'POST',body:'{}'});expect(review.status).toBe(enabled?200:404);expect(review.headers.get('cache-control')).toContain('no-store');await review.text();expect(flow.quotes).toHaveBeenCalledTimes(1);expect(flow.quoteReview).toHaveBeenCalledTimes(enabled?1:0);expect(pages).not.toHaveBeenCalled();}
  finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
+it('production catalog composition rejects test mode, invalid flags and missing trusted dependencies',()=>{
+ for(const config of [{origin,environment:'test',catalog:true},{origin,environment:'production',catalog:'yes'},{origin,environment:'production',catalog:true},{origin,environment:'production',catalog:true,business:{businessId:'synthetic'}}]){
+  const server=createBoundedNodeServer();expect(()=>bindApplicationHandler(server,config as NodeConfiguration,async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(0);server.close();
+ }
 });
 it('catalog construction cannot be enabled in production or without genuine authentication and business configuration',()=>{
   for(const config of [{origin,environment:'production',syntheticCatalog:true},{origin,environment:'test',syntheticCatalog:true},{origin,environment:'test',syntheticCatalog:'yes'},{origin,environment:'test',syntheticCatalog:true,business:{businessId:'synthetic'}}]){
@@ -97,6 +161,12 @@ describe('Node hosting boundary',()=>{
     }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));flow.originalOperations.mockReset();}
   });
   it.each(['/api/business','/api/business/settings','/api/%62usiness/rename','/%61pi/business/operation','/api%2fbusiness/settings'])('reserves the business namespace including encoded aliases: %s',path=>expect(requestTarget(path,origin).business).toBe(true));
+  it.each(['/api/google-calendar/callback','/api/%67oogle-calendar/callback','/api/google-calendar/unknown'])('reserves the Google callback namespace: %s',path=>expect(requestTarget(path,origin).business).toBe(true));
+  it('cleans an unconfigured callback on the actual Node listener without routing its code to Next',async()=>{
+    const server=createBoundedNodeServer(),pages=vi.fn(async()=>{});bindApplicationHandler(server,{origin,environment:'test'},pages);await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+    try{const local='http://127.0.0.1:'+(server.address() as AddressInfo).port,response=await fetch(local+'/api/google-calendar/callback?code=fixture-only-code&state=fixture-only-state',{redirect:'manual'});expect(response.status).toBe(303);expect(response.headers.get('location')).toBe('/settings/google-calendar');expect(response.headers.get('referrer-policy')).toBe('no-referrer');expect(await response.text()).toBe('');expect(pages).not.toHaveBeenCalled();}
+    finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+  });
   it('requires explicit authentication composition before enabling a business target',()=>{
     expect(()=>bindApplicationHandler(createBoundedNodeServer(),{origin,environment:'test',business:{businessId:'untrusted'}},async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');
   });
@@ -273,3 +343,27 @@ it.each([false,true])('reserves scheduling and encoded aliases with a separate b
 });
 
 it('keeps amendment acceptance separately default-off and rejects missing construction dependencies or production activation',()=>{for(const config of [{origin,environment:'test',syntheticQuoteAmendmentAcceptance:'yes'},{origin,environment:'test',syntheticQuoteAmendmentAcceptance:true},{origin,environment:'test',syntheticQuoteAmendmentAcceptance:true,syntheticQuoteAmendments:true,syntheticScheduling:false},{origin,environment:'production',syntheticQuoteAmendmentAcceptance:true,syntheticQuoteAmendments:true,syntheticScheduling:true}]){const server=createBoundedNodeServer();expect(()=>bindApplicationHandler(server,config as NodeConfiguration,async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(0);server.close();}});
+it('keeps held field sessions separately default-off and refuses production or missing accepted-work prerequisites',()=>{for(const config of [{origin,environment:'test',syntheticFieldSessions:'yes'},{origin,environment:'test',syntheticFieldSessions:true},{origin,environment:'test',syntheticFieldSessions:true,syntheticQuoteAmendmentAcceptance:false},{origin,environment:'production',syntheticFieldSessions:true,syntheticQuoteAmendmentAcceptance:true}]){const server=createBoundedNodeServer();expect(()=>bindApplicationHandler(server,config as NodeConfiguration,async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');expect(server.listenerCount('request')).toBe(0);server.close();}});
+it('requires synthetic field controls before enabling job completion',()=>{
+ for(const config of [
+  {origin,environment:'test',syntheticJobCompletion:'yes'},
+  {origin,environment:'test',syntheticJobCompletion:true,syntheticFieldSessions:false},
+  {origin,environment:'production',syntheticJobCompletion:true}
+ ]){
+  const server=createBoundedNodeServer();
+  expect(()=>bindApplicationHandler(server,config as NodeConfiguration,async()=>{})).toThrow('APPLICATION_SERVER_CONFIGURATION_REQUIRED');
+  expect(server.listenerCount('request')).toBe(0);
+  server.close();
+ }
+});
+it('keeps the document mode server-owned even when a browser supplies a production header',async()=>{
+ const server=createBoundedNodeServer();
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const address=server.address();if(!address||typeof address==='string')throw new Error('TEST_LISTENER_REQUIRED');
+ const local='http://127.0.0.1:'+address.port;
+ bindApplicationHandler(server,{origin:local,environment:'test'},async(_request,response)=>{await Promise.resolve();response.end(workspaceRuntimeMode());});
+ try{
+  const response=await fetch(local+'/',{headers:{'x-crest-workspace-mode':'production','x-crest-runtime-mode':'production'}});
+  expect(response.status).toBe(200);expect(await response.text()).toBe('test');expect(workspaceRuntimeMode()).toBe('test');
+ }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});

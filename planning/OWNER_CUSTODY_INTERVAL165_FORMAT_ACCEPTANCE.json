@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-28",
+  "nativeSession": 87181,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 113013.0606,
+  "artifactDirectory": ".local/owner-fee161-runtime-6ee760ae-5d56-459b-9088-d50e9fd04d02",
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "existingExportUnitChecks": {
+    "files": 5,
+    "tests": 32,
+    "passed": true
+  },
+  "sourceSchemaVersion": 165,
+  "rowVocabularyVersion": 21,
+  "financeFormatVersion": 35,
+  "businessSources": 216,
+  "workbookSheets": 219,
+  "csvSourceRoundTripExact": true,
+  "businessAndFinanceWorkbookCellsExact": true,
+  "allNormalBusinessAndFinanceCsvValuesEqual": true,
+  "neutralReimportAllRowsExact": true,
+  "priorAndUnknownBindingsRefused": true,
+  "finance35CannotRelabel164": true,
+  "actualHttpDownloadVerified": false,
+  "completePortableExport": false,
+  "completeBackup": false,
+  "productionActivation": false
+}

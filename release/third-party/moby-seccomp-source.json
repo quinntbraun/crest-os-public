@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.file-worker-seccomp.v1",
+  "upstreamRepository": "https://github.com/moby/profiles",
+  "upstreamTag": "seccomp/v0.2.1",
+  "upstreamCommit": "5ad5f40ecde90d78e4a7c861c003fe92747d5518",
+  "upstreamFile": "seccomp/default.json",
+  "baseFile": "release/third-party/moby-seccomp-default-v0.2.1.json",
+  "baseSha256": "536529b665dd0972c37bfb569f5d4ac8a53592e7b00752bc39ff063ca9864c74",
+  "licenseFile": "release/third-party/MOBY-PROFILES-LICENSE",
+  "derivedFile": "release/third-party/crest-worker-seccomp-v1.json",
+  "derivedCanonicalSha256": "079053d9cbd2628f4cf00cbeafd66a7efa57a70906764aecf35091cac2b09091",
+  "onlyRestrictionAdded": {
+    "syscall": "getpriority",
+    "action": "SCMP_ACT_ERRNO",
+    "errnoRet": 131
+  },
+  "daemonDefaultEquivalenceClaimed": false
+}

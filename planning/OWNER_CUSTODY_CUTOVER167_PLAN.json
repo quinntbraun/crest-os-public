@@ -1,0 +1,40 @@
+{
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "file": "planning/proposals/owner_custody_cutover167.sql",
+  "sha256": "bc19d64f44db1efc36f3f04a43a8bff58255cfc26e7dc756b1a32e20110aba26",
+  "purpose": "ACCOUNTING section12 opening before ordinary same-date activity; prerequisite for initial period closing",
+  "preservesExistingDateBoundaryAndSavedReviews": true,
+  "ownerSelectsCutover": true,
+  "callerCannotChooseOpeningSequence": true,
+  "normalRuntimeAdmission": false,
+  "closeAuthorized": false,
+  "nativeAccepted": true,
+  "remaining": [
+    "Intraday pre/post transaction roster",
+    "Normal initial-review runtime/UI and complete application recovery adoption",
+    "Complete close exception/source inventory",
+    "Authoritative lock and reopen with immutable evidence",
+    "Normal migration/catalog/export/recovery admission"
+  ],
+  "realUseReady": false,
+  "nativeEvidence": "planning/OWNER_CUSTODY_CUTOVER167_ACCEPTANCE.json",
+  "initialInterval": {
+    "file": "planning/proposals/owner_custody_initial_interval167.sql",
+    "sha256": "e07daada246ceae9dee4d813a757eb02836bd55622710a733d9392abfd6b60fd",
+    "nativeAccepted": true,
+    "evidence": "planning/OWNER_CUSTODY_INITIAL_INTERVAL167_ACCEPTANCE.json",
+    "localMidnightMultiDayOnly": true,
+    "normalRuntimeAdmission": false
+  },
+  "initialIntervalV2": {
+    "file": "planning/proposals/owner_custody_initial_interval167_v2.sql",
+    "sha256": "34badd18eabcb0ee6bdc95b6734f9c001274e8cc5375cb4203f89ba7d47c9b5c",
+    "nativeAccepted": true,
+    "oneDayAndMultiDayLocalMidnight": true,
+    "independentSourceReconstructionAccepted": true,
+    "evidence": "planning/OWNER_CUSTODY_INITIAL_HISTORY167_ACCEPTANCE.json",
+    "normalRuntimeAdmission": false
+  },
+  "initialReviewCommittedSourceEvidence": "planning/OWNER_CUSTODY_INITIAL_SOURCES167_ACCEPTANCE.json"
+}

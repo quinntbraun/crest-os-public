@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "sourceSchemaVersion": 169,
+  "priorSourceSchemaVersion": 168,
+  "candidateFile": "planning/proposals/managed_backup_read_access.sql",
+  "generatedTemplate": "20261201172027_managed_backup_read_access.sql",
+  "migrationVersion": "20270528185200",
+  "migrationName": "managed_backup_read_access",
+  "migrationFile": "20270528185200_managed_backup_read_access.sql",
+  "candidateSha256": "4e89c4893ea1fc0140a1cc98b48a6fe5beb2a2d40e3340da7be044a604bc70a2",
+  "priorRegistrySha256": "dec04d7f5b5bba5be235ca9862171d612cffece198093c02eb0cdf68f7703ace",
+  "predictedRegistrySha256": "64f142235fe6916735d5bd2f7b40aed48c1761f5c916b52e43517a44ce0072dc",
+  "businessDataChanged": false,
+  "routinesChanged": false,
+  "backupReadRole": "pg_read_all_data",
+  "backupReadMembership": {
+    "admin": false,
+    "inherit": true,
+    "set": false
+  },
+  "productionActivation": false
+}
