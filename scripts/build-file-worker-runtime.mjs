@@ -1,7 +1,9 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-import {createReadStream} from 'node:fs';
-import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {createReadStream,createWriteStream} from 'node:fs';
+import {copyFile,mkdir,readFile,writeFile,unlink} from 'node:fs/promises';
+import {createGzip} from 'node:zlib';
+import {pipeline} from 'node:stream/promises';
 import {dirname,resolve} from 'node:path';
 
 const docker=process.env.CREST_TEST_DOCKER_EXECUTABLE??'docker';
@@ -27,7 +29,10 @@ try{
  const receipt=JSON.parse(run(['run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--entrypoint','node',built.Id,'-e',"process.stdout.write(require('node:fs').readFileSync('/opt/crest-file-worker/build-receipt.json'))"]));
  if(receipt.application.sourceContentSha256!==sourceSha||receipt.productionActivation!==false)throw Error();
  for(const entry of source)if(sha(await readFile(entry.path))!==entry.sha256)throw Error();
- stage='ARCHIVE';const archive=resolve(root,'file-worker-image.tar');run(['image','save','--output',archive,built.Id],180000);
+ stage='ARCHIVE';const archive=resolve(root,'file-worker-image.tar'),raw=archive+'.uncompressed';run(['image','save','--output',raw,built.Id],180000);
+ // Docker load detects standard gzip. Hash the actual transported archive;
+ // the image's content ID, layers and runtime receipt remain authoritative.
+ await pipeline(createReadStream(raw),createGzip({level:6}),createWriteStream(archive,{flags:'wx',mode:0o600}),{signal:AbortSignal.timeout(180000)});await unlink(raw);
  const hash=createHash('sha256');let byteSize=0;for await(const bytes of createReadStream(archive)){hash.update(bytes);byteSize+=bytes.length;}
  stage='SOURCE_ARCHIVE';const sourceArchivePath=resolve(root,'file-worker-source.tar');execFileSync('tar',['-cf',sourceArchivePath,'-C',root,'source'],{timeout:30000,stdio:'pipe',windowsHide:true});
  const sourceBytes=await readFile(sourceArchivePath);

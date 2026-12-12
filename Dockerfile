@@ -28,7 +28,7 @@ COPY supabase/migration-checksums.json ./supabase/migration-checksums.json
 COPY release/toolchain.json ./release/toolchain.json
 COPY release/third-party ./release/third-party
 COPY release/compatibility.json ./release/compatibility.json
-RUN npm run build
+RUN npm run build && rm -rf .next/cache
 
 FROM dependencies AS runtime-dependencies
 RUN npm ci --omit=dev --ignore-scripts --no-fund

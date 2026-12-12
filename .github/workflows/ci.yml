@@ -835,7 +835,8 @@ jobs:
           npm run test:object-recovery
           export CREST_IMAGE_ID="$(docker image inspect --format '{{.Id}}' crest-os:ci)"
           mkdir -p .local/release
-          docker save "$CREST_IMAGE_ID" -o .local/release/crest-os-image.tar
+          set -o pipefail
+          docker save "$CREST_IMAGE_ID" | gzip -n > .local/release/crest-os-image.tar
           sha256sum .local/release/crest-os-image.tar > .local/release/crest-os-image.tar.sha256
           git archive --format=tar --output=.local/release/crest-os-source.tar HEAD
           sha256sum .local/release/crest-os-source.tar > .local/release/crest-os-source.tar.sha256
