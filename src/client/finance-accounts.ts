@@ -1,3 +1,14 @@
+import { createLocatedFinanceOperation, createPendingFinanceReferenceStore, createPendingFinanceOperation } from './pending-finance-reference';
+import { moneyChannelClient } from './money-channels';
+export { clearPendingMoneyChannel, readPendingMoneyChannel, retainPendingMoneyChannel } from './money-channels';
+import { taxProfileClient } from './finance-tax';
+export { clearPendingFinanceTax, readPendingFinanceTax, retainPendingFinanceTax } from './finance-tax';
+import { mappingClient } from './finance-mappings';
+export { clearPendingFinanceMapping, readPendingFinanceMapping, retainPendingFinanceMapping } from './finance-mappings';
+import { checkRegisterClient } from './check-register';
+import { ownerReviewClient } from './owner-review';
+import { bookkeepingClient } from './owner-bookkeeping';
+
 import {postFinance as post,bindingPattern} from './finance-transport';
 import {financeReports} from './finance-reports';
 import {accountFailures as knownFailure, financeAccountRegister} from './finance-account-register';
@@ -8,17 +19,9 @@ export {downloadFinanceHistory,financeHistoryCsv} from './finance-history-csv';
 
 
 import {parseCustomerStatement,parseStatementRequest,type StatementRequest} from '../reports/customer-statement';
-import {parseReviewFilter,parseReviewPage,parseReviewResult,parseReviewSave} from '../reports/owner-review';
-import type {ReviewFilter,ReviewSave} from '../reports/owner-review';
 
 import {parseUnclassifiedTrialBalanceV16,parseUnclassifiedRecordedIncomeV7} from '../bookkeeping/unclassified-report-contract';
 import {parseUnclassifiedJournalV21} from '../bookkeeping/fee-journal-report-contract';
-import {createReviewedBooksApi} from './reviewed-book-api';
-import {createEarlierPaymentsApi} from './earlier-payments-api';
-
-import {createClearingApi} from './clearing-api';
-
-import {createUnclassifiedOutflowApi} from './unclassified-outflow-api';
 
 import {parseTransferTransitControlBrowser} from './transfer-transit-control';
 import {parsePeriodClosingBody,parsePeriodClosingReference,parsePeriodClosingResultWire} from '../bookkeeping/period-closing-contract';
@@ -88,11 +91,8 @@ import {parseOpeningJournalWorkspace,parseOpeningJournalPrepare,parseOpeningJour
 import type {OpeningJournalPrepare} from '../bookkeeping/opening-journal-workspace-contract';
 import {parseOpeningBalanceDetailsContext,parseOpeningBalanceDetailsStored,parseOpeningBalanceDetailsView,prepareOpeningBalanceDetailsSave,parseOpeningBalanceDetailsOperation,parseOpeningBalanceDetailsHistory} from '../bookkeeping/opening-balance-details-schedule-contract';
 import type {OpeningBalanceDetailsInput} from '../bookkeeping/opening-balance-details-contract';
-import {parseFinanceTaxHistoryEvidence,parseMoneyChannelHistoryEvidence} from '../bookkeeping/finance-history-recording';
-import type {FinanceHistoryPage} from '../bookkeeping/finance-history-recording';
 
 import {checkTransferReceipt} from '../bookkeeping/business-transfer-command-contract';
-import {registerQuery,parsePhysicalRegister,type RegisterQuery} from '../bookkeeping/physical-money-register';
 import {parseReconciliationReview,parseReconciliationApproval,parseReconciliationReference,parseReconciliationPlan,parseReconciliationOutcome,parseReconciliationCurrent,reconciliationRefusals} from '../bookkeeping/statement-reconciliation-contract';
 import type {ReconciliationReview,ReconciliationApproval,ReconciliationReference} from '../bookkeeping/statement-reconciliation-contract';
 import {parseReconciliationStatements,parseReconciliationWorkspace} from '../bookkeeping/reconciliation-workspace-contract';
@@ -105,19 +105,6 @@ import type {OpeningPayablesAllocationInput} from '../bookkeeping/opening-payabl
 import type {OpeningPayablesReceipt} from '../bookkeeping/opening-payables-schedule-contract';
 import {customerDate,customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract';
 import {financeAccountReviewReason,requireFinanceAccount as check} from '../bookkeeping/finance-account-contract';
-import {expenseCategoryMappingPurpose,parseExpenseCategoryMappingAccounts,parseFinanceMappingAt,parseFinanceMappingEditor,parseFinanceMappingHistory,parseFinanceMappingHistoryEvidence,parseFinanceMappingOperation,parseFinanceMappingReference} from '../bookkeeping/finance-mapping-contract';
-import type {ExpenseCategoryMappingPurpose,FinanceMappingApproval,FinanceMappingPurpose,FinanceMappingReference,FixedFinanceMappingPurpose,FinanceMappingHistoryData} from '../bookkeeping/finance-mapping-contract';
-
-import {
- matchesFinanceTaxApproval,parseFinanceTaxHistory,parseFinanceTaxOperation,parseFinanceTaxPreview,parseFinanceTaxReference,
-} from '../bookkeeping/finance-tax-contract';
-import type {FinanceTaxApproval,FinanceTaxReference,FinanceTaxScope} from '../bookkeeping/finance-tax-contract';
-
-import {
- moneyChannelReceiptMatches,parseMoneyChannelAccounts,parseMoneyChannelHistory,parseMoneyChannelOperation,
- parseMoneyChannelPage,parseMoneyChannelReference,
-} from '../bookkeeping/finance-money-channel-contract';
-import type {MoneyChannelDraft,MoneyChannelKind,MoneyChannelReference,MoneyChannelScope} from '../bookkeeping/finance-money-channel-contract';
 
 import {readInvoicePreparation} from './invoice-preparation';
 import {parseInvoiceDraftInput,parseInvoiceDraftOperation,parseInvoiceDraftPage,parseInvoiceDraftRead,parseInvoiceDraftReference} from '../bookkeeping/invoice-draft-contract';
@@ -227,20 +214,6 @@ const sameDayExpensePendingKey='crest.expense-post.pending-reference.v1';
 const invoiceDraftFailure=[...knownFailure,'INVOICE_DRAFT_JOB_REQUIRED','INVOICE_DRAFT_COMPLETED_SCOPE_REQUIRED'] as const;
 export class OpeningReportChanged extends Error {constructor(){super('OPENING_REPORT_SNAPSHOT_CHANGED');}}
 export class ReconciliationReviewRefused extends Error {readonly reason:typeof reconciliationRefusals[number];constructor(reason:typeof reconciliationRefusals[number]){super(reason);this.reason=reason;}}
-const mappingPendingKey='crest.finance-mapping.pending-reference.v1';
-type MappingPending=Readonly<{businessId:string;binding:string;reference:FinanceMappingReference}>;
-const mappingFailure=[...knownFailure,'FINANCE_MAPPING_VERSION_CONFLICT','FINANCE_MAPPING_EFFECTIVE_ORDER_REQUIRED',
- 'FINANCE_MAPPING_ACCOUNT_REQUIRED','FINANCE_MAPPING_CLOSURE_REQUIRED'] as const;
-
-const taxPendingKey='crest.finance-tax.pending-reference.v1';
-type TaxPending=Readonly<{businessId:string;binding:string;reference:FinanceTaxReference}>;
-const taxFailure=[...knownFailure,'FINANCE_TAX_VERSION_CONFLICT','FINANCE_TAX_EFFECTIVE_ORDER_REQUIRED'] as const;
-
-const channelPendingKey='crest.finance-money-channel.pending-reference.v1';
-type ChannelPending=Readonly<{businessId:string;binding:string;reference:MoneyChannelReference}>;
-const channelFailure=[...knownFailure,'FINANCE_CHANNEL_VERSION_CONFLICT','FINANCE_CHANNEL_EFFECTIVE_ORDER_REQUIRED',
- 'FINANCE_CHANNEL_ACCOUNT_REQUIRED','FINANCE_CHANNEL_ACCOUNT_PINNED','FINANCE_CHANNEL_IDENTITY_RETAINED'] as const;
-
 async function submitSupplierPosting(context:FinanceAccountContext,route:'supplier-payable-accrual'|'supplier-payable-settlement',
  input:ReturnType<typeof parseSupplierAccrualRequest>|ReturnType<typeof parseSupplierSettlementRequest>,signal:AbortSignal){
  check(context.supplierPayablePosting&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
@@ -499,31 +472,9 @@ export const financeAccounts={
  ...customerStatements,
  ...customerPayments,
  ...financeReports,
- async checkRegister(context:FinanceAccountContext,query:RegisterQuery,signal:AbortSignal,proof?:Proof){
-  check(context.physicalMoney&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));
-  const payload=registerQuery(query);
-  const {status,value}=await post('physical-money-read',{reviewEpoch:context.recoveryEpoch,payload},signal,context.binding,proof);
-  check(status===200);
-  return parsePhysicalRegister(value,context.businessId,context.recoveryEpoch,payload);
- },
- async readOwnerReview(context:FinanceAccountContext,filter:ReviewFilter,signal:AbortSignal){
-  check(context.ownerActivity);
-  const {status,value}=await post('owner-review',parseReviewFilter(filter),signal,context.binding);
-  check(status===200);
-  return parseReviewPage(value,context.businessId,filter);
- },
- async saveOwnerReview(context:FinanceAccountContext,input:ReviewSave,signal:AbortSignal){
-  check(context.ownerActivity&&context.writeState==='ready'&&context.recoveryEpoch===input.reviewEpoch);
-  const {status,value}=await post('owner-review-save',parseReviewSave(input),signal,context.binding);
-  check(status===200||status===409);
-  const result=parseReviewResult(value,context.businessId,input);
-  check((result.state==='committed')===(status===200));
-  return result;
- },
- ...createReviewedBooksApi(post),
- ...createEarlierPaymentsApi(post),
- ...createClearingApi(post),
- ...createUnclassifiedOutflowApi(post),
+ ...checkRegisterClient,
+ ...ownerReviewClient,
+ ...bookkeepingClient,
  async reviewPeriodClosing(context:FinanceAccountContext,scope:Readonly<{requestedOn:string;periodId:string;expectedGeneration:string}>,confirmation:unknown,signal:AbortSignal){
   check(context.periodClosing168&&customerDate(scope.requestedOn)&&customerUuid(scope.periodId)&&customerVersion(scope.expectedGeneration,true));
   const {status,value}=await post('period-closing-review',{...scope,confirmation},signal,context.binding);check(status===200||status===409);
@@ -1623,609 +1574,334 @@ export const financeAccounts={
   }
   return result;
  },
- async moneyChannels(context:FinanceAccountContext,afterChannel:string|null,signal:AbortSignal){
-  check(context.moneyChannels);
-  const {status,value}=await post('channel-list',{afterChannel},signal,context.binding);
-  check(status===200);return parseMoneyChannelPage(value,context.businessId,afterChannel);
- },
- async moneyChannelHistory(context:FinanceAccountContext,channelId:string,beforeVersion:string|null,signal:AbortSignal):Promise<FinanceHistoryPage<ReturnType<typeof parseMoneyChannelHistory>['rows'][number]>>{
-  check(context.moneyChannels);
-  const {status,value}=await post('channel-history',{channelId,beforeVersion},signal,context.binding);
-  check(status===200);
-  if(context.historyEvidence)return parseMoneyChannelHistoryEvidence(value,context.businessId,channelId,beforeVersion);
-  return parseMoneyChannelHistory(value,context.businessId,channelId,beforeVersion);
- },
- async moneyChannelAccounts(context:FinanceAccountContext,kind:MoneyChannelKind,ownershipScope:MoneyChannelScope,afterCode:string|null,signal:AbortSignal){
-  check(context.moneyChannels);
-  const {status,value}=await post('channel-accounts',{kind,ownershipScope,afterCode},signal,context.binding);
-  check(status===200);return parseMoneyChannelAccounts(value,context.businessId,kind,ownershipScope);
- },
- async moneyChannelOperation(context:FinanceAccountContext,reference:MoneyChannelReference,signal:AbortSignal){
-  check(context.moneyChannels);
-  const {status,value}=await post('channel-lookup',reference,signal,context.binding);
-  check(status===200);return parseMoneyChannelOperation(value,context.businessId,reference);
- },
- async saveMoneyChannel(context:FinanceAccountContext,reference:MoneyChannelReference,draft:MoneyChannelDraft,signal:AbortSignal){
-  check(context.moneyChannels&&context.writeState==='ready'&&context.recoveryEpoch===reference.recoveryEpoch);
-  const {status,value}=await post('channel-save',{reference,draft},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=channelFailure.find(code=>code===value.error);check(reason);
-   return {state:'rejected',reason} as const;
-  }
-  const result=parseMoneyChannelOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&result.state==='committed'&&moneyChannelReceiptMatches(result.receipt,draft));
-  return result;
- },
- async retireMoneyChannelOperation(context:FinanceAccountContext,reference:MoneyChannelReference,reason:string,signal:AbortSignal){
-  check(context.moneyChannels&&context.writeState==='ready'&&context.recoveryEpoch&&financeAccountReviewReason(reason));
-  const {status,value}=await post('channel-retire',{reference,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const failure=knownFailure.find(code=>code===value.error);check(failure);
-   return {state:'rejected',reason:failure} as const;
-  }
-  const result=parseMoneyChannelOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&(result.state==='committed'
-   ||result.state==='retired'&&result.reviewEpoch===context.recoveryEpoch));
-  return result;
- },
- async taxHistory(context:FinanceAccountContext,scope:FinanceTaxScope,beforeVersion:string|null,signal:AbortSignal):Promise<FinanceHistoryPage<ReturnType<typeof parseFinanceTaxHistory>['rows'][number]>>{
-  check(context.taxProfiles);
-  const {status,value}=await post('tax-history',{...scope,beforeVersion},signal,context.binding);
-  check(status===200);
-  if(context.historyEvidence)return parseFinanceTaxHistoryEvidence(value,context.businessId,scope,beforeVersion);
-  return parseFinanceTaxHistory(value,context.businessId,scope,beforeVersion);
- },
- async taxPreview(context:FinanceAccountContext,scope:FinanceTaxScope,date:string,grossCents:string,discountCents:string,signal:AbortSignal){
-  check(context.taxProfiles);
-  const {status,value}=await post('tax-preview',{...scope,date,grossCents,discountCents},signal,context.binding);
-  check(status===200);return parseFinanceTaxPreview(value,context.businessId,scope,date,grossCents,discountCents);
- },
- async taxOperation(context:FinanceAccountContext,reference:FinanceTaxReference,signal:AbortSignal){
-  check(context.taxProfiles);
-  const {status,value}=await post('tax-operation',reference,signal,context.binding);
-  check(status===200);return parseFinanceTaxOperation(value,context.businessId,reference);
- },
- async approveTaxProfile(context:FinanceAccountContext,reference:FinanceTaxReference,approval:FinanceTaxApproval,signal:AbortSignal){
-  check(context.taxProfiles&&context.writeState==='ready'&&context.recoveryEpoch===reference.recoveryEpoch);
-  const {status,value}=await post('tax-approve',{reference,approval},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=taxFailure.find(code=>code===value.error);check(reason);
-   return {state:'rejected',reason} as const;
-  }
-  const result=parseFinanceTaxOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&result.state==='committed'
-   &&matchesFinanceTaxApproval(result.receipt,approval));
-  return result;
- },
- async retireTaxApproval(context:FinanceAccountContext,reference:FinanceTaxReference,reason:string,signal:AbortSignal){
-  check(context.taxProfiles&&context.writeState==='ready'&&context.recoveryEpoch&&financeAccountReviewReason(reason));
-  const {status,value}=await post('tax-retire',{reference,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const failure=knownFailure.find(code=>code===value.error);check(failure);
-   return {state:'rejected',reason:failure} as const;
-  }
-  const result=parseFinanceTaxOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&(result.state==='committed'
-   ||result.state==='retired'&&result.receipt.reviewEpoch===context.recoveryEpoch));
-  return result;
- },
- async mappingAt(context:FinanceAccountContext,purpose:FinanceMappingPurpose,date:string,signal:AbortSignal,proof?:Proof){
-  check(context.fixedMappings&&(!expenseCategoryMappingPurpose(purpose)||context.categoryMappings));
-  const {status,value}=await post('mapping-at',{purpose,date},signal,context.binding,proof);
-  check(status===200);return parseFinanceMappingAt(value,purpose,date);
- },
- async mappingHistory(context:FinanceAccountContext,purpose:FinanceMappingPurpose,beforeVersion:string|null,signal:AbortSignal):Promise<FinanceMappingHistoryData>{
-  check(context.fixedMappings&&(!expenseCategoryMappingPurpose(purpose)||context.categoryMappings));
-  const {status,value}=await post('mapping-history',{purpose,beforeVersion},signal,context.binding);
-  check(status===200);
-  if(context.mappingHistoryEvidence)return parseFinanceMappingHistoryEvidence(value,context.businessId,purpose,beforeVersion);
-  return parseFinanceMappingHistory(value,context.businessId,purpose,beforeVersion);
- },
- async mappingEditor(context:FinanceAccountContext,purpose:FixedFinanceMappingPurpose,signal:AbortSignal){
-  check(context.fixedMappings);
-  const {status,value}=await post('mapping-editor',{purpose},signal,context.binding);
-  check(status===200);return parseFinanceMappingEditor(value,context.businessId,purpose);
- },
- async expenseCategoryAccounts(context:FinanceAccountContext,purpose:ExpenseCategoryMappingPurpose,afterCode:string|null,signal:AbortSignal){
-  check(context.fixedMappings&&context.categoryMappings);
-  const {status,value}=await post('mapping-category-accounts',{purpose,afterCode},signal,context.binding);
-  check(status===200);return parseExpenseCategoryMappingAccounts(value,context.businessId,purpose);
- },
- async mappingOperation(context:FinanceAccountContext,reference:FinanceMappingReference,signal:AbortSignal){
-  check(context.fixedMappings&&(!expenseCategoryMappingPurpose(reference.purpose)||context.categoryMappings));
-  const {status,value}=await post('mapping-operation',reference,signal,context.binding);
-  check(status===200);return parseFinanceMappingOperation(value,context.businessId,reference);
- },
- async approveMapping(context:FinanceAccountContext,reference:FinanceMappingReference,approval:FinanceMappingApproval,signal:AbortSignal){
-  check(context.fixedMappings&&(!expenseCategoryMappingPurpose(reference.purpose)||context.categoryMappings)&&context.writeState==='ready'&&context.recoveryEpoch===reference.recoveryEpoch);
-  const {status,value}=await post('mapping-approve',{reference,approval},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=mappingFailure.find(code=>code===value.error);check(reason);
-   return {state:'rejected',reason} as const;
-  }
-  const result=parseFinanceMappingOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&result.state==='committed'
-   &&result.receipt.accountId===approval.accountId&&result.receipt.effectiveFrom===approval.effectiveFrom
-   &&result.receipt.reason===approval.reason);
-  return result;
- },
- async retireMappingApproval(context:FinanceAccountContext,reference:FinanceMappingReference,reason:string,signal:AbortSignal){
-  check(context.fixedMappings&&(!expenseCategoryMappingPurpose(reference.purpose)||context.categoryMappings)&&context.writeState==='ready'&&context.recoveryEpoch&&financeAccountReviewReason(reason));
-  const {status,value}=await post('mapping-retire',{reference,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const failure=knownFailure.find(code=>code===value.error);check(failure);
-   return {state:'rejected',reason:failure} as const;
-  }
-  const result=parseFinanceMappingOperation(value,context.businessId,reference);
-  check(status===409&&result.state==='conflict'||status===200&&(result.state==='committed'
-   ||result.state==='retired'&&result.reviewEpoch===context.recoveryEpoch));
-  return result;
- },
+ ...moneyChannelClient,
+ ...taxProfileClient,
+ ...mappingClient,
  ...financeAccountRegister,
 };
 
-// The saved approval body and review reason stay in memory only.
-export function readPendingFinanceMapping():MappingPending|null{
- const raw=sessionStorage.getItem(mappingPendingKey);
- if(raw===null)return null;
- check(raw.length<=1500&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseFinanceMappingReference(value.reference)};
-}
-export function retainPendingFinanceMapping(context:FinanceAccountContext,reference:FinanceMappingReference):MappingPending{
- check(readPendingFinanceMapping()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(mappingPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingFinanceMapping())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingFinanceMapping(entry:MappingPending){
- check(JSON.stringify(readPendingFinanceMapping())===JSON.stringify(entry));
- sessionStorage.removeItem(mappingPendingKey);
- check(readPendingFinanceMapping()===null);
+export const {
+  read: readPendingInvoiceDraft,
+  retain: retainPendingInvoiceDraft,
+  clear: clearPendingInvoiceDraft,
+} = createPendingFinanceOperation(invoiceDraftPendingKey, 1500, parseInvoiceDraftReference);
+
+export const {
+  read: readPendingInvoiceIssue,
+  retain: retainPendingInvoiceIssue,
+  clear: clearPendingInvoiceIssue,
+} = createPendingFinanceOperation(invoiceIssuePendingKey, 800, parseInvoiceIssueReference);
+
+type DirectReceiptLocation = Readonly<{ invoiceId: string } | { customerId: string }>;
+type PendingDirectReceipt = Readonly<{
+  businessId: string;
+  binding: string;
+  fundingMode?: 'custody_fee' | 'custody';
+  reference: ReturnType<typeof parseDirectReceiptReference>;
+}> &
+  DirectReceiptLocation;
+const pendingDirectReceipt = createPendingFinanceReferenceStore<PendingDirectReceipt>(
+  directReceiptPendingKey,
+  800,
+  (value) => {
+    check(
+      ((exact(value, ['businessId', 'binding', 'invoiceId', 'reference']) && customerUuid(value.invoiceId)) ||
+        (exact(value, ['businessId', 'binding', 'customerId', 'reference']) &&
+          customerUuid(value.customerId)) ||
+        (exact(value, ['businessId', 'binding', 'invoiceId', 'reference', 'fundingMode']) &&
+          customerUuid(value.invoiceId) &&
+          (value.fundingMode === 'custody_fee' || value.fundingMode === 'custody')) ||
+        (exact(value, ['businessId', 'binding', 'customerId', 'reference', 'fundingMode']) &&
+          customerUuid(value.customerId) &&
+          (value.fundingMode === 'custody_fee' || value.fundingMode === 'custody'))) &&
+        customerUuid(value.businessId) &&
+        typeof value.binding === 'string' &&
+        bindingPattern.test(value.binding),
+    );
+    const location = customerUuid(value.invoiceId)
+      ? { invoiceId: value.invoiceId }
+      : { customerId: String(value.customerId) };
+    return {
+      businessId: value.businessId,
+      binding: value.binding,
+      ...location,
+      reference: parseDirectReceiptReference(value.reference),
+      ...(value.fundingMode === 'custody_fee' || value.fundingMode === 'custody'
+        ? { fundingMode: value.fundingMode as 'custody_fee' | 'custody' }
+        : {}),
+    };
+  },
+);
+export const { read: readPendingDirectReceipt, clear: clearPendingDirectReceipt } = pendingDirectReceipt;
+export function retainPendingDirectReceipt(
+  context: FinanceAccountContext,
+  location: DirectReceiptLocation,
+  reference: PendingDirectReceipt['reference'],
+  fundingMode?: 'custody_fee' | 'custody',
+) {
+  check(
+    ('invoiceId' in location && exact(location, ['invoiceId']) && customerUuid(location.invoiceId)) ||
+      ('customerId' in location && exact(location, ['customerId']) && customerUuid(location.customerId)),
+  );
+  check(
+    fundingMode === undefined ||
+      (fundingMode === 'custody_fee' && context.custodyReceiptFees === true) ||
+      (fundingMode === 'custody' && context.custodyReceipts === true),
+  );
+  const entry = {
+    businessId: context.businessId,
+    binding: context.binding,
+    ...location,
+    reference,
+    ...(fundingMode ? { fundingMode } : {}),
+  };
+  return pendingDirectReceipt.retain(context, entry);
 }
 
-// Tax approvals retain only the original operation reference, never the scope or evidence.
-export function readPendingFinanceTax():TaxPending|null{
- const raw=sessionStorage.getItem(taxPendingKey);
- if(raw===null)return null;
- check(raw.length<=1500&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===6);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseFinanceTaxReference(value.reference)};
-}
-export function retainPendingFinanceTax(context:FinanceAccountContext,reference:FinanceTaxReference):TaxPending{
- check(readPendingFinanceTax()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(taxPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingFinanceTax())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingFinanceTax(entry:TaxPending){
- check(JSON.stringify(readPendingFinanceTax())===JSON.stringify(entry));
- sessionStorage.removeItem(taxPendingKey);
- check(readPendingFinanceTax()===null);
+export const {
+  read: readPendingPaymentCorrection,
+  retain: retainPendingPaymentCorrection,
+  clear: clearPendingPaymentCorrection,
+} = createLocatedFinanceOperation(
+  paymentCorrectionPendingKey,
+  800,
+  'invoiceId',
+  parseAllocationUnapplicationReference,
+);
+
+type FundApplicationLocation = Readonly<{ invoiceId: string }> | Readonly<{ receivableId: string }>;
+type PendingFundApplication = Readonly<{
+  businessId: string;
+  binding: string;
+  reference: ReturnType<typeof parseFundApplicationReference>;
+}> &
+  FundApplicationLocation;
+const pendingFundApplication = createPendingFinanceReferenceStore<PendingFundApplication>(
+  fundApplicationPendingKey,
+  800,
+  (value) => {
+    check(
+      ((exact(value, ['businessId', 'binding', 'invoiceId', 'reference']) && customerUuid(value.invoiceId)) ||
+        (exact(value, ['businessId', 'binding', 'receivableId', 'reference']) &&
+          customerUuid(value.receivableId))) &&
+        customerUuid(value.businessId) &&
+        typeof value.binding === 'string' &&
+        bindingPattern.test(value.binding),
+    );
+    const location: FundApplicationLocation =
+      'invoiceId' in value
+        ? { invoiceId: value.invoiceId as string }
+        : { receivableId: value.receivableId as string };
+    return {
+      businessId: value.businessId,
+      binding: value.binding,
+      ...location,
+      reference: parseFundApplicationReference(value.reference),
+    };
+  },
+);
+export const { read: readPendingFundApplication, clear: clearPendingFundApplication } =
+  pendingFundApplication;
+export function retainPendingFundApplication(
+  context: FinanceAccountContext,
+  target: string | FundApplicationLocation,
+  reference: PendingFundApplication['reference'],
+) {
+  const location = typeof target === 'string' ? { invoiceId: target } : target;
+  check(
+    ('invoiceId' in location && exact(location, ['invoiceId']) && customerUuid(location.invoiceId)) ||
+      ('receivableId' in location &&
+        exact(location, ['receivableId']) &&
+        customerUuid(location.receivableId)),
+  );
+  const entry = {
+    businessId: context.businessId,
+    binding: context.binding,
+    ...location,
+    reference: parseFundApplicationReference(reference),
+  };
+  return pendingFundApplication.retain(context, entry);
 }
 
-// Persist an opaque request reference, never an account identifier, label or opening evidence.
-export function readPendingMoneyChannel():ChannelPending|null{
- const raw=sessionStorage.getItem(channelPendingKey);
- if(raw===null)return null;
- check(raw.length<=1500&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseMoneyChannelReference(value.reference)};
-}
-export function retainPendingMoneyChannel(context:FinanceAccountContext,reference:MoneyChannelReference):ChannelPending{
- check(readPendingMoneyChannel()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(channelPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingMoneyChannel())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingMoneyChannel(entry:ChannelPending){
- check(JSON.stringify(readPendingMoneyChannel())===JSON.stringify(entry));
- sessionStorage.removeItem(channelPendingKey);
- check(readPendingMoneyChannel()===null);
-}
-
-type PendingInvoiceDraft=Readonly<{businessId:string;binding:string;reference:InvoiceDraftReference}>;
-export function readPendingInvoiceDraft():PendingInvoiceDraft|null{
- const raw=sessionStorage.getItem(invoiceDraftPendingKey);
- if(raw===null)return null;
- check(raw.length<=1500&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===8);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseInvoiceDraftReference(value.reference)};
-}
-export function retainPendingInvoiceDraft(context:FinanceAccountContext,reference:InvoiceDraftReference):PendingInvoiceDraft{
- check(readPendingInvoiceDraft()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(invoiceDraftPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingInvoiceDraft())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingInvoiceDraft(entry:PendingInvoiceDraft){
- check(JSON.stringify(readPendingInvoiceDraft())===JSON.stringify(entry));
- sessionStorage.removeItem(invoiceDraftPendingKey);
- check(readPendingInvoiceDraft()===null);
-}
-
-type PendingInvoiceIssue = Readonly<{businessId:string;binding:string;reference:ReturnType<typeof parseInvoiceIssueReference>}>;
-export function readPendingInvoiceIssue():PendingInvoiceIssue|null{
- const raw=sessionStorage.getItem(invoiceIssuePendingKey);
- if(raw===null)return null;
- check(raw.length<=800&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseInvoiceIssueReference(value.reference)};
-}
-export function retainPendingInvoiceIssue(context:FinanceAccountContext,reference:PendingInvoiceIssue['reference']):PendingInvoiceIssue{
- check(readPendingInvoiceIssue()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(invoiceIssuePendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingInvoiceIssue())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingInvoiceIssue(entry:PendingInvoiceIssue){
- check(JSON.stringify(readPendingInvoiceIssue())===JSON.stringify(entry));
- sessionStorage.removeItem(invoiceIssuePendingKey);
- check(readPendingInvoiceIssue()===null);
+type PendingExcessReturn = Readonly<{
+  businessId: string;
+  binding: string;
+  customerId: string;
+  source?: 'opening';
+  reference: ReturnType<typeof parseExcessReturnReference>;
+}>;
+const excessReturnPendingKey = 'crest.excess-return.pending-reference.v1';
+const pendingExcessReturn = createPendingFinanceReferenceStore<PendingExcessReturn>(
+  excessReturnPendingKey,
+  1000,
+  (value) => {
+    check(
+      (exact(value, ['businessId', 'binding', 'customerId', 'reference']) ||
+        (exact(value, ['businessId', 'binding', 'customerId', 'source', 'reference']) &&
+          value.source === 'opening')) &&
+        customerUuid(value.businessId) &&
+        typeof value.binding === 'string' &&
+        bindingPattern.test(value.binding) &&
+        customerUuid(value.customerId),
+    );
+    return {
+      businessId: value.businessId,
+      binding: value.binding,
+      customerId: value.customerId,
+      ...('source' in value ? { source: 'opening' as const } : {}),
+      reference: parseExcessReturnReference(value.reference),
+    };
+  },
+);
+export const { read: readPendingExcessReturn, clear: clearPendingExcessReturn } = pendingExcessReturn;
+export function retainPendingExcessReturn(
+  context: FinanceAccountContext,
+  customerId: string,
+  reference: PendingExcessReturn['reference'],
+  opening = false,
+) {
+  check(customerUuid(customerId));
+  const entry = {
+    businessId: context.businessId,
+    binding: context.binding,
+    customerId,
+    ...(opening ? { source: 'opening' as const } : {}),
+    reference: parseExcessReturnReference(reference),
+  };
+  return pendingExcessReturn.retain(context, entry);
 }
 
-type DirectReceiptLocation=Readonly<{invoiceId:string}|{customerId:string}>;
-type PendingDirectReceipt=Readonly<{businessId:string;binding:string;fundingMode?:'custody_fee'|'custody';reference:ReturnType<typeof parseDirectReceiptReference>}> & DirectReceiptLocation;
-export function readPendingDirectReceipt():PendingDirectReceipt|null{
- const raw=sessionStorage.getItem(directReceiptPendingKey);
- if(raw===null)return null;
- check(raw.length<=800);
- const fields=(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length;
- check([7,8].includes(fields));
- const value:unknown=JSON.parse(raw);
- check((exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.invoiceId)
-   ||exact(value,['businessId','binding','customerId','reference'])&&customerUuid(value.customerId)
-   ||exact(value,['businessId','binding','invoiceId','reference','fundingMode'])&&customerUuid(value.invoiceId)&&(value.fundingMode==='custody_fee'||value.fundingMode==='custody')
-   ||exact(value,['businessId','binding','customerId','reference','fundingMode'])&&customerUuid(value.customerId)&&(value.fundingMode==='custody_fee'||value.fundingMode==='custody'))&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- check(fields===((value.fundingMode==='custody_fee'||value.fundingMode==='custody')?8:7));
- const location=customerUuid(value.invoiceId)?{invoiceId:value.invoiceId}:{customerId:String(value.customerId)};
- return {businessId:value.businessId,binding:value.binding,...location,reference:parseDirectReceiptReference(value.reference),...((value.fundingMode==='custody_fee'||value.fundingMode==='custody')?{fundingMode:value.fundingMode as 'custody_fee'|'custody'}:{})};
-}
-export function retainPendingDirectReceipt(context:FinanceAccountContext,location:DirectReceiptLocation,reference:PendingDirectReceipt['reference'],fundingMode?:'custody_fee'|'custody'){
- check(readPendingDirectReceipt()===null&&('invoiceId' in location?customerUuid(location.invoiceId):customerUuid(location.customerId)));
- check(fundingMode===undefined||fundingMode==='custody_fee'&&context.custodyReceiptFees===true||fundingMode==='custody'&&context.custodyReceipts===true);
- const entry={businessId:context.businessId,binding:context.binding,...location,reference,...(fundingMode?{fundingMode}:{})};
- sessionStorage.setItem(directReceiptPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingDirectReceipt())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingDirectReceipt(entry:PendingDirectReceipt){
- check(JSON.stringify(readPendingDirectReceipt())===JSON.stringify(entry));
- sessionStorage.removeItem(directReceiptPendingKey);
- check(readPendingDirectReceipt()===null);
+const tipReturnPendingKey = 'crest.tip-return.pending-reference.v1';
+export const {
+  read: readPendingTipReturn,
+  retain: retainPendingTipReturn,
+  clear: clearPendingTipReturn,
+} = createLocatedFinanceOperation(tipReturnPendingKey, 1000, 'customerId', parseTipReturnReference);
+
+type PendingCollectionFailure = Readonly<{
+  businessId: string;
+  binding: string;
+  customerId: string;
+  paymentId: string;
+  reference: ReturnType<typeof parseCollectionFailureReference>;
+}>;
+const collectionFailurePendingKey = 'crest.collection-failure.pending-reference.v1';
+const pendingCollectionFailure = createPendingFinanceReferenceStore<PendingCollectionFailure>(
+  collectionFailurePendingKey,
+  1000,
+  (value) => {
+    check(
+      exact(value, ['businessId', 'binding', 'customerId', 'paymentId', 'reference']) &&
+        customerUuid(value.businessId) &&
+        typeof value.binding === 'string' &&
+        bindingPattern.test(value.binding) &&
+        customerUuid(value.customerId) &&
+        customerUuid(value.paymentId),
+    );
+    return {
+      businessId: value.businessId,
+      binding: value.binding,
+      customerId: value.customerId,
+      paymentId: value.paymentId,
+      reference: parseCollectionFailureReference(value.reference),
+    };
+  },
+);
+export const { read: readPendingCollectionFailure, clear: clearPendingCollectionFailure } =
+  pendingCollectionFailure;
+export function retainPendingCollectionFailure(
+  context: FinanceAccountContext,
+  customerId: string,
+  paymentId: string,
+  reference: PendingCollectionFailure['reference'],
+) {
+  check(customerUuid(customerId) && customerUuid(paymentId));
+  const entry = {
+    businessId: context.businessId,
+    binding: context.binding,
+    customerId,
+    paymentId,
+    reference: parseCollectionFailureReference(reference),
+  };
+  return pendingCollectionFailure.retain(context, entry);
 }
 
-type PendingPaymentCorrection=Readonly<{businessId:string;binding:string;invoiceId:string;reference:ReturnType<typeof parseAllocationUnapplicationReference>}>;
-export function readPendingPaymentCorrection():PendingPaymentCorrection|null{
- const raw=sessionStorage.getItem(paymentCorrectionPendingKey);
- if(raw===null)return null;
- check(raw.length<=800&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.businessId)&&customerUuid(value.invoiceId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,invoiceId:value.invoiceId,reference:parseAllocationUnapplicationReference(value.reference)};
-}
-export function retainPendingPaymentCorrection(context:FinanceAccountContext,invoiceId:string,reference:PendingPaymentCorrection['reference']){
- check(readPendingPaymentCorrection()===null&&customerUuid(invoiceId));
- const entry={businessId:context.businessId,binding:context.binding,invoiceId,reference:parseAllocationUnapplicationReference(reference)};
- sessionStorage.setItem(paymentCorrectionPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingPaymentCorrection())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingPaymentCorrection(entry:PendingPaymentCorrection){
- check(JSON.stringify(readPendingPaymentCorrection())===JSON.stringify(entry));
- sessionStorage.removeItem(paymentCorrectionPendingKey);
- check(readPendingPaymentCorrection()===null);
-}
+const refundTransferPendingKey = 'crest.refund-transfer.pending-reference.v1';
+export const {
+  read: readPendingRefundTransfer,
+  retain: retainPendingRefundTransfer,
+  clear: clearPendingRefundTransfer,
+} = createLocatedFinanceOperation(refundTransferPendingKey, 1000, 'customerId', parseRefundTransferReference);
 
-type FundApplicationLocation=Readonly<{invoiceId:string}>|Readonly<{receivableId:string}>;
-type PendingFundApplication=Readonly<{businessId:string;binding:string;reference:ReturnType<typeof parseFundApplicationReference>}>&FundApplicationLocation;
-export function readPendingFundApplication():PendingFundApplication|null{
- const raw=sessionStorage.getItem(fundApplicationPendingKey);
- if(raw===null)return null;
- check(raw.length<=800&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check((exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.invoiceId)
-  ||exact(value,['businessId','binding','receivableId','reference'])&&customerUuid(value.receivableId))&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- const location:FundApplicationLocation='invoiceId' in value?{invoiceId:value.invoiceId as string}:{receivableId:value.receivableId as string};
- return {businessId:value.businessId,binding:value.binding,...location,reference:parseFundApplicationReference(value.reference)};
-}
-export function retainPendingFundApplication(context:FinanceAccountContext,target:string|FundApplicationLocation,reference:PendingFundApplication['reference']){
- const location=typeof target==='string'?{invoiceId:target}:target;
- check(readPendingFundApplication()===null&&('invoiceId' in location&&exact(location,['invoiceId'])&&customerUuid(location.invoiceId)
-  ||'receivableId' in location&&exact(location,['receivableId'])&&customerUuid(location.receivableId)));
- const entry={businessId:context.businessId,binding:context.binding,...location,reference:parseFundApplicationReference(reference)};
- sessionStorage.setItem(fundApplicationPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingFundApplication())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingFundApplication(entry:PendingFundApplication){
- check(JSON.stringify(readPendingFundApplication())===JSON.stringify(entry));
- sessionStorage.removeItem(fundApplicationPendingKey);
- check(readPendingFundApplication()===null);
-}
+const serviceRefundPendingKey = 'crest.service-refund.pending-reference.v1';
+export const {
+  read: readPendingServiceRefund,
+  retain: retainPendingServiceRefund,
+  clear: clearPendingServiceRefund,
+} = createLocatedFinanceOperation(serviceRefundPendingKey, 1000, 'invoiceId', parseServiceRefundReference);
 
-type PendingPaidInvoiceCredit=Readonly<{businessId:string;binding:string;invoiceId:string;reference:ReturnType<typeof parsePairedInvoiceCreditReference>}>;
-type PendingExcessReturn=Readonly<{businessId:string;binding:string;customerId:string;source?:'opening';reference:ReturnType<typeof parseExcessReturnReference>}>;
-const excessReturnPendingKey='crest.excess-return.pending-reference.v1';
-export function readPendingExcessReturn():PendingExcessReturn|null{
- const raw=sessionStorage.getItem(excessReturnPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&[7,8].includes((raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length));
- const value:unknown=JSON.parse(raw);
- check((exact(value,['businessId','binding','customerId','reference'])||exact(value,['businessId','binding','customerId','source','reference'])&&value.source==='opening')&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.customerId));
- check((raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===('source' in value?8:7));
- return {businessId:value.businessId,binding:value.binding,customerId:value.customerId,...('source' in value?{source:'opening' as const}:{}),reference:parseExcessReturnReference(value.reference)};
-}
-export function retainPendingExcessReturn(context:FinanceAccountContext,customerId:string,reference:PendingExcessReturn['reference'],opening=false){
- check(readPendingExcessReturn()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,...(opening?{source:'opening' as const}:{}),reference:parseExcessReturnReference(reference)};
- sessionStorage.setItem(excessReturnPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingExcessReturn())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingExcessReturn(entry:PendingExcessReturn){
- check(JSON.stringify(readPendingExcessReturn())===JSON.stringify(entry));
- sessionStorage.removeItem(excessReturnPendingKey);
- check(readPendingExcessReturn()===null);
-}
+export const {
+  read: readPendingPaidInvoiceCredit,
+  retain: retainPendingPaidInvoiceCredit,
+  clear: clearPendingPaidInvoiceCredit,
+} = createLocatedFinanceOperation(
+  paidInvoiceCreditPendingKey,
+  1000,
+  'invoiceId',
+  parsePairedInvoiceCreditReference,
+);
 
-type PendingTipReturn=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseTipReturnReference>}>;
-const tipReturnPendingKey='crest.tip-return.pending-reference.v1';
-export function readPendingTipReturn():PendingTipReturn|null{
- const raw=sessionStorage.getItem(tipReturnPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','customerId','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.customerId));
- return {businessId:value.businessId,binding:value.binding,customerId:value.customerId,reference:parseTipReturnReference(value.reference)};
-}
-export function retainPendingTipReturn(context:FinanceAccountContext,customerId:string,reference:PendingTipReturn['reference']){
- check(readPendingTipReturn()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,reference:parseTipReturnReference(reference)};
- sessionStorage.setItem(tipReturnPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingTipReturn())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingTipReturn(entry:PendingTipReturn){
- check(JSON.stringify(readPendingTipReturn())===JSON.stringify(entry));
- sessionStorage.removeItem(tipReturnPendingKey);
- check(readPendingTipReturn()===null);
-}
+export const {
+  read: readPendingInvoiceCredit,
+  retain: retainPendingInvoiceCredit,
+  clear: clearPendingInvoiceCredit,
+} = createLocatedFinanceOperation(invoiceCreditPendingKey, 1000, 'invoiceId', parseInvoiceCreditReference);
 
-type PendingCollectionFailure=Readonly<{businessId:string;binding:string;customerId:string;paymentId:string;reference:ReturnType<typeof parseCollectionFailureReference>}>;
-const collectionFailurePendingKey='crest.collection-failure.pending-reference.v1';
-export function readPendingCollectionFailure():PendingCollectionFailure|null{
- const raw=sessionStorage.getItem(collectionFailurePendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===8);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','customerId','paymentId','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.customerId)&&customerUuid(value.paymentId));
- return {businessId:value.businessId,binding:value.binding,customerId:value.customerId,paymentId:value.paymentId,reference:parseCollectionFailureReference(value.reference)};
-}
-export function retainPendingCollectionFailure(context:FinanceAccountContext,customerId:string,paymentId:string,reference:PendingCollectionFailure['reference']){
- check(readPendingCollectionFailure()===null&&customerUuid(customerId)&&customerUuid(paymentId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,paymentId,reference:parseCollectionFailureReference(reference)};
- sessionStorage.setItem(collectionFailurePendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingCollectionFailure())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingCollectionFailure(entry:PendingCollectionFailure){
- check(JSON.stringify(readPendingCollectionFailure())===JSON.stringify(entry));
- sessionStorage.removeItem(collectionFailurePendingKey);
- check(readPendingCollectionFailure()===null);
-}
+export const {
+  read: readPendingHeldTip,
+  retain: retainPendingHeldTip,
+  clear: clearPendingHeldTip,
+} = createLocatedFinanceOperation(heldTipPendingKey, 800, 'customerId', parseHeldTipReference);
 
-type PendingRefundTransfer=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseRefundTransferReference>}>;
-const refundTransferPendingKey='crest.refund-transfer.pending-reference.v1';
-export function readPendingRefundTransfer():PendingRefundTransfer|null{
- const raw=sessionStorage.getItem(refundTransferPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const parsed:unknown=JSON.parse(raw);
- check(exact(parsed,['businessId','binding','customerId','reference'])&&customerUuid(parsed.businessId)
-  &&typeof parsed.binding==='string'&&bindingPattern.test(parsed.binding)&&customerUuid(parsed.customerId));
- return {businessId:parsed.businessId,binding:parsed.binding,customerId:parsed.customerId,reference:parseRefundTransferReference(parsed.reference)};
+function requireExpenseReference(
+  context: FinanceAccountContext,
+  expenseId: string,
+  reference: ReturnType<typeof parseSameDayExpenseReference>,
+) {
+  const held = readPendingSameDayExpense();
+  check(
+    held?.businessId === context.businessId &&
+      held.binding === context.binding &&
+      held.expenseId === expenseId &&
+      JSON.stringify(held.reference) === JSON.stringify(reference),
+  );
 }
-export function retainPendingRefundTransfer(context:FinanceAccountContext,customerId:string,reference:PendingRefundTransfer['reference']){
- check(readPendingRefundTransfer()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,reference:parseRefundTransferReference(reference)};
- sessionStorage.setItem(refundTransferPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingRefundTransfer())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingRefundTransfer(entry:PendingRefundTransfer){
- check(JSON.stringify(readPendingRefundTransfer())===JSON.stringify(entry));
- sessionStorage.removeItem(refundTransferPendingKey);
- check(readPendingRefundTransfer()===null);
-}
+export const {
+  read: readPendingSameDayExpense,
+  retain: retainPendingSameDayExpense,
+  clear: clearPendingSameDayExpense,
+} = createLocatedFinanceOperation(sameDayExpensePendingKey, 800, 'expenseId', parseSameDayExpenseReference);
 
-type PendingServiceRefund=Readonly<{businessId:string;binding:string;invoiceId:string;reference:ReturnType<typeof parseServiceRefundReference>}>;
-const serviceRefundPendingKey='crest.service-refund.pending-reference.v1';
-export function readPendingServiceRefund():PendingServiceRefund|null{
- const raw=sessionStorage.getItem(serviceRefundPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.invoiceId));
- return {businessId:value.businessId,binding:value.binding,invoiceId:value.invoiceId,reference:parseServiceRefundReference(value.reference)};
-}
-export function retainPendingServiceRefund(context:FinanceAccountContext,invoiceId:string,reference:PendingServiceRefund['reference']){
- check(readPendingServiceRefund()===null&&customerUuid(invoiceId));
- const entry={businessId:context.businessId,binding:context.binding,invoiceId,reference:parseServiceRefundReference(reference)};
- sessionStorage.setItem(serviceRefundPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingServiceRefund())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingServiceRefund(entry:PendingServiceRefund){
- check(JSON.stringify(readPendingServiceRefund())===JSON.stringify(entry));
- sessionStorage.removeItem(serviceRefundPendingKey);
- check(readPendingServiceRefund()===null);
-}
+const collectionFailureRecreditPendingKey = 'crest.collection-failure-recredit.pending-reference.v1';
+export const {
+  read: readPendingCollectionFailureRecredit,
+  retain: retainPendingCollectionFailureRecredit,
+  clear: clearPendingCollectionFailureRecredit,
+} = createLocatedFinanceOperation(
+  collectionFailureRecreditPendingKey,
+  1000,
+  'customerId',
+  parseCollectionFailureRecreditReference,
+);
 
-export function readPendingPaidInvoiceCredit():PendingPaidInvoiceCredit|null{
- const raw=sessionStorage.getItem(paidInvoiceCreditPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.invoiceId));
- return {businessId:value.businessId,binding:value.binding,invoiceId:value.invoiceId,reference:parsePairedInvoiceCreditReference(value.reference)};
-}
-export function retainPendingPaidInvoiceCredit(context:FinanceAccountContext,invoiceId:string,reference:PendingPaidInvoiceCredit['reference']){
- check(readPendingPaidInvoiceCredit()===null&&customerUuid(invoiceId));
- const entry={businessId:context.businessId,binding:context.binding,invoiceId,reference:parsePairedInvoiceCreditReference(reference)};
- sessionStorage.setItem(paidInvoiceCreditPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingPaidInvoiceCredit())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingPaidInvoiceCredit(entry:PendingPaidInvoiceCredit){
- check(JSON.stringify(readPendingPaidInvoiceCredit())===JSON.stringify(entry));
- sessionStorage.removeItem(paidInvoiceCreditPendingKey);
- check(readPendingPaidInvoiceCredit()===null);
-}
-
-type PendingInvoiceCredit=Readonly<{businessId:string;binding:string;invoiceId:string;reference:ReturnType<typeof parseInvoiceCreditReference>}>;
-export function readPendingInvoiceCredit():PendingInvoiceCredit|null{
- const raw=sessionStorage.getItem(invoiceCreditPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','invoiceId','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding)&&customerUuid(value.invoiceId));
- return {businessId:value.businessId,binding:value.binding,invoiceId:value.invoiceId,reference:parseInvoiceCreditReference(value.reference)};
-}
-export function retainPendingInvoiceCredit(context:FinanceAccountContext,invoiceId:string,reference:PendingInvoiceCredit['reference']){
- check(readPendingInvoiceCredit()===null&&customerUuid(invoiceId));
- const entry={businessId:context.businessId,binding:context.binding,invoiceId,reference:parseInvoiceCreditReference(reference)};
- sessionStorage.setItem(invoiceCreditPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingInvoiceCredit())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingInvoiceCredit(entry:PendingInvoiceCredit){
- check(JSON.stringify(readPendingInvoiceCredit())===JSON.stringify(entry));
- sessionStorage.removeItem(invoiceCreditPendingKey);
- check(readPendingInvoiceCredit()===null);
-}
-
-type PendingHeldTip=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseHeldTipReference>}>;
-export function readPendingHeldTip():PendingHeldTip|null{
- const raw=sessionStorage.getItem(heldTipPendingKey);
- if(raw===null)return null;
- check(raw.length<=800&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','customerId','reference'])&&customerUuid(value.businessId)&&customerUuid(value.customerId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,customerId:value.customerId,reference:parseHeldTipReference(value.reference)};
-}
-
-export function retainPendingHeldTip(context:FinanceAccountContext,customerId:string,reference:PendingHeldTip['reference']){
- check(readPendingHeldTip()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,reference:parseHeldTipReference(reference)};
- sessionStorage.setItem(heldTipPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingHeldTip())===JSON.stringify(entry));
- return entry;
-}
-
-export function clearPendingHeldTip(entry:PendingHeldTip){
- check(JSON.stringify(readPendingHeldTip())===JSON.stringify(entry));
- sessionStorage.removeItem(heldTipPendingKey);
- check(readPendingHeldTip()===null);
-}
-
-type PendingSameDayExpense=Readonly<{businessId:string;binding:string;expenseId:string;reference:ReturnType<typeof parseSameDayExpenseReference>}>;
-function requireExpenseReference(context:FinanceAccountContext,expenseId:string,reference:PendingSameDayExpense['reference']){
- const held=readPendingSameDayExpense();
- check(held?.businessId===context.businessId&&held.binding===context.binding&&held.expenseId===expenseId
-   &&JSON.stringify(held.reference)===JSON.stringify(reference));
-}
-export function readPendingSameDayExpense():PendingSameDayExpense|null{
- const raw=sessionStorage.getItem(sameDayExpensePendingKey);
- if(raw===null)return null;
- check(raw.length<=800&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','expenseId','reference'])&&customerUuid(value.businessId)&&customerUuid(value.expenseId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,expenseId:value.expenseId,reference:parseSameDayExpenseReference(value.reference)};
-}
-export function retainPendingSameDayExpense(context:FinanceAccountContext,expenseId:string,reference:PendingSameDayExpense['reference']){
- check(readPendingSameDayExpense()===null&&customerUuid(expenseId));
- const entry={businessId:context.businessId,binding:context.binding,expenseId,reference};
- sessionStorage.setItem(sameDayExpensePendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingSameDayExpense())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingSameDayExpense(entry:PendingSameDayExpense){
- check(JSON.stringify(readPendingSameDayExpense())===JSON.stringify(entry));
- sessionStorage.removeItem(sameDayExpensePendingKey);
- check(readPendingSameDayExpense()===null);
-}
-
-type PendingCollectionFailureRecredit=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseCollectionFailureRecreditReference>}>;
-const collectionFailureRecreditPendingKey='crest.collection-failure-recredit.pending-reference.v1';
-export function readPendingCollectionFailureRecredit():PendingCollectionFailureRecredit|null{
- const raw=sessionStorage.getItem(collectionFailureRecreditPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const parsed:unknown=JSON.parse(raw);
- check(exact(parsed,['businessId','binding','customerId','reference'])&&customerUuid(parsed.businessId)
-  &&typeof parsed.binding==='string'&&bindingPattern.test(parsed.binding)&&customerUuid(parsed.customerId));
- return {businessId:parsed.businessId,binding:parsed.binding,customerId:parsed.customerId,reference:parseCollectionFailureRecreditReference(parsed.reference)};
-}
-export function retainPendingCollectionFailureRecredit(context:FinanceAccountContext,customerId:string,reference:PendingCollectionFailureRecredit['reference']){
- check(readPendingCollectionFailureRecredit()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,reference:parseCollectionFailureRecreditReference(reference)};
- sessionStorage.setItem(collectionFailureRecreditPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingCollectionFailureRecredit())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingCollectionFailureRecredit(entry:PendingCollectionFailureRecredit){
- check(JSON.stringify(readPendingCollectionFailureRecredit())===JSON.stringify(entry));
- sessionStorage.removeItem(collectionFailureRecreditPendingKey);
- check(readPendingCollectionFailureRecredit()===null);
-}
-
-type PendingGroupedRecredit=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseGroupedRecreditReference>}>;
-const groupedRecreditPendingKey='crest.grouped-payment-recredit.pending-reference.v1';
-export function readPendingGroupedRecredit():PendingGroupedRecredit|null{
- const raw=sessionStorage.getItem(groupedRecreditPendingKey);
- if(raw===null)return null;
- check(raw.length<=1000&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const parsed:unknown=JSON.parse(raw);
- check(exact(parsed,['businessId','binding','customerId','reference'])&&customerUuid(parsed.businessId)
-  &&typeof parsed.binding==='string'&&bindingPattern.test(parsed.binding)&&customerUuid(parsed.customerId));
- return {businessId:parsed.businessId,binding:parsed.binding,customerId:parsed.customerId,reference:parseGroupedRecreditReference(parsed.reference)};
-}
-export function retainPendingGroupedRecredit(context:FinanceAccountContext,customerId:string,reference:PendingGroupedRecredit['reference']){
- check(readPendingGroupedRecredit()===null&&customerUuid(customerId));
- const entry={businessId:context.businessId,binding:context.binding,customerId,reference:parseGroupedRecreditReference(reference)};
- sessionStorage.setItem(groupedRecreditPendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingGroupedRecredit())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingGroupedRecredit(entry:PendingGroupedRecredit){
- check(JSON.stringify(readPendingGroupedRecredit())===JSON.stringify(entry));
- sessionStorage.removeItem(groupedRecreditPendingKey);
- check(readPendingGroupedRecredit()===null);
-}
+const groupedRecreditPendingKey = 'crest.grouped-payment-recredit.pending-reference.v1';
+export const {
+  read: readPendingGroupedRecredit,
+  retain: retainPendingGroupedRecredit,
+  clear: clearPendingGroupedRecredit,
+} = createLocatedFinanceOperation(
+  groupedRecreditPendingKey,
+  1000,
+  'customerId',
+  parseGroupedRecreditReference,
+);

@@ -3,7 +3,7 @@
 import { customerUuid } from '../../../../customer/customer-contract';
 import { bookDay, bookKind } from '../../../../bookkeeping/reviewed-book-input';
 import { type Proof } from '../../../../client/authentication';
-import { financeAccounts } from '../../../../client/finance-accounts';
+import { bookkeepingClient } from '../../../../client/owner-bookkeeping';
 import { bookPending } from '../../../../client/reviewed-book-pending';
 import { formInput, type Entry, type BookSession } from './entry';
 import { Editor } from './editor';
@@ -31,7 +31,7 @@ function listing(
   offset = 0,
   proof?: Proof,
 ) {
-  return financeAccounts.bookPage(
+  return bookkeepingClient.bookPage(
     session.context,
     { section, filter, offset, effectiveOn: session.today },
     signal,
@@ -66,9 +66,9 @@ const flow: ReviewedFlow<Directory, Entry, Preview['input'], Preview> = {
     return { page, entry: links ? linkedEntry(page.businessOn) : null, focusResults: !!key };
   },
   formInput,
-  review: financeAccounts.previewBook,
-  save: financeAccounts.postBook,
-  recover: financeAccounts.recoverBook,
+  review: bookkeepingClient.previewBook,
+  save: bookkeepingClient.postBook,
+  recover: bookkeepingClient.recoverBook,
   editor: Editor,
   records: ({ page, session, start, visit }) => (
     <>

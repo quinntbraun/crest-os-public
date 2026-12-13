@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { customerUuid } from '../../../../customer/customer-contract';
 import { authentication, AuthenticationError } from '../../../../client/authentication';
-import { financeAccounts, type FinanceAccountContext } from '../../../../client/finance-accounts';
+import { checkRegisterClient } from '../../../../client/check-register';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import {
   registerQuery,
   registerViews,
@@ -112,7 +113,7 @@ export function RegisterWorkspace() {
     setStatus('Checking balances…');
     try {
       const proof = await authentication.session(signal);
-      const context = contextRef.current ?? (await financeAccounts.context(signal, proof));
+      const context = contextRef.current ?? (await checkRegisterClient.context(signal, proof));
       if (!context.physicalMoney || context.writeState !== 'ready') {
         signal.throwIfAborted();
         setPage(null);
@@ -123,7 +124,7 @@ export function RegisterWorkspace() {
         );
         return;
       }
-      const result = await financeAccounts.checkRegister(context, scope ?? initial(), signal, proof);
+      const result = await checkRegisterClient.checkRegister(context, scope ?? initial(), signal, proof);
       signal.throwIfAborted();
       contextRef.current = context;
       setPage(result);

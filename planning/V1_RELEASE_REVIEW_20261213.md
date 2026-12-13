@@ -48,7 +48,19 @@ Two isolated Vite builds used the same production settings, minification and per
 
 Both cases in `tests/unit/field-finance-imports.test.ts` failed before the change on importing the accounting client and passed after it. The finance transport test covers absent permission, invalid job identity, the session binding, unfinished work, completed amounts and responses for the wrong business or job.
 
+A production webpack comparison also measured the gzip size of the route-specific client chunks. Work went from 376,817 to 166,569 bytes and mileage from 342,738 to 137,487 bytes. This comparison excludes the common framework, deferred requests and server execution.
+
+### Accounting and interrupted saves
+
+Nine accounting screens now import their own commands from the same clients exposed to the rest of the application. This keeps the common authorization and response checks and lets the browser skip unrelated commands. In isolated minified Vite builds the gzip sizes of the nine entries ranged from 230,888–247,130 bytes before the change and 14,486–58,330 bytes afterward. All nine import checks detected the old dependency and passed on the separated clients.
+
+An interrupted financial save must leave enough information to look up its outcome without retaining draft text. The original code could write an invalid reference and reject it only on readback. The shared storage helper validates the serialized reference, including its business, session binding and recovery epoch, before reserving an empty slot. A pause or restore prevents new reservations while leaving the original available for review. An unrecognized entry blocks replacement. Receipt locations cannot supply additional fields. Existing keys and record formats are unchanged.
+
+`tests/unit/finance-pending-reference.test.ts` exercises 19 operations. The regression cases exposed seven paths that wrote extra fields before rejection and three credit or refund readers that accepted duplicate keys. The tests also cover malformed authority, valid recovery, loss of write access, invalid storage responses and attempts to replace an existing reference.
+
 ### Browser test isolation
+
+The large contact review keeps the findings heading mounted during page changes. In a WebKit exercise with 100,000 generated contacts and 5.7 seconds of added response delay, the original focus assertion ran while the first 50 rows were still visible and the control was busy. The revised test waits for the next records within the review request window, then checks heading focus. It also checks the return to the first page. The same delayed exercise passed without changing the application or the keyboard requirement.
 
 On Windows, the real owner and original-download suites together produced intermittent access and export verification failures. More than 12,000 loopback connections were in TIME_WAIT during the overlap. The socket count alone does not establish a cause. With the same source, each suite passed separately on Chromium and WebKit, including all six original-download checks for versions 140 through 142. Run these suites serially on this host. Preserve the failed attempts and never replay a financial command to turn an uncertain response into a pass.
 

@@ -1,7 +1,7 @@
 'use client';
 
 import type { LegacyPage, LegacyEntry } from '../../../../bookkeeping/legacy-read';
-import { financeAccounts } from '../../../../client/finance-accounts';
+import { bookkeepingClient } from '../../../../client/owner-bookkeeping';
 import { earlierPaymentPending } from '../../../../client/reviewed-book-pending';
 import { ReviewedWorkspace, type ReviewedFlow } from '../books/reviewed-workspace';
 import { formInput, type Entry, type Preview } from './entry';
@@ -13,7 +13,7 @@ const flow: ReviewedFlow<Page, Entry, Preview['input'], Preview> = {
   enabled: (context) => !!context.earlierPayments,
   pending: earlierPaymentPending,
   async load({ context, today }, signal, proof) {
-    const directory = await financeAccounts.earlierPayments(
+    const directory = await bookkeepingClient.earlierPayments(
       context,
       { section: 'history', offset: 0, filter: '', effectiveOn: today },
       signal,
@@ -23,13 +23,13 @@ const flow: ReviewedFlow<Page, Entry, Preview['input'], Preview> = {
   },
   formInput,
   editor: Editor,
-  review: financeAccounts.reviewEarlierPayment,
-  save: financeAccounts.saveEarlierPayment,
-  recover: financeAccounts.recoverEarlierPayment,
+  review: bookkeepingClient.reviewEarlierPayment,
+  save: bookkeepingClient.saveEarlierPayment,
+  recover: bookkeepingClient.recoverEarlierPayment,
   records: ({ session: { context, today }, page: { entry, directory }, start, visit }) => {
     const list = (section: 'customers' | 'history', filter = '', offset = 0) =>
       visit(async (signal) => {
-        const next = await financeAccounts.earlierPayments(
+        const next = await bookkeepingClient.earlierPayments(
           context,
           { section, offset, filter, effectiveOn: today },
           signal,
@@ -38,7 +38,7 @@ const flow: ReviewedFlow<Page, Entry, Preview['input'], Preview> = {
       });
     const open = (id: string) =>
       visit(async (signal) => {
-        const next = await financeAccounts.earlierPayment(
+        const next = await bookkeepingClient.earlierPayment(
           context,
           { section: 'entry', id, effectiveOn: today },
           signal,

@@ -494,18 +494,25 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
    await effectPanel.getByRole('button',{name:'Check this draft'}).click();
    await expect(effectPanel).toContainText('99,970',{timeout:20000});
    await expect(effectPanel).toContainText('0 rows need review · 30 rejected');
-   await expect(findingRows.getByText('Record 2',{exact:true})).toBeVisible();
-   await expect(findingRows.getByText('Record 50',{exact:true})).toBeVisible();
+   const findingRecord=number=>findingRows.getByText('Record '+number,{exact:true});
+   await expect(findingRecord(2)).toBeVisible();
+   await expect(findingRecord(50)).toBeVisible();
    const nextFinding=effectPanel.getByRole('button',{name:'Next findings'});
+   const findingsHeading=findingRows.getByRole('heading',{name:'Rows to review',exact:true});
+   // The heading stays mounted while the 100,000-row draft is rechecked. Wait
+   // for the requested page before testing where focus landed after the update.
    await nextFinding.press('Enter');
-   await expect(findingRows.getByRole('heading',{name:'Rows to review'})).toBeFocused();
-   await expect(findingRows.getByText('Record 52',{exact:true})).toBeVisible();
-   await expect(findingRows.getByText('Record 60',{exact:true})).toBeVisible();
-   await expect(findingRows.getByText('Record 50',{exact:true})).toHaveCount(0);
+   await expect(findingRecord(52)).toBeVisible({timeout:20000});
+   await expect(findingsHeading).toBeFocused();
+   await expect(findingRecord(60)).toBeVisible();
+   await expect(findingRecord(50)).toHaveCount(0);
    await expect(nextFinding).toBeDisabled();
    await effectPanel.getByRole('button',{name:'Previous findings'}).click();
-   await expect(findingRows.getByRole('heading',{name:'Rows to review'})).toBeFocused();
-   await expect(findingRows.getByText('Record 2',{exact:true})).toBeVisible();
+   await expect(findingRecord(2)).toBeVisible({timeout:20000});
+   await expect(findingsHeading).toBeFocused();
+   await expect(findingRecord(50)).toBeVisible();
+   await expect(findingRecord(52)).toHaveCount(0);
+   await expect(nextFinding).toBeEnabled();
    const skip=page.getByRole('link',{name:'Skip to content'});
    await expect(skip).toHaveCSS('clip-path','inset(50%)');
    await skip.focus();

@@ -2,8 +2,8 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import type {FormEvent} from 'react';
-import {financeAccounts} from '../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../client/finance-accounts';
+import { ownerReviewClient } from '../../../client/owner-review';
+import type { FinanceAccountContext } from '../../../client/finance-context';
 import {reviewPending} from '../../../client/owner-review-pending';
 import type {ReviewReference} from '../../../client/owner-review-pending';
 import {customerUuid} from '../../../customer/customer-contract';
@@ -94,7 +94,7 @@ export function OwnerReview() {
     active.current=controller;
     const signal=controller.signal;
     try {
-      const context=pinned??await financeAccounts.context(signal);
+      const context=pinned??await ownerReviewClient.context(signal);
       if(signal.aborted) return;
       if(!context.ownerActivity) throw Error();
       const reference=reviewPending(sessionStorage).read();
@@ -106,7 +106,7 @@ export function OwnerReview() {
       let filter=requested??current.current??initial();
       let note=status;
       if(reference) {
-        const lookup=await financeAccounts.readOwnerReview(context,reviewFilter('lookup',reference.operationId),signal);
+        const lookup=await ownerReviewClient.readOwnerReview(context,reviewFilter('lookup',reference.operationId),signal);
         if(signal.aborted) return;
         if(lookup.section!=='lookup') throw Error();
         if(!lookup.current) {
@@ -120,7 +120,7 @@ export function OwnerReview() {
         note=confirmation(lookup.current);
         filter=afterSave(lookup.current);
       }
-      const page=await financeAccounts.readOwnerReview(context,filter,signal);
+      const page=await ownerReviewClient.readOwnerReview(context,filter,signal);
       if(signal.aborted) return;
       current.current=filter;
       setPending(null);
@@ -137,7 +137,7 @@ export function OwnerReview() {
   useEffect(()=>{
     const initialAccess=new AbortController();
     active.current=initialAccess;
-    void financeAccounts.context(initialAccess.signal).then(context=>{
+    void ownerReviewClient.context(initialAccess.signal).then(context=>{
       if(!initialAccess.signal.aborted) return load(undefined,'',context);
     },()=>{
       if(!initialAccess.signal.aborted) {
@@ -200,7 +200,7 @@ export function OwnerReview() {
     setBusy(true);
     announce('Saving and verifying the decision…');
     try {
-      const result=await financeAccounts.saveOwnerReview(context,input,controller.signal);
+      const result=await ownerReviewClient.saveOwnerReview(context,input,controller.signal);
       if(controller.signal.aborted) return;
       store.clear(reference);
       setPending(null);

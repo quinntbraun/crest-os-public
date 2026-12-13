@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { financeAccounts, type FinanceAccountContext } from '../../../../client/finance-accounts';
+import { checkRegisterClient } from '../../../../client/check-register';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import type { CheckItem, PhysicalRegister } from '../../../../bookkeeping/physical-money-register';
 import { CheckLine, money } from './record';
 import r from './register.module.css';
@@ -23,7 +24,7 @@ export function CheckPicker({ context, on, transferId, accountId, chosen, change
   const [result, setResult] = useState<PhysicalRegister | 'failed' | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    void financeAccounts
+    void checkRegisterClient
       .checkRegister(
         context,
         { ...query, asOf: on, transferId, customerId: null, view: transferId ? 'in_transit' : 'held' },

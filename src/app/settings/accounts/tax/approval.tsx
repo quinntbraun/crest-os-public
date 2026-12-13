@@ -7,16 +7,19 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {AuthenticationError} from '../../../../client/authentication';
 import {
- clearPendingFinanceTax,financeAccounts,readPendingFinanceTax,retainPendingFinanceTax,
-} from '../../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../../client/finance-accounts';
+  clearPendingFinanceTax,
+  taxProfileClient,
+  readPendingFinanceTax,
+  retainPendingFinanceTax,
+} from '../../../../client/finance-tax';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import {financeAccountReviewReason,requireFinanceAccount as check} from '../../../../bookkeeping/finance-account-contract';
 import {financeTaxTreatmentLabels,parseFinanceTaxApproval} from '../../../../bookkeeping/finance-tax-contract';
 import type {FinanceTaxScope} from '../../../../bookkeeping/finance-tax-contract';
 import {customerDate} from '../../../../customer/customer-contract';
 import styles from '../screen.module.css';
 
-type Latest=Awaited<ReturnType<typeof financeAccounts.taxHistory>>['rows'][number];
+type Latest=Awaited<ReturnType<typeof taxProfileClient.taxHistory>>['rows'][number];
 type Pending=NonNullable<ReturnType<typeof readPendingFinanceTax>>;
 export type TaxApprovalTaskState='idle'|'editing'|'pending'|'busy';
 type Reviewed={context:FinanceAccountContext;latest:Latest|null};
@@ -68,7 +71,7 @@ export function TaxApprovalEditor({scope,applicabilityLabel,disabled,onSaved,onT
   const controller=new AbortController(),signal=controller.signal;
   active.current=controller;setBusy(true);resetConfirmation();setSignedOut(false);setCanClose(false);setCloseReason('');
   try{
-   const context=await financeAccounts.context(signal);
+   const context=await taxProfileClient.context(signal);
    check(!signal.aborted&&context.taxProfiles);
    await work(context,signal);
   }catch(error){
@@ -88,7 +91,7 @@ export function TaxApprovalEditor({scope,applicabilityLabel,disabled,onSaved,onT
  async function lookup(context:FinanceAccountContext,entry:Pending,signal:AbortSignal){
   check(context.businessId===entry.businessId);
   setPending(entry);setReviewed(null);setDraft(blankDraft);
-  const result=await financeAccounts.taxOperation(context,entry.reference,signal);
+  const result=await taxProfileClient.taxOperation(context,entry.reference,signal);
   check(!signal.aborted);
   if(result.state==='committed'||result.state==='retired'){
    finish(entry,signal,result.state==='committed',result.state==='committed'?'The original tax approval was confirmed.':
@@ -109,7 +112,7 @@ export function TaxApprovalEditor({scope,applicabilityLabel,disabled,onSaved,onT
    if(entry){await lookup(context,entry,signal);return;}
    if(reviewOnly){setMessage('There is no interrupted approval in this tab.');return;}
    check(scope);
-   const history=await financeAccounts.taxHistory(context,scope,null,signal);
+   const history=await taxProfileClient.taxHistory(context,scope,null,signal);
    check(!signal.aborted);setDraft(blankDraft);
    if(context.writeState!=='ready'){setMessage('Tax approvals are paused for recovery review.');return;}
    setReviewed({context,latest:history.rows[0]??null});
@@ -130,7 +133,7 @@ export function TaxApprovalEditor({scope,applicabilityLabel,disabled,onSaved,onT
    try{entry=retainPendingFinanceTax(context,{operationId:crypto.randomUUID(),recoveryEpoch:context.recoveryEpoch,expectedVersion});}
    catch{setMessage('Crest could not retain a recovery reference. The approval was not sent.');return;}
    setPending(entry);setReviewed(null);setDraft(blankDraft);setMessage('Saving tax approval…');
-   const result=await financeAccounts.approveTaxProfile(context,entry.reference,approval,signal);
+   const result=await taxProfileClient.approveTaxProfile(context,entry.reference,approval,signal);
    check(!signal.aborted);
    if(result.state==='committed'){finish(entry,signal,true,'Tax approval saved.');return;}
    const recentSignIn=result.state==='rejected'&&result.reason==='FINANCE_ACCOUNT_SIGN_IN_REQUIRED';
@@ -145,7 +148,7 @@ export function TaxApprovalEditor({scope,applicabilityLabel,disabled,onSaved,onT
   void run(async(context,signal)=>{
    check(context.businessId===pending.businessId&&JSON.stringify(readPendingFinanceTax())===JSON.stringify(pending));
    setMessage('Closing the interrupted approval…');
-   const result=await financeAccounts.retireTaxApproval(context,pending.reference,reason,signal);
+   const result=await taxProfileClient.retireTaxApproval(context,pending.reference,reason,signal);
    check(!signal.aborted);
    if(result.state==='committed'||result.state==='retired'){
     finish(pending,signal,result.state==='committed',result.state==='committed'?'The original tax approval was confirmed.':

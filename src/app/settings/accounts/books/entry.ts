@@ -1,6 +1,6 @@
 import { parseBookInput, type BookKind } from '../../../../bookkeeping/reviewed-book-input';
 import type { BookHistoryRow, BookRegisterRow } from '../../../../bookkeeping/reviewed-book-read';
-import type { FinanceAccountContext } from '../../../../client/finance-accounts';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import { dollars, value, readEvidence } from '../opening-worksheet-fields';
 
 export type BookSession = { context: FinanceAccountContext; today: string };

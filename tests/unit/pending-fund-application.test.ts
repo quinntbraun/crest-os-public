@@ -3,8 +3,8 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {clearPendingFundApplication,readPendingFundApplication,retainPendingFundApplication} from '../../src/client/finance-accounts';
 import type {FinanceAccountContext} from '../../src/client/finance-accounts';
 const key='crest.fund-application.pending-reference.v1',data=new Map<string,string>();
-const context={businessId:randomUUID(),binding:'A'.repeat(43)} as FinanceAccountContext;
-const reference=()=>({operationId:randomUUID(),recoveryEpoch:randomUUID(),fundApplicationId:randomUUID()});
+const context={businessId:randomUUID(),binding:'A'.repeat(43),writeState:'ready',recoveryEpoch:randomUUID()} as FinanceAccountContext;
+const reference=()=>({operationId:randomUUID(),recoveryEpoch:context.recoveryEpoch!,fundApplicationId:randomUUID()});
 beforeEach(()=>{data.clear();vi.stubGlobal('sessionStorage',{getItem:(name:string)=>data.get(name)??null,setItem:(name:string,value:string)=>{data.set(name,value);},removeItem:(name:string)=>{data.delete(name);}});});
 afterEach(()=>vi.unstubAllGlobals());
 it('retains old invoice references and new receivable references with only opaque identities',()=>{

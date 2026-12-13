@@ -4,7 +4,8 @@ import {SignInLink} from "../../../sign-in-link";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import type {FormEvent} from 'react';
 import {authentication,AuthenticationError} from '../../../../client/authentication';
-import {downloadFinanceHistory,financeAccounts,readPendingFinanceMapping} from '../../../../client/finance-accounts';
+import { downloadFinanceHistory } from '../../../../client/finance-history-csv';
+import { mappingClient, readPendingFinanceMapping } from '../../../../client/finance-mappings';
 import {customerDate} from '../../../../customer/customer-contract';
 import {expenseCategoryMappingLabels,expenseCategoryMappingPurpose,financeMappingLabels,fixedFinanceMappingLabels,fixedFinanceMappingPurpose} from '../../../../bookkeeping/finance-mapping-contract';
 import type {ExpenseCategoryMappingPurpose,FinanceMappingPurpose} from '../../../../bookkeeping/finance-mapping-contract';
@@ -12,8 +13,8 @@ import styles from '../screen.module.css';
 import {MappingApprovalHistory} from './history';
 import {mappingNavigationHref} from '../../../../client/mapping-navigation';
 
-type Result=Awaited<ReturnType<typeof financeAccounts.mappingAt>>;
-type History=Awaited<ReturnType<typeof financeAccounts.mappingHistory>>;
+type Result=Awaited<ReturnType<typeof mappingClient.mappingAt>>;
+type History=Awaited<ReturnType<typeof mappingClient.mappingHistory>>;
 const categoryEntries=Object.entries(expenseCategoryMappingLabels) as [ExpenseCategoryMappingPurpose,string][];
 const subscribeToHydration=()=>()=>undefined;
 const displayDate=new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'});
@@ -93,7 +94,7 @@ export function FinanceMappingsScreen({categories=false,initialPurpose='',initia
   if(kind==='history')setHistory(null);
   setMessage('Checking saved mappings…');
   try{
-   const context=await financeAccounts.context(signal);
+   const context=await mappingClient.context(signal);
    if(signal.aborted)return;
    if(!context.fixedMappings||categories&&!context.categoryMappings){setMessage('Dated account mappings are unavailable in this workspace.');return;}
    if(kind==='directory'){
@@ -101,7 +102,7 @@ export function FinanceMappingsScreen({categories=false,initialPurpose='',initia
     const rows:Record<string,Result>={};
     for(let start=0;start<categoryEntries.length;start+=3){
      const batch=categoryEntries.slice(start,start+3);
-     const results=await Promise.all(batch.map(([key])=>financeAccounts.mappingAt(context,key,date,signal,proof)));
+     const results=await Promise.all(batch.map(([key])=>mappingClient.mappingAt(context,key,date,signal,proof)));
      if(signal.aborted)return;
      batch.forEach(([key],index)=>{rows[key]=results[index]!;});
     }
@@ -110,12 +111,12 @@ export function FinanceMappingsScreen({categories=false,initialPurpose='',initia
     setDirectory({rows,pending:pending?.businessId===context.businessId?pending.reference.purpose:null});
     setMessage('Category mappings checked for '+dateLabel(date)+'.');
    }else if(kind==='date'&&selected){
-    const result=await financeAccounts.mappingAt(context,selected,date,signal);
+    const result=await mappingClient.mappingAt(context,selected,date,signal);
     if(signal.aborted)return;
     if(result)resultFocus.current='account';
     setMapping(result);setChecked(true);setMessage(result?'Approved mapping found.':'No usable account mapping applies on that date.');
    }else if(selected){
-    const result=await financeAccounts.mappingHistory(context,selected,previous?.rows.at(-1)?.version??null,signal);
+    const result=await mappingClient.mappingHistory(context,selected,previous?.rows.at(-1)?.version??null,signal);
     if(signal.aborted)return;
     setHistory({rows:[...(previous?.rows??[]),...result.rows],hasMore:result.hasMore});
     if(kind==='history'&&(result.rows.length||categories))resultFocus.current='history';

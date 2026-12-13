@@ -2,7 +2,8 @@
 
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {customerUuid} from '../../../../customer/customer-contract';
-import {financeAccounts} from '../../../../client/finance-accounts';
+import { bookkeepingClient } from '../../../../client/owner-bookkeeping';
+import { moneyChannelClient } from '../../../../client/money-channels';
 import {financePendingInventory} from '../../../../client/finance-pending-inventory';
 import {clearingPending,type ClearingPending} from '../../../../client/clearing-pending';
 import {ClearingRefusal} from '../../../../client/clearing-api';
@@ -52,11 +53,11 @@ async function loadRecords(session:Session,request:ClearingQuery,signal:AbortSig
   const {context}=session;
   if(request.section==='history'){
     check(request.kind==='claim'?item===null:request.itemId===item?.id);
-    const page=await financeAccounts.clearingPage(context,{...request,section:'history'},signal);
+    const page=await bookkeepingClient.clearingPage(context,{...request,section:'history'},signal);
     return {page,item};
   }
   check(request.section==='directory');
-  const page=await financeAccounts.clearingPage(context,{...request,section:'directory'},signal);
+  const page=await bookkeepingClient.clearingPage(context,{...request,section:'directory'},signal);
   return {page,item:null};
 }
 function historyRequest(kind:ClearingKind,item:ClearingItem):ClearingQuery {
@@ -67,7 +68,7 @@ async function initial(session:Session,signal:AbortSignal,kind?:ClearingKind) {
   const selected=kind??(params.get('kind')==='outflow'?'outflow':params.get('kind')==='claim'?'claim':'inflow');
   const id=params.get('item');
   if(!kind&&customerUuid(id)&&selected!=='claim'){
-    const entries=await financeAccounts.clearingPage(session.context,{...directory(selected,id),section:'directory'},signal);
+    const entries=await bookkeepingClient.clearingPage(session.context,{...directory(selected,id),section:'directory'},signal);
     const item=entries.rows.find(row=>row.id===id);
     if(item)return loadRecords(session,historyRequest(selected,item),signal,item);
   }
@@ -111,10 +112,10 @@ export function ClearingWorkspace(){
     setStatus('Your private records are hidden. Reload to review them.');
   },[]);
   const refresh=useCallback((kind?:ClearingKind)=>run(async signal=>{
-    const context=await financeAccounts.context(signal);
+    const context=await bookkeepingClient.context(signal);
     if(!context.clearing)throw Error('CLEARING_UNAVAILABLE');
     if(context.writeState!=='ready')throw Error('CLEARING_PAUSED');
-    const owner=await financeAccounts.unclassifiedOutflowOptions(context,signal);
+    const owner=await bookkeepingClient.unclassifiedOutflowOptions(context,signal);
     check(owner.writeState==='ready'&&owner.recoveryEpoch===context.recoveryEpoch);
     const current={context,actor:owner.ownerActorId};
     const entry=store().read();
@@ -163,7 +164,7 @@ export function ClearingWorkspace(){
     if(!session)return;
     void run(async signal=>{
       if(request.section==='choices'&&editor){
-        const choices=await financeAccounts.clearingPage(session.context,{...request,section:'choices'},signal);
+        const choices=await bookkeepingClient.clearingPage(session.context,{...request,section:'choices'},signal);
         if(!signal.aborted)setEditor({...editor,choices});
       }else{
         const result=await loadRecords(session,request,signal,item);
@@ -184,9 +185,9 @@ export function ClearingWorkspace(){
       readyToStart();
       const {context}=session;
       const bank=task.cause==='return'||task.cause==='deposit';
-      const options=bank?await financeAccounts.moneyChannels(context,null,signal):null;
+      const options=bank?await moneyChannelClient.moneyChannels(context,null,signal):null;
       const choices=!bank&&needsTarget(task)?
-        await financeAccounts.clearingPage(context,{...directory(kind),section:'choices',itemId:task.item?.id??null,cause:task.cause},signal):null;
+        await bookkeepingClient.clearingPage(context,{...directory(kind),section:'choices',itemId:task.item?.id??null,cause:task.cause},signal):null;
       if(!signal.aborted)setEditor({task,choices,review:null,channels:options?.rows??[],more:options?.hasMore??false});
     },'Entry options could not be verified. Check the original record and sign-in.');
   }
@@ -195,7 +196,7 @@ export function ClearingWorkspace(){
     void run(async signal=>{
       const after=editor.channels.at(-1)?.channelId;
       check(after);
-      const next=await financeAccounts.moneyChannels(session.context,after,signal);
+      const next=await moneyChannelClient.moneyChannels(session.context,after,signal);
       if(!signal.aborted)setEditor({...editor,more:next.hasMore,channels:[...editor.channels,...next.rows]});
     },'More accounts could not be loaded.');
   }
@@ -221,7 +222,7 @@ export function ClearingWorkspace(){
       const {context,actor}=session;
       const entry=store().write({binding:context.binding,attempt:submission.attempt});
       try{
-        const result=await financeAccounts.saveClearing(context,actor,submission,signal);
+        const result=await bookkeepingClient.saveClearing(context,actor,submission,signal);
         if(!signal.aborted)conclude(entry,result);
       }catch(error){
         if(signal.aborted)return;
@@ -243,7 +244,7 @@ export function ClearingWorkspace(){
     void run(async signal=>{
       check(reason===undefined||result?.state==='absent'||result?.state==='review_required');
       store().requireSame(entry);
-      const original=await financeAccounts.recoverClearing(session.context,entry.attempt,signal,reason);
+      const original=await bookkeepingClient.recoverClearing(session.context,entry.attempt,signal,reason);
       if(!signal.aborted)conclude(entry,original);
     },'The original result could not be confirmed. Keep this tab and check again after verifying access.');
   }

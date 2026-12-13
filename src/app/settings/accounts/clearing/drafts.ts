@@ -1,5 +1,7 @@
 import {customerUuid} from '../../../../customer/customer-contract';
-import {financeAccounts,type FinanceAccountContext} from '../../../../client/finance-accounts';
+import { bookkeepingClient } from '../../../../client/owner-bookkeeping';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
+import { moneyChannelClient } from '../../../../client/money-channels';
 import {readDatedMoneyChannel} from '../../../../client/dated-money-channel';
 import {parseClearingSubmission,type ClearingSubmission} from '../../../../bookkeeping/clearing-attempt';
 import {
@@ -82,14 +84,14 @@ export async function prepare(session:Session,task:Task,data:FormData,signal:Abo
       kind,cause,action:original?'reverse':'classify',itemId:item?.id??null,targetId,
       reversesId:original?.id??null,cents,effectiveOn,detail:detail(task,data),evidence,reason,
     });
-    const entry=await financeAccounts.reviewClearing(context,actor,input,signal);
+    const entry=await bookkeepingClient.reviewClearing(context,actor,input,signal);
     const body={id:uuid(),operationId:uuid(),input,reviewSha256:entry.sha256};
     const submission=parseClearingSubmission('decision',body,businessId,actor,recoveryEpoch);
     return {submission,entry,account:null};
   }
   const selected=field('channel');
   const dated=await readDatedMoneyChannel(selected,effectiveOn,
-    before=>financeAccounts.moneyChannelHistory(context,selected,before,signal));
+    before=>moneyChannelClient.moneyChannelHistory(context,selected,before,signal));
   if(!dated.active||dated.ownershipScope!=='dedicated_business'||(dated.kind!=='bank'&&dated.kind!=='wallet'))
     throw Error('CLEARING_ACCOUNT_REQUIRED');
   const rawReference=field('external');
@@ -110,6 +112,6 @@ export async function prepare(session:Session,task:Task,data:FormData,signal:Abo
     reversesId:original?.id??null,originalSourceSha256:original?.sourceSha256??null,
     confirmation:{kind:returning?'mistaken_incoming':'linked_bank_recredit',confirmed:true,evidence},
   };
-  const submission=await financeAccounts.reviewBankMovement(context,actor,cause==='deposit'?'deposit':'bank',draft,signal);
+  const submission=await bookkeepingClient.reviewBankMovement(context,actor,cause==='deposit'?'deposit':'bank',draft,signal);
   return {submission,account:dated.label+(dated.maskedSuffix?' · '+dated.maskedSuffix:''),entry:null};
 }

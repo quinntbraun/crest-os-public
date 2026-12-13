@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { bookRefusals, isBookRefusal } from '../../../../bookkeeping/reviewed-book-messages';
 import type { BookAttempt, BookResult } from '../../../../bookkeeping/reviewed-book-attempt';
 import { authentication, AuthenticationError, type Proof } from '../../../../client/authentication';
-import { financeAccounts } from '../../../../client/finance-accounts';
+import { financeContext } from '../../../../client/finance-context';
 import { financePendingInventory } from '../../../../client/finance-pending-inventory';
 import type { bookPending, BookPending } from '../../../../client/reviewed-book-pending';
 import { BookRefusal } from '../../../../client/reviewed-book-api';
@@ -211,7 +211,7 @@ export function ReviewedWorkspace<
     (links = false) =>
       run(async (signal) => {
         const proof = await authentication.session(signal);
-        const context = await financeAccounts.context(signal, proof);
+        const context = await financeContext(signal, proof);
         if (!flow.enabled(context)) throw Error('BOOK_UNAVAILABLE');
         if (context.writeState !== 'ready' || !context.recoveryEpoch) throw Error('BOOK_PAUSED');
         const pending = flow.pending(window.sessionStorage).read();

@@ -9,8 +9,9 @@ import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import type {FormEvent,RefObject} from 'react';
 import {AuthenticationError,authentication} from '../../../../client/authentication';
 import {services} from '../../../../client/services';
-import {downloadFinanceHistory,financeAccounts} from '../../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../../client/finance-accounts';
+import { downloadFinanceHistory } from '../../../../client/finance-history-csv';
+import { taxProfileClient } from '../../../../client/finance-tax';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import {financeTaxTreatmentLabels,parseFinanceTaxScope} from '../../../../bookkeeping/finance-tax-contract';
 import {quoteDollarsInput,quoteMoney} from '../../../../commercial/quote-pricing';
 import {customerDate} from '../../../../customer/customer-contract';
@@ -18,8 +19,8 @@ import styles from '../screen.module.css';
 import {TaxApprovalEditor} from './approval';
 import type {TaxApprovalTaskState} from './approval';
 
-type History=Awaited<ReturnType<typeof financeAccounts.taxHistory>>;
-type Preview=Awaited<ReturnType<typeof financeAccounts.taxPreview>>;
+type History=Awaited<ReturnType<typeof taxProfileClient.taxHistory>>;
+type Preview=Awaited<ReturnType<typeof taxProfileClient.taxPreview>>;
 type ServicePage=Awaited<ReturnType<typeof services.list>>;
 type Applicability=''|'service'|'tip';
 const initialMessage='Choose a jurisdiction and what to check.';
@@ -81,7 +82,7 @@ export function FinanceTaxProfilesScreen(){
   const controller=new AbortController(),signal=controller.signal;
   active.current=controller;nextFocus.current=status;setBusy(true);setSignedOut(false);setMessage('Checking saved tax profiles…');
   try{
-   const context=await financeAccounts.context(signal);
+   const context=await taxProfileClient.context(signal);
    if(signal.aborted)return;
    if(!context.taxProfiles){setHistory(null);setPreview(null);setMessage('Tax profiles are unavailable in this workspace.');return;}
    await work(context,signal);
@@ -125,7 +126,7 @@ export function FinanceTaxProfilesScreen(){
   setPreview(null);
   if(!previous)setHistory(null);
   void run(async(context,signal)=>{
-   const result=await financeAccounts.taxHistory(context,scope,previous?.rows.at(-1)?.version??null,signal);
+   const result=await taxProfileClient.taxHistory(context,scope,previous?.rows.at(-1)?.version??null,signal);
    if(signal.aborted)return;
    if(previous?.rows.length&&result.rows[0]&&result.rows[0].effectiveFrom>=previous.rows.at(-1)!.effectiveFrom)
     throw Error('TAX_HISTORY_REVIEW_REQUIRED');
@@ -139,7 +140,7 @@ export function FinanceTaxProfilesScreen(){
   if(!scope||!amount||!customerDate(date)||active.current)return;
   setPreview(null);
   void run(async(context,signal)=>{
-   const result=await financeAccounts.taxPreview(context,scope,date,amount.grossCents,amount.discountCents,signal);
+   const result=await taxProfileClient.taxPreview(context,scope,date,amount.grossCents,amount.discountCents,signal);
    if(signal.aborted)return;
    setPreview(result);
    if(result.profile)nextFocus.current=resultHeading;

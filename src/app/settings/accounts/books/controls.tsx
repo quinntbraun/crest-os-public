@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { financeAccounts } from '../../../../client/finance-accounts';
+import { bookkeepingClient } from '../../../../client/owner-bookkeeping';
 import type {
   BookChoice,
   BookRow,
@@ -299,7 +299,7 @@ export function Choice<S extends ChoiceSection | 'register'>({
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    void financeAccounts
+    void bookkeepingClient
       .bookPage(
         session.context,
         { section, effectiveOn: date, offset: query.offset, filter: query.term },

@@ -9,9 +9,13 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalSto
 import type {FormEvent} from 'react';
 import {AuthenticationError} from '../../../../client/authentication';
 import {
- clearPendingMoneyChannel,downloadFinanceHistory,financeAccounts,readPendingMoneyChannel,retainPendingMoneyChannel,
-} from '../../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../../client/finance-accounts';
+  clearPendingMoneyChannel,
+  moneyChannelClient,
+  readPendingMoneyChannel,
+  retainPendingMoneyChannel,
+} from '../../../../client/money-channels';
+import { downloadFinanceHistory } from '../../../../client/finance-history-csv';
+import type { FinanceAccountContext } from '../../../../client/finance-context';
 import {financeAccountReviewReason,requireFinanceAccount as check} from '../../../../bookkeeping/finance-account-contract';
 import {
  moneyChannelCents,moneyChannelKinds,moneyChannelOpeningStates,moneyChannelScopes,parseMoneyChannelDraft,
@@ -21,9 +25,9 @@ import {MoneyChannelEditor} from './editor';
 import type {ChannelEditorFields} from './editor';
 import styles from '../screen.module.css';
 
-type Page=Awaited<ReturnType<typeof financeAccounts.moneyChannels>>;
-type History=Awaited<ReturnType<typeof financeAccounts.moneyChannelHistory>>;
-type Choices=Awaited<ReturnType<typeof financeAccounts.moneyChannelAccounts>>;
+type Page=Awaited<ReturnType<typeof moneyChannelClient.moneyChannels>>;
+type History=Awaited<ReturnType<typeof moneyChannelClient.moneyChannelHistory>>;
+type Choices=Awaited<ReturnType<typeof moneyChannelClient.moneyChannelAccounts>>;
 type RecordRow=Page['rows'][number];
 type Pending=NonNullable<ReturnType<typeof readPendingMoneyChannel>>;
 type Workspace={context:FinanceAccountContext;page:Page};
@@ -124,7 +128,7 @@ export function MoneyChannelsScreen(){
   const active=new AbortController(),signal=active.signal;
   controller.current=active;setBusy(true);resetConfirmation();setSignedOut(false);
   try{
-   const context=await financeAccounts.context(signal);
+   const context=await moneyChannelClient.context(signal);
    if(signal.aborted)return;
    if(!context.moneyChannels){clearPrivate();setMessage('Money channels are unavailable in this workspace.');return;}
    await work(context,signal);
@@ -138,7 +142,7 @@ export function MoneyChannelsScreen(){
   }
  }
  async function refresh(context:FinanceAccountContext,signal:AbortSignal){
-  const page=await financeAccounts.moneyChannels(context,null,signal);
+  const page=await moneyChannelClient.moneyChannels(context,null,signal);
   if(!signal.aborted)setWorkspace({context,page});
  }
  async function finish(context:FinanceAccountContext,entry:Pending,signal:AbortSignal,result:string,confirmed:boolean){
@@ -149,7 +153,7 @@ export function MoneyChannelsScreen(){
  async function lookup(context:FinanceAccountContext,entry:Pending,signal:AbortSignal){
   check(context.businessId===entry.businessId);
   setPending(entry);setCanClose(false);setReason('');setEditor(null);setChoices(null);setHistory(null);setWorkspace(null);setSelectedId(null);setFocusTarget(null);origin.current=null;
-  const decision=await financeAccounts.moneyChannelOperation(context,entry.reference,signal);
+  const decision=await moneyChannelClient.moneyChannelOperation(context,entry.reference,signal);
   if(signal.aborted)return;
   if(decision.state==='committed'||decision.state==='retired'){
    await finish(context,entry,signal,decision.state==='committed'?'The original channel review was confirmed.':
@@ -175,7 +179,7 @@ export function MoneyChannelsScreen(){
   const previous=workspace.page;
   void run(async(context,signal)=>{
    check(context.businessId===workspace.context.businessId);
-   const page=await financeAccounts.moneyChannels(context,previous.rows.at(-1)!.channelId,signal);
+   const page=await moneyChannelClient.moneyChannels(context,previous.rows.at(-1)!.channelId,signal);
    if(!signal.aborted)setWorkspace({context,page:{rows:[...previous.rows,...page.rows],hasMore:page.hasMore}});
   },'More channels could not be loaded. Try again.');
  }
@@ -192,7 +196,7 @@ export function MoneyChannelsScreen(){
   const {kind,scope}=editor.fields,previous=more?choices:null;
   void run(async(context,signal)=>{
    check(context.businessId===workspace.context.businessId);
-   const page=await financeAccounts.moneyChannelAccounts(context,kind,scope,previous?.rows.at(-1)?.code??null,signal);
+   const page=await moneyChannelClient.moneyChannelAccounts(context,kind,scope,previous?.rows.at(-1)?.code??null,signal);
    if(signal.aborted)return;
    const rows=[...(previous?.rows??[]),...page.rows];
    check(new Set(rows.map(row=>row.id)).size===rows.length&&new Set(rows.map(row=>row.code)).size===rows.length);
@@ -214,7 +218,7 @@ export function MoneyChannelsScreen(){
     channelId:record?.channelId??crypto.randomUUID(),expectedVersion:record?.version??'0'});}
    catch{setMessage('Crest could not retain a recovery reference. The review was not sent.');return;}
    setPending(entry);setEditor(null);setChoices(null);setWorkspace(null);setMessage('Saving channel review…');
-   const result=await financeAccounts.saveMoneyChannel(context,entry.reference,draft,signal);
+   const result=await moneyChannelClient.saveMoneyChannel(context,entry.reference,draft,signal);
    if(signal.aborted)return;
    if(result.state==='committed'){await finish(context,entry,signal,'Channel review saved.',true);return;}
    const signIn=result.state==='rejected'&&result.reason==='FINANCE_ACCOUNT_SIGN_IN_REQUIRED';
@@ -229,7 +233,7 @@ export function MoneyChannelsScreen(){
   void run(async(context,signal)=>{
    check(context.businessId===pending.businessId&&JSON.stringify(readPendingMoneyChannel())===JSON.stringify(pending));
    setCanClose(false);setReason('');setMessage('Closing the interrupted review…');
-   const result=await financeAccounts.retireMoneyChannelOperation(context,pending.reference,text,signal);
+   const result=await moneyChannelClient.retireMoneyChannelOperation(context,pending.reference,text,signal);
    if(signal.aborted)return;
    if(result.state==='committed'||result.state==='retired'){
     await finish(context,pending,signal,result.state==='committed'?'The original channel review was confirmed.':
@@ -244,7 +248,7 @@ export function MoneyChannelsScreen(){
   if(!more)setHistory(null);
   void run(async(context,signal)=>{
    check(context.businessId===record.businessId);
-   const result=await financeAccounts.moneyChannelHistory(context,record.channelId,previous?.rows.at(-1)?.version??null,signal);
+   const result=await moneyChannelClient.moneyChannelHistory(context,record.channelId,previous?.rows.at(-1)?.version??null,signal);
    if(signal.aborted)return;
    setHistory({record,page:{rows:[...(previous?.rows??[]),...result.rows],hasMore:result.hasMore}});
    setMessage(result.rows.length?'Saved channel history loaded.':'No channel reviews found.');

@@ -7,9 +7,13 @@ import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import type {FormEvent} from 'react';
 import {AuthenticationError} from '../../../../../client/authentication';
 import {
- clearPendingFinanceMapping,downloadFinanceHistory,financeAccounts,readPendingFinanceMapping,retainPendingFinanceMapping,
-} from '../../../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../../../client/finance-accounts';
+  clearPendingFinanceMapping,
+  mappingClient,
+  readPendingFinanceMapping,
+  retainPendingFinanceMapping,
+} from '../../../../../client/finance-mappings';
+import { downloadFinanceHistory } from '../../../../../client/finance-history-csv';
+import type { FinanceAccountContext } from '../../../../../client/finance-context';
 import {customerDate} from '../../../../../customer/customer-contract';
 import {financeAccountReviewReason,requireFinanceAccount as check} from '../../../../../bookkeeping/finance-account-contract';
 import {expenseCategoryMappingLabels,expenseCategoryMappingPurpose,financeMappingLabels,fixedFinanceMappingLabels,fixedFinanceMappingPurpose,parseFinanceMappingApproval} from '../../../../../bookkeeping/finance-mapping-contract';
@@ -19,8 +23,8 @@ import {MappingApprovalHistory} from '../history';
 
 type Pending=NonNullable<ReturnType<typeof readPendingFinanceMapping>>;
 type Draft={action:'approve'|'close';date:string;reason:string;accountId:string};
-type Choices=Awaited<ReturnType<typeof financeAccounts.expenseCategoryAccounts>>;
-type History=Awaited<ReturnType<typeof financeAccounts.mappingHistory>>;
+type Choices=Awaited<ReturnType<typeof mappingClient.expenseCategoryAccounts>>;
+type History=Awaited<ReturnType<typeof mappingClient.mappingHistory>>;
 type HistoryRow=History['rows'][number];
 type SavedResult={operationId:string;purpose:FinanceMappingPurpose;version:string;effectiveFrom:string;closed:boolean};
 type Workspace={context:FinanceAccountContext;data:FinanceMappingEditorData;saved:HistoryRow|null;history:History;choices?:Choices};
@@ -92,19 +96,19 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
  }
  async function savedRule(context:FinanceAccountContext,selected:FinanceMappingPurpose,latest:FinanceMappingEditorData['latest'],signal:AbortSignal){
   if(!latest)return {rows:[],hasMore:false};
-  const history=await financeAccounts.mappingHistory(context,selected,null,signal);
+  const history=await mappingClient.mappingHistory(context,selected,null,signal);
   const saved=history.rows[0];
   check(!signal.aborted&&saved?.version===latest.version&&saved.accountId===latest.accountId&&saved.effectiveFrom===latest.effectiveFrom);
   return history;
  }
  async function loadEditor(context:FinanceAccountContext,selected:FinanceMappingPurpose,signal:AbortSignal){
   if(expenseCategoryMappingPurpose(selected)){
-   const choices=await financeAccounts.expenseCategoryAccounts(context,selected,null,signal);
+   const choices=await mappingClient.expenseCategoryAccounts(context,selected,null,signal);
    const history=await savedRule(context,selected,choices.latest,signal);
    check(!signal.aborted);
    setWorkspace({context,data:{purpose:selected,latest:choices.latest,eligible:null},saved:history.rows[0]??null,history,choices});
   }else{
-   const data=await financeAccounts.mappingEditor(context,selected,signal);
+   const data=await mappingClient.mappingEditor(context,selected,signal);
    const history=await savedRule(context,selected,data.latest,signal);
    check(!signal.aborted);
    setWorkspace({context,data,saved:history.rows[0]??null,history});
@@ -118,7 +122,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
   const cursor=choices.rows.at(-1)?.code;
   if(!cursor)return;
   void run(async signal=>{
-   const result=await financeAccounts.expenseCategoryAccounts(context,selected,cursor,signal);
+   const result=await mappingClient.expenseCategoryAccounts(context,selected,cursor,signal);
    check(!signal.aborted);
    if(JSON.stringify(result.latest)!==JSON.stringify(choices.latest)){
     setWorkspace(null);setDraft(null);setMessage('The saved mapping changed. Reload approval settings.');return;
@@ -133,7 +137,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
   const {context,data,history}=workspace,last=history.rows.at(-1);if(!last)return;
   void run(async signal=>{
    // Earlier approvals are immutable; loading them preserves the proposal and its original version.
-   const page=await financeAccounts.mappingHistory(context,data.purpose,last.version,signal);
+   const page=await mappingClient.mappingHistory(context,data.purpose,last.version,signal);
    check(!signal.aborted);
    const rows=[...history.rows,...page.rows];
    check(new Set(rows.map(row=>row.id)).size===rows.length&&new Set(rows.map(row=>row.version)).size===rows.length);
@@ -161,7 +165,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
  async function lookup(context:FinanceAccountContext,entry:Pending,signal:AbortSignal){
   check(context.businessId===entry.businessId);
   setPending(entry);setWorkspace(null);setDraft(null);setReview('none');setReviewReason('');
-  const result=await financeAccounts.mappingOperation(context,entry.reference,signal);
+  const result=await mappingClient.mappingOperation(context,entry.reference,signal);
   check(!signal.aborted);
   if(result.state==='committed'||result.state==='retired'){
    await finish(context,entry,result.state==='committed'?'The original approval was confirmed.':
@@ -184,7 +188,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
    setWorkspace(null);setDraft(null);setReview('none');setReviewReason('');
    const entry=readPendingFinanceMapping();
    if(reviewOnly&&!entry){setMessage('There is no interrupted approval in this tab.');return;}
-   const context=await financeAccounts.context(signal);
+   const context=await mappingClient.context(signal);
    check(!signal.aborted);
    if(!context.fixedMappings||categories&&!context.categoryMappings){
     setWorkspace(null);setMessage('Mapping approvals are unavailable in this workspace.');return;
@@ -197,7 +201,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
  }
  async function send(context:FinanceAccountContext,entry:Pending,approval:FinanceMappingApproval,signal:AbortSignal){
   setReview('none');setResult(null);setMessage('Saving mapping approval…');
-  const result=await financeAccounts.approveMapping(context,entry.reference,approval,signal);
+  const result=await mappingClient.approveMapping(context,entry.reference,approval,signal);
   check(!signal.aborted);
   if(result.state==='committed'){
    await finish(context,entry,approval.accountId===null?'Mapping closure saved.':'Mapping approval saved.',signal,result.receipt);
@@ -229,7 +233,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
   const approval=original.current;
   if(!approval||!pending||review!=='retry')return;
   void run(async signal=>{
-   const context=await financeAccounts.context(signal);
+   const context=await mappingClient.context(signal);
    check(!signal.aborted&&context.businessId===pending.businessId&&context.binding===pending.binding
     &&context.recoveryEpoch===pending.reference.recoveryEpoch&&JSON.stringify(readPendingFinanceMapping())===JSON.stringify(pending));
    await send(context,pending,approval,signal);
@@ -240,11 +244,11 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
   const reason=reviewReason.trim();
   if(!pending||review!=='retire'||!financeAccountReviewReason(reason))return;
   void run(async signal=>{
-   const context=await financeAccounts.context(signal);
+   const context=await mappingClient.context(signal);
    check(!signal.aborted&&context.businessId===pending.businessId
     &&JSON.stringify(readPendingFinanceMapping())===JSON.stringify(pending));
    setReview('none');setReviewReason('');setMessage('Closing the interrupted attempt…');
-   const result=await financeAccounts.retireMappingApproval(context,pending.reference,reason,signal);
+   const result=await mappingClient.retireMappingApproval(context,pending.reference,reason,signal);
    check(!signal.aborted);
    if(result.state==='committed'||result.state==='retired'){
     await finish(context,pending,result.state==='committed'?'The original approval was confirmed.':
