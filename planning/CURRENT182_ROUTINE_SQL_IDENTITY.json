@@ -1,0 +1,12 @@
+{
+  "sourceSchemaVersion": 182,
+  "candidateRevision": 1,
+  "migrationRegistrySha256": "c7ba19ee8b5151980c4d56a3a26e156e52df412be50f96be5ff335521380de20",
+  "migrationSha256": "aa804fda2af32bfddaa8fa2bea63c57530d0922b656ee7add5fbb07ab73b8c67",
+  "searchPath": "pg_catalog",
+  "routineCount": 2290,
+  "routineSqlSha256": "8735df6302814fc912e9762c1c02dd36f2d03d48323ef0855d0667374410b6c5",
+  "evidence": "Synthetic PostgreSQL 17 fixture, restricted catalog and raw routine ACLs",
+  "registered": true,
+  "productionActivation": false
+}

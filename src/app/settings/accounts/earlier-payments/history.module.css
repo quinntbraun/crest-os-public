@@ -1,0 +1,35 @@
+.rows {
+  display: grid;
+  gap: 0.5rem;
+}
+.rows button:global(.secondary) {
+  display: grid;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  justify-items: start;
+  text-align: start;
+  padding: 0.875rem 1rem;
+}
+.rows button > span {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rows b {
+  font-variant-numeric: tabular-nums;
+}
+.rows small {
+  font-weight: 400;
+}
+@media (min-width: 38rem) {
+  .rows button:global(.secondary) {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .rows button > span:last-child {
+    justify-self: end;
+    text-align: end;
+  }
+}

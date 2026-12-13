@@ -28,7 +28,8 @@ it('refuses normal business capture before registration and refuses truncated fu
  const query=vi.fn(async()=>[]);await expect(captureRegisteredReference176BusinessExportComponents(businessId,release,query,()=>{})).rejects.toMatchObject({stage:profile.registered?'history':'input'});expect(query).toHaveBeenCalledTimes(profile.registered?1:0);
 });
 it('permits only the reviewed current wire profile and refuses future relabeling',()=>{
- expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',176)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',177)).toBe(false);expect(sourceExportProfileMatches('crest.business-source-journal-bundle.v1',176)).toBe(false);
+ expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',176)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',177)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',178)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',179)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',180)).toBe(true);expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',181)).toBe(true);for(const version of [182,183,184])expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',version)).toBe(true);
+ expect(sourceExportProfileMatches('crest.current-business-source-bundle.v1',185)).toBe(false);expect(sourceExportProfileMatches('crest.business-source-journal-bundle.v1',176)).toBe(false);
 });
 it('advances request ownership, both old/current export jobs and bounded report history together',async()=>{
  const result=await assembleResolutionReference176Adoption();expect(result.registered).toBe(false);expect(result.productionActivation).toBe(false);

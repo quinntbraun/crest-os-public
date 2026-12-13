@@ -22,17 +22,78 @@ export function parseJobListRequest(v:unknown):JobListRequest{
 export function parseJobHistoryRequest(v:unknown):JobHistoryRequest{
  requireBooking(exact(v,['businessId','jobId','throughVersion','afterVersion','pageSize'])&&customerUuid(v.businessId)&&customerUuid(v.jobId)&&customerVersion(v.throughVersion)&&customerVersion(v.afterVersion,true)&&BigInt(v.afterVersion)<=BigInt(v.throughVersion)&&count(v.pageSize,1)&&v.pageSize<=20);return Object.freeze({...v}) as JobHistoryRequest;
 }
-function pending(v:unknown,current:string,head:string):Pending|null{
- if(v===null)return null;requireBooking(exact(v,['appointmentId','sequence','startAt','endAt','timezone'])&&customerUuid(v.appointmentId)&&customerVersion(v.sequence)&&BigInt(v.sequence)>BigInt(current)&&BigInt(v.sequence)<=BigInt(head)&&customerInstant(v.startAt)&&customerInstant(v.endAt)&&v.endAt>v.startAt&&zone(v.timezone));return Object.freeze({...v}) as Pending;
+// Only successful checks live in this set. It is local to one bounded page
+// and shared by confirmed slots and their pending replacements.
+function validPageZone(value: unknown, verified: Set<string>): value is string {
+  if (typeof value !== 'string') return false;
+  if (verified.has(value)) return true;
+  if (!zone(value)) return false;
+  verified.add(value);
+  return true;
 }
-export function parseJobListPage(v:unknown,input:JobListRequest){
- const r=parseJobListRequest(input);requireBooking(exact(v,['schemaVersion','businessId','jobs','hasMore'])&&v.schemaVersion===1&&v.businessId===r.businessId&&Array.isArray(v.jobs)&&v.jobs.length<=r.pageSize&&typeof v.hasMore==='boolean'&&(!v.hasMore||v.jobs.length===r.pageSize));let previousStart=r.afterStart,previousJob=r.afterJob;
- const jobs=v.jobs.map(row=>{
-  requireBooking(exact(row,['jobId','version','state','customerId','customerName','operatorId','fulfillmentMode','appointmentId','appointmentSequence','startAt','endAt','timezone','confirmationState','unknownTravel','workLocation','vehicleCount','pendingAppointment','vehicleLabels'])&&[row.jobId,row.customerId,row.operatorId,row.appointmentId].every(customerUuid)&&customerVersion(row.version)&&customerVersion(row.appointmentSequence)&&BigInt(row.appointmentSequence)<=BigInt(row.version)&&jobStates.includes(row.state as typeof jobStates[number])&&text(row.customerName,200)&&['mobile','dropoff','pickup_return'].includes(row.fulfillmentMode as string)&&customerInstant(row.startAt)&&customerInstant(row.endAt)&&row.endAt>row.startAt&&row.endAt>r.from&&row.startAt<r.until&&zone(row.timezone)&&appointmentStates.includes(row.confirmationState as typeof appointmentStates[number])&&(typeof row.unknownTravel==='boolean'||row.unknownTravel===null)&&count(row.vehicleCount,1)&&Array.isArray(row.vehicleLabels)&&row.vehicleLabels.length===Math.min(3,row.vehicleCount)&&row.vehicleLabels.every(label=>text(label,200)));
-  requireBooking(row.state==='cancelled'?row.confirmationState==='cancelled'&&row.unknownTravel===null&&row.pendingAppointment===null:row.confirmationState==='confirmed');requireBooking(row.state!=='scheduled'||typeof row.unknownTravel==='boolean');
-  requireBooking(previousStart===null||(row.startAt as string)>previousStart||row.startAt===previousStart&&(row.jobId as string)>(previousJob as string));previousStart=row.startAt;previousJob=row.jobId as string;const proposed=pending(row.pendingAppointment,row.appointmentSequence as string,row.version as string);requireBooking(proposed===null||proposed.appointmentId!==row.appointmentId);
-  return Object.freeze({...row,workLocation:parseBookingLocation(row.workLocation,r.businessId,row.customerId as string),pendingAppointment:proposed,vehicleLabels:Object.freeze([...row.vehicleLabels])}) as JobSummary;
- });return Object.freeze({schemaVersion:1 as const,businessId:r.businessId,jobs:Object.freeze(jobs),hasMore:v.hasMore});
+
+function pending(value: unknown, current: string, head: string, zones: Set<string>): Pending | null {
+  if (value === null) return null;
+  requireBooking(exact(value, ['appointmentId', 'sequence', 'startAt', 'endAt', 'timezone'])
+    && customerUuid(value.appointmentId) && customerVersion(value.sequence)
+    && BigInt(value.sequence) > BigInt(current) && BigInt(value.sequence) <= BigInt(head)
+    && customerInstant(value.startAt) && customerInstant(value.endAt) && value.endAt > value.startAt
+    && validPageZone(value.timezone, zones));
+  return Object.freeze({...value}) as Pending;
+}
+
+const jobSummaryFields = [
+  'jobId', 'version', 'state', 'customerId', 'customerName', 'operatorId', 'fulfillmentMode',
+  'appointmentId', 'appointmentSequence', 'startAt', 'endAt', 'timezone', 'confirmationState',
+  'unknownTravel', 'workLocation', 'vehicleCount', 'pendingAppointment', 'vehicleLabels',
+] as const;
+
+export function parseJobListPage(value: unknown, input: JobListRequest) {
+  const request = parseJobListRequest(input);
+  requireBooking(exact(value, ['schemaVersion', 'businessId', 'jobs', 'hasMore'])
+    && value.schemaVersion === 1 && value.businessId === request.businessId
+    && Array.isArray(value.jobs) && value.jobs.length <= request.pageSize
+    && typeof value.hasMore === 'boolean' && (!value.hasMore || value.jobs.length === request.pageSize));
+
+  const zones = new Set<string>();
+  let previousStart = request.afterStart, previousJob = request.afterJob;
+  const jobs = Array.from(value.jobs, (row: unknown) => {
+    requireBooking(exact(row, jobSummaryFields)
+      && customerUuid(row.jobId) && customerUuid(row.customerId)
+      && customerUuid(row.operatorId) && customerUuid(row.appointmentId)
+      && customerVersion(row.version) && customerVersion(row.appointmentSequence)
+      && BigInt(row.appointmentSequence) <= BigInt(row.version)
+      && jobStates.includes(row.state as typeof jobStates[number]) && text(row.customerName, 200)
+      && ['mobile', 'dropoff', 'pickup_return'].includes(row.fulfillmentMode as string));
+    requireBooking(customerInstant(row.startAt) && customerInstant(row.endAt) && row.endAt > row.startAt
+      && row.endAt > request.from && row.startAt < request.until && validPageZone(row.timezone, zones)
+      && appointmentStates.includes(row.confirmationState as typeof appointmentStates[number]));
+    requireBooking((typeof row.unknownTravel === 'boolean' || row.unknownTravel === null)
+      && count(row.vehicleCount, 1) && Array.isArray(row.vehicleLabels)
+      && row.vehicleLabels.length === Math.min(3, row.vehicleCount)
+      && row.vehicleLabels.every(label => text(label, 200)));
+
+    if (row.state === 'cancelled') {
+      requireBooking(row.confirmationState === 'cancelled' && row.unknownTravel === null && row.pendingAppointment === null);
+    } else {
+      requireBooking(row.confirmationState === 'confirmed');
+      if (row.state === 'scheduled') requireBooking(typeof row.unknownTravel === 'boolean');
+    }
+    requireBooking(previousStart === null || row.startAt > previousStart
+      || row.startAt === previousStart && previousJob !== null && row.jobId > previousJob);
+    previousStart = row.startAt;
+    previousJob = row.jobId;
+
+    const proposal = pending(row.pendingAppointment, row.appointmentSequence, row.version, zones);
+    requireBooking(proposal === null || proposal.appointmentId !== row.appointmentId);
+    return Object.freeze({
+      ...row,
+      workLocation: parseBookingLocation(row.workLocation, request.businessId, row.customerId),
+      pendingAppointment: proposal,
+      vehicleLabels: Object.freeze([...row.vehicleLabels]),
+    }) as JobSummary;
+  });
+  return Object.freeze({schemaVersion: 1 as const, businessId: request.businessId, jobs: Object.freeze(jobs), hasMore: value.hasMore});
 }
 export type ConfirmationDraft=Readonly<{schemaVersion:1;kind:'appointment_confirmation';state:'prepared';businessId:string;jobId:string;appointmentId:string;confirmationState:'proposed'|'confirmed';customerId:string;customerName:string;fulfillmentMode:'mobile'|'dropoff'|'pickup_return';workLocation:BookingLocation;startAt:string;endAt:string;timezone:string;vehicles:readonly Readonly<{vehicleId:string;label:string}>[];scope:readonly Readonly<{sourceAllocationId:string;partitionId:string;scopeDescription:string;amountCents:string}>[];bodyText:string}>;
 function draft(v:unknown,j:BookingRecord<'jobs'>,a:Appointment):ConfirmationDraft|null{

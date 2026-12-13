@@ -33,17 +33,80 @@ export function calendarDays(range:CalendarRange,mode:CalendarMode):readonly str
  const actual=mode==='month'?calendarRange(range.fromDate,'month'):calendarRange(range.fromDate,'week'),count=(date(actual.throughDate).getTime()-date(actual.fromDate).getTime())/dayMs+1;
  return Array.from({length:count},(_,i)=>shiftCalendarDay(actual.fromDate,i));
 }
-function wallParts(formatter:Intl.DateTimeFormat,value:Date){const parts=formatter.formatToParts(value),get=(name:string)=>parts.find(part=>part.type===name)?.value??'';return {day:get('year').padStart(4,'0')+'-'+get('month')+'-'+get('day'),time:get('hour')+':'+get('minute')+':'+get('second')};}
-function formatter(timezone:string){return new Intl.DateTimeFormat('en-CA-u-ca-iso8601-nu-latn',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});}
-export function calendarToday(timezone:string,now=new Date()){return wallParts(formatter(timezone),now).day;}
-export function calendarMarks(days:readonly string[],jobs:readonly Pick<JobSummary,'jobId'|'state'|'startAt'|'endAt'>[],timezone:string):ReadonlyMap<string,Readonly<{visits:number;cancelled:number}>>{
- const result=new Map<string,{visits:number;cancelled:number}>(),display=formatter(timezone),seen=new Set<string>();for(const day of days){date(day);result.set(day,{visits:0,cancelled:0});}
- for(const job of jobs){if(seen.has(job.jobId)||!customerInstant(job.startAt)||!customerInstant(job.endAt)||job.endAt<=job.startAt)throw Error('CALENDAR_RECORD_REVIEW_REQUIRED');seen.add(job.jobId);
-  const first=wallParts(display,new Date(job.startAt)),last=wallParts(display,new Date(job.endAt));let through=last.day;
-  // An exact midnight end is exclusive. One microsecond past it still belongs
-  // to the next date; Date's millisecond precision must not erase that visit.
-  if(last.time==='00:00:00'&&job.endAt.slice(20,26)==='000000')through=shiftCalendarDay(through,-1);
-  for(const [day,mark]of result)if(day>=first.day&&day<=through){mark.visits++;if(job.state==='cancelled')mark.cancelled++;}
- }
- return result;
+function wallParts(formatter: Intl.DateTimeFormat, value: Date) {
+  const parts = formatter.formatToParts(value);
+  const get = (name: string) => parts.find(part => part.type === name)?.value ?? '';
+  return {
+    day: get('year').padStart(4, '0') + '-' + get('month') + '-' + get('day'),
+    time: get('hour') + ':' + get('minute') + ':' + get('second'),
+  };
+}
+
+function formatter(timezone: string) {
+  return new Intl.DateTimeFormat('en-CA-u-ca-iso8601-nu-latn', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  });
+}
+
+export function calendarToday(timezone: string, now = new Date()) {
+  return wallParts(formatter(timezone), now).day;
+}
+
+// Reuse one set of formatters per zone within an agenda. No customer or job
+// records live in a process-wide cache. Calendar groups use the business zone,
+// while the range printed on a visit uses its saved appointment zone.
+export function agendaClock(timeZone: string) {
+  const clock = formatter(timeZone);
+  const time = {timeZone, hour: 'numeric', minute: '2-digit'} as const;
+  const short = new Intl.DateTimeFormat('en-US', time);
+  const long = new Intl.DateTimeFormat('en-US', {...time, month: 'short', day: 'numeric'});
+  const day = (instant: Date) => wallParts(clock, instant).day;
+  return {
+    day,
+    range(start: Date, end: Date, startDay = day(start)) {
+      return (startDay === day(end) ? short : long).formatRange(start, end);
+    },
+  };
+}
+
+type CalendarVisit = Pick<JobSummary, 'jobId' | 'state' | 'startAt' | 'endAt'>;
+type DayMark = {visits: number; cancelled: number};
+
+export function calendarMarks(
+  days: readonly string[], jobs: readonly CalendarVisit[], timezone: string,
+): ReadonlyMap<string, Readonly<DayMark>> {
+  const result = new Map<string, DayMark>();
+  const display = formatter(timezone);
+  const seen = new Set<string>();
+  for (const day of days) {
+    date(day);
+    result.set(day, {visits: 0, cancelled: 0});
+  }
+  function mark(day: string, job: CalendarVisit) {
+    const value = result.get(day);
+    if (!value) return;
+    value.visits++;
+    if (job.state === 'cancelled') value.cancelled++;
+  }
+  for (const job of jobs) {
+    if (seen.has(job.jobId) || !customerInstant(job.startAt)
+      || !customerInstant(job.endAt) || job.endAt <= job.startAt) {
+      throw Error('CALENDAR_RECORD_REVIEW_REQUIRED');
+    }
+    seen.add(job.jobId);
+    const first = wallParts(display, new Date(job.startAt)).day;
+    const last = wallParts(display, new Date(job.endAt));
+    // Date loses microseconds. An exact midnight end is exclusive, but one
+    // microsecond after midnight still counts on the following day.
+    const through = last.time === '00:00:00' && job.endAt.slice(20, 26) === '000000'
+      ? shiftCalendarDay(last.day, -1) : last.day;
+    if (first === through) {
+      mark(first, job);
+    } else {
+      // Limit work to visible dates even for a very long visit.
+      for (const day of result.keys()) if (day >= first && day <= through) mark(day, job);
+    }
+  }
+  return result;
 }

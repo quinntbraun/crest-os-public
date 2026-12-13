@@ -8,7 +8,7 @@ export default function MoneyChannelsPage(){
  return <main className="customers services-workspace">
   <FinanceSetupReturn/>
   <h1>Money channels</h1>
-  <p className="field-help">Record where Crest’s money is held and review opening evidence. Posting is unavailable in this fictional workspace.</p>
+  <p className="field-help">Record where Crest’s money is held and review opening evidence. Adding a channel does not post a transaction.</p>
   <MoneyChannelsScreen/>
  </main>;
 }

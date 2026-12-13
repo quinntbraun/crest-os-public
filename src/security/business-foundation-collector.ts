@@ -1,3 +1,6 @@
+import {sourceExportRoleSql} from './source-export-role.ts';
+import {ownerOperations177History,ownerOperations177SourceProfile} from '../tooling/owner-operations177-identity.ts';
+import {captureOwnerOperations177BusinessExportComponents} from './unclassified-business-export-components.ts';
 import {resolutionReference176History,resolutionReference176SourceProfile} from '../tooling/resolution-reference176-identity.ts';
 import {currentPeriodClosing172History} from '../tooling/current-period-closing172-identity.ts';
 import {currentClosingExport173History,currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
@@ -250,7 +253,16 @@ export function createRegisteredReference176BusinessSourceCollector(config:Confi
  if(!resolutionReference176SourceProfile.registered||!resolutionReference176History(config.migrationIdentity)||!/^[a-f0-9]{40}$/.test(config.appReleaseId))throw new BusinessFoundationCollectionError();
  return createCollector(config,false,false,false,false,5,false,config.appReleaseId,true,176);
 }
-function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:false,closingRelease:string,normalClosing:boolean,unclassified174:true|175|176):(signal:AbortSignal)=>ReturnType<typeof captureUnclassifiedBusinessExportComponents>;
+export function createOwnerOperations177BusinessSourceCollector(
+  config:Configuration&Readonly<{appReleaseId:string}>,registered=true
+){
+ if((registered?!ownerOperations177SourceProfile.registered:config.environment!=='test')||
+   !ownerOperations177History(config.migrationIdentity)||!/^[a-f0-9]{40}$/.test(config.appReleaseId))
+   throw new BusinessFoundationCollectionError();
+ return createCollector(config,false,false,false,false,5,false,config.appReleaseId,registered,177);
+}
+
+function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:false,closingRelease:string,normalClosing:boolean,unclassified174:true|175|176|177):(signal:AbortSignal)=>ReturnType<typeof captureUnclassifiedBusinessExportComponents>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:false,closingRelease:string,normalClosing?:boolean):(signal:AbortSignal)=>ReturnType<typeof captureClosingBusinessExportComponents>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:false,financeProfile:FinanceSourceVersion,includeCurrent:true):(signal:AbortSignal)=>Promise<CurrentBusinessSourceCapture>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal:false,includeCatalog:false,includeFinance:true,financeProfile?:FinanceSourceVersion):(signal:AbortSignal)=>Promise<PostedFinanceSourceCapture>;
@@ -258,7 +270,7 @@ function createCollector(config:Configuration,includeCrm:true,includeJournal:tru
 function createCollector(config:Configuration,includeCrm:true,includeJournal:true):(signal:AbortSignal)=>Promise<BusinessSourceJournalCapture>;
 function createCollector(config:Configuration,includeCrm:true,includeJournal?:false):(signal:AbortSignal)=>Promise<BusinessSourceCapture>;
 function createCollector(config:Configuration,includeCrm:false,includeJournal?:false):(signal:AbortSignal)=>Promise<BusinessFoundationCapture>;
-function createCollector(config:Configuration,includeCrm:boolean,includeJournal=false,includeCatalog=false,includeFinance=false,financeProfile:FinanceSourceVersion=5,includeCurrent=false,closingRelease?:string,normalClosing=false,unclassified174:boolean|175|176=false){
+function createCollector(config:Configuration,includeCrm:boolean,includeJournal=false,includeCatalog=false,includeFinance=false,financeProfile:FinanceSourceVersion=5,includeCurrent=false,closingRelease?:string,normalClosing=false,unclassified174:boolean|175|176|177=false){
  const captureLifetime=includeCurrent||closingRelease?900000:lifetime;
  const expected=config.migrationIdentity?.map(entry=>Object.freeze({...entry}));
  if(expected&&(!expected.length||expected.length>999||expected.some((entry,index)=>!/^\d{14}$/.test(entry.version)||!/^[a-z0-9_]+$/.test(entry.name)||index>0&&expected[index-1]!.version>=entry.version)))throw new BusinessFoundationCollectionError();
@@ -283,12 +295,7 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
    const query=async(sql:string,values?:unknown[])=>{check();const result=await owned.query(sql,values);check();return result;};
    const work=(async()=>{
     await owned.connect();check();
-    const guard=await query(`SELECT current_user=$1
-     AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=$1 AND NOT(r.rolcanlogin OR r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit))
-     AND EXISTS(SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname=session_user AND r.rolcanlogin AND NOT(r.rolsuper OR r.rolbypassrls OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolinherit))
-     AND (SELECT count(*) FROM pg_catalog.pg_auth_members m WHERE m.member=(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=session_user))=1
-     AND EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles r ON r.oid=m.roleid WHERE m.member=(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=session_user) AND r.rolname=$1 AND NOT m.admin_option AND m.set_option AND NOT m.inherit_option)
-     AND NOT EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member=(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=$1)) AS allowed`,['crest_export']);
+    const guard=await query(sourceExportRoleSql,['crest_export']);
     require(guard.rows.length===1&&exact(guard.rows[0],['allowed'])&&guard.rows[0].allowed===true);
     // Wait for the coordinator's exclusive lock before taking the MVCC
     // snapshot. Closing this owned connection releases the shared lock.
@@ -301,7 +308,14 @@ function createCollector(config:Configuration,includeCrm:boolean,includeJournal=
     if(closingRelease){
      if(unclassified174){
       const queryRows=async(sql:string,args:unknown[])=>(await query(sql,args)).rows;
-      const capture=await (unclassified174===176?(normalClosing?captureRegisteredReference176BusinessExportComponents:captureCandidateReference176BusinessExportComponents)(businessId,closingRelease,queryRows,check):unclassified174===175?(normalClosing?captureRegisteredAccounting175BusinessExportComponents:captureCandidateAccounting175BusinessExportComponents)(businessId,closingRelease,queryRows,check):captureUnclassifiedBusinessExportComponents(businessId,closingRelease,queryRows,check,normalClosing));
+      const captureArgs=[businessId,closingRelease,queryRows,check] as const;
+      const capture=unclassified174===177
+        ? await captureOwnerOperations177BusinessExportComponents(...captureArgs,normalClosing)
+        : unclassified174===176
+          ? await (normalClosing?captureRegisteredReference176BusinessExportComponents:captureCandidateReference176BusinessExportComponents)(...captureArgs)
+          : unclassified174===175
+            ? await (normalClosing?captureRegisteredAccounting175BusinessExportComponents:captureCandidateAccounting175BusinessExportComponents)(...captureArgs)
+            : await captureUnclassifiedBusinessExportComponents(...captureArgs,normalClosing);
       try{require((await query('COMMIT')).command==='COMMIT');check();return capture;}
       catch(error){for(const bytes of Object.values(capture.forUnclassifiedBusinessServer().files))bytes.fill(0);throw error;}
      }

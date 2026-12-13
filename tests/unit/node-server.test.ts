@@ -5,9 +5,11 @@ import {describe,it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
 vi.mock('../../src/commercial/quote-amendment-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/commercial/quote-amendment-http.ts')>(),createQuoteAmendmentHttp:()=>flow.quoteAmendments}));
 vi.mock('../../src/operations/scheduling-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/operations/scheduling-http.ts')>(),createSchedulingHttp:()=>flow.scheduling}));
-const flow=vi.hoisted(()=>({beginLogin:vi.fn(),business:vi.fn(),customers:vi.fn(),addresses:vi.fn(),vehicles:vi.fn(),associations:vi.fn(),leads:vi.fn(),leadSources:vi.fn(),originalOperations:vi.fn(),services:vi.fn(),quotes:vi.fn(),quoteReview:vi.fn(),quoteCommercial:vi.fn(),quoteAmendments:vi.fn(),holds:vi.fn(),expenses:vi.fn(),scheduling:vi.fn()}));
+import {privateJsonResponse} from '../../src/security/private-http';
+import {analyticalLimits} from '../../src/reports/analytical-reads';
+const flow=vi.hoisted(()=>({finance:vi.fn(),beginLogin:vi.fn(),business:vi.fn(),customers:vi.fn(),addresses:vi.fn(),vehicles:vi.fn(),associations:vi.fn(),leads:vi.fn(),leadSources:vi.fn(),originalOperations:vi.fn(),services:vi.fn(),quotes:vi.fn(),quoteReview:vi.fn(),quoteCommercial:vi.fn(),quoteAmendments:vi.fn(),holds:vi.fn(),expenses:vi.fn(),scheduling:vi.fn()}));
 vi.mock('../../src/security/browser-session-flow.ts',()=>({createBrowserSessionFlow:()=>flow}));
-vi.mock('../../src/bookkeeping/finance-account-http.ts',async original=>({...await original<typeof import('../../src/bookkeeping/finance-account-http.ts')>(),createFinanceAccountHttp:()=>vi.fn()}));
+vi.mock('../../src/bookkeeping/finance-account-http.ts',async original=>({...await original<typeof import('../../src/bookkeeping/finance-account-http.ts')>(),createFinanceAccountHttp:()=>flow.finance}));
 vi.mock('../../src/security/posted-finance-owner-export-http.ts',async original=>({...await original<typeof import('../../src/security/posted-finance-owner-export-http.ts')>(),createPostedFinanceOwnerExportHttp:()=>vi.fn()}));
 vi.mock('../../src/security/business-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/security/business-http.ts')>(),createBusinessHttp:()=>flow.business}));
 vi.mock('../../src/customer/customer-http.ts',async importOriginal=>({...await importOriginal<typeof import('../../src/customer/customer-http.ts')>(),createCustomerHttp:()=>flow.customers}));
@@ -366,4 +368,63 @@ it('keeps the document mode server-owned even when a browser supplies a producti
   const response=await fetch(local+'/',{headers:{'x-crest-workspace-mode':'production','x-crest-runtime-mode':'production'}});
   expect(response.status).toBe(200);expect(await response.text()).toBe('test');expect(workspaceRuntimeMode()).toBe('test');
  }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()));}
+});
+
+it('isolates two long report reads while leaving ordinary work available and releases both slots',async()=>{
+ const server=createBoundedNodeServer();
+ await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const address=server.address();
+ if(!address||typeof address==='string')throw new Error('TEST_LISTENER_REQUIRED');
+ const local='http://127.0.0.1:'+address.port;
+ let release!:()=>void,entered!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ const ready=new Promise<void>(resolve=>{entered=resolve;});
+ const timeouts:number[]=[];
+ server.on('connection',socket=>{
+  const setTimeout=socket.setTimeout.bind(socket);
+  vi.spyOn(socket,'setTimeout').mockImplementation((ms,callback)=>{
+   timeouts.push(ms);return setTimeout(ms,callback);
+  });
+ });
+ let active=0;
+ flow.finance.mockImplementation(async(request:Request)=>{
+  await request.text();
+  if(!request.url.endsWith('/context')){
+   if(++active===2)entered();
+   await gate;
+  }
+  return privateJsonResponse({received:true});
+ });
+ bindApplicationHandler(server,{
+  origin:local,environment:'test',
+  business:{businessId:'11111111-1111-4111-8111-111111111111'},
+  authentication:{configuration:{ingress:{kind:'direct'}} as never,provider:{} as never,tokens:{} as never},
+  syntheticFinanceAccounts:{connectionString:'postgres://crest_finance@127.0.0.1/crest_fixture'}
+ },async()=>{throw Error('unexpected page');});
+ const send=async(route:string)=>{
+  const response=await fetch(local+'/api/business/finance-accounts/'+route,{
+   method:'POST',headers:{origin:local,'content-type':'application/json'},body:'{}',signal:AbortSignal.timeout(10000)
+  });
+  await response.text();
+  return response.status;
+ };
+ const pending=[send('owner-batch'),send('opening-report-income')];
+ try{
+  await ready;
+  expect(await send('receivable-aging')).toBe(503);
+  expect(await send('context')).toBe(200);
+  expect(timeouts.filter(ms=>ms===analyticalLimits.socketMs)).toHaveLength(2);
+  expect(active).toBe(2);
+  release();
+  expect(await Promise.all(pending)).toEqual([200,200]);
+  expect(await send('receivable-aging')).toBe(200);
+  expect(active).toBe(3);
+  expect(server.timeout).toBe(45000);
+  expect(server.requestTimeout).toBe(10000);
+ }finally{
+  release();
+  await Promise.allSettled(pending);
+  server.closeAllConnections();
+  await new Promise<void>(resolve=>server.close(()=>resolve()));
+ }
 });

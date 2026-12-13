@@ -1,7 +1,25 @@
+import {postFinance as post,bindingPattern} from './finance-transport';
+import {financeReports} from './finance-reports';
+import {accountFailures as knownFailure, financeAccountRegister} from './finance-account-register';
+export {clearPendingFinanceAccount,readPendingFinanceAccount,retainPendingFinanceAccount} from './finance-account-register';
+import type {FinanceAccountContext} from './finance-context';
+export type {FinanceAccountContext} from './finance-context';
+export {downloadFinanceHistory,financeHistoryCsv} from './finance-history-csv';
+
+
+import {parseCustomerStatement,parseStatementRequest,type StatementRequest} from '../reports/customer-statement';
+import {parseReviewFilter,parseReviewPage,parseReviewResult,parseReviewSave} from '../reports/owner-review';
+import type {ReviewFilter,ReviewSave} from '../reports/owner-review';
+
 import {parseUnclassifiedTrialBalanceV16,parseUnclassifiedRecordedIncomeV7} from '../bookkeeping/unclassified-report-contract';
 import {parseUnclassifiedJournalV21} from '../bookkeeping/fee-journal-report-contract';
+import {createReviewedBooksApi} from './reviewed-book-api';
+import {createEarlierPaymentsApi} from './earlier-payments-api';
+
+import {createClearingApi} from './clearing-api';
+
 import {createUnclassifiedOutflowApi} from './unclassified-outflow-api';
-import {parseReportDownloadMetadata,parseReportDownloadAccess} from '../bookkeeping/report-download-contract';
+
 import {parseTransferTransitControlBrowser} from './transfer-transit-control';
 import {parsePeriodClosingBody,parsePeriodClosingReference,parsePeriodClosingResultWire} from '../bookkeeping/period-closing-contract';
 import {createPendingPeriodClosingStore,pendingPeriodClosing} from './pending-period-closing';
@@ -18,14 +36,14 @@ import {parseDocumentDuplicateReviewReference,parseDocumentDuplicateReviewSave,p
 import {parseSupplierCancellationReference,parseSupplierCancellationInput,parseSupplierCancellationOutcome,parseSupplierCancellationStates,supplierCancellationInputMatches} from '../bookkeeping/expenses/supplier-draft-cancellation-contract';
 import {parseDuplicateReviewReference,parseDuplicateReviewSave,parseDuplicateReviewOutcome,duplicateReviewReceiptMatchesSave} from '../bookkeeping/period-close-duplicate-review-contract';
 import {parseCustodyReviewHistoryRequest,parseCustodyReviewHistory} from '../bookkeeping/owner-custody-review-history-contract';
-import {createPendingCustodyIntervalReviewStore} from './pending-custody-interval-review';
+
 import {custodyIntervalReviewBodyMatches,parseCustodyIntervalReviewBody,parseCustodyIntervalReviewReference,parseCustodyIntervalReviewResult,parseCustodyIntervalReviewStatus} from '../bookkeeping/owner-custody-interval-review-contract';
 import {prepareOwnerCustodyIntervalAliasGraph} from '../bookkeeping/owner-custody-interval-aliases';
 import {parseOwnerExternalAliasWorkspace} from '../bookkeeping/owner-external-alias-workspace';
 import {parseOwnerExternalAliasBody,parseOwnerExternalAliasReference,parseOwnerExternalAliasResult,ownerExternalAliasRefusals} from '../bookkeeping/owner-external-alias-contract';
 import {reviewOwnerCustodyIntervalAliases} from '../bookkeeping/owner-custody-interval-aliases';
 import {parseOwnerCustodyIntervalRequest} from '../bookkeeping/owner-custody-interval-boundaries';
-import {createPendingOwnerExternalAliasStore} from './owner-external-alias-pending';
+
 import {parseCustodyReceiptOptions,parseCustodyReceiptOptionsRequest} from '../bookkeeping/owner-custody-receipt-options';
 import {parseOwnerCustodyReceiptResult,parseOwnerCustodyReceiptFeeSaveOutcome} from '../bookkeeping/owner-custody-receipt-contract';
 import {parseFeeOriginalCurrent} from '../bookkeeping/fee-original-current-contract';
@@ -33,10 +51,10 @@ import {parseOwnerCustodyFeeSave,parseOwnerCustodyFeeOutcome} from '../bookkeepi
 import {parseOwnerMixedFeeSave,parseOwnerMixedFeeOutcome} from '../bookkeeping/owner-mixed-fee-contract';
 import {parseOwnerExternalMatchSave,parseOwnerExternalMatchRelease,parseOwnerExternalMatchReference,parseOwnerExternalMatchResult} from '../bookkeeping/owner-external-match-contract';
 import {parseOwnerExternalMatchWorkspaceRequest,parseOwnerExternalMatchWorkspace,parseOwnerExternalMatchHistoryRequest,parseOwnerExternalMatchHistory} from '../bookkeeping/owner-external-match-workspace-contract';
-import {createPendingOwnerExternalMatchStore} from './pending-owner-external-match';
+
 import {parseOwnerExternalEvidenceSave,parseOwnerExternalEvidenceReference,parseOwnerExternalEvidenceResult} from '../bookkeeping/owner-external-evidence-contract';
 import {parseOwnerExternalEvidenceDirectoryRequest,parseOwnerExternalEvidenceDirectory,parseOwnerExternalEvidenceHistoryRequest,parseOwnerExternalEvidenceHistory} from '../bookkeeping/owner-external-evidence-workspace-contract';
-import {createPendingOwnerExternalEvidenceStore} from './pending-owner-external-evidence';
+
 import {closeWorkReviewRefusals} from '../bookkeeping/period-close-work-review-contract';
 import {parseOwnerActualReturnInput,parseOwnerActualReturnReference,parseOwnerActualReturnResult} from '../bookkeeping/owner-actual-return-contract';
 import {parseOwnerActualReturnTrialBalanceV15,parseOwnerActualReturnRecordedIncomeV6,parseOwnerMoneyTrialBalanceV14,parseOwnerMoneyRecordedIncomeV5} from '../bookkeeping/owner-money-report-contract';
@@ -70,9 +88,11 @@ import {parseOpeningJournalWorkspace,parseOpeningJournalPrepare,parseOpeningJour
 import type {OpeningJournalPrepare} from '../bookkeeping/opening-journal-workspace-contract';
 import {parseOpeningBalanceDetailsContext,parseOpeningBalanceDetailsStored,parseOpeningBalanceDetailsView,prepareOpeningBalanceDetailsSave,parseOpeningBalanceDetailsOperation,parseOpeningBalanceDetailsHistory} from '../bookkeeping/opening-balance-details-schedule-contract';
 import type {OpeningBalanceDetailsInput} from '../bookkeeping/opening-balance-details-contract';
-import {parseFinanceAccountHistoryEvidence,parseFinanceTaxHistoryEvidence,parseMoneyChannelHistoryEvidence} from '../bookkeeping/finance-history-recording';
+import {parseFinanceTaxHistoryEvidence,parseMoneyChannelHistoryEvidence} from '../bookkeeping/finance-history-recording';
 import type {FinanceHistoryPage} from '../bookkeeping/finance-history-recording';
-import {authentication} from './authentication';
+
+import {checkTransferReceipt} from '../bookkeeping/business-transfer-command-contract';
+import {registerQuery,parsePhysicalRegister,type RegisterQuery} from '../bookkeeping/physical-money-register';
 import {parseReconciliationReview,parseReconciliationApproval,parseReconciliationReference,parseReconciliationPlan,parseReconciliationOutcome,parseReconciliationCurrent,reconciliationRefusals} from '../bookkeeping/statement-reconciliation-contract';
 import type {ReconciliationReview,ReconciliationApproval,ReconciliationReference} from '../bookkeeping/statement-reconciliation-contract';
 import {parseReconciliationStatements,parseReconciliationWorkspace} from '../bookkeeping/reconciliation-workspace-contract';
@@ -84,11 +104,7 @@ import {parseOpeningAllocationsStored,parseOpeningAllocationsOperation,parseOpen
 import type {OpeningPayablesAllocationInput} from '../bookkeeping/opening-payables-allocation';
 import type {OpeningPayablesReceipt} from '../bookkeeping/opening-payables-schedule-contract';
 import {customerDate,customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract';
-import {
- parseFinanceAccountHistory,parseFinanceAccountPage,parseFinanceAccountReceipt,
- parseFinanceAccountReference,parseFinanceAccountResolution,financeAccountReviewReason,requireFinanceAccount as check,
-} from '../bookkeeping/finance-account-contract';
-import type {FinanceAccountDraft,FinanceAccountReference,FinanceAccountHistory} from '../bookkeeping/finance-account-contract';
+import {financeAccountReviewReason,requireFinanceAccount as check} from '../bookkeeping/finance-account-contract';
 import {expenseCategoryMappingPurpose,parseExpenseCategoryMappingAccounts,parseFinanceMappingAt,parseFinanceMappingEditor,parseFinanceMappingHistory,parseFinanceMappingHistoryEvidence,parseFinanceMappingOperation,parseFinanceMappingReference} from '../bookkeeping/finance-mapping-contract';
 import type {ExpenseCategoryMappingPurpose,FinanceMappingApproval,FinanceMappingPurpose,FinanceMappingReference,FixedFinanceMappingPurpose,FinanceMappingHistoryData} from '../bookkeeping/finance-mapping-contract';
 
@@ -117,12 +133,13 @@ import {parseInvoiceExemptionApproval,parseInvoiceExemptionEditor,parseInvoiceEx
  from '../bookkeeping/invoice-exemption-contract';
 import {parseInvoiceSetupRead,parseInvoiceSetupResult,parseInvoiceSetupWrite} from '../bookkeeping/invoice-setup-contract';
 import {parseInvoiceOutstanding} from '../bookkeeping/invoice-outstanding-contract';
-import {startFinanceActivity} from './finance-activity';
+
 import {directReceiptMatchesInput,parseDirectReceiptInput,parseDirectReceiptOptions,parseDirectReceiptTipOptions,parseDirectReceiptReference,
  parseDirectReceiptResult} from '../bookkeeping/direct-receipt-contract';
 import {parseServiceRefundCredits,parseServiceRefundInput,parseServiceRefundOptions,parseServiceRefundReference,parseServiceRefundResult,
  serviceRefundMatchesInput,serviceRefundRefusal} from '../bookkeeping/service-refund-contract';
-import {parseSameDayExpenseInput,parseSameDayExpenseOptions,parseSameDayExpenseReference,parseSameDayExpenseResult,
+import {parsePaidExpenseResult,parsePaidExpenseOptions,parseFundedExpense,verifyFundedExpense,paidExpenseRefusal} from '../bookkeeping/expenses/paid-expense-outcome';
+import {parseSameDayExpenseInput,parseSameDayExpenseReference,parseSameDayExpenseResult,
  sameDayExpenseMatchesInput} from '../bookkeeping/expenses/same-day-expense-contract';
 import {parseFictionalJournal,parseFictionalTrialBalance} from '../bookkeeping/trial-balance-contract';
 import {parseFictionalJournalV2,parseFictionalTrialBalanceV2} from '../bookkeeping/posted-report-v2-contract';
@@ -168,6 +185,8 @@ import {collectionFailureRecreditMatchesInput, collectionFailureRecreditRefusal,
 
 import {groupedRecreditMatchesInput, parseGroupedRecreditInput, parseGroupedRecreditOptions, parseGroupedRecreditReference,
  parseGroupedRecreditResult} from '../bookkeeping/collection-failure-grouped-recredit-contract';
+import {csvBookRows,parseCsvInput,parseCsvEvidence,parseCsvReview,parseCsvSource} from '../bookkeeping/statement-csv-contract';
+import type {CsvEvidence,CsvInput} from '../bookkeeping/statement-csv-contract';
 import {parseStatementDraft,parseStatementReference,parseStatementResult,statementStagingRefusals} from '../bookkeeping/statement-staging-contract';
 import type {StatementDraft,StatementReference} from '../bookkeeping/statement-staging-contract';
 import {parseStatementMatchSnapshot} from '../bookkeeping/statement-match-review';
@@ -196,9 +215,6 @@ import type {OpeningPayablesInput} from '../bookkeeping/opening-payables-contrac
 import type {OpeningFundsInput} from '../bookkeeping/opening-funds-contract';
 
 export type OwnerFeeFundingMode='custody'|'mixed';
-export type FinanceAccountContext=Readonly<{reportPdfDownloads?:boolean;unclassifiedReports176?:boolean;unclassifiedResolutionSources176?:boolean;unclassifiedOutflows174?:boolean;unclassifiedResolutionReferences176?:boolean;periodClosing168?:boolean;periodReopening167?:boolean;heldTaxClassifications167?:boolean;heldOwnerPersonalBoundaries167?:boolean;heldOwnerMatching167?:boolean;heldInitialCustodyReviews167?:boolean;heldOwnerBalances167?:boolean;heldCustodyCloseReviews167?:boolean;heldOrderedCustodyCloseReviews167?:boolean;heldOwnerOwnership167?:boolean;heldDocumentReviews167?:boolean;heldDocumentDuplicates167?:boolean;heldSupplierExpenseCancellation167?:boolean;heldSupplierCancellation167?:boolean;heldCancelledCosts167?:boolean;heldDuplicateReviews167?:boolean;custodyReviewHistory?:boolean;custodyIntervalReviews?:boolean;ownerExternalAliases?:boolean;custodyReceipts?:boolean;custodyReceiptFees?:boolean;feeOriginalCurrentRead?:boolean;ownerFundedFees?:boolean;ownerExternalMatching?:boolean;ownerExternalEvidence?:boolean;ownerActualReturns?:boolean;ownerMoney?:boolean;ownerRepayments?:boolean;ownerCapitalReturns?:boolean;ownerFundingEdits?:boolean;ownerReturnReversals?:boolean;businessId:string;recoveryEpoch:string|null;writeState:'ready'|'paused';binding:string;fixedMappings:boolean;mappingHistoryEvidence?:boolean;historyEvidence?:boolean;taxProfiles:boolean;categoryMappings:boolean;moneyChannels:boolean;openingWorksheet?:boolean;openingArPreview?:boolean;openingFunds?:boolean;openingPostedReports?:boolean;ownerMoneyReports?:boolean;feeReports?:boolean;feeAttribution?:boolean;moneyAccountFees?:boolean;embeddedTransferFees?:boolean;embeddedReceiptFees?:boolean;embeddedRefundFees?:boolean;openingJournalCommands?:boolean;periodCloseControls?:boolean;closeWorkReviews?:boolean;businessTransfers?:boolean;transferTransitControl?:boolean;openingTransferSettlements?:boolean;openingBalanceDetails?:boolean;openingPayables?:boolean;openingDocumentUploads?:boolean;statementStaging?:boolean;statementMatchReview?:boolean;statementMatchDrafts?:boolean;supplierBillDrafts?:boolean;supplierPayableReview?:boolean;supplierPayablePosting?:boolean;supplierOriginalUploads?:boolean;supplierPayableReports?:boolean;recordedIncomeStatement?:boolean;invoicePreparation:boolean;invoiceDrafts:boolean;invoiceIssueTaxReview:boolean;invoiceIssue?:boolean;invoiceOutstanding?:boolean;directReceipts?:boolean;excessReceipts?:boolean;excessReturns?:boolean;tipReturns?:boolean;collectionFailures?:boolean;collectionFailureRecredits?:boolean;collectionFailureGroupedRecredits?:boolean;collectionFailureTipReinstatements?:boolean;refundTransfers?:boolean;directReceiptTips?:boolean;refundTransferFees?:boolean;sameDayExpenses?:boolean;trialBalance?:boolean;paymentCorrections?:boolean;fundApplications?:boolean;heldTips?:boolean;invoiceCredits?:boolean;paidInvoiceCredits?:boolean;serviceRefunds?:boolean;receivableAging?:boolean;customerFundsReport?:boolean}>;
-const bindingPattern=/^[A-Za-z0-9_-]{43}$/;
-const knownFailure=['RECOVERY_REVIEW_REQUIRED','FINANCE_ACCOUNT_SIGN_IN_REQUIRED','FINANCE_ACCOUNT_SETUP_REQUIRED'] as const;
 const invoiceDraftPendingKey='crest.invoice-draft.pending-reference.v1';
 const invoiceIssuePendingKey='crest.invoice-issue.pending-reference.v1';
 const directReceiptPendingKey='crest.direct-receipt.pending-reference.v1';
@@ -209,10 +225,8 @@ const invoiceCreditPendingKey='crest.invoice-credit.pending-reference.v1';
 const paidInvoiceCreditPendingKey='crest.paid-invoice-credit.pending-reference.v1';
 const sameDayExpensePendingKey='crest.expense-post.pending-reference.v1';
 const invoiceDraftFailure=[...knownFailure,'INVOICE_DRAFT_JOB_REQUIRED','INVOICE_DRAFT_COMPLETED_SCOPE_REQUIRED'] as const;
-const pendingKey='crest.finance-account.pending-reference.v1';
 export class OpeningReportChanged extends Error {constructor(){super('OPENING_REPORT_SNAPSHOT_CHANGED');}}
 export class ReconciliationReviewRefused extends Error {readonly reason:typeof reconciliationRefusals[number];constructor(reason:typeof reconciliationRefusals[number]){super(reason);this.reason=reason;}}
-type Pending=Readonly<{businessId:string;binding:string;reference:FinanceAccountReference}>;
 const mappingPendingKey='crest.finance-mapping.pending-reference.v1';
 type MappingPending=Readonly<{businessId:string;binding:string;reference:FinanceMappingReference}>;
 const mappingFailure=[...knownFailure,'FINANCE_MAPPING_VERSION_CONFLICT','FINANCE_MAPPING_EFFECTIVE_ORDER_REQUIRED',
@@ -226,140 +240,6 @@ const channelPendingKey='crest.finance-money-channel.pending-reference.v1';
 type ChannelPending=Readonly<{businessId:string;binding:string;reference:MoneyChannelReference}>;
 const channelFailure=[...knownFailure,'FINANCE_CHANNEL_VERSION_CONFLICT','FINANCE_CHANNEL_EFFECTIVE_ORDER_REQUIRED',
  'FINANCE_CHANNEL_ACCOUNT_REQUIRED','FINANCE_CHANNEL_ACCOUNT_PINNED','FINANCE_CHANNEL_IDENTITY_RETAINED'] as const;
-
-async function post(route:string,body:object,signal:AbortSignal,binding?:string,existingProof?:Proof){
- if(typeof window!=='undefined'&&route!=='unclassified-outflow-save'&&/(?:^|-)(save|release|issue|post|approve|confirm|record|submit|prepare)$/.test(route))check(window.sessionStorage.getItem('crest.unclassified-outflow.pending-reference.v1')===null);
- if(typeof window!=='undefined'&&route!=='period-closing-save'&&/(?:^|-)(save|release|issue|post|approve|confirm|record|submit|prepare)$/.test(route))check(createPendingPeriodClosingStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&route!=='period-reopening-save'&&/(?:^|-)(save|release|issue|post|approve|confirm|record|submit|prepare)$/.test(route))check(createPendingPeriodReopeningStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&(route==='custody-interval-review-save'||route==='custody-initial-review-save'))check(['owner-external-alias','owner-external-evidence','owner-external-match','owner-actual-return','owner-repayment','owner-capital-return','owner-funding-edit','owner-return-reversal'].every(name=>window.sessionStorage.getItem('crest.'+name+'.pending-reference.v1')===null));
- if(typeof window!=='undefined'&&((route.startsWith('owner-money-')&&route.endsWith('-save'))||['owner-external-evidence-save','owner-external-match-save','owner-external-match-release','owner-external-alias-save'].includes(route)))check(createPendingCustodyIntervalReviewStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&(route==='owner-external-evidence-save'||route==='owner-external-match-save'||route==='owner-external-match-release'))check(createPendingOwnerExternalAliasStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&route==='owner-external-alias-save')check(createPendingOwnerExternalEvidenceStore(window.sessionStorage).read()===null&&createPendingOwnerExternalMatchStore(window.sessionStorage).read()===null);
- // An unresolved evidence write interlocks other owner-money mutations, including
- // editors that were already open before this evidence request was submitted.
- if(typeof window!=='undefined'&&route.startsWith('owner-money-')&&route.endsWith('-save'))check(createPendingOwnerExternalEvidenceStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&((route.startsWith('owner-money-')&&route.endsWith('-save'))||route==='owner-external-evidence-save'))check(createPendingOwnerExternalMatchStore(window.sessionStorage).read()===null);
- if(typeof window!=='undefined'&&(route==='owner-external-match-save'||route==='owner-external-match-release'))check(createPendingOwnerExternalEvidenceStore(window.sessionStorage).read()===null);
- const finish=route==='context'||route==='invoice-outstanding'?()=>{}:startFinanceActivity();
- try{
- const bounded=AbortSignal.any([signal,AbortSignal.timeout(40000)]),proof=existingProof??await authentication.session(bounded);
- check(!bounded.aborted&&bindingPattern.test(proof.csrfToken)&&proof.expiresAt>Date.now());
- const response=await fetch('/api/business/finance-accounts/'+route,{
-  method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
-  headers:{'content-type':'application/json','x-crest-csrf':proof.csrfToken,...(binding?{'x-crest-edit-binding':binding}:{})},
-  body:JSON.stringify(body),signal:bounded,
- });
- check(response.headers.get('cache-control')?.includes('no-store')
-  &&/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get('content-type')??''));
- const reader=response.body?.getReader();check(reader);
- const decoder=new TextDecoder('utf-8',{fatal:true});let text='',bytes=0;
- try{
-  for(;;){
-   const part=await reader.read();
-   if(part.done)break;
-   bytes+=part.value.byteLength;check(bytes<=(route.startsWith('unclassified-')?8388608:route.startsWith('period-closing-')||route.startsWith('period-reopening-')?8388608:route.startsWith('custody-initial-review-')?8388608:route.startsWith('custody-interval-review-')||route==='owner-external-alias-workspace'||route==='owner-custody-interval-aliases'?6291456:route.startsWith('owner-external-match-')?4194304:route.startsWith('owner-external-evidence-')?2097152:route.startsWith('close-work-review-')?2097152:route.startsWith('fee-attribution-')?4194304:(route.startsWith('money-account-fee-')||route.startsWith('owner-money-'))?1048576:route.startsWith('period-close-')?16777216:route==='statement-reconciliation-workspace'?6291456:route.startsWith('opening-journal-')?3145728:route==='statement-reconciliation-review'?3145728:route.startsWith('opening-balance-details-')?4325376:route.startsWith('opening-worksheet-allocations-')?4325376:route.startsWith('opening-worksheet-payables-')?2162688:route==='trial-balance'||route==='recorded-income-statement'||route==='statement-match-review'||route.startsWith('opening-worksheet-funds-')?2097152:route==='invoice-preparation'||route==='invoice-draft-read'||route==='invoice-issue-tax-review'
-    ||route==='invoice-issue-prepare'||route==='invoice-issue-read'||route==='receipt-options'||route==='custody-receipt-options'||route==='custody-receipt-plain-options'||route==='expense-post-options'
-    ||route==='opening-report-journal'||route==='excess-return-opening-options'||route==='fund-application-options'||route==='fund-application-receivable-options'||route==='held-tip-options'||route==='collection-failure-options'||route==='payment-recredit-options'||route==='grouped-payment-recredit-options'||route==='refund-transfer-options'?1048576:196608)&&!bounded.aborted);
-   text+=decoder.decode(part.value,{stream:true});
-  }
-  text+=decoder.decode();
- }finally{void reader.cancel().catch(()=>undefined);reader.releaseLock();}
- return {unclassifiedResolutionSources176:response.headers.get('x-crest-unclassified-resolution-sources-176')==='1',unclassifiedReports176:response.headers.get('x-crest-unclassified-reports-176')==='1',unclassifiedResolutionReferences176:response.headers.get('x-crest-unclassified-resolution-references-176')==='1',unclassifiedOutflows174:response.headers.get('x-crest-unclassified-outflows-174')==='1',periodClosing168:response.headers.get('x-crest-period-closing-168')==='1'&&response.headers.get('x-crest-owner-workspace-167')==='1',periodReopening167:response.headers.get('x-crest-period-reopening-167')==='1'&&response.headers.get('x-crest-owner-workspace-167')==='1',status:response.status,value:JSON.parse(text) as unknown,binding:response.headers.get('x-crest-edit-binding'),
-  fixedMappings:response.headers.get('x-crest-finance-fixed-mappings')==='1',
-  mappingHistoryEvidence:response.headers.get('x-crest-finance-mapping-history-evidence')==='1',
-  historyEvidence:response.headers.get('x-crest-finance-history-evidence')==='1',
-  taxProfiles:response.headers.get('x-crest-finance-tax-profiles')==='1',
-  categoryMappings:response.headers.get('x-crest-finance-category-mappings')==='1',
-  moneyChannels:response.headers.get('x-crest-finance-money-channels')==='1',
-  statementMatchReview:response.headers.get('x-crest-statement-match-review')==='1',
-  statementMatchDrafts:response.headers.get('x-crest-statement-match-drafts')==='1',
-  supplierBillDrafts:response.headers.get('x-crest-supplier-bill-drafts')==='1',
-  supplierOriginalUploads:response.headers.get('x-crest-supplier-original-uploads')==='1',
-  openingDocumentUploads:response.headers.get('x-crest-opening-document-uploads')==='1',
-  supplierPayablePosting:response.headers.get('x-crest-supplier-payable-posting')==='1',
-  supplierPayableReports:response.headers.get('x-crest-supplier-payable-reports')==='1',
-  supplierPayableReview:response.headers.get('x-crest-supplier-payable-review')==='1',
-  ...(response.headers.get('x-crest-report-pdf-downloads')==='1'?{reportPdfDownloads:true}:{}),
-  statementStaging:response.headers.get('x-crest-statement-staging')==='1',
-  openingWorksheet:response.headers.get('x-crest-opening-worksheet')==='1',
-  periodCloseControls:response.headers.get('x-crest-period-close-controls')==='1',
-  heldDuplicateReviews167:response.headers.get('x-crest-held-duplicate-reviews-167')==='1',
-  heldCancelledCosts167:response.headers.get('x-crest-held-cancelled-costs-167')==='1',
-  heldDocumentReviews167:response.headers.get('x-crest-held-document-reviews-167')==='1',
-  heldDocumentDuplicates167:response.headers.get('x-crest-held-document-duplicates-167')==='1',
-  heldInitialCustodyReviews167:response.headers.get('x-crest-held-initial-custody-reviews-167')==='1',
-  heldOwnerBalances167:response.headers.get('x-crest-held-owner-balances-167')==='1',
-  heldCustodyCloseReviews167:response.headers.get('x-crest-held-custody-reviews-167')==='1',
-  heldOrderedCustodyCloseReviews167:response.headers.get('x-crest-held-ordered-custody-reviews-167')==='1',
-  heldOwnerOwnership167:response.headers.get('x-crest-held-owner-ownership-167')==='1',
-  heldOwnerMatching167:response.headers.get('x-crest-held-owner-matching-167')==='1',
-  heldOwnerPersonalBoundaries167:response.headers.get('x-crest-held-owner-personal-boundaries-167')==='1',
-  heldTaxClassifications167:response.headers.get('x-crest-held-tax-classifications-167')==='1',
-  heldSupplierExpenseCancellation167:response.headers.get('x-crest-held-supplier-expense-cancellation-167')==='1',
-  heldSupplierCancellation167:response.headers.get('x-crest-held-supplier-cancellation-167')==='1',
-  closeWorkReviews:response.headers.get('x-crest-close-work-reviews')==='1',
-  openingTransferSettlements:response.headers.get('x-crest-opening-transfer-settlements')==='1',
-  ownerReturnReversals:response.headers.get('x-crest-owner-return-reversals')==='1',
-  ownerFundingEdits:response.headers.get('x-crest-owner-funding-edits')==='1',
-  ownerCapitalReturns:response.headers.get('x-crest-owner-capital-returns')==='1',
-  ownerRepayments:response.headers.get('x-crest-owner-repayments')==='1',
-  ownerExternalMatching:response.headers.get('x-crest-owner-external-matching')==='1',
-  ownerExternalEvidence:response.headers.get('x-crest-owner-external-evidence')==='1',
-  ownerActualReturns:response.headers.get('x-crest-owner-actual-returns')==='1',
-  ownerMoney:response.headers.get('x-crest-owner-money')==='1',
-  businessTransfers:response.headers.get('x-crest-business-transfers')==='1',
-  transferTransitControl:response.headers.get('x-crest-transfer-transit-control')==='1',
-  openingJournalCommands:response.headers.get('x-crest-opening-journal-commands')==='1',
-  recordedIncomeStatement:response.headers.get('x-crest-recorded-income-statement')==='1',
-  openingArPreview:response.headers.get('x-crest-opening-ar-preview')==='1',
-  openingBalanceDetails:response.headers.get('x-crest-opening-balance-details')==='1',
-  openingReviewer:response.headers.get('x-crest-opening-reviewer'),
-  openingSourceWorksheetRevision:response.headers.get('x-crest-opening-worksheet-revision'),
-  openingFunds:response.headers.get('x-crest-opening-funds')==='1',
-  openingPostedReports:response.headers.get('x-crest-opening-posted-reports')==='1',
-  ownerMoneyReports:response.headers.get('x-crest-owner-money-reports')==='1',
-  feeReports:response.headers.get('x-crest-fee-reports')==='1',
-  feeAttribution:response.headers.get('x-crest-fee-attribution')==='1',
-  moneyAccountFees:response.headers.get('x-crest-money-account-fees')==='1',
-  ownerFundedFees:response.headers.get('x-crest-owner-funded-fees')==='1',
-  feeOriginalCurrentRead:response.headers.get('x-crest-fee-original-current-read')==='1',
-  embeddedTransferFees:response.headers.get('x-crest-embedded-transfer-fees')==='1',
-  embeddedReceiptFees:response.headers.get('x-crest-embedded-receipt-fees')==='1',
-  custodyReviewHistory:response.headers.get('x-crest-custody-review-history')==='1',
-  custodyIntervalReviews:response.headers.get('x-crest-custody-interval-reviews')==='1',
-  ownerExternalAliases:response.headers.get('x-crest-owner-external-aliases')==='1',
-  custodyReceipts:response.headers.get('x-crest-custody-receipts')==='1'&&response.headers.get('x-crest-owner-money')==='1',
-  custodyReceiptFees:response.headers.get('x-crest-custody-receipt-fees')==='1'&&response.headers.get('x-crest-owner-money')==='1',
-  embeddedRefundFees:response.headers.get('x-crest-embedded-refund-fees')==='1',
-  openingPayables:response.headers.get('x-crest-opening-payables')==='1',
-  invoicePreparation:response.headers.get('x-crest-invoice-preparation')==='1',
-  invoiceDrafts:response.headers.get('x-crest-invoice-drafts')==='1',
-  invoiceIssueTaxReview:response.headers.get('x-crest-invoice-issue-tax-review')==='1',
-  invoiceIssue:response.headers.get('x-crest-invoice-issue')==='1',
-  invoiceOutstanding:response.headers.get('x-crest-invoice-outstanding')==='1',
-  directReceipts:response.headers.get('x-crest-direct-receipts')==='1',
-  excessReceipts:response.headers.get('x-crest-excess-receipts')==='1',
-  excessReturns:response.headers.get('x-crest-excess-returns')==='1',
-  tipReturns:response.headers.get('x-crest-tip-returns')==='1',
-  collectionFailures:response.headers.get('x-crest-collection-failures')==='1',
-  collectionFailureRecredits:response.headers.get('x-crest-collection-failure-recredits')==='1',
-  collectionFailureGroupedRecredits:response.headers.get('x-crest-collection-failure-grouped-recredits')==='1',
-  collectionFailureTipReinstatements:response.headers.get('x-crest-collection-failure-tip-reinstatements')==='1',
-  refundTransfers:response.headers.get('x-crest-refund-transfers')==='1',
-  directReceiptTips:response.headers.get('x-crest-direct-receipt-tips')==='1',
-  refundTransferFees:response.headers.get('x-crest-refund-transfer-fees')==='1',
-  paymentCorrections:response.headers.get('x-crest-payment-corrections')==='1',
-  fundApplications:response.headers.get('x-crest-fund-applications')==='1',
-  heldTips:response.headers.get('x-crest-held-tips')==='1',
-  invoiceCredits:response.headers.get('x-crest-invoice-credits')==='1',
-  paidInvoiceCredits:response.headers.get('x-crest-paid-invoice-credits')==='1',
-  serviceRefunds:response.headers.get('x-crest-service-refunds')==='1',
-  receivableAging:response.headers.get('x-crest-receivable-aging')==='1',
-  customerFundsReport:response.headers.get('x-crest-customer-funds-report')==='1',
-  sameDayExpenses:response.headers.get('x-crest-same-day-expenses')==='1',
-  trialBalance:response.headers.get('x-crest-trial-balance')==='1'};
- }finally{finish();}
-}
 
 async function submitSupplierPosting(context:FinanceAccountContext,route:'supplier-payable-accrual'|'supplier-payable-settlement',
  input:ReturnType<typeof parseSupplierAccrualRequest>|ReturnType<typeof parseSupplierSettlementRequest>,signal:AbortSignal){
@@ -376,11 +256,38 @@ async function submitSupplierPosting(context:FinanceAccountContext,route:'suppli
 }
 
 export const financeAccounts={
- async authorizeReportPdfDownload(context:FinanceAccountContext,input:unknown,signal:AbortSignal){
-  const metadata=parseReportDownloadMetadata(input);check(metadata.businessId===context.businessId);
-  const {status,value}=await post('report-download-access',{metadata},signal,context.binding);check(status===200);
-  return parseReportDownloadAccess(value,metadata);
+ ...financeReports,
+ async checkRegister(context:FinanceAccountContext,query:RegisterQuery,signal:AbortSignal,proof?:Proof){
+  check(context.physicalMoney&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));
+  const payload=registerQuery(query);
+  const {status,value}=await post('physical-money-read',{reviewEpoch:context.recoveryEpoch,payload},signal,context.binding,proof);
+  check(status===200);
+  return parsePhysicalRegister(value,context.businessId,context.recoveryEpoch,payload);
  },
+ async customerStatement(context:FinanceAccountContext,input:StatementRequest,signal:AbortSignal,proof?:Proof){
+  check(context.customerStatement&&context.ownerActivity);
+  const filter=parseStatementRequest(input);
+  const {status,value}=await post('customer-statement',filter,signal,context.binding,proof);
+  check(status===200||status===409);
+  return parseCustomerStatement(value,context.businessId,filter);
+ },
+ async readOwnerReview(context:FinanceAccountContext,filter:ReviewFilter,signal:AbortSignal){
+  check(context.ownerActivity);
+  const {status,value}=await post('owner-review',parseReviewFilter(filter),signal,context.binding);
+  check(status===200);
+  return parseReviewPage(value,context.businessId,filter);
+ },
+ async saveOwnerReview(context:FinanceAccountContext,input:ReviewSave,signal:AbortSignal){
+  check(context.ownerActivity&&context.writeState==='ready'&&context.recoveryEpoch===input.reviewEpoch);
+  const {status,value}=await post('owner-review-save',parseReviewSave(input),signal,context.binding);
+  check(status===200||status===409);
+  const result=parseReviewResult(value,context.businessId,input);
+  check((result.state==='committed')===(status===200));
+  return result;
+ },
+ ...createReviewedBooksApi(post),
+ ...createEarlierPaymentsApi(post),
+ ...createClearingApi(post),
  ...createUnclassifiedOutflowApi(post),
  async reviewPeriodClosing(context:FinanceAccountContext,scope:Readonly<{requestedOn:string;periodId:string;expectedGeneration:string}>,confirmation:unknown,signal:AbortSignal){
   check(context.periodClosing168&&customerDate(scope.requestedOn)&&customerUuid(scope.periodId)&&customerVersion(scope.expectedGeneration,true));
@@ -455,8 +362,8 @@ export const financeAccounts={
  async saveOwnerRepayment(context:FinanceAccountContext,value:unknown,signal:AbortSignal){check(context.ownerRepayments&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const input=structuredClone(parseOwnerRepaymentInput(value));check(input.reference.recoveryEpoch===context.recoveryEpoch);const {status,value:result}=await post('owner-money-repayment-save',{reviewEpoch:context.recoveryEpoch,save:input},signal,context.binding);check(status===200||status===409);const parsed=parseOwnerRepaymentResult(result,context.businessId,input.reference);check(parsed.state==='committed'||parsed.state==='conflict');if(parsed.state==='committed'){const r=parsed.receipt;check(r.actualOn===input.actualOn&&r.flow===input.flow&&r.reason===input.reason&&JSON.stringify(r.evidence)===JSON.stringify(input.evidence)&&JSON.stringify(r.custody.selectedSlices)===JSON.stringify(input.custodySlices)&&JSON.stringify(r.obligations)===JSON.stringify(input.obligationSlices));}return parsed;},
  async recoverOwnerRepayment(context:FinanceAccountContext,value:unknown,reason:string|null,signal:AbortSignal){check(context.ownerRepayments&&(reason===null||context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason)));const reference=structuredClone(parseOwnerRepaymentReference(value));const {status,value:result}=await post(reason===null?'owner-money-repayment-lookup':'owner-money-repayment-retire',{reviewEpoch:reason===null?reference.recoveryEpoch:context.recoveryEpoch,reference,...(reason===null?{}:{reason})},signal,context.binding);check(status===200||status===409);const parsed=parseOwnerRepaymentResult(result,context.businessId,reference);check(reason===null||parsed.state!=='absent');return parsed;},
  async ownerMoneyHistory(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.ownerMoney);const scope=parseOwnerMoneyHistoryScope(input);const {status,value}=await post('owner-money-history',scope,signal,context.binding);check(status===200);return (context.ownerActualReturns?parseOwnerActualReturnHistory:parseOwnerMoneyHistory)(value,context.businessId,scope);},
- async ownerMoneyActionOptions(context:FinanceAccountContext,actualOn:string|null,signal:AbortSignal){check(context.ownerMoney&&(actualOn===null||customerDate(actualOn)));const {status,value}=await post('owner-money-options',{actualOn},signal,context.binding);check(status===200);return parseOwnerMoneyActionOptions(value,context.businessId,actualOn);},
- async ownerMoneyDirectory(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.ownerMoney);const scope=parseOwnerMoneyScope(input);const {status,value}=await post('owner-money-directory',scope,signal,context.binding);check(status===200);return (context.ownerActualReturns?parseOwnerActualReturnDirectory:parseOwnerMoneyDirectory)(value,context.businessId,scope);},
+ async ownerMoneyActionOptions(context:FinanceAccountContext,actualOn:string|null,signal:AbortSignal,proof?:Proof){check(context.ownerMoney&&(actualOn===null||customerDate(actualOn)));const {status,value}=await post('owner-money-options',{actualOn},signal,context.binding,proof);check(status===200);return parseOwnerMoneyActionOptions(value,context.businessId,actualOn);},
+ async ownerMoneyDirectory(context:FinanceAccountContext,input:unknown,signal:AbortSignal,proof?:Proof){check(context.ownerMoney);const scope=parseOwnerMoneyScope(input);const {status,value}=await post('owner-money-directory',scope,signal,context.binding,proof);check(status===200);return (context.ownerActualReturns?parseOwnerActualReturnDirectory:parseOwnerMoneyDirectory)(value,context.businessId,scope);},
  async openingTransferOptions(context:FinanceAccountContext,actualOn:string,signal:AbortSignal){check(context.openingTransferSettlements&&customerDate(actualOn));const {status,value}=await post('opening-transfer-options',{actualOn},signal,context.binding);check(status===200);return parseTransferOptionsForMode(value,context.businessId,actualOn,context.embeddedTransferFees);},
  async openingTransferLots(context:FinanceAccountContext,statusFilter:'all'|'in_transit'|'settled',afterSequence:string|null,signal:AbortSignal){check(context.openingTransferSettlements&&(afterSequence===null||customerVersion(afterSequence)));const {status,value}=await post('opening-transfer-lots',{status:statusFilter,afterSequence},signal,context.binding);check(status===200);return parseOpeningTransferLots(value,context.businessId,statusFilter,afterSequence);},
  async openingTransferHistory(context:FinanceAccountContext,componentId:string,afterSequence:string|null,signal:AbortSignal){check(context.openingTransferSettlements&&customerUuid(componentId)&&(afterSequence===null||customerVersion(afterSequence)));const {status,value}=await post('opening-transfer-history',{componentId,afterSequence},signal,context.binding);check(status===200);return parseOpeningTransferHistory(value,context.businessId,componentId,afterSequence);},
@@ -487,15 +394,17 @@ export const financeAccounts={
  async recoverMoneyAccountFee(context:FinanceAccountContext,input:unknown,reason:string|null,signal:AbortSignal){check(context.moneyAccountFees);const operation=parseMoneyAccountFeeOperation(input);if(reason===null&&context.feeOriginalCurrentRead){const {status,value}=await post('fee-original-current',{fundingMode:'dedicated',operation},signal,context.binding);check(status===200||status===409);return parseFeeOriginalCurrent(value,context.businessId,'dedicated',operation).outcome;}const reviewEpoch=context.recoveryEpoch??operation.recoveryEpoch;check(reason===null||context.writeState==='ready'&&financeAccountReviewReason(reason));const {status,value}=await post(reason===null?'money-account-fee-lookup':'money-account-fee-retire',{reviewEpoch,operation,...(reason===null?{}:{reason})},signal,context.binding);check(status===200||status===409);return parseMoneyAccountFeeOutcome(value,context.businessId,operation,reviewEpoch,reason===null?'lookup':'retire');},
  async saveBusinessTransferWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.embeddedTransferFees&&context.businessTransfers&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseBusinessTransferFeeSave(input,context.businessId);check(save.transfer.operation.recoveryEpoch===context.recoveryEpoch);const {status,value}=await post('business-transfer-fee-save',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);check(status===200||status===409);return parseBusinessTransferFeeOutcome(value,context.businessId,save);},
  async saveOpeningTransferWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.embeddedTransferFees&&context.openingTransferSettlements&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseOpeningTransferFeeSave(input,context.businessId);check(save.settlement.operation.recoveryEpoch===context.recoveryEpoch);const {status,value}=await post('opening-transfer-fee-save',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);check(status===200||status===409);return parseOpeningTransferFeeOutcome(value,context.businessId,save);},
- async businessTransferOptions(context:FinanceAccountContext,actualOn:string,signal:AbortSignal){check(context.businessTransfers&&customerDate(actualOn));const {status,value}=await post('business-transfer-options',{actualOn},signal,context.binding);check(status===200);return parseTransferOptionsForMode(value,context.businessId,actualOn,context.embeddedTransferFees);},
- async businessTransferDirectory(context:FinanceAccountContext,statusFilter:'all'|'in_transit'|'settled',afterSequence:string|null,signal:AbortSignal){check(context.businessTransfers&&(afterSequence===null||customerVersion(afterSequence)));const {status,value}=await post('business-transfer-directory',{status:statusFilter,afterSequence},signal,context.binding);check(status===200);return parseBusinessTransferDirectory(value,context.businessId,statusFilter,afterSequence);},
- async businessTransferTransitControl(context:FinanceAccountContext,throughOn:string,signal:AbortSignal){check(context.businessTransfers&&context.transferTransitControl&&customerDate(throughOn));const {status,value}=await post('business-transfer-transit-control',{throughOn},signal,context.binding);check(status===200);return parseTransferTransitControlBrowser(value,context.businessId,throughOn);},
+ async businessTransferOptions(context:FinanceAccountContext,actualOn:string,signal:AbortSignal,proof?:Proof){check(context.businessTransfers&&customerDate(actualOn));const {status,value}=await post('business-transfer-options',{actualOn},signal,context.binding,proof);check(status===200);return parseTransferOptionsForMode(value,context.businessId,actualOn,context.embeddedTransferFees);},
+ async businessTransferDirectory(context:FinanceAccountContext,statusFilter:'all'|'in_transit'|'settled',afterSequence:string|null,signal:AbortSignal,proof?:Proof){check(context.businessTransfers&&(afterSequence===null||customerVersion(afterSequence)));const {status,value}=await post('business-transfer-directory',{status:statusFilter,afterSequence},signal,context.binding,proof);check(status===200);return parseBusinessTransferDirectory(value,context.businessId,statusFilter,afterSequence);},
+ async businessTransferTransitControl(context:FinanceAccountContext,throughOn:string,signal:AbortSignal,proof?:Proof){check(context.businessTransfers&&context.transferTransitControl&&customerDate(throughOn));const {status,value}=await post('business-transfer-transit-control',{throughOn},signal,context.binding,proof);check(status===200);return parseTransferTransitControlBrowser(value,context.businessId,throughOn);},
  async businessTransferHistory(context:FinanceAccountContext,transferId:string,signal:AbortSignal){check(context.businessTransfers&&customerUuid(transferId));const {status,value}=await post('business-transfer-history',{transferId},signal,context.binding);check(status===200);return parseBusinessTransferHistory(value,context.businessId,transferId);},
  async saveBusinessTransfer(context:FinanceAccountContext,input:unknown,signal:AbortSignal){
   check(context.businessTransfers&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseBusinessTransferSaveRequest(input);check(save.operation.recoveryEpoch===context.recoveryEpoch);
   const {status,value}=await post('business-transfer-save',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);
   if(status===409&&exact(value,['error'])&&businessTransferInputRefusals.some(code=>code===value.error))return Object.freeze({state:'refused' as const});
-  check(status===200||status===409);return parseBusinessTransferOutcome(value,context.businessId,save.operation,context.recoveryEpoch,'save');
+  check(status===200||status===409);const saved=parseBusinessTransferOutcome(value,context.businessId,save.operation,context.recoveryEpoch,'save');
+  if(saved.state==='committed')checkTransferReceipt(saved.receipt,save.body);
+  return saved;
  },
  async recoverBusinessTransfer(context:FinanceAccountContext,input:unknown,reason:string|null,signal:AbortSignal){
   check(context.businessTransfers&&customerUuid(context.recoveryEpoch));const operation=parseBusinessTransferOperation(input);check(reason===null||financeAccountReviewReason(reason));
@@ -515,47 +424,6 @@ export const financeAccounts={
  },
  async periodCloseCountHistory(context:FinanceAccountContext,requestedOn:string,inventory:ReturnType<typeof parsePeriodCloseBalanceControls>,request:Readonly<{accountId:string;beforeRevision:string|null;pageSize:number;latestRevision?:string}>,signal:AbortSignal){
   check(context.periodCloseControls&&inventory.businessId===context.businessId&&customerDate(requestedOn));const {status,value}=await post('period-close-count-history',{requestedOn,periodId:inventory.periodId,periodGeneration:inventory.generation,...request,latestRevision:request.latestRevision??null},signal,context.binding);check(status===200);return parsePeriodClosePhysicalCountHistoryView(value,inventory,request);
- },
- async context(signal:AbortSignal,proof?:Proof):Promise<FinanceAccountContext>{
-  const {status,value,binding,reportPdfDownloads,unclassifiedReports176,unclassifiedResolutionSources176,unclassifiedOutflows174,unclassifiedResolutionReferences176,periodClosing168,periodReopening167,heldTaxClassifications167,heldOwnerPersonalBoundaries167,heldOwnerMatching167,heldInitialCustodyReviews167,heldOwnerBalances167,heldCustodyCloseReviews167,heldOrderedCustodyCloseReviews167,heldOwnerOwnership167,heldSupplierExpenseCancellation167,heldDocumentReviews167,heldDocumentDuplicates167,heldSupplierCancellation167,heldCancelledCosts167,heldDuplicateReviews167,custodyReviewHistory,custodyIntervalReviews,ownerExternalAliases,custodyReceipts,custodyReceiptFees,feeOriginalCurrentRead,ownerFundedFees,ownerExternalMatching,ownerExternalEvidence,ownerActualReturns,ownerMoney,ownerRepayments,ownerCapitalReturns,ownerFundingEdits,ownerReturnReversals,fixedMappings,mappingHistoryEvidence,historyEvidence,taxProfiles,categoryMappings,moneyChannels,openingWorksheet,openingArPreview,openingFunds,openingPostedReports,ownerMoneyReports,feeReports,feeAttribution,moneyAccountFees,embeddedTransferFees,embeddedReceiptFees,embeddedRefundFees,openingJournalCommands,periodCloseControls,closeWorkReviews,businessTransfers,openingTransferSettlements,openingBalanceDetails,openingPayables,openingDocumentUploads,statementStaging,statementMatchReview,statementMatchDrafts,supplierBillDrafts,supplierPayableReview,supplierPayablePosting,supplierOriginalUploads,supplierPayableReports,recordedIncomeStatement,invoicePreparation,invoiceDrafts,invoiceIssueTaxReview,invoiceIssue,invoiceOutstanding,directReceipts,excessReceipts,excessReturns,tipReturns,collectionFailures,refundTransfers,directReceiptTips,refundTransferFees,collectionFailureRecredits,collectionFailureGroupedRecredits,collectionFailureTipReinstatements,sameDayExpenses,trialBalance,paymentCorrections,fundApplications,heldTips,invoiceCredits,paidInvoiceCredits,serviceRefunds,receivableAging,customerFundsReport}=await post('context',{},signal,undefined,proof);
-  check(status===200&&binding&&bindingPattern.test(binding)&&exact(value,['businessId','recoveryEpoch','writeState'])
-   &&customerUuid(value.businessId)&&(value.writeState==='ready'&&customerUuid(value.recoveryEpoch)
-    ||value.writeState==='paused'&&value.recoveryEpoch===null));
-  const feeMode=feeReports&&openingPostedReports&&recordedIncomeStatement&&businessTransfers&&openingTransferSettlements&&moneyChannels&&invoiceIssue;
-  return Object.freeze({...value,binding,...(reportPdfDownloads?{reportPdfDownloads:true}:{}),...(unclassifiedReports176&&unclassifiedOutflows174&&unclassifiedResolutionReferences176&&ownerActualReturns&&ownerMoneyReports&&feeReports&&openingPostedReports?{unclassifiedReports176:true}:{}),...(unclassifiedOutflows174?{unclassifiedOutflows174:true}:{}),...(unclassifiedOutflows174&&unclassifiedResolutionReferences176?{unclassifiedResolutionReferences176:true}:{}),...(unclassifiedResolutionSources176&&unclassifiedOutflows174&&unclassifiedResolutionReferences176?{unclassifiedResolutionSources176:true}:{}),...(periodClosing168&&heldDuplicateReviews167&&ownerActualReturns&&heldOwnerPersonalBoundaries167&&heldOwnerMatching167&&heldOwnerBalances167&&heldCustodyCloseReviews167&&heldOrderedCustodyCloseReviews167&&heldOwnerOwnership167&&heldCancelledCosts167&&heldDocumentDuplicates167&&heldDocumentReviews167&&feeMode&&closeWorkReviews&&periodCloseControls&&openingJournalCommands?{periodClosing168:true}:{}),...(periodReopening167&&heldDuplicateReviews167&&feeMode&&closeWorkReviews&&periodCloseControls&&openingJournalCommands?{periodReopening167:true}:{}),...(heldTaxClassifications167&&ownerActualReturns&&feeMode&&closeWorkReviews&&periodCloseControls?{heldTaxClassifications167:true}:{}),...(heldDuplicateReviews167&&feeMode&&closeWorkReviews&&periodCloseControls?{heldDuplicateReviews167:true,...(heldInitialCustodyReviews167&&custodyIntervalReviews?{heldInitialCustodyReviews167:true}:{}),...(heldOwnerBalances167&&ownerActualReturns?{heldOwnerBalances167:true}:{}),...(heldOwnerOwnership167&&ownerExternalEvidence?{heldOwnerOwnership167:true,...(heldOwnerMatching167?{heldOwnerMatching167:true,...(heldOwnerPersonalBoundaries167?{heldOwnerPersonalBoundaries167:true}:{})}:{}),...(heldCustodyCloseReviews167&&custodyIntervalReviews?{heldCustodyCloseReviews167:true,...(heldOrderedCustodyCloseReviews167?{heldOrderedCustodyCloseReviews167:true}:{})}:{})}:{}),...(heldCancelledCosts167?{heldCancelledCosts167:true,...(heldDocumentDuplicates167?{heldDocumentDuplicates167:true,...(heldDocumentReviews167?{heldDocumentReviews167:true}:{})}:{}),...(heldSupplierCancellation167?{heldSupplierCancellation167:true,...(heldSupplierExpenseCancellation167&&heldDocumentDuplicates167?{heldSupplierExpenseCancellation167:true}:{})}:{})}:{})}:{}),...(custodyIntervalReviews&&ownerExternalAliases&&ownerExternalMatching&&ownerExternalEvidence&&ownerMoney&&feeMode?{custodyIntervalReviews:true,...(custodyReviewHistory?{custodyReviewHistory:true}:{})}:{}),...(ownerExternalAliases&&ownerExternalMatching&&ownerExternalEvidence&&ownerActualReturns&&ownerMoney&&moneyChannels&&ownerMoneyReports&&feeMode?{ownerExternalAliases:true}:{}),...(custodyReceipts&&ownerMoney&&directReceipts&&directReceiptTips?{custodyReceipts:true}:{}),...(custodyReceiptFees&&ownerMoney&&feeMode&&directReceiptTips&&directReceipts?{custodyReceiptFees:true}:{}),...(feeOriginalCurrentRead&&moneyAccountFees&&feeMode?{feeOriginalCurrentRead:true}:{}),...(ownerFundedFees&&ownerMoney&&moneyAccountFees&&feeMode?{ownerFundedFees:true}:{}),...(ownerExternalMatching&&ownerExternalEvidence&&ownerActualReturns&&ownerMoney&&moneyChannels&&ownerMoneyReports&&feeMode?{ownerExternalMatching:true}:{}),...(ownerExternalEvidence&&ownerActualReturns&&ownerMoney&&moneyChannels&&ownerMoneyReports&&feeMode?{ownerExternalEvidence:true}:{}),...(ownerMoney?{ownerMoney:true,...(ownerActualReturns&&ownerMoneyReports&&feeMode?{ownerActualReturns:true}:{}),...(ownerReturnReversals?{ownerReturnReversals:true}:{}),...(ownerFundingEdits?{ownerFundingEdits:true}:{}),...(ownerCapitalReturns?{ownerCapitalReturns:true}:{}),...(ownerRepayments?{ownerRepayments:true}:{})}:{}),...(ownerMoneyReports&&ownerMoney&&feeMode?{ownerMoneyReports:true}:{}),...(feeMode?{feeReports:true}:{}),...(feeMode&&closeWorkReviews&&periodCloseControls&&openingJournalCommands&&statementStaging&&statementMatchReview&&statementMatchDrafts?{closeWorkReviews:true}:{}),...(feeMode&&feeAttribution?{feeAttribution:true}:{}),...(feeMode&&moneyAccountFees?{moneyAccountFees:true}:{}),...(feeMode&&embeddedTransferFees?{embeddedTransferFees:true}:{}),...(feeMode&&embeddedReceiptFees&&directReceiptTips&&directReceipts?{embeddedReceiptFees:true}:{}),...(feeMode&&embeddedRefundFees&&embeddedTransferFees&&refundTransferFees&&refundTransfers?{embeddedRefundFees:true}:{}),...(openingTransferSettlements&&moneyChannels&&invoiceIssue?{openingTransferSettlements:true}:{}),...(businessTransfers&&moneyChannels&&invoiceIssue?{businessTransfers:true}:{}),...(periodCloseControls&&openingJournalCommands&&openingPostedReports?{periodCloseControls:true}:{}),fixedMappings,taxProfiles,categoryMappings,moneyChannels,invoicePreparation,invoiceDrafts,invoiceIssueTaxReview,
-   ...(fixedMappings&&mappingHistoryEvidence?{mappingHistoryEvidence:true}:{}),
-   ...(historyEvidence?{historyEvidence:true}:{}),
-   ...(moneyChannels&&statementStaging?{statementStaging}:{}),
-   ...(moneyChannels&&openingWorksheet?{openingWorksheet}:{}),
-   ...(openingWorksheet&&openingDocumentUploads?{openingDocumentUploads:true}:{}),
-   ...(trialBalance&&recordedIncomeStatement?{recordedIncomeStatement}:{}),
-   ...(supplierPayableReview&&supplierOriginalUploads?{supplierOriginalUploads}:{}),
-   ...(supplierPayableReview&&supplierPayablePosting?{supplierPayablePosting}:{}),
-   ...(trialBalance&&supplierPayableReports?{supplierPayableReports}:{}),
-   ...(openingPostedReports&&trialBalance&&supplierPayablePosting&&openingFunds?{openingPostedReports:true}:{}),
-   ...(openingJournalCommands&&openingPostedReports&&openingBalanceDetails&&openingPayables&&openingArPreview&&invoiceIssue?{openingJournalCommands:true}:{}),
-   ...(statementStaging&&statementMatchReview?{statementMatchReview,statementMatchDrafts}:{}),
-   ...(moneyChannels&&supplierBillDrafts?{supplierBillDrafts}:{}),
-   ...(moneyChannels&&supplierBillDrafts&&supplierPayableReview?{supplierPayableReview}:{}),
-   ...(openingWorksheet&&openingArPreview?{openingArPreview}:{}),
-   ...(moneyChannels&&openingWorksheet&&openingBalanceDetails?{openingBalanceDetails}:{}),
-   ...(moneyChannels&&openingWorksheet&&openingFunds?{openingFunds}:{}),
-   ...(moneyChannels&&openingWorksheet&&openingPayables?{openingPayables}:{}),
-   ...(invoiceIssue?{invoiceIssue}:{}),...(invoiceIssue&&invoiceOutstanding?{invoiceOutstanding}:{}),...(directReceipts?{directReceipts}:{}),...(directReceipts&&excessReceipts?{excessReceipts}:{}),
-   ...(directReceipts&&excessReceipts&&excessReturns?{excessReturns}:{}),
-   ...(excessReturns&&tipReturns?{tipReturns}:{}),
-   ...(tipReturns&&trialBalance&&collectionFailures?{collectionFailures}:{}),
-   ...(collectionFailures&&serviceRefunds&&refundTransfers?{refundTransfers}:{}),
-   ...(refundTransfers&&excessReceipts&&directReceiptTips?{directReceiptTips}:{}),
-   ...(refundTransfers&&directReceiptTips&&refundTransferFees?{refundTransferFees}:{}),
-   ...(refundTransferFees&&collectionFailures&&fundApplications&&collectionFailureRecredits?{collectionFailureRecredits}:{}),
-   ...(collectionFailureRecredits&&collectionFailureGroupedRecredits?{collectionFailureGroupedRecredits}:{}),
-   ...(collectionFailureGroupedRecredits&&collectionFailureTipReinstatements?{collectionFailureTipReinstatements}:{}),
-   ...(sameDayExpenses?{sameDayExpenses}:{}),
-   ...(trialBalance?{trialBalance}:{}),...(paymentCorrections?{paymentCorrections}:{}),...(fundApplications?{fundApplications}:{}),
-   ...(heldTips?{heldTips}:{}),...(invoiceCredits?{invoiceCredits}:{}),...(paidInvoiceCredits?{paidInvoiceCredits}:{}),
-   ...(serviceRefunds?{serviceRefunds}:{}),...(receivableAging?{receivableAging}:{}),
-   ...(customerFundsReport?{customerFundsReport}:{})}) as FinanceAccountContext;
  },
  async readStatementMatchReview(context:FinanceAccountContext,statementId:string,fromOn:string|null,signal:AbortSignal){
   check(context.statementMatchReview&&customerUuid(statementId)&&(fromOn===null||customerDate(fromOn)));
@@ -685,16 +553,39 @@ export const financeAccounts={
   check(status===200||status===409);
   return parseSupplierBillDraftResult(value,context.businessId,request,body);
  },
- async stageStatement(context:FinanceAccountContext,reference:StatementReference,draft:StatementDraft,signal:AbortSignal){
+ async reviewStatementFile(context:FinanceAccountContext,channelId:string,fileSha256:string,input:CsvInput,signal:AbortSignal){
+  check(context.statementCsv&&customerUuid(channelId)&&/^[a-f0-9]{64}$/.test(fileSha256));
+  const csv=parseCsvInput(input);
+  const {status,value}=await post('statement-staging-csv-compare',{channelId,fileSha256,csv},signal,context.binding);
+  check(status===200);
+  return parseCsvReview(value,context.businessId,channelId,csv);
+ },
+ async readStatementFile(context:FinanceAccountContext,statementId:string,signal:AbortSignal){
+  check(context.statementCsv&&customerUuid(statementId));
+  const {status,value}=await post('statement-staging-csv-source',{statementId},signal,context.binding);
+  check(status===200);
+  return parseCsvSource(value,context.businessId,statementId);
+ },
+ async stageStatement(context:FinanceAccountContext,reference:StatementReference,draft:StatementDraft,signal:AbortSignal,evidence?:CsvEvidence){
   check(context.statementStaging&&context.writeState==='ready'&&context.recoveryEpoch===reference.recoveryEpoch);
   parseStatementReference(reference);parseStatementDraft(draft);
-  const {status,value}=await post('statement-staging-save',{reference,draft},signal,context.binding);
+   const csv=evidence?parseCsvEvidence(evidence):null;
+  if(csv)check(context.statementCsv&&JSON.stringify(csvBookRows(csv.input))===JSON.stringify(draft.rows));
+  const {status,value}=await post(csv?'statement-staging-csv-save':'statement-staging-save',
+   {reference,draft:csv?{...draft,rows:csv}:draft},signal,context.binding);
   if(status===409&&exact(value,['error'])){
    const reason=statementStagingRefusals.find(refusal=>refusal===value.error);
    if(reason)return {state:'refused',reason} as const;
   }
   check(status===200||status===409);
   return parseStatementResult(value,context.businessId,reference);
+ },
+ async closeMissingStatement(context:FinanceAccountContext,reference:StatementReference,reason:string,signal:AbortSignal){
+  check(context.statementCsv&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  parseStatementReference(reference);
+  const {status,value}=await post('statement-staging-csv-retire',{reference,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  const result=parseStatementResult(value,context.businessId,reference);check(result.state!=='absent');return result;
  },
  async lookupStagedStatement(context:FinanceAccountContext,reference:StatementReference,signal:AbortSignal){
   check(context.statementStaging);parseStatementReference(reference);
@@ -1013,13 +904,31 @@ export const financeAccounts={
   check(context.sameDayExpenses&&customerUuid(expenseId));
   const {status,value}=await post('expense-post-options',{expenseId},signal,context.binding);
   check(status===200);
-  return parseSameDayExpenseOptions(value,context.businessId,expenseId);
+  return parsePaidExpenseOptions(value,context.businessId,expenseId);
+ },
+ async postFundedExpense(context:FinanceAccountContext,input:ReturnType<typeof parseFundedExpense>,signal:AbortSignal){
+  check(context.physicalMoney&&context.sameDayExpenses&&context.ownerMoney&&context.writeState==='ready');
+  const save=parseFundedExpense(input),{expenseId,reference}=save.expense;
+  check(context.recoveryEpoch===reference.recoveryEpoch);
+  requireExpenseReference(context,expenseId,reference);
+  const {status,value}=await post('expense-post-funding',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);
+  if(status===409){
+   const reason=paidExpenseRefusal(value,true);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  const result=verifyFundedExpense(value,context.businessId,save);
+  check(status===(result.state==='conflict'?409:200));
+  return result;
  },
  async postSameDayExpense(context:FinanceAccountContext,input:ReturnType<typeof parseSameDayExpenseInput>,signal:AbortSignal){
   check(context.sameDayExpenses&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
   const request=parseSameDayExpenseInput(input);
+  if(context.physicalMoney)requireExpenseReference(context,request.expenseId,request.reference);
   const {status,value}=await post('expense-post-submit',request,signal,context.binding);
-  if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};
+  if(status===409){
+   const reason=paidExpenseRefusal(value,false);
+   if(reason)return {state:'refused' as const,reason};
+  }
   check(status===200||status===409);
   const result=parseSameDayExpenseResult(value,context.businessId,request.reference);
   check(result.state==='conflict'||result.state==='retired'||result.state==='committed'&&sameDayExpenseMatchesInput(result,request));
@@ -1029,13 +938,13 @@ export const financeAccounts={
   check(context.sameDayExpenses);
   const {status,value}=await post('expense-post-lookup',parseSameDayExpenseReference(reference),signal,context.binding);
   check(status===200);
-  return parseSameDayExpenseResult(value,context.businessId,reference);
+  return parsePaidExpenseResult(value,context.businessId,reference);
  },
  async retireSameDayExpense(context:FinanceAccountContext,reference:ReturnType<typeof parseSameDayExpenseReference>,reason:string,signal:AbortSignal){
   check(context.sameDayExpenses&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
   const {status,value}=await post('expense-post-retire',{reference:parseSameDayExpenseReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
   check(status===200||status===409);
-  return parseSameDayExpenseResult(value,context.businessId,reference);
+  return parsePaidExpenseResult(value,context.businessId,reference);
  },
  async invoiceOutstanding(context:FinanceAccountContext,customerId:string,invoiceId:string,signal:AbortSignal){
   check(context.invoiceOutstanding&&customerUuid(customerId)&&customerUuid(invoiceId));
@@ -1844,73 +1753,8 @@ export const financeAccounts={
    ||result.state==='retired'&&result.reviewEpoch===context.recoveryEpoch));
   return result;
  },
- async list(context:FinanceAccountContext,afterCode:string|null,includeArchived:boolean,signal:AbortSignal){
-  const result=await post('list',{afterCode,includeArchived},signal,context.binding);
-  check(result.status===200);return parseFinanceAccountPage(result.value,context.businessId);
- },
- async history(context:FinanceAccountContext,accountId:string,afterVersion:string,signal:AbortSignal):Promise<FinanceHistoryPage<FinanceAccountHistory>>{
-  const result=await post('history',{accountId,afterVersion},signal,context.binding);
-  check(result.status===200);
-  if(context.historyEvidence)return parseFinanceAccountHistoryEvidence(result.value,context.businessId,accountId,afterVersion);
-  return parseFinanceAccountHistory(result.value,context.businessId,accountId,afterVersion);
- },
- async lookup(context:FinanceAccountContext,reference:FinanceAccountReference,signal:AbortSignal){
-  const result=await post('operation',reference,signal,context.binding);
-  check(result.status===200);
-  return parseFinanceAccountResolution(result.value,context.businessId,reference);
- },
- async retire(context:FinanceAccountContext,reference:FinanceAccountReference,reason:string,signal:AbortSignal){
-  check(context.writeState==='ready'&&context.recoveryEpoch&&financeAccountReviewReason(reason));
-  const {status,value}=await post('retire',{reference,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const failure=knownFailure.find(code=>code===value.error);check(failure);
-   return {state:'rejected' as const,reason:failure};
-  }
-  const decision=parseFinanceAccountResolution(value,context.businessId,reference);
-  check(decision.state!=='absent'&&status===(decision.state==='conflict'?409:200)
-   &&(decision.state!=='retired'||decision.receipt.reviewEpoch===context.recoveryEpoch));
-  return decision;
- },
- async save(context:FinanceAccountContext,reference:FinanceAccountReference,draft:FinanceAccountDraft,signal:AbortSignal){
-  check(context.writeState==='ready'&&context.recoveryEpoch===reference.recoveryEpoch);
-  const {status,value}=await post('save',{reference,draft},signal,context.binding);
-  if(status===409){
-   if(exact(value,['error'])){
-    const failure=[...knownFailure,'FINANCE_CHANNEL_ACCOUNT_PINNED' as const].find(code=>code===value.error);check(failure);
-    return {state:'rejected' as const,reason:failure};
-   }
-   if(exact(value,['state','reason'])&&value.state==='conflict'&&(value.reason==='account'||value.reason==='operation'))
-    return {state:'conflict' as const,reason:value.reason};
-   if(exact(value,['state','reason','currentVersion'])&&value.state==='conflict'&&value.reason==='version')
-    return {state:'conflict' as const,reason:'version' as const};
-  }
-  check(status===200);return parseFinanceAccountReceipt(value,context.businessId,reference);
- },
+ ...financeAccountRegister,
 };
-
-// Only opaque references cross a page reload. Name, account details, and draft
-// remain in memory. An absent lookup does not establish that a write failed.
-export function readPendingFinanceAccount():Pending|null{
- const raw=sessionStorage.getItem(pendingKey);
- if(raw===null)return null;
- check(raw.length<=1500&&(raw.match(/"(?:[^"\\]|\\.)*"|:/g)??[]).filter(token=>token===':').length===7);
- const value:unknown=JSON.parse(raw);
- check(exact(value,['businessId','binding','reference'])&&customerUuid(value.businessId)
-  &&typeof value.binding==='string'&&bindingPattern.test(value.binding));
- return {businessId:value.businessId,binding:value.binding,reference:parseFinanceAccountReference(value.reference)};
-}
-export function retainPendingFinanceAccount(context:FinanceAccountContext,reference:FinanceAccountReference):Pending{
- check(readPendingFinanceAccount()===null);
- const entry={businessId:context.businessId,binding:context.binding,reference};
- sessionStorage.setItem(pendingKey,JSON.stringify(entry));
- check(JSON.stringify(readPendingFinanceAccount())===JSON.stringify(entry));
- return entry;
-}
-export function clearPendingFinanceAccount(entry:Pending){
- check(JSON.stringify(readPendingFinanceAccount())===JSON.stringify(entry));
- sessionStorage.removeItem(pendingKey);
- check(readPendingFinanceAccount()===null);
-}
 
 // The saved approval body and review reason stay in memory only.
 export function readPendingFinanceMapping():MappingPending|null{
@@ -2303,6 +2147,11 @@ export function clearPendingHeldTip(entry:PendingHeldTip){
 }
 
 type PendingSameDayExpense=Readonly<{businessId:string;binding:string;expenseId:string;reference:ReturnType<typeof parseSameDayExpenseReference>}>;
+function requireExpenseReference(context:FinanceAccountContext,expenseId:string,reference:PendingSameDayExpense['reference']){
+ const held=readPendingSameDayExpense();
+ check(held?.businessId===context.businessId&&held.binding===context.binding&&held.expenseId===expenseId
+   &&JSON.stringify(held.reference)===JSON.stringify(reference));
+}
 export function readPendingSameDayExpense():PendingSameDayExpense|null{
  const raw=sessionStorage.getItem(sameDayExpensePendingKey);
  if(raw===null)return null;
@@ -2323,21 +2172,6 @@ export function clearPendingSameDayExpense(entry:PendingSameDayExpense){
  check(JSON.stringify(readPendingSameDayExpense())===JSON.stringify(entry));
  sessionStorage.removeItem(sameDayExpensePendingKey);
  check(readPendingSameDayExpense()===null);
-}
-
-export function financeHistoryCsv(rows:readonly (readonly (string|bigint)[])[]){
- const csv=(value:string|bigint)=>{
-  const escaped=typeof value==='bigint'?String(value):/^[=+\-@']/.test(value.trimStart())?"'"+value:value;
-  return '"'+escaped.replaceAll('"','""')+'"';
- };
- return rows.map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n';
-}
-export function downloadFinanceHistory(filename:string,rows:readonly (readonly (string|bigint)[])[]){
- const data=financeHistoryCsv(rows);
- const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
- const link=document.createElement('a');
- link.href=url;link.download=filename;link.click();
- window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 type PendingCollectionFailureRecredit=Readonly<{businessId:string;binding:string;customerId:string;reference:ReturnType<typeof parseCollectionFailureRecreditReference>}>;

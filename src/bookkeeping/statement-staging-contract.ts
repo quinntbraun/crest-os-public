@@ -5,7 +5,7 @@ import {assessStatementRows} from './statement-reconciliation.ts';
 
 export const statementDraftRowLimit=250;
 export const statementStagingRefusals=['STATEMENT_IMPORT_INPUT_REQUIRED','STATEMENT_IMPORT_DEDICATED_CHANNEL_REQUIRED',
- 'STATEMENT_IMPORT_FILE_ALREADY_RETAINED','RECOVERY_REVIEW_REQUIRED','FINANCE_ACCOUNT_SETUP_REQUIRED'] as const;
+ 'STATEMENT_IMPORT_FILE_ALREADY_RETAINED','STATEMENT_IMPORT_REVIEW_CHANGED','RECOVERY_REVIEW_REQUIRED','FINANCE_ACCOUNT_SETUP_REQUIRED'] as const;
 const dateAndEvidence=['startsOn','endsOn','openingCents','closingCents','fileSha256','dateConvention','completenessEvidence'] as const;
 const statementFields=['channelId','channelVersion',...dateAndEvidence,'rows'] as const;
 const refFields=['operationId','recoveryEpoch','statementId'] as const;
@@ -36,6 +36,7 @@ export function parseStatementDraft(value:unknown){
 }
 export type StatementDraft=ReturnType<typeof parseStatementDraft>;
 export function parseStatementResult(value:unknown,businessId:string,reference:StatementReference){
+ if(exact(value,['state'])&&value.state==='retired')return {state:'retired'} as const;
  if(exact(value,['state'])&&value.state==='absent')return {state:'absent'} as const;
  if(exact(value,['state','reason'])&&value.state==='conflict'&&value.reason==='operation')return {state:'conflict'} as const;
  check(exact(value,['state','receipt'])&&value.state==='committed');

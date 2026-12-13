@@ -17,7 +17,7 @@ globalThis.Blob=class extends NativeBlob{constructor(parts?:BlobPart[],options?:
 URL.createObjectURL=(value:Blob|MediaSource)=>{urlCount++;counters();return nativeUrl(value);};
 let release:(()=>void)|undefined,reads=0;
 function delayed<T>(value:T){document.getElementById('pending')!.textContent='Deferred request started';return new Promise<T>(resolve=>{release=()=>{release=undefined;resolve(value);document.getElementById('pending')!.textContent='Deferred request completed';};});}
-const client:ReturnType<typeof createExpenseClient>={async lookup(){return {state:'absent'};},async context(){return context;},async history(){return ++reads===1?[row]:delayed([row]);},async save(){throw Error('No save in this fixture');}};
+const client:ReturnType<typeof createExpenseClient>={async register(){throw Error("legacy expense fixture");},async lookup(){return {state:'absent'};},async context(){return context;},async history(){return ++reads===1?[row]:delayed([row]);},async save(){throw Error('No save in this fixture');}};
 const receiptClient:ReturnType<typeof createReceiptClient>={pending(){return null;},async recover(){return {state:"none"};},async lookup(){return {state:"absent"};},async list(){return [receipt];},async attach(){throw Error();},async resume(){throw Error();},async download(){return delayed({blob:readyBlob,name:`receipt-${receipt.receiptId}.png`});}};
 // Real receipt client with explicitly synthetic transport, held before its first
 // proof resolves. This proves component lifetime wiring, not authentication.

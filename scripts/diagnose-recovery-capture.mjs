@@ -48,8 +48,10 @@ if(isMainThread){
   })();
  });
  await post('Debugger.enable');
- const source=readFileSync(new URL('../src/tooling/recovery-run.ts',import.meta.url),'utf8'),lineNumber=source.split('\n').findIndex(line=>line.includes('signal.throwIfAborted();const manifest='));
- if(lineNumber<0)throw Error('CAPTURE_TRACE_BOUNDARY_REQUIRED');
+ const source=readFileSync(new URL('../src/tooling/recovery-run.ts',import.meta.url),'utf8');
+ const starts=[...source.matchAll(/signal\.throwIfAborted\(\);\s*const\s+manifest\s*=\s*readRecoveryReleaseManifest\(/g)];
+ if(starts.length!==1)throw Error('CAPTURE_TRACE_BOUNDARY_REQUIRED');
+ const lineNumber=source.slice(0,starts[0].index).split('\n').length-1;
  const breakpoint=await post('Debugger.setBreakpointByUrl',{url:new URL('../src/tooling/recovery-run.ts',import.meta.url).href,lineNumber});armed=breakpoint.breakpointId;
  parentPort.postMessage({ready:true});
 }

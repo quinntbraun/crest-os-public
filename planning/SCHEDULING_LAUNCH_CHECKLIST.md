@@ -20,7 +20,7 @@ Status: not ready for real clients. Owner has signed in and explicitly selected 
 
 ## Home Screen implementation
 
-`src/app/manifest.ts` declares Crest OS, standalone presentation, root scope and `/schedule` launch. Root metadata provides the existing unmodified 1254-square Crest logo as browser/Apple icon and declares Apple web-app support; theme/background match the existing workspace. No offline booking, service worker, background synchronization or private-record cache is added. The manifest contains public brand/navigation metadata only. This enables an app-style web launch; it is not an App Store package or evidence of physical-device acceptance.
+`public/manifest.webmanifest` declares Crest OS, standalone presentation, root scope and `/schedule` launch. Root metadata provides the existing unmodified 1254-square Crest logo as browser/Apple icon and declares Apple web-app support; theme/background match the existing workspace. No offline booking, service worker, background synchronization or private-record cache is added. The manifest contains public brand/navigation metadata only. This enables an app-style web launch; it is not an App Store package or evidence of physical-device acceptance.
 
 Current provider references: <https://render.com/pricing> and <https://supabase.com/pricing>. Supabase Free currently states 500 MB database, 5 GB egress and pausing after one week of inactivity; Pro starts at $25/month. Free-tier capacity, pausing detection and independent recovery remain launch gates, not assumed reliability.
 

@@ -16,14 +16,14 @@ import {AmendmentScopeOverview} from './scope-overview';
 
 /** Construction view. Amendment APIs remain closed by default; the complete
  * amendment feature, source/recovery adoption and release gates are pending. */
-export function QuoteAmendmentWorkspace(){
+export function QuoteAmendmentWorkspace({initialFamily=null}:{initialFamily?:string|null}={}){
  const [view,setView]=useState(initialQuoteAmendmentWorkspaceView),[search,setSearch]=useState(''),controller=useRef<ReturnType<typeof createQuoteAmendmentWorkspace>|null>(null),heading=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{
-  const current=createQuoteAmendmentWorkspace({storage:{getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)},change:setView});controller.current=current;void current.load();
+  const current=createQuoteAmendmentWorkspace({storage:{getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)},change:setView});controller.current=current;if(initialFamily)void current.open(initialFamily);else void current.load();
   const hide=()=>{if(document.visibilityState==='hidden'){setSearch('');current.clearPrivate();}},leave=()=>{setSearch('');current.clearPrivate();},restore=(event:PageTransitionEvent)=>{if(event.persisted)leave();};
   document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',leave);window.addEventListener('pageshow',restore);
   return ()=>{controller.current=null;current.dispose();document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',leave);window.removeEventListener('pageshow',restore);};
- },[]);
+ },[initialFamily]);
  const focused=useRef('');
  useEffect(()=>{const identity=view.selected?view.selected.revision.id+':'+view.selected.revision.version:'';if(view.phase==='ready'&&identity&&!view.busy&&identity!==focused.current){focused.current=identity;heading.current?.focus();}else if(!identity)focused.current='';},[view.phase,view.selected,view.busy]);
  const discard=()=>!view.dirty||window.confirm('Discard the unsaved amendment changes? They are kept only on this page.');

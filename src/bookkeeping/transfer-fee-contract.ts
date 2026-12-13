@@ -1,7 +1,7 @@
 import {customerUuid,exactCustomerObject as exact} from '../customer/customer-contract.ts';
 import {financeAccountReviewReason} from './finance-account-contract.ts';
 import {parseBusinessTransferOptions} from './business-transfer-workspace-contract.ts';
-import {parseBusinessTransferSaveRequest,parseBusinessTransferOutcome} from './business-transfer-command-contract.ts';
+import {checkTransferReceipt,parseBusinessTransferSaveRequest,parseBusinessTransferOutcome} from './business-transfer-command-contract.ts';
 import {parseOpeningTransferSaveRequest,parseOpeningTransferOutcome} from './opening-transfer-command-contract.ts';
 import {sealSingleEmbeddedFeeIdentity} from './embedded-fee-contract.ts';
 import {parseFeeAttributionReceipt} from './fee-attribution-contract.ts';
@@ -21,7 +21,7 @@ function attribution(value:unknown,businessId:string,epoch:string,eventId:string
  const parsed=parseFeeAttributionReceipt(value,businessId,{operationId:expected.operationId,recoveryEpoch:epoch,componentId:expected.componentId});require(parsed.eventId===eventId&&parsed.cents===cents&&parsed.reason===expected.reason&&parsed.feeEvidence.reference===expected.feeEvidence.reference&&parsed.feeEvidence.sha256===expected.feeEvidence.sha256&&economicFeeIdentityKey(parsed.economicFee,businessId)===economicFeeIdentityKey(expected.economicFee,businessId));return parsed;
 }
 export function parseBusinessTransferFeeOutcome(value:unknown,businessId:string,input:ReturnType<typeof parseBusinessTransferFeeSave>){
- const op=input.transfer.operation;if(exact(value,['state','receipt','feeAttribution'])&&value.state==='committed'){const base=parseBusinessTransferOutcome({state:value.state,receipt:value.receipt},businessId,op,op.recoveryEpoch,'save');require(base.state==='committed');return Object.freeze({...base,feeAttribution:attribution(value.feeAttribution,businessId,op.recoveryEpoch,base.receipt.eventId,input.transfer.body.feeCents,input.feeIdentity)});}const result=parseBusinessTransferOutcome(value,businessId,op,op.recoveryEpoch,'save');require(result.state!=='committed');return result;
+ const op=input.transfer.operation;if(exact(value,['state','receipt','feeAttribution'])&&value.state==='committed'){const base=parseBusinessTransferOutcome({state:value.state,receipt:value.receipt},businessId,op,op.recoveryEpoch,'save');require(base.state==='committed');checkTransferReceipt(base.receipt,input.transfer.body);return Object.freeze({...base,feeAttribution:attribution(value.feeAttribution,businessId,op.recoveryEpoch,base.receipt.eventId,input.transfer.body.feeCents,input.feeIdentity)});}const result=parseBusinessTransferOutcome(value,businessId,op,op.recoveryEpoch,'save');require(result.state!=='committed');return result;
 }
 export function parseOpeningTransferFeeOutcome(value:unknown,businessId:string,input:ReturnType<typeof parseOpeningTransferFeeSave>){
  const op=input.settlement.operation;if(exact(value,['state','receipt','feeAttribution'])&&value.state==='committed'){const base=parseOpeningTransferOutcome({state:value.state,receipt:value.receipt},businessId,op,op.recoveryEpoch,'save');require(base.state==='committed');return Object.freeze({...base,feeAttribution:attribution(value.feeAttribution,businessId,op.recoveryEpoch,base.receipt.eventId,input.settlement.body.feeCents,input.feeIdentity)});}const result=parseOpeningTransferOutcome(value,businessId,op,op.recoveryEpoch,'save');require(result.state!=='committed');return result;

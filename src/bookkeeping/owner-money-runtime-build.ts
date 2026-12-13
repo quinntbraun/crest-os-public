@@ -1,3 +1,11 @@
+import {statementCsv184SourceProfile} from '../tooling/statement-csv184-identity.ts';
+import {settlementClose183SourceProfile} from '../tooling/settlement-close183-identity.ts';
+import {physicalMoney182SourceProfile} from '../tooling/physical-money182-identity.ts';
+import {reviewedBooks181SourceProfile} from '../tooling/reviewed-books181-identity.ts';
+import {fieldService180SourceProfile} from '../tooling/field-service180-identity.ts';
+import {checkedReports179SourceProfile} from '../tooling/checked-reports179-identity.ts';
+import {operations178SourceProfile} from '../tooling/operations178-identity.ts';
+import { ownerOperations177SourceProfile } from '../tooling/owner-operations177-identity.ts';
 import {resolutionReference176SourceProfile} from '../tooling/resolution-reference176-identity.ts';
 import {currentClosingExport173SourceProfile} from '../tooling/current-closing-export173-identity.ts';
 import {currentAccounting175SourceProfile} from '../tooling/current-accounting175-identity.ts';
@@ -20,25 +28,59 @@ import {ownerMoney154SourceProfile} from '../tooling/owner-money154-catalog.ts';
 import {ownerMoney153SourceProfile} from '../tooling/owner-money153-catalog.ts';
 import {ownerMoney152SourceProfile} from '../tooling/owner-money152-catalog.ts';
 import {fee150RegisteredSourceProfile} from '../tooling/fee150-catalog.ts';
-export function registeredOwnerActualReturnBuild(build:Build){return registeredOwnerExternalEvidenceBuild(build)||!!build&&ownerActualReturn157SourceProfile.registered&&build.sourceSchemaVersion===157&&build.migrationRegistrySha256===ownerActualReturn157SourceProfile.migrationRegistrySha256;}
-
-export function registeredOwnerExternalEvidenceBuild(build:Build){return registeredOwnerExternalMatchBuild(build)||!!build&&ownerExternalEvidence158SourceProfile.registered&&build.sourceSchemaVersion===158&&build.migrationRegistrySha256===ownerExternalEvidence158SourceProfile.migrationRegistrySha256;}
-
-export function registeredOwnerExternalMatchBuild(build:Build){return registeredOwnerReferenceBuild(build)||!!build&&feeOriginal162SourceProfile.registered&&build.sourceSchemaVersion===162&&build.migrationRegistrySha256===feeOriginal162SourceProfile.migrationRegistrySha256||!!build&&ownerFee161SourceProfile.registered&&build.sourceSchemaVersion===161&&build.migrationRegistrySha256===ownerFee161SourceProfile.migrationRegistrySha256||!!build&&ownerExternalMatch160SourceProfile.registered&&build.sourceSchemaVersion===160&&build.migrationRegistrySha256===ownerExternalMatch160SourceProfile.migrationRegistrySha256||!!build&&ownerExternalMatch159SourceProfile.registered&&build.sourceSchemaVersion===159&&build.migrationRegistrySha256===ownerExternalMatch159SourceProfile.migrationRegistrySha256;}
-
 type Build=Readonly<{sourceSchemaVersion:number;migrationRegistrySha256:string}>|null|undefined;
-export function registeredOwnerMoneyBuild(build:Build){return registeredOwnerActualReturnBuild(build)||!!build&&ownerMoney156SourceProfile.registered&&build.sourceSchemaVersion===156&&build.migrationRegistrySha256===ownerMoney156SourceProfile.migrationRegistrySha256||!!build&&ownerMoney155SourceProfile.registered&&build.sourceSchemaVersion===155&&build.migrationRegistrySha256===ownerMoney155SourceProfile.migrationRegistrySha256||!!build&&ownerMoney154SourceProfile.registered&&build.sourceSchemaVersion===154&&build.migrationRegistrySha256===ownerMoney154SourceProfile.migrationRegistrySha256||!!build&&ownerMoney153SourceProfile.registered&&build.sourceSchemaVersion===153&&build.migrationRegistrySha256===ownerMoney153SourceProfile.migrationRegistrySha256||!!build&&ownerMoney152SourceProfile.registered&&build.sourceSchemaVersion===152&&build.migrationRegistrySha256===ownerMoney152SourceProfile.migrationRegistrySha256;}
-export function registeredFeeRuntimeBuild(build:Build){return registeredOwnerMoneyBuild(build)||!!build&&fee150RegisteredSourceProfile.registered&&build.sourceSchemaVersion===150&&build.migrationRegistrySha256===fee150RegisteredSourceProfile.migrationRegistrySha256;}
 
-export function registeredOwnerMoneyReportBuild(build:Build){return registeredOwnerActualReturnBuild(build)||!!build&&ownerMoney156SourceProfile.registered&&build.sourceSchemaVersion===156&&build.migrationRegistrySha256===ownerMoney156SourceProfile.migrationRegistrySha256;}
+// Only these reviewed builds carry the linked owner workflow forward. Gaps
+// represent other release tracks. Never approve a version on its number alone.
+const ownerBuilds = new Map<number,Readonly<{registered:boolean;migrationRegistrySha256:string}>>([
+  [150,fee150RegisteredSourceProfile],
+  [152,ownerMoney152SourceProfile],
+  [153,ownerMoney153SourceProfile],
+  [154,ownerMoney154SourceProfile],
+  [155,ownerMoney155SourceProfile],
+  [156,ownerMoney156SourceProfile],
+  [157,ownerActualReturn157SourceProfile],
+  [158,ownerExternalEvidence158SourceProfile],
+  [159,ownerExternalMatch159SourceProfile],
+  [160,ownerExternalMatch160SourceProfile],
+  [161,ownerFee161SourceProfile],
+  [162,feeOriginal162SourceProfile],
+  [163,ownerReference163SourceProfile],
+  [164,custodyFeeReport164SourceProfile],
+  [165,ownerCustodyInterval165SourceProfile],
+  [166,ownerCustodyHistory166SourceProfile],
+  [167,ownerWorkspace167SourceProfile],
+  [171,currentPeriodClosing171SourceProfile],
+  [172,currentPeriodClosing172SourceProfile],
+  [173,currentClosingExport173SourceProfile],
+  [175,currentAccounting175SourceProfile],
+  [176,resolutionReference176SourceProfile],
+  [177,ownerOperations177SourceProfile],
+  [178,operations178SourceProfile],
+  [179,checkedReports179SourceProfile],
+  [180,fieldService180SourceProfile],
+  [181,reviewedBooks181SourceProfile],
+  [182,physicalMoney182SourceProfile],
+  [183,settlementClose183SourceProfile],
+  [184,statementCsv184SourceProfile],
+]);
 
-export function registeredCustodyReceiptBuild(build:Build){return registeredCustodyIntervalReviewBuild(build)||!!build&&custodyFeeReport164SourceProfile.registered&&build.sourceSchemaVersion===164&&build.migrationRegistrySha256===custodyFeeReport164SourceProfile.migrationRegistrySha256;}
-export function registeredOwnerReferenceBuild(build:Build){return registeredCustodyReceiptBuild(build)||!!build&&ownerReference163SourceProfile.registered&&build.sourceSchemaVersion===163&&build.migrationRegistrySha256===ownerReference163SourceProfile.migrationRegistrySha256;}
-export function registeredCurrentFeeOriginalBuild(build:Build){return registeredOwnerReferenceBuild(build)||!!build&&feeOriginal162SourceProfile.registered&&build.sourceSchemaVersion===162&&build.migrationRegistrySha256===feeOriginal162SourceProfile.migrationRegistrySha256;}
-export function registeredOwnerFundedFeeBuild(build:Build){return registeredCurrentFeeOriginalBuild(build)||!!build&&ownerFee161SourceProfile.registered&&build.sourceSchemaVersion===161&&build.migrationRegistrySha256===ownerFee161SourceProfile.migrationRegistrySha256;}
+function supports(build: Build, firstVersion: number) {
+ if (!build || build.sourceSchemaVersion < firstVersion) return false;
+ const profile = ownerBuilds.get(build.sourceSchemaVersion);
+ return profile?.registered===true && build.migrationRegistrySha256===profile.migrationRegistrySha256;
+}
 
-export function registeredCustodyIntervalReviewBuild(build:Build){return registeredCustodyHistoryBuild(build)||!!build&&ownerCustodyInterval165SourceProfile.registered&&build.sourceSchemaVersion===165&&build.migrationRegistrySha256===ownerCustodyInterval165SourceProfile.migrationRegistrySha256;}
-
-export function registeredCustodyHistoryBuild(build:Build){return registeredOwnerWorkspace167Build(build)||!!build&&ownerCustodyHistory166SourceProfile.registered&&build.sourceSchemaVersion===166&&build.migrationRegistrySha256===ownerCustodyHistory166SourceProfile.migrationRegistrySha256;}
-
-export function registeredOwnerWorkspace167Build(build:Build){return !!build&&(resolutionReference176SourceProfile.registered&&build.sourceSchemaVersion===176&&build.migrationRegistrySha256===resolutionReference176SourceProfile.migrationRegistrySha256||currentAccounting175SourceProfile.registered&&build.sourceSchemaVersion===175&&build.migrationRegistrySha256===currentAccounting175SourceProfile.migrationRegistrySha256||currentClosingExport173SourceProfile.registered&&build.sourceSchemaVersion===173&&build.migrationRegistrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256||currentPeriodClosing172SourceProfile.registered&&build.sourceSchemaVersion===172&&build.migrationRegistrySha256===currentPeriodClosing172SourceProfile.migrationRegistrySha256||currentPeriodClosing171SourceProfile.registered&&build.sourceSchemaVersion===171&&build.migrationRegistrySha256===currentPeriodClosing171SourceProfile.migrationRegistrySha256||ownerWorkspace167SourceProfile.registered&&build.sourceSchemaVersion===167&&build.migrationRegistrySha256===ownerWorkspace167SourceProfile.migrationRegistrySha256);}
+export function registeredFeeRuntimeBuild(build:Build){return supports(build,150);}
+export function registeredOwnerMoneyBuild(build:Build){return supports(build,152);}
+export function registeredOwnerMoneyReportBuild(build:Build){return supports(build,156);}
+export function registeredOwnerActualReturnBuild(build:Build){return supports(build,157);}
+export function registeredOwnerExternalEvidenceBuild(build:Build){return supports(build,158);}
+export function registeredOwnerExternalMatchBuild(build:Build){return supports(build,159);}
+export function registeredOwnerFundedFeeBuild(build:Build){return supports(build,161);}
+export function registeredCurrentFeeOriginalBuild(build:Build){return supports(build,162);}
+export function registeredOwnerReferenceBuild(build:Build){return supports(build,163);}
+export function registeredCustodyReceiptBuild(build:Build){return supports(build,164);}
+export function registeredCustodyIntervalReviewBuild(build:Build){return supports(build,165);}
+export function registeredCustodyHistoryBuild(build:Build){return supports(build,166);}
+export function registeredOwnerWorkspace167Build(build:Build){return supports(build,167);}

@@ -24,7 +24,10 @@ export {custodyPhotoObjects} from './custody-photo-objects.mjs';
 export {createDropoffPhotoDispatcherDirectory} from '../../src/operations/dropoff-photo-directory.ts';
 export {createDropoffPhotoDispatch} from '../../src/operations/dropoff-photo-workflow.ts';
 export {validateImage} from '../../src/files/image-validation.ts';
-export {createLocalSandboxValidator} from '../../src/files/local-sandbox-validator.ts';
+export {createPhotoWorkerServer,createPhotoWorkerClient} from '../../src/server/receipt-worker-transport.ts';
+export {createPhotoAttestationDirectory} from '../../src/operations/owner-record-directory.ts';
+export {createServicePhotoDispatcher} from '../../src/operations/service-photo-dispatch.ts';
+export {createLocalSandboxValidator,createSyntheticWindowsSandboxValidator} from '../../src/files/local-sandbox-validator.ts';
 export {createOpeningDocumentDispatcher} from '../../src/bookkeeping/opening-document-directory.ts';
 export {createSupplierOriginalDispatcher} from '../../src/bookkeeping/expenses/supplier-bill-original-directory.ts';
 

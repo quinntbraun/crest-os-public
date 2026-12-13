@@ -185,7 +185,7 @@ export function PaymentCorrection({businessId,customerId,invoiceId}: {businessId
           onChange={event=>{setAllocationId(event.target.value);clearReview();}}>
           <option value="">Choose a payment</option>
           {allocations.map((row,index)=><option value={row.allocationId} key={row.allocationId} disabled={row.availableCents==='0'}>
-            {index+1}. {row.paidOn} · {quoteMoney(row.appliedCents)}
+            {index+1}. {row.fundingOriginId?'Held funds · ':''}{row.paidOn} · {quoteMoney(row.appliedCents)}
           </option>)}
         </select></label>
         {selectedPayment&&<p className="field-help">{quoteMoney(selectedPayment.availableCents)} remains applied and available to move.</p>}
@@ -222,7 +222,9 @@ export function PaymentCorrection({businessId,customerId,invoiceId}: {businessId
           </dl>
           <p className="field-help">No cash moves. These are proposed changes until the correction is saved.</p>
           <details className="correction-payment-evidence"><summary>Payment references</summary>
-            <dl><dt>Payment</dt><dd>{options.paymentId}</dd><dt>Application</dt><dd>{allocationId}</dd></dl>
+            <dl>{options.fundingOriginId&&<><dt>Funding origin</dt><dd>{options.fundingOriginId}</dd></>}
+              {options.paymentId&&<><dt>Payment</dt><dd>{options.paymentId}</dd></>}
+              <dt>Application</dt><dd>{allocationId}</dd></dl>
           </details>
         </section>:<p className="field-help">{amount.trim()?'Enter a positive amount within the selected available portion to preview the change.':'Enter an amount to preview the change before saving.'}</p>}
         <button type="submit" className="primary-action" disabled={busy||!amount.trim()||!reason.trim()}>Move to customer funds</button>

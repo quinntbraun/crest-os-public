@@ -1,14 +1,13 @@
-import {isDeepStrictEqual} from 'node:util';
 import 'server-only';
 import {sessionDatabase} from '../security/session-database.ts';
 import {sessionCredentialHash} from '../security/session-credential.ts';
 import {createSessionLifecycle} from '../security/session-lifecycle.ts';
-import {customerUuid as leadUuid,customerVersion as leadVersion,customerInstant as leadInstant,exactCustomerObject as exact,requireCustomer as check} from './customer-contract.ts';
+import {customerUuid as leadUuid,customerVersion as leadVersion,exactCustomerObject as exact,requireCustomer as check} from './customer-contract.ts';
 import {parseLead} from './lead-contract.ts';
 import {parseLeadContactReview,parseLeadContactReviewInput,parseLeadVehicleReview,parseLeadVehicleReviewInput} from './lead-match-review-contract.ts';
 import {parseLeadFollowUpPage,parseLeadFollowUpQuery} from './lead-follow-up-contract.ts';
 import type {LeadFollowUpQuery} from './lead-follow-up-contract.ts';
-import {validateLeadHistoryChange} from './lead-history-contract.ts';
+import {parseLeadHistoryPage} from './lead-history-contract.ts';
 import {parseLeadDraft} from './lead-contract.ts';
 import type {LeadDraft} from './lead-contract.ts';
 import type {SessionDatabaseConfiguration} from '../security/session-database.ts';
@@ -102,12 +101,7 @@ export function createLeadDirectory(config:SessionDatabaseConfiguration,provider
       try{check(exact(input,['businessId','leadId','afterVersion','pageSize'])&&leadUuid(input.businessId)&&leadUuid(input.leadId)&&leadVersion(input.afterVersion,true)&&Number.isSafeInteger(input.pageSize)&&input.pageSize>=1&&input.pageSize<=20);const request=Object.freeze({...input});
         return await authorized(credential,request.businessId,signal,async(args,bounded)=>{const value=await database('SELECT crest_commands.read_lead_history($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::bigint,$11::integer) AS result',[...args,request.leadId,request.afterVersion,request.pageSize],bounded);if(bounded.aborted)throw new Error();
           if(exact(value,['state'])&&value.state==='absent')return new PrivateValue(Object.freeze({state:'absent' as const}));
-          check(exact(value,['schemaVersion','businessId','lead','history','hasMore'])&&value.schemaVersion===1&&value.businessId===request.businessId&&Array.isArray(value.history)&&value.history.length<=request.pageSize&&typeof value.hasMore==='boolean');const lead=parseLead(value.lead,request.businessId);check(lead.id===request.leadId);let previous=BigInt(request.afterVersion),last:ReturnType<typeof parseLead>|null=null;
-          const history=Array.from(value.history,event=>{
-            check(exact(event,['version','eventId','actorId','operationId','at','action','before','after'])&&leadVersion(event.version)&&leadUuid(event.eventId)&&leadUuid(event.actorId)&&leadUuid(event.operationId)&&leadInstant(event.at)&&['create','edit','state_change'].includes(event.action as string));
-            const after=parseLead(event.after,request.businessId),before=event.before===null?null:parseLead(event.before,request.businessId);check(after.id===lead.id&&event.version===after.version&&after.operation_id===event.operationId&&after.updated_by===event.actorId&&BigInt(event.version)===previous+1n&&BigInt(event.version)<=BigInt(lead.version)&&(before===null?event.version==='1'&&event.action==='create':before.id===lead.id&&BigInt(before.version)+1n===BigInt(event.version)));validateLeadHistoryChange(event.action,before,after);check(last===null||isDeepStrictEqual(last,before));last=after;previous=BigInt(event.version);return Object.freeze({...event,before,after});
-          });const remaining=BigInt(lead.version)>BigInt(request.afterVersion)?BigInt(lead.version)-BigInt(request.afterVersion):0n;check(BigInt(history.length)===(remaining>BigInt(request.pageSize)?BigInt(request.pageSize):remaining)&&value.hasMore===(remaining>BigInt(request.pageSize))&&(last===null||previous!==BigInt(lead.version)||isDeepStrictEqual(last,lead)));
-          return new PrivateValue(Object.freeze({schemaVersion:1 as const,businessId:request.businessId,lead,history:Object.freeze(history),hasMore:value.hasMore}));});
+          return new PrivateValue(parseLeadHistoryPage(value,request.businessId,request));});
       }catch{throw new LeadDirectoryError('LEAD_REQUEST_FAILED');}
     }
   });

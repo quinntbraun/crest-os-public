@@ -8,11 +8,13 @@ const key=Symbol.for('crest.workspace-runtime-mode.v1');
 const globals=globalThis as typeof globalThis&{[key:symbol]:unknown};
 const existing=globals[key];
 if(existing!==undefined&&!(existing instanceof AsyncLocalStorage))throw new Error('WORKSPACE_RUNTIME_CONFIGURATION_REQUIRED');
-const context=(existing??new AsyncLocalStorage<WorkspaceRuntimeMode>()) as AsyncLocalStorage<WorkspaceRuntimeMode>;
+type Runtime=Readonly<{mode:WorkspaceRuntimeMode;ownerRecords:boolean}>;
+const context=(existing??new AsyncLocalStorage<Runtime>()) as AsyncLocalStorage<Runtime>;
 globals[key]=context;
 
-export function withWorkspaceRuntimeMode<T>(mode:WorkspaceRuntimeMode,work:()=>T):T{
+export function withWorkspaceRuntimeMode<T>(mode:WorkspaceRuntimeMode,work:()=>T,ownerRecords=false):T{
  if(mode!=='test'&&mode!=='production')throw new Error('WORKSPACE_RUNTIME_CONFIGURATION_REQUIRED');
- return context.run(mode,work);
+ return context.run({mode,ownerRecords:ownerRecords===true},work);
 }
-export function workspaceRuntimeMode():WorkspaceRuntimeMode{return context.getStore()??'test';}
+export function workspaceRuntimeMode():WorkspaceRuntimeMode{return context.getStore()?.mode??'test';}
+export function workspaceOwnerRecords(){return context.getStore()?.ownerRecords===true;}

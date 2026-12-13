@@ -880,6 +880,46 @@
       "version": "20270531185600",
       "file": "20270531185600_unclassified_resolution_reference_recovery.sql",
       "sha256": "39b197678861840de417d9d13098b191dd2f5955801c17c2819ff45580c6dc33"
+    },
+    {
+      "version": "20270601185600",
+      "file": "20270601185600_owner_operations.sql",
+      "sha256": "219f3d946eb5c03f508e6b0744035f42e8d9a9d9eb51d6f5a293aac2ce7e7f66"
+    },
+    {
+      "version": "20270602185600",
+      "file": "20270602185600_operational_continuity.sql",
+      "sha256": "0a5d6f7c77efe0c3b9c44d2ad9e520d9b090904b64192655b04251673bf9735d"
+    },
+    {
+      "version": "20270603185600",
+      "file": "20270603185600_checked_reports.sql",
+      "sha256": "6e69ae58d98f42d7aeeca0af18aeb07214c2a0250f72911c568dacc20120f58c"
+    },
+    {
+      "version": "20270604185600",
+      "file": "20270604185600_field_service.sql",
+      "sha256": "9d74081c9ab2cd724f98056d6cef7d1d422d168917b5e363ab2de59a65157050"
+    },
+    {
+      "version": "20270604185700",
+      "file": "20270604185700_reviewed_books.sql",
+      "sha256": "035703d5195450fdca1378b21e1c6f29fb163e8382668601f487fdae1f1bb041"
+    },
+    {
+      "version": "20270604185800",
+      "file": "20270604185800_physical_money.sql",
+      "sha256": "aa804fda2af32bfddaa8fa2bea63c57530d0922b656ee7add5fbb07ab73b8c67"
+    },
+    {
+      "version": "20270604185900",
+      "file": "20270604185900_settlement_close.sql",
+      "sha256": "691a8a5e62c3cce352fcf0f5f567a2bd79df3cab46d073a1ee5ceb7b0bb048f5"
+    },
+    {
+      "version": "20270604190000",
+      "file": "20270604190000_statement_csv.sql",
+      "sha256": "427c0ae7c84eaf7e23f1e23cc768b3e249100b17cd1b996b673c2ec40a3fbc8a"
     }
   ]
 }

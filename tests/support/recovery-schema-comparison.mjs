@@ -1,3 +1,4 @@
+import {retirementPresentation,manifestVersionPresentation} from '../../src/tooling/operations178-schema-presentation.ts';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {unclassified173SchemaPresentationRules} from '../../src/tooling/unclassified173-schema-presentation-rules.ts';
@@ -85,7 +86,7 @@ function knownAliasPolicyPresentation(sql){
 // all roles, surrounding predicates, grants and other bytes remain compared.
 function knownUnclassifiedPresentation(sql){
  const seen=[];
- for(const rule of unclassified173SchemaPresentationRules){
+ for(const rule of [...unclassified173SchemaPresentationRules,...retirementPresentation('unclassified_inflow'),...retirementPresentation('inflow_return'),manifestVersionPresentation]){
   const policy=rule.kind==='policy',identity=rule.table+(policy?' '+rule.name:''),type=policy?'POLICY':'TABLE';
   const start='^-- Name: '+identity+'; Type: '+type+'; Schema: '+rule.schema+'; Owner: crest_schema_owner\\r?\\n--\\r?\\n\\r?\\n';
   const statement=policy?'CREATE POLICY '+rule.name+' ON '+rule.schema+'\\.'+rule.table+'[\\s\\S]*?;':'CREATE TABLE '+rule.schema+'\\.'+rule.table+' \\(\\r?\\n[\\s\\S]*?^\\);';

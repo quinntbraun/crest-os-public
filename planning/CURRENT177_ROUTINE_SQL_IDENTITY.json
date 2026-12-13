@@ -1,0 +1,12 @@
+{
+  "sourceSchemaVersion": 177,
+  "candidateRevision": 1,
+  "migrationRegistrySha256": "52e97a084cb0356528bce412ccf1fa9ccfe932eee3a986c7bd4231cff7ca2fa2",
+  "migrationSha256": "219f3d946eb5c03f508e6b0744035f42e8d9a9d9eb51d6f5a293aac2ce7e7f66",
+  "searchPath": "pg_catalog",
+  "routineCount": 2175,
+  "routineSqlSha256": "435de2b025cc76f670b8f86433cb0e2429193fff26f161f0b7d161fce388d7b0",
+  "evidence": "Synthetic PostgreSQL 17 fixture, tests/support/owner-recovery177.mjs",
+  "registered": true,
+  "productionActivation": false
+}

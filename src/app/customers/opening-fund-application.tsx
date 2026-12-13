@@ -21,7 +21,7 @@ export function OpeningFundApplication({businessId,customerId}:{businessId:strin
   async function load(){
     if(request.current)return;
     const controller=new AbortController();request.current=controller;const {signal}=controller;
-    setBalances([]);setSelected('');setRecovery(null);setBusy(true);setMessage('Checking opening balances…');
+    setBalances([]);setSelected('');setRecovery(null);setBusy(true);setMessage('Checking earlier balances…');
     try{
       const context=await financeAccounts.context(signal);if(signal.aborted)return;
       if(context.businessId!==businessId||!context.fundApplications||!context.directReceipts){setMessage('Applying held funds is unavailable for this workspace.');return;}
@@ -35,24 +35,24 @@ export function OpeningFundApplication({businessId,customerId}:{businessId:strin
         if(signal.aborted)return;
         if(original.state==='absent'){setMessage('Open the original customer to review the earlier application.');return;}
         const source=original.receivableSource;
-        setRecovery({receivableId:original.receivableId,label:source.kind==='opening'?'Opening balance · '+source.reference:'Invoice '+source.reference});
+        setRecovery({receivableId:original.receivableId,label:source.kind==='legacy_collection_failure'?'Failed earlier payment · '+source.reference:source.kind==='opening'?'Opening balance · '+source.reference:'Invoice '+source.reference});
         setMessage('Review the original application before applying any more funds.');return;
       }
       const options=await financeAccounts.directReceiptOptions(context,customerId,null,signal);if(signal.aborted)return;
       if(options.state==='absent'){setMessage('This customer’s saved balances are unavailable.');return;}
       const openings=options.receivables.filter((row):row is Opening=>row.invoiceId===null);
       setBalances(openings);setSelected(openings.length===1?openings[0]!.receivableId:'');
-      setMessage(openings.length?'Choose the opening balance to pay with held funds.':'No opening balances are outstanding as of '+options.actualOn+'.');
-    }catch{if(!signal.aborted)setMessage('Opening balances could not be loaded. Try again after checking your access.');}
+      setMessage(openings.length?'Choose the balance to pay with held funds.':'No earlier balances are outstanding as of '+options.actualOn+'.');
+    }catch{if(!signal.aborted)setMessage('Earlier balances could not be loaded. Try again after checking your access.');}
     finally{if(request.current===controller){request.current=null;setBusy(false);}}
   }
   return <details className="direct-receipt" onToggle={event=>{if(!event.currentTarget.open)clear();}}>
-    <summary>Apply held funds to an opening balance</summary>
+    <summary>Apply held funds to an opening balance or failed payment</summary>
     <section aria-label="Opening balance funds application" aria-busy={busy}>
-      <p className="field-help">Use deposits already held for this customer to pay a balance brought into Crest OS.</p>
-      <button type="button" className="secondary" disabled={busy} onClick={()=>void load()}>Load opening balances</button>
+      <p className="field-help">Use money you already hold for a verified opening balance or an earlier payment that failed.</p>
+      <button type="button" className="secondary" disabled={busy} onClick={()=>void load()}>Load earlier balances</button>
       <p role="status">{message}</p>
-      {balances.length>0&&<label>Opening balance<select value={selected} disabled={busy} onChange={event=>setSelected(event.target.value)}>
+      {balances.length>0&&<label>Earlier balance<select value={selected} disabled={busy} onChange={event=>setSelected(event.target.value)}>
         <option value="">Choose a balance</option>
         {balances.map(row=><option key={row.receivableId} value={row.receivableId}>{directReceiptReceivableLabel(row)} · {quoteMoney(row.remainingCents)}</option>)}
       </select></label>}

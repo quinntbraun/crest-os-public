@@ -1,4 +1,5 @@
 import 'server-only';
+import {allowFileBody} from '../files/upload-deadlines.ts';
 import {customerUuid as uuid} from '../customer/customer-contract.ts';
 import {readBrowserCookies} from '../security/browser-http.ts';
 import {createSessionCsrfVerifier,createPrivateFileCsrfVerifier} from '../security/session-request-guard.ts';
@@ -45,6 +46,7 @@ export function createOpeningDocumentHttp(config:Config,provider:Parameters<type
    if(action==='upload'){
     const current=parseOpeningDocumentRecord(await directory.read(credential,business,id,signal),business,id),reservation=current.reservation;require(!current.candidate&&bounded.body&&bounded.headers.get('content-type')===reservation.declaredType&&bounded.headers.get('content-length')===String(reservation.byteSize));
     const capability=(await access.upload(credential,business,id,signal)).forUpload(),destination=new URL(capability.url);require(destination.origin===storage.origin&&!destination.username&&!destination.password&&!destination.hash);
+    allowFileBody(request);
     const body=boundedFileStream(bounded.body,reservation.byteSize,signal);started=true;const response=await fetch(destination,{method:'PUT',headers:{...capability.headers,'content-length':String(reservation.byteSize)},body,duplex:'half',signal,cache:'no-store',redirect:'error'} as RequestInit);void response.body?.cancel().catch(()=>undefined);require(response.ok&&!signal.aborted);return privateJsonResponse({documentId:id,state:'uploaded'});
    }
    if(action==='verify'){require('operationId'in input&&uuid(input.operationId));started=true;await runtime.dispatch(credential,business,id,input.operationId,signal);}

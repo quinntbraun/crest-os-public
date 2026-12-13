@@ -26,7 +26,7 @@ export function parseTipReturnOptions(value: unknown, businessId: string, custom
   const channels = value.channels.map((channel: unknown) => {
     check(exact(channel, ['channelId', 'version', 'label', 'kind']) && customerUuid(channel.channelId)
       && customerVersion(channel.version) && financeAccountReviewReason(channel.label)
-      && (channel.kind === 'bank' || channel.kind === 'wallet'));
+      && (channel.kind === 'bank' || channel.kind === 'wallet'||channel.kind==='cash'));
     return {channelId: channel.channelId, version: channel.version, label: channel.label, kind: channel.kind};
   });
   check(new Set(tips.map(tip => tip.tipRealizationId)).size === tips.length

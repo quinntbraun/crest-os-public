@@ -5,6 +5,7 @@ import {customerDate,customerUuid,customerVersion,exactCustomerObject as exact} 
 import {financeAccountReviewReason} from './finance-account-contract.ts';
 import {parseFictionalTrialBalanceV12} from './opening-posted-report-contract.ts';
 import {parseFeeTrialBalanceV13} from './fee-report-contract.ts';
+import {parseUnclassifiedTrialBalanceV16} from './unclassified-report-contract.ts';
 import {parseOwnerActualReturnTrialBalanceV15,parseOwnerMoneyTrialBalanceV14} from './owner-money-report-contract.ts';
 import {balanceControlRequirements} from './period-close-balance-contract.ts';
 
@@ -34,7 +35,9 @@ export function preparePeriodCloseReviewPolicy(input:unknown,businessId:string,p
  const period=Object.freeze({id:periodId,businessId,startsOn:p.startsOn,throughOn:p.throughOn,timeZone:p.timeZone,openingBoundary:p.openingBoundary,state:p.state,generation:expectedGeneration});
  // A balanced header is insufficient: the established opening-aware report
  // parser independently checks every row, exact total and supported control.
- const report=freeze(structuredClone((ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)(input.trialBalance,businessId,period.throughOn)));require(report.timeZone===period.timeZone);
+ const classified=ownerMoneyReports==='actualReturn'&&!!input.trialBalance&&typeof input.trialBalance==='object'
+   &&'schemaVersion' in input.trialBalance&&input.trialBalance.schemaVersion===16;
+ const report=freeze(structuredClone((classified?parseUnclassifiedTrialBalanceV16:ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)(input.trialBalance,businessId,period.throughOn)));require(report.timeZone===period.timeZone);
  const observed=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:period.timeZone,calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(report.observedAt)).map(part=>[part.type,part.value]));
  require(period.throughOn<[observed.year!.padStart(4,'0'),observed.month,observed.day].join('-'));
  require(Array.isArray(input.checks)&&input.checks.length<=periodCloseRequirements.length);

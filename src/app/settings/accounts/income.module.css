@@ -1,0 +1,101 @@
+.periods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: .5rem;
+  max-width: 42rem;
+}
+
+.periods button,
+.accounts > summary {
+  min-height: 44px;
+}
+
+.accounts > summary {
+  padding-block: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accounts > label {
+  display: grid;
+  gap: .35rem;
+  margin-top: .5rem;
+  max-width: 30rem;
+}
+
+.accounts > label > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.accounts .entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.entries li {
+  padding: .875rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: .625rem;
+}
+
+.entries dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  gap: .375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.entries dt {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.entries dd {
+  margin: .125rem 0 0;
+}
+
+.entries div:first-child dd {
+  font-weight: 600;
+}
+
+.postings {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.postings button {
+  min-height: 44px;
+}
+
+.postings p:empty {
+  display: none;
+}
+
+.postings article {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: .25rem;
+  padding-block: .625rem;
+  border-top: 1px solid var(--line);
+}
+
+.postings small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+@media (min-width: 52rem) {
+  .entries li {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 52%);
+    align-items: center;
+  }
+
+  .entries dl {
+    text-align: right;
+  }
+}

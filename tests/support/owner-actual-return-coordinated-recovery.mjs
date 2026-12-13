@@ -1,4 +1,4 @@
-import {resolutionReference176RecoveryCatalog} from '../../src/tooling/resolution-reference176-catalog.ts';
+import {managedInstallEdition} from '../../src/tooling/managed-install-edition.ts';
 import {currentClosingExport173RecoveryCatalog} from '../../src/tooling/current-closing-export173-catalog.ts';
 import {currentPeriodClosing172RecoveryCatalog} from '../../src/tooling/current-period-closing172-catalog.ts';
 import {currentPeriodClosing171RecoveryCatalog} from '../../src/tooling/current-period-closing171-catalog.ts';
@@ -14,7 +14,7 @@ import {ownerReference163SourceProfile} from '../../src/tooling/owner-reference1
 import {feeOriginal162SourceProfile} from '../../src/tooling/fee-original162-catalog.ts';
 import {ownerFee161SourceProfile} from '../../src/tooling/owner-fee161-catalog.ts';
 import {spawn} from 'node:child_process';
-import {randomBytes} from 'node:crypto';
+import {createHash, randomBytes} from 'node:crypto';
 import {readFile,writeFile,rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import pg from 'pg';
@@ -31,10 +31,33 @@ import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.t
 import {ownerActualReturn157SourceProfile} from '../../src/tooling/owner-actual-return157-catalog.ts';
 
 export async function exerciseRegisteredOwnerCoordinatedRecovery({sandbox,target,admin,web,finance,owner,registryBytes,directory,sourceSchemaVersion=157,preparedOriginals}){
- const workspaceSource=sourceSchemaVersion===167||sourceSchemaVersion===170||(sourceSchemaVersion===171||sourceSchemaVersion===172||sourceSchemaVersion===173||sourceSchemaVersion===176);
- const actualImagesSelected=Boolean(process.env.CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION)&&sourceSchemaVersion===JSON.parse(await readFile('supabase/migration-checksums.json','utf8')).migrations.length;
- const registry=JSON.parse(registryBytes),migrations=registry.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)}));
- assert([157,161,162,163,164,165,166,167,170,171,172,173,176].includes(sourceSchemaVersion));assert.equal(registry.migrations.length,sourceSchemaVersion);const profile=sourceSchemaVersion===176?resolutionReference176RecoveryCatalog:sourceSchemaVersion===173?currentClosingExport173RecoveryCatalog:sourceSchemaVersion===172?currentPeriodClosing172RecoveryCatalog:sourceSchemaVersion===171?currentPeriodClosing171RecoveryCatalog:sourceSchemaVersion===170?currentBusinessExport170RecoveryCatalog:workspaceSource?ownerWorkspace167SourceProfile:sourceSchemaVersion===166?ownerCustodyHistory166SourceProfile:sourceSchemaVersion===165?ownerCustodyInterval165SourceProfile:sourceSchemaVersion===164?custodyFeeReport164SourceProfile:sourceSchemaVersion===163?ownerReference163SourceProfile:sourceSchemaVersion===162?feeOriginal162SourceProfile:sourceSchemaVersion===161?ownerFee161SourceProfile:ownerActualReturn157SourceProfile;
+ const registry = JSON.parse(registryBytes);
+ assert.equal(registry.migrations.length, sourceSchemaVersion);
+ const migrations = registry.migrations.map(row => ({version: row.version, name: row.file.slice(15, -4)}));
+ // Retain exact historical fixtures. Current managed editions must also match
+ // the approved registry digest, even if the number of migrations is unchanged.
+ const legacyProfiles = {
+   157: ownerActualReturn157SourceProfile,
+   161: ownerFee161SourceProfile,
+   162: feeOriginal162SourceProfile,
+   163: ownerReference163SourceProfile,
+   164: custodyFeeReport164SourceProfile,
+   165: ownerCustodyInterval165SourceProfile,
+   166: ownerCustodyHistory166SourceProfile,
+   167: ownerWorkspace167SourceProfile,
+   170: currentBusinessExport170RecoveryCatalog,
+   171: currentPeriodClosing171RecoveryCatalog,
+   172: currentPeriodClosing172RecoveryCatalog,
+   173: currentClosingExport173RecoveryCatalog,
+ };
+ const profile = sourceSchemaVersion >= 176
+   ? managedInstallEdition(createHash('sha256').update(registryBytes).digest('hex')).catalog
+   : legacyProfiles[sourceSchemaVersion];
+ assert(profile);
+ if (sourceSchemaVersion >= 176) assert.equal(profile.sourceSchemaVersion, sourceSchemaVersion);
+ const workspaceSource = sourceSchemaVersion >= 167;
+ const actualImagesSelected = Boolean(process.env.CREST_TEST_RECOVERY_ACTUAL_DISTRIBUTION)
+   && sourceSchemaVersion === JSON.parse(await readFile('supabase/migration-checksums.json','utf8')).migrations.length;
  // Browser recovery intentionally rotates the epoch. New fixture documents
  // must use the current authority; never restore the stale epoch or bypass it.
  if(sourceSchemaVersion===163||sourceSchemaVersion===164||(sourceSchemaVersion===165||sourceSchemaVersion===166||workspaceSource)){const authority=(await admin.query('SELECT active_epoch,writes_enabled FROM crest_private.business_recovery_authorities WHERE business_id=$1',[owner.business])).rows[0];assert.equal(authority.writes_enabled,true);owner={...owner,epoch:authority.active_epoch};}
@@ -57,7 +80,7 @@ export async function exerciseRegisteredOwnerCoordinatedRecovery({sandbox,target
    eventCount:(await snapshot.query('SELECT count(*)::int AS n FROM crest.financial_events')).rows[0].n,
    businessCount:(await snapshot.query('SELECT count(*)::int AS n FROM crest.businesses')).rows[0].n,
    sessionCount:(await snapshot.query('SELECT count(*)::int AS n FROM crest_private.app_sessions')).rows[0].n
-  })));
+  })),sourceSchemaVersion);
   const controls=captured.value;
   if(sourceSchemaVersion===163||sourceSchemaVersion===164||(sourceSchemaVersion===165||sourceSchemaVersion===166)){
    const latest=(await admin.query('SELECT effective_on::text AS day,time_zone FROM crest.financial_events WHERE business_id=$1 ORDER BY effective_on DESC,posted_at DESC,id DESC LIMIT 1',[owner.business])).rows[0];
@@ -77,7 +100,7 @@ export async function exerciseRegisteredOwnerCoordinatedRecovery({sandbox,target
    inventory:controls.originals,workspace,recipient:keys.recipient,bytes:originals.bytes,preview:originals.preview,
    encrypt:createRecoveryFileEncryption(launch),decrypt:cipher=>run(age,['--decrypt','--identity',keys.path],{input:cipher}),
    mode:'run',identityFile:keys.path,dataConfiguration:{
-    launch,age,registeredSource:true,sourceSchemaVersion,registrySource:registryBytes.toString('utf8'),
+    launch,age,admin,registeredSource:true,sourceSchemaVersion,registrySource:registryBytes.toString('utf8'),
     migrationRegistrySha256:profile.migrationRegistrySha256,migrations,
     expectedJournalDebitCents:controls.financial.journalDebitCents,expectedEventCount:controls.eventCount,
     expectedBusinessCount:controls.businessCount,expectedSessionCount:controls.sessionCount,

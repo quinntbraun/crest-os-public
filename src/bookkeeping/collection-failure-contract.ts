@@ -94,7 +94,7 @@ export function parseCollectionFailureOptions(value: unknown, businessId: string
   });
   const channels = value.channels.map((channel: unknown) => {
     check(exact(channel, ['channelId', 'version', 'label', 'kind']) && customerUuid(channel.channelId)
-      && customerVersion(channel.version) && reviewed(channel.label) && (channel.kind === 'bank' || channel.kind === 'wallet'));
+      && customerVersion(channel.version) && reviewed(channel.label) && (channel.kind === 'bank' || channel.kind === 'wallet'||channel.kind==='checks'));
     return {channelId: channel.channelId, version: channel.version, label: channel.label, kind: channel.kind};
   });
   check(new Set(components.map(component => component.kind + ':' + component.sourceId)).size === components.length

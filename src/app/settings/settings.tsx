@@ -1,5 +1,7 @@
 'use client';
+import { useTestWorkspace } from "../workspace-mode";
 import {useEffect,useId,useRef,useState} from 'react';
+import {useOwnerScope} from '../workspace-protection';
 import type {FormEvent} from 'react';
 import {createBusinessSettingsController,initialSettingsView} from '../../client/business-settings-controller';
 import {createPendingEditStore} from '../../client/pending-business-edit';
@@ -12,6 +14,8 @@ function SettingsLink({href,label,description}:{href:string;label:string;descrip
 }
 
 export function BusinessSettingsScreen(){
+  const testWorkspace = useTestWorkspace();
+  const owner=useOwnerScope();
   const [view,setView]=useState(initialSettingsView),current=useRef<ReturnType<typeof createBusinessSettingsController>|null>(null),status=useRef<HTMLParagraphElement>(null);
   useEffect(()=>{
     const controller=createBusinessSettingsController({store:createPendingEditStore({getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value),removeItem:key=>sessionStorage.removeItem(key)}),change:setView});
@@ -48,19 +52,22 @@ export function BusinessSettingsScreen(){
       <header className="settings-index-heading"><h2>Workspace settings</h2><p>Choose an area to review.</p></header>
       <section className="settings-card" aria-labelledby="settings-business">
         <h3 id="settings-business">Business</h3>
-        <ul className="settings-links"><li className="settings-current-destination"><a href="#business-name-heading" aria-current="location">Business identity</a><p>Review or change the saved legal name.</p></li></ul>
+        <ul className="settings-links"><li className="settings-current-destination"><a href="#business-name-heading" aria-current="location">Business identity</a><p>Review or change the saved legal name.</p></li>
+          {owner&&<SettingsLink href="/settings/profile" label="Business profile" description="Contact details, review link, message templates and discounts."/>}
+        </ul>
       </section>
       {view.financeAccountsAvailable&&<section className="settings-card" aria-labelledby="settings-finance">
         <h3 id="settings-finance">Finance</h3>
-        <ul className="settings-links"><SettingsLink href="/settings/accounts" label="Fictional account setup" description="Accounts, financial reports and posting settings."/></ul>
+        <ul className="settings-links"><SettingsLink href="/settings/accounts" label={testWorkspace ? "Fictional account setup" : "Account setup"} description="Accounts, financial reports and posting settings."/></ul>
       </section>}
       {view.syntheticCalendarAvailable&&<section className="settings-card" aria-labelledby="settings-connections">
         <h3 id="settings-connections">Connections</h3>
-        <ul className="settings-links"><SettingsLink href="/settings/google-calendar" label="Google Calendar setup" description="Review the simulated calendar and which event details Crest shares."/></ul>
+        <ul className="settings-links"><SettingsLink href="/settings/google-calendar" label="Google Calendar setup" description={view.calendarMode === "production" ? "Review the Google connection and which appointment details Crest shares." : "Review the simulated calendar and which event details Crest shares."}/></ul>
       </section>}
       <section className="settings-card" aria-labelledby="settings-data">
         <h3 id="settings-data">Data and recovery</h3>
         <ul className="settings-links">
+          <SettingsLink href="/settings/backup-status" label="Backup status" description="Check the last complete backup, retained copies and restore drill."/>
           <SettingsLink href="/export-files" label="Business data exports" description="Prepare a copy of business records or download posted finance reports."/>
           <SettingsLink href="/save-review" label="Review interrupted save" description="Check the original outcome of a save in this tab."/>
         </ul>
@@ -68,7 +75,8 @@ export function BusinessSettingsScreen(){
       <section className="settings-card" aria-labelledby="settings-access">
         <h3 id="settings-access">Device access</h3>
         <ul className="settings-links">
-          <SettingsLink href="/sign-in" label="Device sign-in and sign-out" description="Check the current session or manage access on this device."/>
+          {owner&&<SettingsLink href="/settings/devices" label="Signed-in devices" description="End a session on a lost device or sign out everywhere."/>}
+        <SettingsLink href="/sign-in" label="Device sign-in and sign-out" description="Check the current session or manage access on this device."/>
         </ul>
       </section>
     </nav>

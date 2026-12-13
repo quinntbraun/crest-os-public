@@ -20,11 +20,21 @@ export function authResult(result,stage) {
 }
 const listen=server=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve(server.address().port));});
 const close=server=>new Promise(resolve=>{server.closeAllConnections();server.close(()=>resolve());});
-const docker=(args,env=process.env)=>execFileSync('docker',args,{env,stdio:['ignore','pipe','pipe'],timeout:20000,maxBuffer:128*1024}).toString().trim();
+function docker(args, env = process.env) {
+  // On Windows the Docker Desktop bridge can still be attaching ports after
+  // the container starts. Keep this separate from the GoTrue health deadline.
+  const startingDesktop = process.platform === 'win32' && args[0] === 'start';
+  return execFileSync('docker', args, {
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: startingDesktop ? 60_000 : 20_000,
+    maxBuffer: 128 * 1024,
+  }).toString().trim();
+}
 
 // Test-only path bridge, not Supabase's managed API gateway. It never signs,
 // synthesizes or rewrites provider responses, JWTs, users or MFA results.
-export async function startRealAuthService(target,{jwtExpiry=3600,diagnostic=false}={}) {
+export async function startRealAuthService(target,{jwtExpiry=3600,diagnostic=false,recoveryInbox=null}={}) {
   // SDK MFA session reads proactively refresh within90s even with autoRefresh off.
   assert(Number.isSafeInteger(jwtExpiry)&&jwtExpiry>=120&&jwtExpiry<=3600,'bounded synthetic JWT lifetime above SDK refresh margin required');assert.equal(typeof diagnostic,'boolean');
   const db=new URL(target);assert.equal(process.env.CREST_ENV,'test');
@@ -96,7 +106,15 @@ export async function startRealAuthService(target,{jwtExpiry=3600,diagnostic=fal
     const allowed=['DB_DATABASE_URL','DB_DRIVER','DB_NAMESPACE','SITE_URL','API_HOST','API_PORT','JWT_SECRET','JWT_KEYS','JWT_ISSUER','JWT_AUD','JWT_DEFAULT_GROUP_NAME','JWT_EXP',
       'DISABLE_SIGNUP','EXTERNAL_EMAIL_ENABLED','MAILER_AUTOCONFIRM','MFA_TOTP_ENROLL_ENABLED','MFA_TOTP_VERIFY_ENABLED','SESSIONS_SINGLE_PER_USER',
       'MFA_RATE_LIMIT_CHALLENGE_AND_VERIFY','RATE_LIMIT_TOKEN_REFRESH','RATE_LIMIT_SIGN_IN_SIGN_UP','LOG_LEVEL'].map(k=>`GOTRUE_${k}`);
-    startStage='container_create';const created=docker(['create',...(process.platform==='win32'?['--publish',`127.0.0.1:${port}:${port}`]:['--network','host']),'--read-only','--tmpfs','/tmp','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none',
+    if(recoveryInbox){
+    const {mailPort,templatePort,path}=recoveryInbox;
+    assert([mailPort,templatePort].every(n=>Number.isSafeInteger(n)&&n>=1024&&n<=65535)&&/^\/[a-f0-9-]{36}$/.test(path));
+    const host=process.platform==='win32'?'host.docker.internal':'127.0.0.1';
+    const fixture={GOTRUE_SMTP_HOST:host,GOTRUE_SMTP_PORT:String(mailPort),GOTRUE_SMTP_ADMIN_EMAIL:'noreply@example.com',
+      GOTRUE_SMTP_SENDER_NAME:'Crest test',GOTRUE_MAILER_TEMPLATES_RECOVERY:'http://'+host+':'+templatePort+path};
+    Object.assign(env,fixture);allowed.push(...Object.keys(fixture));
+  }
+  startStage='container_create';const created=docker(['create',...(process.platform==='win32'?['--publish',`127.0.0.1:${port}:${port}`]:['--network','host']),'--read-only','--tmpfs','/tmp','--cap-drop','ALL','--security-opt','no-new-privileges','--log-driver','none',
       '--label',`crest.synthetic-auth=${randomUUID()}`,...[...allowed,'API_EXTERNAL_URL'].flatMap(k=>['--env',k]),testAuthImage,'auth','serve'],env);
     assert.match(created,/^[a-f0-9]{64}$/);container=created;startStage='container_start';docker(['start',container]);startStage='health';
     if(diagnostic){monitor=spawn('docker',['attach','--no-stdin','--sig-proxy=false',container],{stdio:['ignore','pipe','pipe'],windowsHide:true});monitor.on('error',()=>retain(Object.freeze({category:'capture_unavailable',sqlState:null})));observe(monitor.stdout);observe(monitor.stderr);}

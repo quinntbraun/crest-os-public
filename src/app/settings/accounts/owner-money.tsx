@@ -21,7 +21,7 @@ import {dollars} from './opening-worksheet-fields';
 import styles from './owner-money.module.css';
 type Page=Awaited<ReturnType<typeof financeAccounts.ownerMoneyDirectory>>;
 const labels={obligation:'Owed to you',contribution:'Your contributions',custody:'Business money held'} as const;
-const sourceLabels={owner_paid_fee:'Owner-paid fee',owner_paid_expense:'Owner-paid expense',funding_correction:'Funding correction',approved_opening:'Approved opening balance',customer_receipt:'Customer receipt',actual_capital_return:'Capital received back'} as const;
+const sourceLabels={reviewed_book:'Reviewed book entry',identified_inflow:'Identified deposit',owner_paid_fee:'Owner-paid fee',owner_paid_expense:'Owner-paid expense',funding_correction:'Funding correction',approved_opening:'Approved opening balance',customer_receipt:'Customer receipt',actual_capital_return:'Capital received back'} as const;
 const money=(value:string)=>'$'+dollars(value);
 const availableLabels={obligation:'Still owed',contribution:'Available contribution',custody:'Available business money'} as const;
 export function OwnerMoney({context,onAccessDenied}:{context:FinanceAccountContext;onAccessDenied:()=>void}){

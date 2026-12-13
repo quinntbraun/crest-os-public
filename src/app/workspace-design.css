@@ -1,16 +1,16 @@
 /* The workspace shell layers over the existing editor and workflow styles. */
 :root {
-  --ink:#171e2d;
-  --muted:#566176;
-  --canvas:#f8f9fb;
-  --black:#202b46;
-  --gold:#e6bd6a;
-  --gold-ink:#69501d;
-  --line:#dce2ed;
-  --radius:8px;
-  --accent:#394bb4;
-  --accent-soft:#ebefff;
-  --panel-shadow:0 1px 2px #19284b09;
+  --ink:#1d2023;
+  --muted:#575d63;
+  --canvas:#f6f6f4;
+  --black:#1c1e20;
+  --gold:#e5bf78;
+  --gold-ink:#704e14;
+  --line:#dadbd9;
+  --radius:12px;
+  --accent:#735017;
+  --accent-soft:#fbf1da;
+  --panel-shadow:0 2px 4px #31250606;
   --workspace-ease:cubic-bezier(.2,.75,.25,1);
   --workspace-control-duration:160ms;
   --workspace-panel-duration:200ms;
@@ -63,8 +63,8 @@ body { min-width:0; }
 }
 main { padding-top:clamp(1.25rem,2.5vw,2rem); }
 h1 { font-size:clamp(1.7rem,2.3vw,2.25rem); letter-spacing:-.035em; overflow-wrap:anywhere; }
-:focus-visible { outline-color:#4b60cb; }
-input:not([type='checkbox']),select,textarea { border-color:#8390a7; }
+:focus-visible { outline-color:#916019; }
+input:not([type='checkbox']),select,textarea { border-color:#818483; }
 /* Priority changes switch foreground and background together. */
 button,.primary-action {
   transition:border-color var(--workspace-control-duration) ease, box-shadow var(--workspace-control-duration) ease, filter var(--workspace-control-duration) ease;
@@ -73,7 +73,7 @@ input:not([type='checkbox']),select,textarea {
   transition:background-color var(--workspace-control-duration) ease, border-color var(--workspace-control-duration) ease, box-shadow var(--workspace-control-duration) ease, filter var(--workspace-control-duration) ease;
 }
 :is(button:not(.secondary):not(:disabled):not([aria-disabled='true']),a.primary-action:not(.secondary)):hover { filter:brightness(1.08); }
-:is(button.secondary:not(:disabled):not([aria-pressed='true']),a.primary-action.secondary):hover { background:var(--accent-soft); border-color:#a7b3e8; }
+:is(button.secondary:not(:disabled):not([aria-pressed='true']),a.primary-action.secondary):hover { background:var(--accent-soft); border-color:#c5a568; }
 .customer-lookup,.customer-record-editor,.home-panel,.notice { box-shadow:var(--panel-shadow); }
 .notice,.status { border-left-color:#c69139; }
 .workspace { min-height:100dvh; }
@@ -99,7 +99,7 @@ input:not([type='checkbox']),select,textarea {
 .workspace-menu[open] summary { background:var(--canvas); color:var(--ink); border-color:#b1bad0; }
 .workspace-menu nav { top:calc(100% + .625rem); padding:.55rem; border-radius:15px; box-shadow:0 18px 54px #121c3540; }
 .workspace-menu[open] nav { animation:workspace-appear var(--workspace-panel-duration) var(--workspace-ease) both; }
-.workspace-menu a[aria-current] { box-shadow:inset 3px 0 var(--accent); }
+.workspace-menu a[aria-current] { font-weight:600; }
 .workspace-search-toggle {
   display:flex; align-items:center; gap:.65rem; margin:0 0 0 auto; width:auto;
   min-height:44px; padding:.45rem .7rem; border:1px solid var(--line); border-radius:8px;
@@ -141,7 +141,7 @@ input:not([type='checkbox']),select,textarea {
   .workspace-destinations a { min-width:0; overflow-wrap:anywhere; }
 }
 :is(.workspace-menu,.workspace-destinations) a:not([aria-current]):hover { color:var(--ink); background:#e8ebf0; }
-:is(.workspace-menu,.workspace-destinations) a[aria-current] { color:#243594; background:var(--accent-soft); box-shadow:inset 3px 0 var(--accent); }
+:is(.workspace-menu,.workspace-destinations) a[aria-current] { color:var(--gold-ink); background:var(--accent-soft); box-shadow:none; }
 .destination-glyph { display:grid; place-items:center; width:1.35rem; color:inherit; line-height:1; }
 .destination-glyph svg { display:block; width:20px; height:20px; flex:none; }
 .destination-label { min-width:0; max-width:100%; overflow-wrap:anywhere; }
@@ -155,7 +155,7 @@ input:not([type='checkbox']),select,textarea {
 .today-content { animation:workspace-appear var(--workspace-panel-duration) var(--workspace-ease) both; }
 .today-visit-feature {
   padding:clamp(1rem,2vw,1.25rem); border:1px solid var(--line);
-  border-inline-start:3px solid #a47a32; border-radius:var(--radius); background:var(--paper);
+  border-radius:var(--radius); background:var(--paper);
 }
 .today-feature-content { display:flex; align-items:center; flex-wrap:wrap; gap:1rem 1.75rem; }
 .today-feature-content > div { min-width:0; overflow-wrap:anywhere; }
@@ -183,9 +183,9 @@ input:not([type='checkbox']),select,textarea {
 @media (max-width:1099px) { .today-grid { grid-template-columns:minmax(0,1fr); } }
 .home-panel { padding:clamp(1rem,2vw,1.5rem); }
 .home-panel .section-heading h2 { letter-spacing:-.025em; }
-.today-visits li { grid-template-columns:5.3rem minmax(0,1fr); }
-.today-visits time { background:#eef1fc; border-radius:10px; padding:.625rem .55rem; margin:.35rem 0; }
-.today-visits time strong { color:#303d91; white-space:nowrap; }
+.today-visits li { grid-template-columns:5.8rem minmax(0,1fr); }
+.today-visits time { background:#f4f2ed; border-radius:10px; align-self:start; padding:.6rem .35rem; margin:.35rem 0; text-align:center; }
+.today-visits time strong { color:var(--gold-ink); white-space:nowrap; }
 .today-refresh[aria-disabled='true'] { cursor:wait; }
 .lead-directory-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
 .lead-directory-toolbar button { min-height:44px; margin:0; }
@@ -398,7 +398,7 @@ details[open] > .amendment-change-summary::before { content:"−"; }
 .calendar-day:has(button[aria-pressed='true']) > .calendar-visit-count { color:#fff; }
 .calendar-days button,.calendar-toolbar button { transition:border-color 160ms ease, box-shadow 160ms ease; }
 .calendar-days button[aria-pressed='true'],.calendar-toolbar button[aria-pressed='true'] {
-  background:#293c9e; border-color:#293c9e; color:#fff;
+  background:var(--black); border-color:var(--black); color:#fff;
 }
 .calendar-days button:not([aria-pressed='true']):not(:disabled):hover { background:var(--accent-soft); border-color:#8a9add; }
 .schedule-job-list li[aria-current],.customer-directory-list li:has(button[aria-current]) {
@@ -572,6 +572,16 @@ details[open] > .amendment-change-summary::before { content:"−"; }
   padding:0 0 .9rem; border-bottom:1px solid var(--line); color:var(--ink);
 }
 .workflow-heading h1,.workflow-heading p { margin:0; }
+.schedule-page:not(.schedule-job-page) > .workflow-heading,
+.booking-from-quote {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem .875rem;
+}
+.schedule-page:not(.schedule-job-page) > .workflow-heading .primary-action {
+  display:inline-flex; align-items:center; min-height:44px; padding:.55rem .875rem; font-size:.9375rem;
+}
+.booking-from-quote { border-inline-start:3px solid var(--gold); padding-inline-start:.875rem; margin-block:1rem; }
+.booking-from-quote p { max-width:55ch; margin:0; }
+.booking-from-quote a { display:inline-flex; align-items:center; min-height:44px; }
 .workflow-heading > p { max-width:55ch; color:var(--muted); }
 .accounting-page { max-width:70rem; }
 
@@ -1250,6 +1260,13 @@ main.export-workspace { max-width:68rem; }
 @media(max-width:1099px){ .export-request-table,.export-request-table tbody { display:block; } .export-request-table caption { display:block; width:100%; } .export-request-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .export-request-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:.7rem; border-bottom:1px solid var(--line); gap:.3rem .75rem; } .export-request-table td { display:block; padding:0; border:0; } .export-request-table td:nth-child(2) { grid-column:1; } .export-request-table td:last-child { grid-column:2; grid-row:1/3; align-self:center; } }
 .export-selection > p { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin:0; }
 .export-selection > details { margin-block:.5rem; }
+.handoff-dates { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap:.75rem; }
+.export-inventory .handoff-pick { display:flex; gap:.65rem; align-items:center; cursor:pointer; min-height:44px; margin:.375rem 0; }
+.export-inventory .handoff-pick input { width:1.25rem; min-height:1.25rem; margin:0; flex:none; }
+.export-inventory ol { padding-left:1.25rem; font-size:.9375rem; line-height:1.5; }
+.export-inventory li + li { margin-top:.5rem; }
+.export-inventory code { overflow-wrap:anywhere; user-select:all; }
+.handoff-command { display:block; margin:.75rem 0; padding:.875rem; font-size:.875rem; background:#f6f4ef; border-radius:.5rem; color:#252421; border:1px solid var(--line); }
 .export-attributes { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin:.75rem 0 1rem; }
 .export-attributes dt { color:var(--muted); font-size:.875rem; }
 .export-attributes dd { margin:0; font-weight:600; }

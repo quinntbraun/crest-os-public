@@ -1,3 +1,11 @@
+## December 13, 2026 — Owner workflows and recovery through schema 184
+
+Start with the [engineering review](V1_RELEASE_REVIEW_20261213.md) and [owner guide](OWNER_GUIDE.md). They cover product journeys P01–P20, local acceptance on generated records and the separate conditions for live use. The working checkout contains unpublished changes. The older percentages and exact CI results below are historical. Check the current tree, hosted revision and artifacts separately.
+
+The integrated path includes an installable touch workspace, customer and vehicle history, jobs and field evidence, bookkeeping, follow-up, reporting, [accountant exports](ACCOUNTANT_HANDOFF180.md) and recovery. Recent changes include [reviewed entries](REVIEWED_BOOKS181.md), [cash and checks](PHYSICAL_MONEY182.md), [earlier settlements](LEGACY_SETTLEMENTS183.md) and [mapped statement files](STATEMENT_CSV184.md). The last path stages evidence and leaves ledger changes to reviewed commands.
+
+**Production activation stays blocked.** Preserve the existing operating records. No live installation, owner election, Google consent, import, opening balance, production backup or cutover was performed here. Review the launch checklist and the exact candidate before making any change to live data.
+
 ## December8 03:16UTC — Windows/Linux private command integration passes local code gates
 
 The new installer and read-only inspection entrypoints compose the existing genuine CI/artifact admission, disposable baseline producer, encrypted independent retention, concrete single-transaction psql, exact target verification and acknowledgement/reconciliation. No live client exists during the exclusive offline test environment; production guards are restored first. A synced exclusive local attempt precedes uploads and is never removed automatically. Overlaps, unsafe profiles, unknown outcomes and retries fail closed. Current compatibility remains blocked before private profile loading. Read HOSTED_INSTALL176_OPERATOR_20261207.md.

@@ -14,3 +14,17 @@ it('refuses incorrect totals, duplicate lines, future entries and unsupported id
 it('refuses altered fingerprints, stale or foreign scope and invented close authority',()=>{const wire=seal(fixture());for(const patch of [{businessId:id(9)},{periodGeneration:'2'},{lockAuthorized:true},{typedResolutionSupported:true},{sourceSha256:'a'.repeat(64)}])expect(()=>parsePeriodCloseSuspenseInventory({...wire,...patch},binding)).toThrow();});
 
 it('normalizes the selected scope rather than copying unrelated caller fields into the verified result',()=>{const selected={...binding,openingBoundary:false};const parsed=parsePeriodCloseSuspenseInventory(seal(fixture()),selected);expect(Object.hasOwn(parsed,'openingBoundary')).toBe(false);expect(parsed).toEqual(parsePeriodCloseSuspenseInventory(seal(fixture()),binding));});
+it('accepts a completed classification history only with a typed and reconciled inventory',()=>{
+ const v2={...fixture(),profile:'crest.period-close-suspense-inventory.v2',typedResolutionSupported:true,openItems:[]};
+ const closed=parsePeriodCloseSuspenseInventory(seal(v2),binding);
+ expect(closed.rows[0]?.lines).toHaveLength(2);
+ expect(closed.needsReview).toBe(false);
+ expect(periodCloseKnownExceptions(null,null,closed)).toEqual([]);
+ const item={itemId:id(91),accountId:id(3),kind:'outflow',remainingCents:'10'};
+ const partial={...v2,openItems:[item],rows:[{...v2.rows[0],netDebitCents:'10',lines:[line(10,'100'),line(11,'0','90')]}]};
+ expect(parsePeriodCloseSuspenseInventory(seal(partial),binding).needsReview).toBe(true);
+ for(const patch of [{openItems:[]},{openItems:[item,item]},{openItems:[{...item,remainingCents:'9'}]},
+   {openItems:[{...item,kind:'inflow'}]},{openItems:[{...item,accountId:id(4)}]},{typedResolutionSupported:false}]){
+  expect(()=>parsePeriodCloseSuspenseInventory(seal({...partial,...patch}),binding)).toThrow();
+ }
+});

@@ -1,5 +1,5 @@
 'use client';
-
+import { useTestWorkspace } from "../../workspace-mode";
 import {useEffect,useRef,useState} from 'react';
 import type {FormEvent,ReactNode} from 'react';
 import {openingControls,parseOpeningDraft,parseOpeningReference} from '../../../bookkeeping/opening-worksheet-contract';
@@ -74,6 +74,7 @@ function readDraft(form:FormData,projection:OpeningProjection):OpeningDraft{
 }
 
 export function OpeningWorksheet({businessId,arPreview,funds=false,payables=false,balanceDetails=false}:{businessId:string;arPreview:boolean;funds?:boolean;payables?:boolean;balanceDetails?:boolean}){
+  const testWorkspace = useTestWorkspace();
  const [projection,setProjection]=useState<OpeningProjection|null>(null),[date,setDate]=useState('');
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[pending,setPending]=useState<OpeningReference|null>(null);
  const [mayClose,setMayClose]=useState(false),[reason,setReason]=useState('');
@@ -182,8 +183,8 @@ export function OpeningWorksheet({businessId,arPreview,funds=false,payables=fals
  const sameBoundary=latest?.cutoverOn===projection?.cutoverOn&&latest?.cutoverAt===projection?.cutoverAt?latest:null;
  return <details onToggle={event=>{if(!event.currentTarget.open)clear();}}>
   <summary>Opening worksheet</summary>
-  <section aria-label="Fictional opening worksheet" aria-busy={busy}>
-   <p>Record the fictional balances and evidence for a proposed cutover. Saving this worksheet has no effect on the ledger.</p>
+  <section aria-label={testWorkspace ? "Fictional opening worksheet" : "Opening worksheet"} aria-busy={busy}>
+   <p>Record the {testWorkspace ? "fictional" : "verified"} balances and evidence for a proposed cutover. Saving this worksheet has no effect on the ledger.</p>
    <button type="button" className="secondary" disabled={busy||!!pending} onClick={()=>load(null)}>Load opening worksheet</button>
    <p role="status">{message}</p>
    {pending&&<div className={styles.openingGroup}>

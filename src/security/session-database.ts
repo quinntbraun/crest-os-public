@@ -1,3 +1,4 @@
+import {analyticalLimits,closingLimits} from '../reports/analytical-reads.ts';
 import {knownUnclassifiedWorkspaceRefusal} from '../bookkeeping/unclassified-workspace-refusals.ts';
 import {SessionAvailabilityError} from './session-availability-error.ts';
 import {knownDuplicateReviewRefusal} from './close-duplicate-command-refusal.ts';
@@ -17,7 +18,7 @@ import pg from 'pg';
 import {supplierPayableReviewRefusals as supplierPayableReadRefusals} from '../bookkeeping/expenses/supplier-payable-review-contract.ts';
 export type SessionDatabaseConfiguration={connectionString:string;environment:'production'|'test';testDiagnostic?:(detail:Readonly<{component:string;stage:string;code:string;aborted:boolean;elapsedMs?:number}>)=>void};
 type Query=(text:string,values:unknown[])=>Promise<unknown>;
-type ConnectionProfile='read'|'admission'|'refresh'|'command'|'contact-import';
+type ConnectionProfile='read'|'admission'|'refresh'|'command'|'contact-import'|'analytical'|'month-close';
 // Trusted server SQL only. No caller-supplied identifiers or browser exposure.
 export function sessionDatabase(config:SessionDatabaseConfiguration){return databaseForRole(config,'crest_web');}
 export function custodyPhotoDispatcherDatabase(config:SessionDatabaseConfiguration&ProductionCapabilityConfiguration){
@@ -84,15 +85,24 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
   async function connection<T>(signal:AbortSignal,profile:ConnectionProfile,work:(query:Query,signal:AbortSignal)=>Promise<T>):Promise<T>{
     let convertedCustomerError:unknown,knownFinanceCommandError:unknown,unclassifiedWorkspaceError:unknown,rollbackConfirmed=false;
     if(signal.aborted)throw new Error('SESSION_DATABASE_FAILED');
-    const transaction=profile!=='read',command=profile==='command',refresh=profile==='refresh',importWorker=profile==='contact-import';
+    const monthClose=profile==='month-close';
+    const analytical=profile==='analytical'||monthClose;
+    const limits=monthClose?closingLimits:analyticalLimits;
+    if(analytical&&role!=='crest_finance_preview')throw new Error('SESSION_DATABASE_CONFIGURATION_REQUIRED');
+    const transaction=profile!=='read',command=profile==='command'||monthClose,refresh=profile==='refresh',importWorker=profile==='contact-import';
     let diagnosticStage='connect';const diagnosticStarted=Date.now();
     const controller=new AbortController(),combined=AbortSignal.any([signal,controller.signal]);
-    const createClient=()=>new pg.Client({connectionString,ssl,connectionTimeoutMillis:1000,statement_timeout:importWorker?240000:command?10000:refresh?11000:1500,lock_timeout:command||importWorker?3000:refresh?10000:750,
-      query_timeout:importWorker?245000:command?11000:refresh?12000:2000,options:'-c role='+role,
-      application_name:importWorker?role:command?'crest_business_command':refresh?'crest_session_refresh':'crest_session_lifecycle'});
+    const createClient=()=>new pg.Client({
+      connectionString,ssl,connectionTimeoutMillis:1000,
+      statement_timeout:analytical?limits.statementMs:importWorker?240000:command?10000:refresh?11000:1500,
+      lock_timeout:command||importWorker||analytical?3000:refresh?10000:750,
+      query_timeout:analytical?limits.queryMs:importWorker?245000:command?11000:refresh?12000:2000,
+      options:'-c role='+role,
+      application_name:analytical?'crest_checked_report':importWorker?role:command?'crest_business_command':refresh?'crest_session_refresh':'crest_session_lifecycle',
+    });
     let client=createClient(),connected=false;const connectionEnded=()=>{if(transaction||connected)controller.abort();};
     const watch=(current:pg.Client)=>{current.on('error',connectionEnded);current.once('end',connectionEnded);};watch(client);
-    const timer=setTimeout(()=>controller.abort(),importWorker?275000:command||refresh?15000:3000);timer.unref();
+    const timer=setTimeout(()=>controller.abort(),analytical?limits.connectionMs:importWorker?275000:command||refresh?15000:3000);timer.unref();
     const abort=()=>{void client.end().catch(()=>undefined);};combined.addEventListener('abort',abort,{once:true});
     const interrupted=new Promise<never>((_,reject)=>combined.addEventListener('abort',()=>reject(new Error('SESSION_DATABASE_FAILED')),{once:true}));
     try{
@@ -137,7 +147,8 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
         if(!transaction)return work(query,combined);
         await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
         try{
-          await client.query(importWorker?
+          await client.query(analytical?
+            "SET LOCAL idle_in_transaction_session_timeout='12s'; SET LOCAL transaction_timeout='"+limits.transactionMs+"ms'":importWorker?
             "SET LOCAL idle_in_transaction_session_timeout='12s'; SET LOCAL transaction_timeout='270s'":profile==='admission'?
             "SET LOCAL idle_in_transaction_session_timeout='3s'; SET LOCAL transaction_timeout='3s'":
             "SET LOCAL idle_in_transaction_session_timeout='12s'; SET LOCAL transaction_timeout='15s'");
@@ -254,6 +265,8 @@ function databaseForRole(config:SessionDatabaseConfiguration,role:'crest_web'|'c
   }
   const query=async(text:string,values:unknown[],signal:AbortSignal)=>connection(signal,'read',current=>current(text,values));
   return Object.assign(query,{transaction:<T>(work:(query:Query,signal:AbortSignal)=>Promise<T>,signal:AbortSignal)=>connection(signal,'refresh',work),
+    monthCloseTransaction:<T>(work:(query:Query,signal:AbortSignal)=>Promise<T>,signal:AbortSignal)=>connection(signal,'month-close',work),
+    analyticalTransaction:<T>(work:(query:Query,signal:AbortSignal)=>Promise<T>,signal:AbortSignal)=>connection(signal,'analytical',work),
     commandTransaction:<T>(work:(query:Query,signal:AbortSignal)=>Promise<T>,signal:AbortSignal)=>connection(signal,role==='crest_legacy_contact_dispatch'?'contact-import':'command',work),
     admissionTransaction:<T>(work:(query:Query,signal:AbortSignal)=>Promise<T>,signal:AbortSignal)=>connection(signal,'admission',work)});
 }

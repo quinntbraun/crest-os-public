@@ -20,6 +20,6 @@ export async function openProductionPhotoRuntime(input:ProductionPhotoConfigurat
   const [key,cert,ca]=await Promise.all([read(target.keyFile,65536,true),read(target.certFile,65536,false),read(target.caFile,65536,false)]);
   worker=createPhotoWorkerClient({origin:target.origin,businessId,storageBinding:photoStorageBinding(config.storage,businessId),serverFingerprint:target.serverFingerprint,tls:{key,cert,ca}});
   storage=createR2ObjectStore(config.storage);const ownedStore=storage,ownedWorker=worker;
-  return Object.freeze({objects:ownedStore.store,stagingOrigin:`https://${config.storage.accountId}.r2.cloudflarestorage.com`,dispatch:ownedWorker.dispatch,close(){ownedWorker.close();ownedStore.close();}});
+  return Object.freeze({objects:ownedStore.store,stagingOrigin:`https://${config.storage.accountId}.r2.cloudflarestorage.com`,dispatch:ownedWorker.dispatch,serviceDispatch:ownedWorker.serviceDispatch,close(){ownedWorker.close();ownedStore.close();}});
  }catch{worker?.close();storage?.close();throw Error('PRODUCTION_PHOTO_CONFIGURATION_REQUIRED');}
 }

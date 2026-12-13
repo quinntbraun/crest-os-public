@@ -1,4 +1,5 @@
 import 'server-only';
+import {allowFileBody} from '../../files/upload-deadlines.ts';
 import {createHash} from 'node:crypto';
 import {createTrustedTransport} from '../../security/trusted-transport.ts';
 import type {IngressConfiguration,transportFromIncomingMessage} from '../../security/trusted-transport.ts';
@@ -76,7 +77,8 @@ export function createReceiptHttp(config:Config,provider:Parameters<typeof creat
     &&destination.searchParams.has('X-Amz-Signature')&&bounded.body
     &&bounded.headers.get('content-type')===reservation.declaredType
     &&bounded.headers.get('content-length')===String(reservation.byteSize));
-   const body=boundedFileStream(bounded.body,reservation.byteSize,signal);
+   allowFileBody(request);
+    const body=boundedFileStream(bounded.body,reservation.byteSize,signal);
    submitted=true;
    const response=await fetch(destination,{method:'PUT',headers:{...capability.headers,'content-length':String(reservation.byteSize)},
     signal,body,duplex:'half',cache:'no-store',redirect:'error'} as RequestInit);

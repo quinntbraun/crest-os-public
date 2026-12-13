@@ -38,9 +38,10 @@ export function AccountingReports({context,navigation,onNavigate,onAccessDenied}
    {current.id==='ledger'&&(context.openingPostedReports?<OpeningLedger key={businessId} businessId={businessId} onAccessDenied={onAccessDenied} pdfAvailable={context.reportPdfDownloads===true} initialThrough={navigation.ledgerThrough}
     onThroughChange={ledgerThrough=>onNavigate({ledgerThrough})}/>:<TrialBalance businessId={businessId} onAccessDenied={onAccessDenied} initialThrough={navigation.ledgerThrough}
     onThroughChange={ledgerThrough=>onNavigate({ledgerThrough})}/>)}
-   {current.id==='income'&&<RecordedIncomeStatement businessId={businessId} onAccessDenied={onAccessDenied} pdfAvailable={context.reportPdfDownloads===true} initialFrom={navigation.incomeFrom}
-    initialThrough={navigation.incomeThrough} onFromChange={incomeFrom=>onNavigate({incomeFrom})}
-    onThroughChange={incomeThrough=>onNavigate({incomeThrough})}/>}
+   {current.id === 'income' && <RecordedIncomeStatement key={businessId} businessId={businessId}
+    onAccessDenied={onAccessDenied} pdfAvailable={context.reportPdfDownloads === true}
+    initialFrom={navigation.incomeFrom} initialThrough={navigation.incomeThrough}
+    onDatesChange={(incomeFrom, incomeThrough) => onNavigate({incomeFrom, incomeThrough})}/>}
    {current.id==='funds'&&<CustomerFundsReport businessId={businessId} onAccessDenied={onAccessDenied} includesExcess={context.excessReceipts===true}
     includesRefundTransfers={context.refundTransfers===true} downloadAccessAvailable={context.reportPdfDownloads===true} initialThrough={navigation.fundsThrough}
     onThroughChange={fundsThrough=>onNavigate({fundsThrough})}/>}

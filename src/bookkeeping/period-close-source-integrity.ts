@@ -1,3 +1,4 @@
+import {physicalContext} from './physical-source-evidence.ts';
 import 'server-only';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -26,6 +27,7 @@ function commandJsonb(value:unknown):string{
 const payloadHash=(value:unknown)=>createHash('sha256').update(commandJsonb(value),'utf8').digest('hex');
 export function verifyPeriodCloseSourceIntegrity(capture:CurrentBusinessRows){
  require(((capture.profile==='crest.owner-actual-return-business-candidate.v1'||capture.profile==='crest.current-business-rows.v15')||capture.profile==='crest.current-business-rows.v14'||capture.profile==='crest.current-business-rows.v7'||capture.profile==='crest.current-business-rows.v8'||(capture.profile==='crest.current-business-rows.v9'||(capture.profile==='crest.current-business-rows.v10'||(capture.profile==='crest.owner-custody-business-candidate.v1'||(capture.profile==='crest.owner-funding-business-candidate.v1'||capture.profile==='crest.owner-opening-business-candidate.v1')))))&&customerUuid(capture.businessId));
+ const physical=physicalContext(capture);
  const sources=new Map(capture.sources.map(source=>[source.source,source]));require(sources.size===capture.sources.length);
  for(const descriptor of periodCloseSourceAdditions){const source=sources.get(descriptor.source);require(source&&isDeepStrictEqual(source.columns,descriptor.columns));for(const row of source.rows)require(Object.keys(row).length===descriptor.columns.length&&descriptor.columns.every(key=>Object.hasOwn(row,key)&&(row[key]===null||typeof row[key]==='string'))&&row.business_id===capture.businessId);}
  function rows(name:string){const source=sources.get(name);require(source);return source.rows;}
@@ -53,7 +55,11 @@ export function verifyPeriodCloseSourceIntegrity(capture:CurrentBusinessRows){
    else{const key=JSON.stringify([item.source_namespace,item.external_id]);require(typeof item.source_namespace==='string'&&/^[a-z][a-z0-9_.-]{0,99}$/.test(item.source_namespace)&&financeAccountReviewReason(item.external_id)&&[...item.external_id].length<=200&&financeAccountReviewReason(item.payer)&&[...item.payer].length<=200&&!identities.has(key)&&BigInt(item.amount_cents)>0n&&customerDate(item.received_on)&&item.received_on<=text(row,'as_of_on')&&customerDate(item.dated_on));identities.add(key);postdated||=item.dated_on>text(row,'as_of_on');document(item.evidence_reference,item.evidence_sha256);}
   }
   require(sum.toString()===row.counted_cents&&(sum-BigInt(text(row,'book_cents'))).toString()===row.difference_cents&&['matched','mismatch','unavailable','economic_violation'].includes(text(row,'source_state'))&&(row.source_state!=='matched'||BigInt(text(row,'book_cents'))>=0n));
-  require(row.review_state===(row.source_state==='matched'&&sum===BigInt(text(row,'book_cents'))&&!postdated?'review_ready':'needs_review'));
+  const basicMatch=row.source_state==='matched'&&sum===BigInt(text(row,'book_cents'))&&!postdated;
+  // A stricter check-by-check decision is part of the authenticated receipt.
+  // Re-evaluating today's custody would rewrite prior review outcomes.
+  require(row.review_state===(basicMatch?'review_ready':'needs_review')||
+   (physical&&row.kind==='check_inventory'&&row.review_state==='needs_review'));
   const op=operations.get(text(row,'operation_id')),audit=audits.get(text(row,'audit_event_id'));require(op&&audit&&op.command_type==='finance.period_close_count.save'&&op.actor_id===row.recorded_by&&op.recovery_epoch===row.recovery_epoch&&op.schema_version==='1'&&op.result_schema_version==='1'&&op.state==='committed'&&customerInstant(op.created_at)&&customerInstant(op.committed_at)&&op.created_at<=text(row,'recorded_at')&&op.committed_at>=text(row,'recorded_at')&&op.origin==='manual'&&op.import_row_id===null&&hash(op.payload_hash));
   const ordered=[...selected].sort((a,b)=>Number(text(a,'sequence'))-Number(text(b,'sequence')));
   const detail=row.kind==='cash_count'?{kind:'cash_count',locations:ordered.map(item=>({itemId:item.item_id,location:item.location,amountCents:item.amount_cents}))}:{kind:'check_inventory',checks:ordered.map(item=>({itemId:item.item_id,sourceNamespace:item.source_namespace,externalId:item.external_id,payer:item.payer,receivedOn:item.received_on,datedOn:item.dated_on,amountCents:item.amount_cents,evidence:{reference:item.evidence_reference,sha256:item.evidence_sha256}}))};

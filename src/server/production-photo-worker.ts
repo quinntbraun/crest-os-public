@@ -1,4 +1,6 @@
 import 'server-only';
+import {createPhotoAttestationDirectory} from '../operations/owner-record-directory.ts';
+import {createServicePhotoDispatcher} from '../operations/service-photo-dispatch.ts';
 import {isAbsolute} from 'node:path';
 import compatibility from '../../release/compatibility.json' with {type:'json'};
 import {productionReleaseAccepted,readProductionProfile,readConfigurationFile} from './production-configuration.ts';
@@ -47,8 +49,12 @@ class PhotoWorkerProfile{
    }};
    const directory=createDropoffPhotoDispatcherDirectory(auth.configuration,auth.provider,auth.tokens,{environment:'production',connectionString:value.workerConnectionString});
    const dispatch=createDropoffPhotoDispatch(directory,owned.store,validator);
+   const attest=createPhotoAttestationDirectory(auth.configuration,auth.provider,auth.tokens,{environment:'production',connectionString:value.workerConnectionString});
+   const service=createServicePhotoDispatcher(attest,owned.store,validator);
    const worker=createPhotoWorkerServer({host:new URL(auth.origin).host,businessId:auth.configuration.businessId,storageBinding:photoStorageBinding(value.storage,auth.configuration.businessId),clientFingerprint:value.clientFingerprint,tls:{...auth.tls,ca}},async(credential,scope,signal)=>{
     require(!uncertain);await dispatch(credential,scope,signal);require(!uncertain&&!signal.aborted);
+   },async(credential,business,photo,epoch,signal)=>{
+    require(!uncertain);await service(credential,business,photo,epoch,signal);require(!uncertain&&!signal.aborted);
    });
    return {server:worker.server,listen:auth.listen,async close(){try{await worker.close();}finally{owned.close();}}};
   }catch{storage?.close();throw Error('PRODUCTION_PHOTO_WORKER_CONFIGURATION_REQUIRED');}

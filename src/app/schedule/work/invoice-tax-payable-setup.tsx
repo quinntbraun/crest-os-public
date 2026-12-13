@@ -87,7 +87,7 @@ export function InvoiceTaxPayableSetup({ businessId, jurisdiction, issueDate, on
       setEditor(saved);
       setMessage(matches?'Original approval confirmed. Check invoice tax again.':
         absent?'The approval was not found. Review the current mapping before approving again.':
-          saved.account?'Saved mapping loaded.':'Create or reopen account 2100 in Fictional account setup.');
+          saved.account?'Saved mapping loaded.':'Open Accounting to create or reopen account 2100.');
       if (matches) onSaved();
     });
   }

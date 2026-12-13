@@ -15,7 +15,7 @@ let memory:Map<string,string>,storage:Storage,store:ReturnType<typeof createPend
 const controller=()=>createBusinessSettingsController({store,api,session,id,change:view=>states.push(view)});
 beforeEach(()=>{
   memory=new Map();storage={getItem:vi.fn(key=>memory.get(key)??null),setItem:vi.fn((key,value)=>{memory.set(key,value);}),removeItem:vi.fn(key=>{memory.delete(key);})} as unknown as Storage;store=createPendingEditStore(storage);
-  api={settings:vi.fn<typeof businessSettings.settings>().mockResolvedValue(snapshot()),rename:vi.fn<typeof businessSettings.rename>().mockResolvedValue(result()),lookup:vi.fn<typeof businessSettings.lookup>().mockResolvedValue({state:'absent'})};session=vi.fn<typeof authentication.session>().mockResolvedValue({csrfToken:randomBytes(32).toString('base64url'),expiresAt:Date.now()+60000});id=vi.fn(()=>operationId);states=[];
+  api={recovery:vi.fn<typeof businessSettings.recovery>(),settings:vi.fn<typeof businessSettings.settings>().mockResolvedValue(snapshot()),rename:vi.fn<typeof businessSettings.rename>().mockResolvedValue(result()),lookup:vi.fn<typeof businessSettings.lookup>().mockResolvedValue({state:'absent'})};session=vi.fn<typeof authentication.session>().mockResolvedValue({csrfToken:randomBytes(32).toString('base64url'),expiresAt:Date.now()+60000});id=vi.fn(()=>operationId);states=[];
 });
 it('loads only after fresh session verification and keeps credentials out of published view/storage',async()=>{
   const c=controller();await c.load();expect(c.view()).toMatchObject({phase:'ready',draft:'Synthetic current',canSave:false,busy:false});expect(session.mock.invocationCallOrder[0]).toBeLessThan(api.settings.mock.invocationCallOrder[0]!);expect(memory.size).toBe(0);expect(JSON.stringify(c.view())).not.toContain('csrfToken');
@@ -77,4 +77,17 @@ it('disposal cancels delivery and ignores late completion without deleting durab
 });
 it('invalid names and unchanged values cannot allocate IDs or create mutations',async()=>{
   const c=controller();await c.load();for(const value of ['Synthetic current','','   ','x'.repeat(201),'\ud800']){c.edit(value);await c.save();}expect(id).not.toHaveBeenCalled();expect(api.rename).not.toHaveBeenCalled();expect(memory.size).toBe(0);
+});
+
+it('only presents a real Google connection when the current server snapshot confirms it', async()=>{
+ const screen=controller();
+ api.settings.mockResolvedValue({...snapshot(),syntheticCalendarAvailable:true,calendarMode:'production'});
+ await screen.load();
+ expect(screen.view().calendarMode).toBe('production');
+ api.settings.mockResolvedValue({...snapshot(),syntheticCalendarAvailable:true});
+ await screen.load();
+ expect(screen.view().calendarMode).toBeUndefined();
+ api.settings.mockResolvedValue({...snapshot(),calendarMode:'production'});
+ await screen.load();
+ expect(screen.view().calendarMode).toBeUndefined();
 });

@@ -14,19 +14,35 @@ import {saveUnclassifiedInflowReturn,recoverUnclassifiedInflowReturn} from '../.
 import {readUnclassifiedInflowReturnPreparation} from '../../src/bookkeeping/unclassified-inflow-return-source.ts';
 
 assert.equal(process.env.CREST_ENV,'test');
-export async function exerciseUnclassifiedInflowReturn({afterWorkflow}={}){
+export async function exerciseUnclassifiedInflowReturn({afterWorkflow,currentInstallation,afterDeposit}={}){
  let cluster,sandbox;let stage='setup';
  try{
   cluster=await recoveryCluster();sandbox=await migrationSandbox(cluster.testDatabaseUrl);const target=await sandbox.database(),admin=await sandbox.connect(target);
-  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);await sandbox.apply(target,await sandbox.prefix(172));const staged=await stageUnclassified173(sandbox);await sandbox.apply(target,staged.directory);
-  const assembly=await assembleUnclassifiedInflowReturn();await sandbox.applyHeldSql(admin,assembly.sql);
+  await sandbox.apply(target,await sandbox.prefix(0),true);await installProviderSchema(admin,target);
+  let assembly;
+  if(currentInstallation){
+    await sandbox.apply(target,await sandbox.prefix(176));
+    const current=await currentInstallation(sandbox,admin,target);
+    assembly={sha256:current.migration.sha256};
+  }else{
+    await sandbox.apply(target,await sandbox.prefix(172));
+    const staged=await stageUnclassified173(sandbox);
+    await sandbox.apply(target,staged.directory);
+    assembly=await assembleUnclassifiedInflowReturn();await sandbox.applyHeldSql(admin,assembly.sql);
+  }
   const signatures=[
    'crest_commands.record_fictional_unclassified_inflow(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)',
    'crest_commands.read_fictional_unclassified_money_context(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,text,uuid,date)',
    'crest_commands.read_fictional_unclassified_inflow_return_context(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,date,text,bigint,uuid)',
    'crest_commands.record_fictional_unclassified_inflow_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)',
    'crest_commands.lookup_fictional_unclassified_inflow_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)'];
-  for(const signature of signatures){for(const role of ['crest_web','crest_export','crest_backup_reader','crest_finance_preview'])assert.equal((await admin.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",[role,signature])).rows[0].allowed,false);await admin.query('GRANT EXECUTE ON FUNCTION '+signature+' TO crest_finance_preview');}
+  for(const signature of signatures){
+    for(const role of ['crest_web','crest_export','crest_backup_reader','crest_finance_preview']){
+      const result=await admin.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",[role,signature]);
+      assert.equal(result.rows[0].allowed,role==='crest_finance_preview'&&Boolean(currentInstallation));
+    }
+    if(!currentInstallation)await admin.query('GRANT EXECUTE ON FUNCTION '+signature+' TO crest_finance_preview');
+  }
   const web=await sandbox.connect(target),finance=await sandbox.connect(target);await web.query('SET ROLE crest_web');await finance.query('SET ROLE crest_finance_preview');const bootstrap=(await admin.query("SELECT id FROM crest_private.actors WHERE system_key='security_bootstrap'")).rows[0].id,owner=await createConfirmedBookingFixture({client:admin,web,bootstrap})();
   await admin.query("INSERT INTO crest_private.finance_controls(business_id,recovery_authority_id,created_by,origin) SELECT $1,id,$2,'system' FROM crest_private.business_recovery_authorities WHERE business_id=$1",[owner.business,owner.actor]);
   const tx=async work=>{await finance.query('BEGIN');try{const result=await work();await finance.query('COMMIT');return result;}catch(error){await finance.query('ROLLBACK');throw error;}};
@@ -45,6 +61,11 @@ export async function exerciseUnclassifiedInflowReturn({afterWorkflow}={}){
   const prepare=async(action,cents,parent=null,on=month)=>{const c=await context(action,cents,parent,on);return {schemaVersion:1,businessId:owner.business,reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,returnId:randomUUID(),moneyMovementId:randomUUID()},itemId:draft.reference.itemId,fundingOriginId:draft.reference.fundingOriginId,action,cents,effectiveOn:on,channel:{channelId,version:'1'},expectedRevision:c.revision,sourceSha256:c.sourceSha256,rangeSelectionSha256:c.selection.sha256,reversesId:parent,originalSourceSha256:c.parent?.sourceSha256??null,externalEvidence:{envelopeId:randomUUID(),identity:{namespace:'SyntheticBankTxn',id:randomUUID()},rawReference:'Synthetic independently documented '+action,confirmedOn:on,signedCents:action==='return'?'-'+cents:cents,providerStatus:'confirmed',evidence},confirmation:{kind:action==='return'?'mistaken_incoming':'linked_bank_recredit',confirmed:true,evidence},approval:{actorId:owner.actor,evidence},reason:'Synthetic owner-confirmed '+action};};
   const record=body=>tx(()=>saveUnclassifiedInflowReturn(query,owner.auth(),owner.business,owner.epoch,body));
   const recover=body=>tx(()=>recoverUnclassifiedInflowReturn(query,owner.auth(),owner.business,owner.epoch,body));
+  if(afterDeposit){
+    stage='identification';
+    return await afterDeposit({sandbox,target,admin,web,finance,owner,query,auth,call,save,tx,
+      month,accountId,clearingId,channelId,evidence,draft,initial,prepare,record,recover});
+  }
   const footprint=async()=>{const result=[];for(const source of ['unclassified_money_items','unclassified_inflow_returns','funding_origins','funding_partitions','financial_events','money_movements','journal_entries','journal_lines'])result.push({source,rows:(await admin.query('SELECT to_jsonb(t)::text AS value FROM crest.'+source+' t ORDER BY to_jsonb(t)::text')).rows});return result;};
   const balances=async cents=>{assert.equal((await admin.query('SELECT sum(signed_cents)::text AS n FROM crest.money_movements WHERE business_id=$1',[owner.business])).rows[0].n,cents);assert.equal((await admin.query('SELECT sum(credit_cents-debit_cents)::text AS n FROM crest.journal_lines WHERE(business_id,account_id)=($1,$2)',[owner.business,clearingId])).rows[0].n,cents);};
   stage='return';const returned=await prepare('return','300');assert.equal((await recover(returned)).state,'absent');const saved=await record(returned);assert.equal(saved.state,'committed');assert.deepEqual(saved.receipt.ranges,[{offsetCents:'0',cents:'300'}]);assert.equal(saved.receipt.unidentifiedCents,'700');await balances('700');
@@ -72,7 +93,7 @@ export async function exerciseUnclassifiedInflowReturn({afterWorkflow}={}){
   }finally{await finance.query('ROLLBACK');await other.query('ROLLBACK');await waiting;}
   await balances('300');assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.unclassified_inflow_returns WHERE operation_id=$1',[second.reference.operationId])).rows[0].n,0);
   assert.equal((await admin.query('SELECT cents::text AS n FROM crest.funding_origins WHERE id=$1',[draft.reference.fundingOriginId])).rows[0].n,'1000');assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.customer_fund_lots WHERE origin_id=$1',[draft.reference.fundingOriginId])).rows[0].n,0);
-  if(afterWorkflow)await afterWorkflow({sandbox,target,admin,owner,requests:[returned,recredit,future,first],absentRequests:[aborted,second],rootId:draft.reference.fundingOriginId,expectedMoneyCents:'300'});
+  if(afterWorkflow)await afterWorkflow({sandbox,target,admin,owner,finance,web,query,auth,call,save,tx,prepare,record,month,later,draft,initial,channelId,requests:[returned,recredit,future,first],absentRequests:[aborted,second],rootId:draft.reference.fundingOriginId,expectedMoneyCents:'300'});
   console.log(JSON.stringify({sourceSha256:assembly.sha256,actualDeposit:'1000',actualReturn:'900',actualBankRecredit:'200',remainingUnidentified:'300',duplicateNoPosting:true,originalReceiptUnchanged:true,staleReviewRefused:true,parentCapacityEnforced:true,duplicateBankEvidenceRefused:true,lateRollback:true,extraJournalRefused:true,backdatedReuseRefused:true,concurrentReturnsSerialized:true,rootPreserved:true,normalRuntimeEnabled:false,completeBackup:false}));
  }catch(error){console.error('SYNTHETIC_INFLOW_RETURN_STAGE',stage);throw error;}finally{await sandbox?.close();await cluster?.close();}
 }

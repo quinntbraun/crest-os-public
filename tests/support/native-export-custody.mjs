@@ -1,3 +1,11 @@
+import {assembleNativeExportStorage184} from '../../scripts/assemble-native-export-storage184.mjs';
+import {assembleNativeExportStorage183} from '../../scripts/assemble-native-export-storage183.mjs';
+import {assembleNativeExportStorage182} from '../../scripts/assemble-native-export-storage182.mjs';
+import {assembleNativeExportStorage181} from '../../scripts/assemble-native-export-storage181.mjs';
+import {assembleNativeExportStorage180} from '../../scripts/assemble-native-export-storage180.mjs';
+import {assembleNativeExportStorage179} from '../../scripts/assemble-native-export-storage179.mjs';
+import {assembleNativeExportStorage178} from '../../scripts/assemble-native-export-storage178.mjs';
+import {assembleNativeExportStorage177} from '../../scripts/assemble-native-export-storage177.mjs';
 import assert from 'node:assert/strict';
 import {randomBytes,createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -12,12 +20,12 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 // Genuine Storage API + SQL policies. Only the fixed test origin is forwarded;
 // original response status, headers and encrypted bytes remain untouched.
 export async function nativeExportCustody({target,admin,service,lifecycle,credential,businessId,actorId,sourceSchemaVersion=173}){
- assert(sourceSchemaVersion===173||sourceSchemaVersion===175||sourceSchemaVersion===176);
+ assert(sourceSchemaVersion===173||sourceSchemaVersion===175||sourceSchemaVersion===176||sourceSchemaVersion===177||sourceSchemaVersion===178||sourceSchemaVersion===179||sourceSchemaVersion===180||sourceSchemaVersion===181||sourceSchemaVersion===182||sourceSchemaVersion===183||sourceSchemaVersion===184);
  const storage=await startNativeStorageService(target,service.issuer,admin),bucket='crest-os-private-exports',projectRef='n'.repeat(20),objects=new Map(),requests=[],key=randomBytes(32);let native,probeToken,capacityChecked=false;
  const authorize=async signal=>{const access=await lifecycle.privateExportStorageAccess(credential,signal),evidence=access.evidenceForServer();assert.equal(evidence.actorId,actorId);assert.equal(evidence.provider.issuer,service.issuer);return access.takeTokenForStorageRequest();};
  try{
   const created=await fetch(storage.origin+'/bucket',{method:'POST',headers:{authorization:'Bearer '+storage.adminToken,'content-type':'application/json'},body:JSON.stringify({id:bucket,name:bucket,public:false,file_size_limit:16777216,allowed_mime_types:['application/jose+json']})});assert.equal(created.status,200);
-  const adapter=await (sourceSchemaVersion===176?assembleNativeExportStorage176:sourceSchemaVersion===175?assembleNativeExportStorage175:assembleNativeExportStorage173)();
+  const adapter=await (sourceSchemaVersion===184?assembleNativeExportStorage184:sourceSchemaVersion===183?assembleNativeExportStorage183:sourceSchemaVersion===182?assembleNativeExportStorage182:sourceSchemaVersion===181?assembleNativeExportStorage181:sourceSchemaVersion===180?assembleNativeExportStorage180:sourceSchemaVersion===179?assembleNativeExportStorage179:sourceSchemaVersion===178?assembleNativeExportStorage178:sourceSchemaVersion===177?assembleNativeExportStorage177:sourceSchemaVersion===176?assembleNativeExportStorage176:sourceSchemaVersion===175?assembleNativeExportStorage175:assembleNativeExportStorage173)();
   const policy=sourceSchemaVersion>=175?adapter.sql:await readFile(new URL('../../'+adapter.proposal,import.meta.url),'utf8');
   await admin.query('BEGIN');try{await admin.query(policy);await admin.query('COMMIT');}catch(error){await admin.query('ROLLBACK');throw error;}
   const forward=async(input,init)=>{

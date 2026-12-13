@@ -1,3 +1,4 @@
+import {checkTransferReceipt} from './business-transfer-command-contract.ts';
 import 'server-only';
 import {customerUuid} from '../customer/customer-contract.ts';
 import {financeAccountReviewReason} from './finance-account-contract.ts';
@@ -16,10 +17,7 @@ export async function saveBusinessTransfer(query:Query,args:unknown[],businessId
  // operation, submitted body, or response comparison while SQL is in flight.
  const body=JSON.stringify(request.body),operation=request.operation;
  const result=parseBusinessTransferOutcome(await query('SELECT crest_commands.record_fictional_business_transfer('+auth+',$9::uuid,$10::uuid,$11::jsonb) AS result',[...authority,epoch,operation.operationId,body]),businessId,operation,epoch,'save');
- if(result.state==='committed'){
-  const receipt=result.receipt,b=request.body;require(receipt.kind===b.kind&&receipt.actualOn===b.actualOn&&receipt.grossCents===b.grossCents&&receipt.netCents===b.netCents&&receipt.feeState===b.feeState&&receipt.feeCents===b.feeCents);
-  if(b.expectedRemainingCents!==null)require(receipt.remainingTransitCents===(BigInt(b.expectedRemainingCents)-BigInt(b.grossCents)).toString());
- }
+ if(result.state==='committed')checkTransferReceipt(result.receipt,request.body);
  return result;
 }
 export async function recoverBusinessTransfer(query:Query,args:unknown[],businessId:string,reviewEpoch:string,input:unknown){

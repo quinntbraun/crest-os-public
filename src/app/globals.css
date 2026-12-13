@@ -361,6 +361,9 @@ input:not([type='checkbox']),select,textarea { font-size:1rem; border-color:#827
 .expense-posting-facts dd { margin:0; font-weight:600; }
 .expense-posting-dates { display:grid; gap:.75rem; }
 .expense-posting-dates input { min-width:0; }
+.expense-posting-evidence { overflow-wrap:anywhere; }
+.expense-posting-evidence .expense-funding-confirm { display:flex; gap:.7rem; align-items:flex-start; min-height:44px; }
+.expense-posting-evidence .expense-funding-confirm input { flex:0 0 1.4rem; width:1.4rem; min-height:1.4rem; margin:.15rem 0 0; }
 .expense-posting-evidence { display:grid; gap:.75rem; min-width:0; margin:0; padding:.75rem; border:1px solid var(--line); border-radius:var(--radius); }
 @media (min-width:768px) { .expense-posting-dates { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .trial-balance table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:.9375rem; }

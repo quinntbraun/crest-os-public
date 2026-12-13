@@ -54,7 +54,7 @@ export function parseSupplierSettlementOptions(value:unknown,businessId:string,p
   &&typeof value.openPeriod==='boolean'&&Array.isArray(value.channels)&&value.channels.length<=180);
  const channels=value.channels.map((channel:unknown)=>{
   check(exact(channel,['channelId','version','label','kind'])&&customerUuid(channel.channelId)&&customerVersion(channel.version)
-   &&text(channel.label)&&[...channel.label].length<=200&&(channel.kind==='bank'||channel.kind==='wallet'));
+   &&text(channel.label)&&[...channel.label].length<=200&&(channel.kind==='bank'||channel.kind==='wallet'||channel.kind==='cash'));
   return {channelId:channel.channelId,version:channel.version,label:channel.label,kind:channel.kind};
  });
  check(new Set(channels.map(channel=>channel.channelId)).size===channels.length);

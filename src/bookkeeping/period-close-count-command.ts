@@ -2,7 +2,7 @@ import 'server-only';
 import {customerUuid} from '../customer/customer-contract.ts';
 import {parseInvoiceSetupRead} from './invoice-setup-contract.ts';
 import {parsePeriodCloseBalanceControls} from './period-close-balance-contract.ts';
-import {preparePeriodClosePhysicalCount} from './period-close-physical-count-contract.ts';
+import {preparePeriodClosePhysicalCount,savedCountWarnings} from './period-close-physical-count-contract.ts';
 import {parsePeriodCloseCountSaveRequest,parsePeriodCloseCountOperation,parsePeriodCloseCountRetirement,parsePeriodCloseCountOutcome} from './period-close-count-command-contract.ts';
 type Query=(sql:string,values:unknown[])=>Promise<unknown>;
 const authority='$1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid';
@@ -22,7 +22,10 @@ export async function savePeriodClosePhysicalCount(query:Query,args:unknown[],bu
  const body={schemaVersion:1,businessId,periodId:prepared.periodId,periodGeneration:prepared.periodGeneration,accountId:prepared.accountId,sourceSha256:prepared.sourceSha256,asOfOn:prepared.asOfOn,observedAt:prepared.observedAt,reason:prepared.reason,evidence:prepared.evidence,detail:prepared.detail};
  const raw=await query('SELECT crest_commands.'+(ownerBalances?'save_fictional_period_close_physical_count_v167':ownerMoneyReports==='actualReturn'?'save_fictional_period_close_physical_count_v157':ownerMoneyReports?'save_fictional_period_close_physical_count_with_owner_money':feeReports?'save_fictional_period_close_physical_count_with_fees':'save_fictional_period_close_physical_count')+'('+authority+',$9::uuid,$10::uuid,$11::bigint,$12::jsonb) AS result',[...args,epoch,request.operation.operationId,request.expectedRevision,JSON.stringify(body)]);
  const result=parsePeriodCloseCountOutcome(raw,businessId,request.operation,epoch,'save');
- if(result.state==='committed')require(result.receipt.revision===(BigInt(request.expectedRevision)+1n).toString()&&result.receipt.sourceSha256===prepared.sourceSha256&&result.receipt.periodGeneration===prepared.periodGeneration&&result.receipt.asOfOn===prepared.asOfOn&&result.receipt.bookCents===prepared.bookCents&&result.receipt.countedCents===prepared.countedCents&&result.receipt.differenceCents===prepared.differenceCents&&result.receipt.reviewState===prepared.state);
+ if(result.state==='committed'){
+  savedCountWarnings(prepared,result.receipt.reviewState);
+  require(result.receipt.revision===(BigInt(request.expectedRevision)+1n).toString()&&result.receipt.sourceSha256===prepared.sourceSha256&&result.receipt.periodGeneration===prepared.periodGeneration&&result.receipt.asOfOn===prepared.asOfOn&&result.receipt.bookCents===prepared.bookCents&&result.receipt.countedCents===prepared.countedCents&&result.receipt.differenceCents===prepared.differenceCents);
+ }
  return result;
 }
 export async function recoverPeriodClosePhysicalCount(query:Query,args:unknown[],businessId:string,reviewEpoch:string,input:unknown,reason?:string){

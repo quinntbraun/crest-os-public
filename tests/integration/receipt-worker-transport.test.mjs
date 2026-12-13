@@ -27,12 +27,12 @@ before(async()=>{
  }else{serverTls=await browserTestTls();clientTls=await browserTestTls();otherTls=await browserTestTls();}
 });
 after(()=>{serverTls?.key.fill(0);clientTls?.key.fill(0);otherTls?.key.fill(0);});
-async function fixture(dispatch,clientFingerprint,kind='receipt'){
+async function fixture(dispatch,clientFingerprint,kind='receipt',serviceDispatch){
  // Reserve an OS-selected loopback port, release it, then bind this exact port.
  // A collision fails this fixture instead of silently changing its identity.
  const reservation=createServer();await new Promise(resolve=>reservation.listen(0,'127.0.0.1',resolve));const port=reservation.address().port;
  await new Promise(resolve=>reservation.close(resolve));
- const host=`localhost:${port}`,factory={'receipt':createReceiptWorkerServer,'custody-photo':createPhotoWorkerServer,'supplier-original':createSupplierWorkerServer,'opening-document':createOpeningDocumentWorkerServer}[kind],worker=factory({host,businessId,storageBinding,clientFingerprint:clientFingerprint??pin(clientTls),tls:{...serverTls,ca:clientTls.cert}},dispatch);
+ const host=`localhost:${port}`,factory={'receipt':createReceiptWorkerServer,'custody-photo':createPhotoWorkerServer,'supplier-original':createSupplierWorkerServer,'opening-document':createOpeningDocumentWorkerServer}[kind],worker=factory({host,businessId,storageBinding,clientFingerprint:clientFingerprint??pin(clientTls),tls:{...serverTls,ca:clientTls.cert}},dispatch,serviceDispatch);
  await new Promise((resolve,reject)=>{worker.server.once('error',reject);worker.server.listen(port,'127.0.0.1',resolve);});
  const config={origin:`https://${host}`,businessId,storageBinding,serverFingerprint:pin(serverTls),tls:{...clientTls,ca:serverTls.cert}};
  const clients=[];let stopping;
@@ -163,6 +163,19 @@ test('photo workers refuse receipt endpoints, receipt payloads, foreign storage 
   const receipt={version:1,credential,businessId,storageBinding,receiptId,operationId};
   for(const body of [receipt,{...input,storageBinding:randomBytes(32).toString('hex')},{...input,candidate:{status:'Available'}}])assert.equal((await raw(f.config,JSON.stringify(body),{},'/v1/custody-photos/verify')).status,503);
   assert.equal((await raw(f.config,JSON.stringify(receipt))).status,503);assert.equal(calls,0);
+ }finally{await f.close();}
+});
+test('service photo attestation is scoped to one recovery epoch on a distinct mutual TLS route',async()=>{
+ const photoId=randomUUID(),epoch=randomUUID(),calls=[];
+ const f=await fixture(async()=>assert.fail('wrong dispatcher'),undefined,'custody-photo',
+  async(...args)=>{calls.push(args.slice(0,4));});
+ const route='/v1/service-photos/verify',input={version:1,businessId,credential,storageBinding,photoId,epoch};
+ try{
+  await f.client().serviceDispatch(credential,businessId,photoId,epoch,signal());
+  for(const body of [{...input,jobVehicleId:randomUUID()},{...input,epoch:null},{...input,storageBinding:'a'.repeat(64)},
+   {...input,businessId:randomUUID()},{...input,metadata:{}}])assert.equal((await raw(f.config,JSON.stringify(body),{},route)).status,503);
+  assert.equal((await raw(f.config,JSON.stringify(input),{},'/v1/custody-photos/verify')).status,503);
+  assert.deepEqual(calls,[[credential,businessId,photoId,epoch]]);
  }finally{await f.close();}
 });
 test('the supplier protocol delivers exact original/operation IDs over mutual TLS',async()=>{

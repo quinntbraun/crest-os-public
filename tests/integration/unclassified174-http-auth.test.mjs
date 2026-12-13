@@ -1,3 +1,7 @@
+import {stageOwnerOperations177} from '../../scripts/assemble-owner-operations177.mjs';
+import {exerciseOwnerActivityBrowser} from '../support/owner-activity177-browser.mjs';
+import {exerciseClearingBrowser} from '../support/clearing177-browser.mjs';
+import {formatMoney} from '../../src/reports/owner-metrics.ts';
 import {seedOpeningPayableWithdrawal176,verifyOpeningPayableWithdrawal176} from '../support/opening-payable-withdrawal176.mjs';
 import {seedCloseTaxSupplier167} from '../support/period-close-tax-supplier167.mjs';
 import {resolutionReference176SourceProfile} from '../../src/tooling/resolution-reference176-identity.ts';
@@ -61,8 +65,11 @@ assert(process.env.CREST_TEST_RECOGNITION176_HTTP===undefined||process.env.CREST
 const capitalMode=process.env.CREST_TEST_CAPITAL176_HTTP==='1';
 const bankReturnMode=process.env.CREST_TEST_BANK_RETURN176_HTTP==='1';
 const resolution176=process.env.CREST_TEST_RESOLUTION176_HTTP==='1',current175=resolution176||process.env.CREST_TEST_ACCOUNTING175_HTTP==='1';
+assert([undefined,'1'].includes(process.env.CREST_TEST_OWNER_ACTIVITY177_HTTP));
+const activity177=process.env.CREST_TEST_OWNER_ACTIVITY177_HTTP==='1';
+assert(!activity177||resolution176&&reports176&&!completeJournal176);
 
-test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:recognitionMode||capitalCorrectionMode||distributionCorrectionMode||expenseCorrectionMode||payableCorrectionMode||transferCorrectionMode||bankReversalMode?600000:300000},async()=>{
+test(activity177?'owner 177 reports reconcile sources via MFA, HTTPS, Chromium and WebKit':'genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record one outgoing movement, recover a lost committed response and preserve paused originals',{timeout:activity177?900000:recognitionMode||capitalCorrectionMode||distributionCorrectionMode||expenseCorrectionMode||payableCorrectionMode||transferCorrectionMode||bankReversalMode?600000:300000},async()=>{
  let service,server,http,credentialHash,webIdentity,financeIdentity,provider,tokens,config,credential,verified,requestCsrf,sandboxOwner;
  const logins=[];
  let baselinePermissions;
@@ -98,7 +105,8 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
    if(payableMode&&!openingPayableMode){const requestedOn=(await admin.query('SELECT min(effective_on)::text AS date FROM crest.financial_events WHERE business_id=$1',[owner.business])).rows[0].date;await seedCloseTaxSupplier167({sandbox,target,admin,finance,owner,directory:sandbox.workspace,requestedOn,imageBackground:'#5a7842',evidenceName:'synthetic-unpaid-bill.png'});}
    if(current175){const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baselinePermissions.size);for(const row of permissions){assert(baselinePermissions.has(row.signature));if(!baselinePermissions.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}const next=await assembleCurrentAccounting175();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');");}
    if(resolution176){const next=await assembleResolutionReference176();await sandboxOwner.applyHeldSql(admin,next.sql+"\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+next.migrationVersion+"','"+next.migrationName+"');" );}
-   const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory,{reports176});
+   if(activity177)await stageOwnerOperations177(sandboxOwner,admin);
+   const browserDirectory='.local/unclassified174-browser-'+randomUUID(),assets=await buildUnclassified174Browser(browserDirectory,{reports176,ownerActivity:activity177});
    server=createBoundedNodeServer(await browserTestTls());await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
    const origin='https://127.0.0.1:'+server.address().port;
    const handler=createFinanceAccountHttp({...config,origin,businessId:owner.business,ingress:{kind:'direct'}},financeIdentity,provider,tokens,{...Object.fromEntries(financeRuntimeFeatureNames.map(name=>[name,true])),syntheticOwnerWorkspace167:true,syntheticUnclassified174:true,...(completeJournal176?{syntheticReportPdfDownloads:true}:{}),...(reports176||payableCorrectionMode?{diagnostic:detail=>console.log(JSON.stringify({financeHttpDiagnostic:detail}))}:{})});
@@ -108,9 +116,9 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
     try{
      const assetPath=new URL(incoming.url,origin).pathname;
      if(incoming.method==='GET'){
-      const content=assetPath==='/accounting-acceptance'?assets.html:assetPath==='/workspace.js'?assets.js:assetPath==='/workspace.css'?assets.css:assets.chunks.has(assetPath)?assets.chunks.get(assetPath):assetPath==='/fonts/IBMPlexSans-Regular.woff2'||assetPath==='/fonts/IBMPlexSans-SemiBold.woff2'?await readFile('public'+assetPath):null;
+      const content=(assetPath==='/accounting-acceptance'||activity177&&['/reports/review','/settings/accounts/clearing'].includes(assetPath))?assets.html:assetPath==='/workspace.js'?assets.js:assetPath==='/workspace.css'?assets.css:assets.chunks.has(assetPath)?assets.chunks.get(assetPath):assetPath==='/fonts/CrestReportSans-Regular.ttf'||assetPath==='/fonts/CrestReportSans-SemiBold.ttf'||assetPath==='/fonts/IBMPlexSans-Regular.woff2'||assetPath==='/fonts/IBMPlexSans-SemiBold.woff2'?await readFile('public'+assetPath):null;
       if(!content){outgoing.writeHead(404);outgoing.end();return;}
-      outgoing.writeHead(200,{'content-type':assetPath.endsWith('.js')?'text/javascript; charset=utf-8':assetPath.endsWith('.css')?'text/css; charset=utf-8':assetPath.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'});outgoing.end(content);return;
+      outgoing.writeHead(200,{'content-type':assetPath.endsWith('.js')?'text/javascript; charset=utf-8':assetPath.endsWith('.css')?'text/css; charset=utf-8':assetPath.endsWith('.ttf')?'font/ttf':assetPath.endsWith('.woff2')?'font/woff2':'text/html; charset=utf-8','cache-control':'private, no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'});outgoing.end(content);return;
      }
      const controller=new AbortController();incoming.once('aborted',()=>controller.abort());const headers=new Headers();for(let i=0;i<incoming.rawHeaders.length;i+=2)headers.append(incoming.rawHeaders[i],incoming.rawHeaders[i+1]);
      const path=new URL(incoming.url,origin),request=new Request(path,{method:incoming.method,headers,signal:controller.signal,...(!['GET','HEAD'].includes(incoming.method)?{body:Readable.toWeb(incoming),duplex:'half'}:{})});
@@ -131,6 +139,32 @@ test('genuine MFA and HTTPS on'+(resolution176?176:current175?175:174)+' record 
     catch{throw Error('SYNTHETIC_HTTP_RESPONSE_UNAVAILABLE');}
    }
    const context=await post('context',{});assert.equal(context.status(),200);assert.equal(context.headers()['x-crest-unclassified-outflows-174'],'1');if(reports176)assert.equal(context.headers()['x-crest-unclassified-reports-176'],'1');const binding=context.headers()['x-crest-edit-binding'];assert(binding);
+   if(activity177){
+    assert.equal(context.headers()['x-crest-owner-activity'],'1');
+    assert.equal(context.headers()['x-crest-clearing'],'1');
+    const {first,last}= (await admin.query("SELECT min(effective_on)::text AS first,(clock_timestamp() AT TIME ZONE 'UTC')::date::text AS last FROM crest.financial_events WHERE business_id=$1",[owner.business])).rows[0];
+    const filter={fromOn:first,throughOn:last,metric:null,dimension:null,group:null,offset:0,snapshot:null};
+    const combined=await post('owner-activity',filter,binding);
+    assert.equal(combined.status(),200);
+    const report=await combined.json();
+    const statement=await post('opening-report-income',{fromOn:first,throughOn:last},binding);
+    assert.equal(statement.status(),200);
+    assert.equal(report.totals.incomeCents,(await statement.json()).netIncomeCents);
+    assert(BigInt(report.totals.expenseCents)>0n);
+    assert.equal(BigInt(report.totals.heldCents),BigInt(report.totals.receivedCents));
+    assert.equal(report.totals.unknownOutCents,'2');
+    assert.equal((await post('owner-activity',{...filter,metric:'expenseCents',snapshot:'a'.repeat(64)},binding)).status(),409);
+    assert.notEqual((await post('owner-activity',filter,'invalid-binding')).status(),200);
+    assert.notEqual((await post('owner-activity',filter,binding,{origin:'https://other.example.test'})).status(),200);
+    const list={reviewEpoch:owner.epoch,intent:'list',payload:{kind:'inflow',section:'directory',itemId:null,cause:null,offset:0,filter:''}};
+    assert.equal((await post('unclassified-incoming-read',list,binding)).status(),200);
+    assert.notEqual((await post('unclassified-incoming-read',list,binding,{origin:'https://other.example.test'})).status(),200);
+    assert.notEqual((await post('unclassified-incoming-save',list,'invalid-binding')).status(),200);
+    assert.notEqual((await post('unclassified-incoming-read',{...list,reviewEpoch:randomUUID()},binding)).status(),200);
+    if(process.env.CREST_TEST_CLEARING_ONLY!=='1')await exerciseOwnerActivityBrowser({origin,credential,owner,admin,firstOn:first,lastOn:last,expected:formatMoney(BigInt(report.totals.incomeCents))});
+    await exerciseClearingBrowser({origin,credential,owner,admin,firstOn:first});
+    return;
+   }
    const options=await post('unclassified-outflow-options',{},binding);assert.equal(options.status(),200);assert.equal((await options.json()).ownerActorId,owner.actor);
    const original=(await admin.query('SELECT request FROM crest.unclassified_money_items WHERE business_id=$1 ORDER BY id LIMIT 1',[owner.business])).rows[0].request;
    const counts=async()=>(await admin.query('SELECT (SELECT count(*)::integer FROM crest.financial_events WHERE business_id=$1) AS events,(SELECT count(*)::integer FROM crest.money_movements WHERE business_id=$1) AS movements,(SELECT coalesce(sum(debit_cents),0)::text FROM crest.journal_lines WHERE business_id=$1) AS debits,(SELECT coalesce(sum(credit_cents),0)::text FROM crest.journal_lines WHERE business_id=$1) AS credits,(SELECT coalesce(sum(signed_cents),0)::text FROM crest.money_movements WHERE business_id=$1) AS cash_cents',[owner.business])).rows[0],before=await counts();assert.equal(before.events,openingPayableMode?2:payableMode?52:51);

@@ -1,4 +1,5 @@
 import 'server-only';
+import {allowFileBody} from '../../files/upload-deadlines.ts';
 
 import {customerUuid as uuid,customerVersion as version,exactCustomerObject as exact} from '../../customer/customer-contract.ts';
 import {fileTypes} from '../../files/validation-contract.ts';
@@ -84,6 +85,7 @@ export function createSupplierBillOriginalHttp(config:Config,provider:Parameters
      &&bounded.headers.get('content-length')===String(reservation.byteSize));
     const capability=(await access.upload(credential,businessId,id,signal)).forUpload(),destination=new URL(capability.url);
     check(destination.origin===storage.origin&&!destination.username&&!destination.password&&!destination.hash);
+    allowFileBody(request);
     const body=boundedFileStream(bounded.body,reservation.byteSize,signal);
     started=true;
     const response=await fetch(destination,{method:'PUT',headers:{...capability.headers,'content-length':String(reservation.byteSize)},

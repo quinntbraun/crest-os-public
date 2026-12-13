@@ -20,7 +20,12 @@ export function OpeningJournalReview({context}:{context:FinanceAccountContext}){
  const retainCutover=useCallback((id:string|null)=>{setCutoverId(id);if(id===null){setPreparation(null);setPreview(null);}},[]);
  const request=useRef<AbortController|null>(null),heading=useRef<HTMLHeadingElement>(null),result=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{
-  const clear=()=>{request.current?.abort();request.current=null;setWorkspace(null);setDrafts({});setPreview(null);setPreparation(null);setCutoverId(null);setBusy(false);setMessage('Reload saved balances to continue your review.');};
+  const title=heading.current;
+ if(title&&window.location.hash==='#opening-journal-title'&&!title.closest('[hidden]')){
+  title.focus({preventScroll:true});
+  title.scrollIntoView({block:'start'});
+ }
+ const clear=()=>{request.current?.abort();request.current=null;setWorkspace(null);setDrafts({});setPreview(null);setPreparation(null);setCutoverId(null);setBusy(false);setMessage('Reload saved balances to continue your review.');};
   const hide=()=>{if(document.visibilityState==='hidden')clear();};
   window.addEventListener('pagehide',clear);document.addEventListener('visibilitychange',hide);
   return()=>{request.current?.abort();window.removeEventListener('pagehide',clear);document.removeEventListener('visibilitychange',hide);};
@@ -64,7 +69,7 @@ export function OpeningJournalReview({context}:{context:FinanceAccountContext}){
   finally{finish(controller);}
  }
  return <section className={styles.shell} aria-labelledby="opening-journal-title" aria-busy={busy}>
-  <header className={styles.header}><div><p className={styles.eyebrow}>Opening balances · Account review</p><h3 id="opening-journal-title" ref={heading} tabIndex={-1}>Start with a clear picture.</h3><p>Bring the saved worksheet and supporting schedules together, then compare each account with your records.</p></div>
+  <header className={styles.header}><div><p className={styles.eyebrow}>Opening balances · Account review</p><h3 id="opening-journal-title" ref={heading} tabIndex={-1}>Opening journal</h3><p>Bring the saved worksheet and supporting schedules together, then compare each account with your records.</p></div>
    <button type="button" className="secondary" disabled={busy||context.writeState!=='ready'} onClick={()=>{void load();}}>{busy?'Checking balances…':workspace?'Reload saved balances':'Load saved balances'}</button></header>
   <p role="status" className={styles.notice}>{message}</p>
   {workspace?.state==='needs_worksheet'&&<p>Complete and save the opening worksheet in this setup section, then load balances here.</p>}

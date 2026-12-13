@@ -27,3 +27,13 @@ it.each(['database','role-name','bypass','namespace','owner','duplicate-role','d
  if(kind==='nul')value.applicationSql+='\0';
  expect(()=>compileManagedInstallScript(value)).toThrow('MANAGED_INSTALL_SCRIPT_REVIEW_REQUIRED');
 });
+
+it('retains only the named 178 audit table comment and never replays it as a privilege',()=>{
+ const table='4; 1 4 TABLE crest backup_runs crest_schema_owner\n5; 0 0 ACL - SCHEMA crest crest_schema_owner\n';
+ const comment='6; 0 0 COMMENT crest TABLE backup_runs crest_schema_owner\n', listing=schemas+table+comment;
+ expect(managedInstallArchiveSelection(listing,'application',178)).toContain(comment);
+ expect(managedInstallArchiveSelection(listing,'privileges',178)).not.toContain(comment);
+ expect(()=>managedInstallArchiveSelection(listing,'application',177)).toThrow();
+ for(const replaced of ['',comment+comment,comment.replace('backup_runs','customers'),comment.replace('crest_schema_owner','crest_web'),comment.replace('crest TABLE','auth TABLE')])
+  expect(()=>managedInstallArchiveSelection(schemas+table+replaced,'application',178)).toThrow();
+});

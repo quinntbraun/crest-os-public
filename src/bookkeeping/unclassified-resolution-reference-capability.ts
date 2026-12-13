@@ -1,5 +1,13 @@
+import {statementCsv184History} from '../tooling/statement-csv184-identity.ts';
+import {settlementClose183History} from '../tooling/settlement-close183-identity.ts';
+import {physicalMoney182History} from '../tooling/physical-money182-identity.ts';
+import {reviewedBooks181History} from '../tooling/reviewed-books181-identity.ts';
+import {fieldService180History} from '../tooling/field-service180-identity.ts';
+import {checkedReports179History} from '../tooling/checked-reports179-identity.ts';
+import {operations178History} from '../tooling/operations178-identity.ts';
 import 'server-only';
 import {resolutionReference176History} from '../tooling/resolution-reference176-identity.ts';
+import {ownerOperations177History} from '../tooling/owner-operations177-identity.ts';
 type Query=(sql:string,args:unknown[])=>Promise<unknown>;
 export const unclassifiedResolutionReferenceSignatures=Object.freeze([
  'crest_commands.lookup_unclassified_resolution_reference(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,text,uuid,uuid,uuid,uuid)',
@@ -18,8 +26,20 @@ export async function unclassifiedResolutionReferenceRights(query:Query){
  FROM unnest($1::text[]) signature JOIN pg_proc p ON p.oid=to_regprocedure(signature)) AS result`,[unclassifiedResolutionReferenceSignatures]);
  if(typeof result!=='boolean')throw Error('UNCLASSIFIED_RESOLUTION_REFERENCE_CAPABILITY_REQUIRED');return result;
 }
-export async function unclassifiedResolutionReferencesAvailable(query:Query){
- if(!await unclassifiedResolutionReferenceRights(query))return false;
+export async function unclassifiedResolutionRelease(query:Query){
+ if(!await unclassifiedResolutionReferenceRights(query))return null;
  const history=await query('SELECT crest_commands.read_unclassified_outflow_runtime_history() AS result',[]);
- if(!Array.isArray(history))throw Error('UNCLASSIFIED_RESOLUTION_REFERENCE_CAPABILITY_REQUIRED');return resolutionReference176History(history);
+ if(!Array.isArray(history))throw Error('UNCLASSIFIED_RESOLUTION_REFERENCE_CAPABILITY_REQUIRED');
+ if(resolutionReference176History(history))return 176;
+ if(statementCsv184History(history))return 184;
+ if(settlementClose183History(history))return 183;
+ if(physicalMoney182History(history))return 182;
+ if(reviewedBooks181History(history))return 181;
+ if(fieldService180History(history))return 180;
+ if(checkedReports179History(history))return 179;
+ if(operations178History(history))return 178;
+ return ownerOperations177History(history)?177:null;
+}
+export async function unclassifiedResolutionReferencesAvailable(query:Query){
+ return await unclassifiedResolutionRelease(query)!==null;
 }

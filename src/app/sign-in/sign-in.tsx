@@ -81,6 +81,12 @@ export function SignIn({resume=null}:{resume?:{href:string;label:string}|null}={
       <p id="code-help" className="field-help">Use the current six-digit code from Passwords or your authenticator app.</p>
       <button type="submit">Sign in</button>
       <details className="sign-in-device-options"><summary>Personal device options</summary><label className="trust"><input name="trusted" type="checkbox"/><span>Trust this personal device</span></label><p className="field-help">Stay signed in for up to 30 days, with a seven-day inactivity limit. Leave unchecked on a shared device.</p></details>
+      <details className="sign-in-device-options">
+        <summary>Can’t sign in or lost a device?</summary>
+        <p>On another signed-in device, open Settings and choose Signed-in devices to sign out the missing device.</p>
+        <p>For a forgotten password, use the private recovery instructions in your owner kit. You’ll need your verified email and authenticator. If you’ve lost either, use the offline identity check first.</p>
+        <p>Never share a password or code in a message. Recovery won’t open this workspace automatically.</p>
+      </details>
     </form>}
     {view.phase==='signed'&&<div className="sign-in-session">
       <h2>Session verified</h2>

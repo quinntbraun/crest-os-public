@@ -1,25 +1,40 @@
 import type {JobSummary} from '../operations/confirmed-job-read-contract';
 import {scheduleInstantMicroseconds} from '../operations/schedule-time';
 
-type Visit=Pick<JobSummary,'jobId'|'operatorId'|'state'|'startAt'|'endAt'>;
+type Visit = Pick<JobSummary, 'jobId' | 'operatorId' | 'state' | 'startAt' | 'endAt'>;
+type Interval = {id: string; start: bigint; end: bigint};
 
-// Presentation evidence from loaded appointment times only. Reservation/travel
-// conflict review remains the protected scheduling command's responsibility.
-export function loadedAppointmentOverlaps(visits:readonly Visit[]):ReadonlySet<string>{
- const operators=new Map<string,{id:string;start:bigint;end:bigint}[]>(),overlapping=new Set<string>();
- for(const visit of visits){
-  if(visit.state==='cancelled')continue;
-  const interval={id:visit.jobId,start:scheduleInstantMicroseconds(visit.startAt),end:scheduleInstantMicroseconds(visit.endAt)};
-  const group=operators.get(visit.operatorId);if(group)group.push(interval);else operators.set(visit.operatorId,[interval]);
- }
- for(const group of operators.values()){
-  group.sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:a.id<b.id?-1:a.id>b.id?1:0);
-  let active:typeof group=[];
-  for(const current of group){
-   active=active.filter(prior=>prior.end>current.start);
-   for(const prior of active){overlapping.add(prior.id);overlapping.add(current.id);}
-   active.push(current);
+function compareStart(a: Interval, b: Interval) {
+  if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+// Only mark loaded appointments. The scheduling command still checks reservations and travel.
+export function loadedAppointmentOverlaps(visits: readonly Visit[]): ReadonlySet<string> {
+  const byOperator = new Map<string, Interval[]>();
+  for (const visit of visits) {
+    if (visit.state === 'cancelled') continue;
+    const intervals = byOperator.get(visit.operatorId) ?? [];
+    intervals.push({
+      id: visit.jobId,
+      start: scheduleInstantMicroseconds(visit.startAt),
+      end: scheduleInstantMicroseconds(visit.endAt),
+    });
+    byOperator.set(visit.operatorId, intervals);
   }
- }
- return overlapping;
+
+  const overlapping = new Set<string>();
+  for (const intervals of byOperator.values()) {
+    let latestEnding: Interval | undefined;
+    for (const current of intervals.sort(compareStart)) {
+      // Any other still-active visit already overlapped the one ending last.
+      // Touching endpoints are separate appointments.
+      if (latestEnding && current.start < latestEnding.end) {
+        overlapping.add(latestEnding.id);
+        overlapping.add(current.id);
+      }
+      if (!latestEnding || current.end > latestEnding.end) latestEnding = current;
+    }
+  }
+  return overlapping;
 }

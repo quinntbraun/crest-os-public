@@ -1,6 +1,6 @@
 import {parsePeriodCloseCountReceipt} from './period-close-count-command-contract.ts';
 import {customerInstant,customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract.ts';
-import {preparePeriodClosePhysicalCount} from './period-close-physical-count-contract.ts';
+import {preparePeriodClosePhysicalCount,savedCountWarnings} from './period-close-physical-count-contract.ts';
 import type {parsePeriodCloseBalanceControls} from './period-close-balance-contract.ts';
 type Inventory=ReturnType<typeof parsePeriodCloseBalanceControls>;
 function require(value:unknown):asserts value{if(!value)throw Error('PERIOD_CLOSE_SAVED_COUNT_REVIEW_REQUIRED');}
@@ -16,8 +16,8 @@ function savedView(value:unknown,inventory:Inventory){
  // count, not the historical ledger's completeness or its current applicability.
  const prepared=preparePeriodClosePhysicalCount({schemaVersion:1,businessId:r.businessId,periodId:r.periodId,periodGeneration:r.periodGeneration,accountId:r.accountId,sourceSha256:r.sourceSha256,asOfOn:r.asOfOn,observedAt:value.observedAt,reason:value.reason,evidence:value.evidence,detail:value.detail},
   {...inventory,state:'open',generation:r.periodGeneration,sourceSha256:r.sourceSha256,asOfOn:r.asOfOn,periodElapsed:true,rows:[{...account,bookCents:r.bookCents,sourceState:value.sourceState as typeof account.sourceState}]});
- require(prepared.countedCents===r.countedCents&&prepared.differenceCents===r.differenceCents&&prepared.state===r.reviewState);
- return Object.freeze({receipt:r,observedAt:value.observedAt,recordedAt:value.recordedAt,recordedBy:value.recordedBy,reason:prepared.reason,evidence:prepared.evidence,sourceState:value.sourceState as typeof account.sourceState,detail:prepared.detail,sourceCurrent:current,warnings:prepared.warnings});
+ require(prepared.countedCents===r.countedCents&&prepared.differenceCents===r.differenceCents);
+ return Object.freeze({receipt:r,observedAt:value.observedAt,recordedAt:value.recordedAt,recordedBy:value.recordedBy,reason:prepared.reason,evidence:prepared.evidence,sourceState:value.sourceState as typeof account.sourceState,detail:prepared.detail,sourceCurrent:current,warnings:savedCountWarnings(prepared,r.reviewState)});
 }
 export function parsePeriodClosePhysicalCounts(input:unknown,inventory:Inventory){
  require(exact(input,['profile','businessId','periodId','periodGeneration','sourceSha256','rows','latestInventoryComplete','lockPerformed','completeBooks'])&&input.profile==='crest.period-close-physical-counts.v1'&&input.businessId===inventory.businessId&&input.periodId===inventory.periodId&&input.periodGeneration===inventory.generation&&input.sourceSha256===inventory.sourceSha256&&input.latestInventoryComplete===true&&input.lockPerformed===false&&input.completeBooks===false&&Array.isArray(input.rows)&&input.rows.length<=512);

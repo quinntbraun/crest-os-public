@@ -1,3 +1,5 @@
+import {spreadsheetText as xml, workbookColumn} from '../reports/spreadsheet-xml.ts';
+export {workbookColumn};
 import {ownerWorkspace167BusinessSourceInventory} from '../bookkeeping/owner-workspace167-source-columns.ts';
 import {verifyOwnerWorkspace167Source} from '../bookkeeping/owner-workspace167-source.ts';
 import {ownerCustodyIntervalReviewBusinessSourceInventory} from '../bookkeeping/owner-custody-interval-review-source-columns.ts';
@@ -28,14 +30,7 @@ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const relationships='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const packageRelationships='http://schemas.openxmlformats.org/package/2006/relationships';
 const declaration='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-function xml(value:string){
- const literal=value.replace(/_x[0-9a-f]{4}_/gi,match=>'_x005F_'+match.slice(1));
- return Array.from(literal,char=>{const code=char.charCodeAt(0);return code<=8||code===11||code===12||code>=14&&code<=31||code===65534||code===65535?'_x'+code.toString(16).padStart(4,'0').toUpperCase()+'_':char;}).join('').replace(/[&<>"\r]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\r':'&#13;'}[char]!));
-}
 function require(value:unknown):asserts value{if(!value)throw Error('CURRENT_BUSINESS_WORKBOOK_REVIEW_REQUIRED');}
-export function workbookColumn(index:number){
- require(Number.isSafeInteger(index)&&index>=0&&index<16384);let value=index+1,result='';while(value){value--;result=String.fromCharCode(65+value%26)+result;value=Math.floor(value/26);}return result;
-}
 export function formatCurrentBusinessWorkbook(capture:CurrentBusinessRows,binding:CurrentBusinessFormatBinding){
  const inventory=capture.profile==='crest.current-business-rows.v25'?ownerWorkspace167BusinessSourceInventory:capture.profile==='crest.current-business-rows.v21'?ownerCustodyIntervalReviewBusinessSourceInventory:capture.profile==='crest.current-business-rows.v20'?ownerExternalAliasBusinessSourceInventory:capture.profile==='crest.current-business-rows.v19'?ownerMixedFeeBusinessSourceInventory:capture.profile==='crest.current-business-rows.v18'?ownerExternalMatchBusinessSourceInventory:capture.profile==='crest.current-business-rows.v17'?ownerExternalMatchBusinessSourceInventory:capture.profile==='crest.current-business-rows.v16'?ownerExternalEvidenceBusinessSourceInventory:capture.profile==='crest.current-business-rows.v15'?ownerActualReturnBusinessSourceInventory:currentBusinessInventoryForProfile(capture.profile);require(inventory);
  require(binding&&typeof binding.appReleaseId==='string'&&/^[a-f0-9]{40}$/.test(binding.appReleaseId)&&currentBusinessBindingMatches(capture.profile,binding.sourceSchemaVersion));

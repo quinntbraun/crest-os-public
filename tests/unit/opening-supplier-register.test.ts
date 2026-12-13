@@ -35,6 +35,7 @@ it('validates settlement review against the exact payable/date and rejects dupli
   channels:[{channelId:id(6),version:'1',label:'Approved business checking',kind:'bank'}]};
  const options=(input:unknown)=>parseSupplierSettlementOptions(input,id(4),id(1),'2026-06-05');
  expect(options(value)).toMatchObject({state:'review',remainingCents:'1500'});expect(options({state:'absent'})).toEqual({state:'absent'});
+ for(const kind of ['cash','wallet'])expect(options({...value,channels:[{...value.channels[0],kind}]})).toMatchObject({channels:[{kind}]});
  for(const input of[{...value,payableId:id(5)},{...value,actualOn:'2026-06-04'},
-  {...value,channels:[...value.channels,...value.channels]},{...value,channels:[{...value.channels[0],kind:'cash'}]}])expect(()=>options(input)).toThrow();
+  {...value,channels:[...value.channels,...value.channels]},{...value,channels:[{...value.channels[0],kind:'checks'}]}])expect(()=>options(input)).toThrow();
 });

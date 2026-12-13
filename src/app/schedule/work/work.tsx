@@ -1,4 +1,6 @@
 'use client';
+import {Outreach} from '../../outreach';
+import {ServicePhotos} from '../../service-photos';
 import {SignInLink} from "../../sign-in-link";
 
 import {ScheduleLink} from '../navigation';
@@ -110,6 +112,7 @@ export function FieldSessionScreen({jobId,mode='work'}:{jobId:string;mode?:Field
    <UnfulfilledCancellationForm key={view.cancellation.workIntervalId} view={view} save={async draft=>{
     const controller=current.current;if(!controller)return;await controller.cancelUnfulfilled(draft);if(current.current===controller)status.current?.focus();
    }}/>}
+  {((view.phase==='ready'&&view.resources&&(mode==='work'||completing))||view.summary)&&jobId&&<ServicePhotos scope="job" target={jobId} checkUploads={completing}/>}
   {view.phase==='ready'&&view.completion&&<CompletionEditor key={view.completion.jobId+':'+view.completion.jobVersion} context={view.completion} visit={visit} disabled={view.busy||view.context?.context.writeState!=='ready'} save={async body=>{
    const controller=current.current;if(!controller)return;await controller.complete(body);if(current.current===controller)status.current?.focus();
   }}/>}
@@ -117,6 +120,8 @@ export function FieldSessionScreen({jobId,mode='work'}:{jobId:string;mode?:Field
    historyAvailable={view.reviewHistoryAvailable===true} invoicePreparationAvailable={view.invoicePreparationAvailable===true} canRecordOutcome={view.canRecordReviewOutcome===true} disabled={view.busy} saveOutcome={async body=>{
     const controller=current.current;if(!controller)return;await controller.recordReviewOutcome(body);if(current.current===controller)status.current?.focus();
    }}/>}
+  {view.summary&&<Outreach key={view.summary.jobId+':'+(view.reviewOutcome?.eventId??view.savedVersion)} target={view.summary.jobId} expanded atCompletion/>}
+  {mode==='work'&&jobId&&(view.phase==='committed'||view.phase==='ready'&&view.resources?.head.job.state==='en_route')&&<Outreach target={jobId} expanded/>}
   {view.summary&&view.maintenanceFollowUpAvailable&&<MaintenanceReminders key={view.summary.jobId}
    businessId={view.summary.businessId} scope={{kind:'job',id:view.summary.jobId}}/>}
   {view.summary&&view.invoicePreparationAvailable&&<InvoicePreparation key={view.summary.jobId} businessId={view.summary.businessId} jobId={view.summary.jobId}/>}

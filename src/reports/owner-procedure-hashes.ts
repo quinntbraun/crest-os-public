@@ -1,0 +1,139 @@
+// Exact pg_proc.prosrc digests on the isolated 177 installation. Changes
+// require a new reviewed migration and matching capability tests.
+export const ownerProcedureHashes = {
+  applied_funds177: 'd645fa7b6246854cf6714f842875bc5cec44c102a9f778c9631e63f5ddef3472',
+  available_application177: '9b0fb7e4ed4897495c4c552ffd3313d673d3c4bd73661b7b1f5306344a44d566',
+  check_clearing177: 'dea10eae34533b8ba3605927d427fd9f151dc035e06da6baf72fbc7ed2a9cc9f',
+  clearing_arrival_rows177: '841f5017e32173036eaacac19f7c50b5f4c030eb89ac7ce7e159e9c432c3eff0',
+  clearing_arrivals177: 'a2063a1d1bf06dfd91713188cde9516f07d010d4dccc22952bd43750aae9b3a9',
+  clearing_balances177: 'a6b2a791d8ef1eed4a07876f398631557c15aa5b2bdd6efe0939158e5d7662b7',
+  clearing_capacity177: '1b2215a36a249d6d5c275f679302725d145820cd87bf4875fb942e3e81be7c75',
+  clearing_changes177: '0cc4735fe5e18a195ade0b7dd50a5f9dff72df12c7ff70fd00e329a9021fdd02',
+  clearing_debt177: '03554d04e3223e83ba0e7d21f6eb2df58bf467c61c2daf2f2c79af18752c497e',
+  clearing_digest177: '862113f2d15bd439735dd848751216b65c1b7e0260c5c9258e7be1347b13668c',
+  clearing_directory177: 'd7e780d05fbf0897d06d634d29d20e24fb8308829ebd1b8eb39a55fb44ab7dec',
+  clearing_fixed177: '7c3d72201abfc846217df0e982fdf54aff886559940e661948595a959f67304a',
+  clearing_hash177: 'ba2867a84858c388d2b2df1ff160018c3c12821925f55dc5cb98a67083dfa202',
+  clearing_inflow177: '50b3760760603c5d8786e6308cad58d63ede8e0d8ffffa6c3ee05f99fd4802f0',
+  clearing_lots177: 'f5d44cf300745cc9c8913ee3c28e872610e1fdad557991fe416200d44767f7e9',
+  clearing_map177: 'ac3836ce0ab6baf4c8a503d71bffb2df02211d504c87d6d2c9ce8be40807466d',
+  clearing_outflow177: '739bb77554338c677e483cc3e10ff9c9d07d102150437ad3b938e11d3b17f0c4',
+  clearing_owner_slices177: '2947a9490a1201880293a17f516f2e50d7a0ea46b8e4a2534f6c87f21c153e1b',
+  clearing_post177: 'e554dbc7c7f8c5282c8a55cbe274d66b5bc3f1a42a0743c071c19f95fd9a407a',
+  clearing_prepare177: 'af530a4c483d1207cc9d6cbd88fb72cd75024e4344155d2e64ade1fb1b8d0a09',
+  clearing_receipt177: 'f647e06051c81ce9fd69737d1bc03e4cdf0cd114f59dca514010613dbe881391',
+  clearing_report177: '48f40837d4bb58b2f5576f954bba0ed750782a1d8bf7a4cb2247f9045cacba3a',
+  clearing_reverse177: 'b8ea4a7aaa2ec07d086062cbcc4fc6415bc003a31daa9b0f70e622deaa04fe43',
+  clearing_size177: '16a98ae24c80441178dc2e3ea93b3fd75832bead018fa0ab41c8457a6454f08a',
+  clearing_slices177: '7c99f916e8135a7ea77c15a70876939dda3f7118fd7be21b1beb5d81a214502a',
+  clearing_tax177: 'd85d67e76365ab01f6ed2b551cd1fe9308a25953c66dc626f827d73e577096ee',
+  clearing_valid177: '4d4195bfb60517df9b397612fa53eeb3f6d2e69354a80a771bad379b2b0868af',
+  customer_refund_capacity177: '247b4b0741538a7f81e78306a2a22c9dff2d0f253a872e9448e01f49ce937695',
+  fictional_journal_body_v21: '13ed92c4dda1492a74f0da036a8030df1f8045a23bbe3e63c313be37a6906358',
+  guard_clearing_schedule177: 'e2626a9b7a52c00cace8809a487d8e822b29234651d8f681392a0004e7a41013',
+  identified_ancestor177: 'e965a4fafa1f07711c48f28719d4e02a270fb695598ab3313f1d478dfe07d336',
+  owner_attention177: '2b21fbf21ebcda3d2ed6b1bf2afbabe92de890c0685158ef6febde21d0dd1638',
+  owner_book177: 'f75ac6c0e733958ba47757f23de296ebe4ef0cc6ff1d59f7cb8b941e172a72c3',
+  owner_cash177: '8bb217aec8b5775e0fae7085b63666c93045cd9e84662dcbdaaca2e2b8560723',
+  owner_expenses177: '7292406283e72637587ec4e80faebce01c21bb35275f41679c94fdacd15e0d53',
+  owner_heads177: 'ed4adf1115fbc0427635d6d2ae1c31ab95dcd83d633768fed184359e142f3d48',
+  owner_history_preview177: 'f89ba0a45e11d0455f7c4e7005004ccc162aa00a23967aab9b812c4847eaa689',
+  owner_positions177: '8bcc7afab8909ecbb8d6170b238e730aaade08128e6e15e0f611064adbf55516',
+  owner_references177: 'ffbb93b0013ff4ba5455079e929899fd35fa47ca0684ace7dc325b1c34a60af7',
+  owner_suspense177: 'ed7ca5baef2100db71a3ffda2f32e87d3892f058d3c028a93c7af56f661dd8e3',
+  owner_trips177: '9fae2f5bb92c41cd94465d59cfb2f296711b00613d9434bcff2ba0f8d854f85d',
+  owner_work177: '585b8a05a0596369d8f84e0d15aade1814db8ef71eb2a0c07d6940f2d4f8e224',
+  read_clearing177: 'aeb2cd6a42145f5060fbe79fa6aa80dacc8ef6e9701c450e5eaa18e1c83c7b88',
+  read_owner_activity177: '68200e6d5de7157ed7b98e86f2568e7ae1d97223a44a91989c73a768a906dec0',
+  read_owner_review177: '23542a07b43c74b88de40b9124cd78d937f0784012d247e474e9a252617e396b',
+  read_unclassified_outflow_runtime_history: 'd43e70fea0279967ec7a98e5639def5d44d9f1d9a6b556b8f33aff0a0683713b',
+  read_unclassified_report_history176: '46e0edb69120409c78840774f742f6e2d491f6b993690c394b5f8c276825f7e9',
+  save_clearing177: '6472571f7e4a503b93a85762cdb228c9d3bcc63e5ca9baa7d4de57dc881fd4fc',
+  save_owner_review177: '7347464051a11bb30817f232027a2179e008e3facc3e4f7d940d4fb9bb49849e',
+  unclassified_report_context176: '7a8c9a614f8c37944fe8b92bf0a786dced14f6a0fdbb74b3fb3a0af45952890b',
+  unused_payment177: '6460e8fcb29ab6474bb6b659209869846925525fdd07651a9398d5158e95a87d',
+  verify_clearing177: '6a58a8180f6b84447b784f44bab0e0d06d32b5a207851238e562e10670a36034',
+  verify_clearing_lots177: '5993ea38b245ed96650e8be3859f7dc0ee29bb34e44b86da07ebb0648a30654e',
+  verify_clearing_root177: 'b44822a0ec75e6855433276373c4ed5cb968af372cbc1ea9a4fe50c9ed8d9625',
+} as const;
+
+// 178 changes the runtime roster and the bound report history. The protected
+// report bodies and their role/ACL requirements are otherwise unchanged.
+export const operationalProcedureHashes = Object.freeze({
+  ...ownerProcedureHashes,
+  read_unclassified_outflow_runtime_history:'041f7790630f7d9e196c291c132156c29dca8f50843c17956856fbfa09365b5e',
+  read_unclassified_report_history176:'5491003a9f723a38f0f5cf2a5b0a90212576da1f48bef4e1a3e8d1140185cd6b',
+});
+
+// Checked reads bind their provisional and final authorization, posting
+// comparison, archival report and activity routines to a single release.
+export const checkedProcedureHashes = Object.freeze({
+  ...operationalProcedureHashes,
+  verify_owner_actual_return_report_sources: '7766f7be19a92e10fb83048eee2532559aacd1060de69c1aa02ae24a49e43193',
+  read_fictional_receivable_aging_v157: '6c548bfa2723f71541860037fb4df3e657b45c21319e92c7e8acd92ff46639fe',
+  read_fictional_customer_funds_v157: 'd138dc7dda5b6424b57a9cded9972b75583b7f9f388c1c3719eb5b6bf102d4bb',
+  read_unclassified_outflow_runtime_history: '2def179255efff98668534bea701816b075282d3f5ff6478c86a398679fd0eca',
+  read_unclassified_report_history176: '8a2ec9e35e36d979881d464dfccc7917b1052efaa6278dec332949dc2da39bfd',
+  unclassified_report_context176: 'f8405598cc17b704de0c2f936a9d683959b3fd5ee9fddaf052b062c22b8b2e56',
+  read_fictional_trial_balance_v16: '14c36f5b6007979c33c62568be53616736d415ae16c9186763e5f0cde67cb3c6',
+  read_fictional_recorded_income_statement_v7: '02632425ac84843a59e4f0ea351a8eaaf44dc8816f19d4252dcc7f00310484dc',
+  read_fictional_journal_v21: 'a78e996c2293724b2cc55bed8a74da45f8ed35bf7da1b37c9d4bcf058c599b20',
+  read_owner_activity177: 'f7b07fff61bd8e4b6b1f3aeb5d860c2dffc59fcbc79bd47babf3f7fb468341c9',
+  analytical_scope179: '45134f0675f0c3fe5ad20ecc67736d34abdeb490bcda395562ba52caba30bf2b',
+  verify_report_expenses179: '826a229d3e2f85750ee35d8860453e690376410c519dbb3b66c6eb0bfa04992f',
+});
+
+export const fieldProcedureHashes = Object.freeze({
+  ...checkedProcedureHashes,
+  read_unclassified_outflow_runtime_history: '421a6c145750ae3e18d06b32fcd6ae446258f17c7330b48ac4d9c8435cd17ed9',
+  read_unclassified_report_history176: '22ab12a0c61271a50035fd18a079a2a3776cb2b4c150ede82ac3796c2fdd94ab',
+  owner_attention177: 'bb47b21cd8db30757cadf5358a48c56493923189189a375b557d0d09cd402fdb',
+  owner_charges180: 'a4923fc534b76cd41c930e7ba58774cd7833f2922728949865ebbd7debb150ad',
+  owner_charge_events180: '9215a818064595aade1c4f0aff2fbed05a53d3eedc485c57573d3c90f3312e75',
+  read_owner_statement180: 'cf715e924a63850dfabf385cf8879040c0462d99777114d00c174f9e45e170c3',
+  owner_live180: '4fb62ef96953a6caf87ab919bae4897908242ad742c9efbe3b2159032181805c',
+  owner_priorities180: '04338812e1b7e6cf9f1e29a73115c2cf93b969b65a946623efe3e4a082a9c279',
+});
+
+export const bookProcedureHashes = Object.freeze({
+  ...fieldProcedureHashes,
+  verify_owner_actual_return_report_sources: '5cbad37b91fe3378aff5c28a143b6cb42fd4b625ef63ce659e4674271798560f',
+  read_unclassified_outflow_runtime_history: '57447aec9a34110eb4a69439c3304f1088bc1e4011fd3c0ef1c4ea37356a9d11',
+  read_unclassified_report_history176: 'c8cfcaf921d2780a3e7426035847759514a2f0d1f83f93b2ed55494c40c31c6f',
+  unclassified_report_context176: '4ef0a665ec4ec595ddc4b2a9bb30aa9e46572c59e51614bbff9f1cf6ae1df40b',
+  fictional_journal_body_v21: 'a58e884e2b965b8927863b0ca2c1526a4268dcbb64185fc5d884f4c10e720ff7',
+  clearing_tax177: '22ad5063b507467069c3a8c11f6a4980746e6a798ac9b116cf1e44833ce5b9f6',
+  clearing_debt177: 'b5b351b3ed0684a21948048f19f5e685671d245b9126ae772347d6e2add5ff8c',
+  clearing_changes177: '489d078c8e31ec92476f342e200769de14f9b9fdc829cb1930fed4a40c9423dc',
+  guard_clearing_schedule177: 'ba1ef52b4b7a81121c887eef19a7455f0d16be2007d2ee251a2aade013f12f2d',
+  owner_positions177: '2a12212162204f694715e6a2c03bb7a2839e2d14bb82e87d5cfa789f12333796',
+  clearing_balances177: '1f74517b00594815a52dede62ec63d9c17f23923bc55f2747a58cc0ad5da3f43',
+  owner_book177: '72a952957c52b1dc9192b7ba59ddc20bc0a76b56b0374344d16de9db5670dc09',
+  verify_report_expenses179: '5db24d5d154e1fead67c77dbb9714f2e75bf9c716162b60950296dbc629679ed',
+});
+
+export const physicalProcedureHashes = Object.freeze({
+  ...bookProcedureHashes,
+  read_unclassified_outflow_runtime_history: '0d50da75f3959f8909de8b472739dce7c60287973ec14c8f8f9cf919327d82fd',
+  read_unclassified_report_history176: '74a5d327daf061420f354967124ac509e3936ba1e89f272d5d426ad681990237',
+  clearing_changes177: '8e67c4d23715047f84839efc03b0847091b4fd59dcd4359119a5ae66b2a1222e',
+  verify_report_expenses179: 'c5eb3d1c13b13afa956a619ed08ffbfc057783f091fcc8cf2a312a0a1d7c859a',
+});
+
+export const settlementProcedureHashes = Object.freeze({
+  ...physicalProcedureHashes,
+  read_fictional_receivable_aging_v157: '2258e698f8dbdce10186922d4a8eadf8ebe0f976d50b9bdb4236bd79e6c81d4b',
+  read_fictional_customer_funds_v157: 'ddacfe02a6fe7b515542d204057f17b61feadc1a38288cc1e7c85197e9252586',
+  read_unclassified_outflow_runtime_history: '76fdeaee13ce1da4187a2f1ded7d209b0e54335d5b0bddf2a65a5ab712be0434',
+  read_unclassified_report_history176: '263845e751e76cb41eb68636895039abff1fecbb6fcc2af60324a304280c790c',
+  unclassified_report_context176: 'b989e73b4bfa9a42c95d28520d1ead905022bd3b8a1c22b4c769a3cc24755374',
+  fictional_journal_body_v21: '8f16be165db8b705697923475807909ae8800a17e0cbfa7bfbf11ef0621f1cbd',
+  owner_charges180: '38c0d21af2b504d1f54f2d65d2c131fe49294bdf20ada16b5b5f8209264743da',
+  owner_charge_events180: '6e312ebe539f53723fe5f899a55efef23f657d31b0c1070b34dba20224ca9cd5',
+});
+
+export const csvProcedureHashes = Object.freeze({
+  ...settlementProcedureHashes,
+  read_unclassified_outflow_runtime_history: '2e00f1ce0153b0283957e792c4e4f2c3c6a18905edf5ff6d83885b28c8f518b6',
+  read_unclassified_report_history176: 'e03f7659086210875635bc058efd4b71eab0ed5ef324dd6cca84ffb818e5fd55',
+});

@@ -180,11 +180,11 @@ export function PaidInvoiceCredit({businessId,customerId,invoiceId}:{businessId:
         <button type="submit" className="secondary" disabled={busy||!financeAccountReviewReason(closeReason.trim())}>Close original attempt</button>
       </form>}
       {!pending&&!!payments?.length&&<form onSubmit={event=>{event.preventDefault();reviewCredit();}}>
-        {payments.length===1?<p>Payment on {payments[0]!.paidOn} · {quoteMoney(payments[0]!.availableCents)} applied and available</p>:
+        {payments.length===1?<p>{payments[0]!.fundingOriginId?'Held funds applied':'Payment'} on {payments[0]!.paidOn} · {quoteMoney(payments[0]!.availableCents)} applied and available</p>:
           <label>Payment<select required value={allocationId} disabled={busy} onChange={event=>{setAllocationId(event.target.value);clearReview();}}>
             <option value="">Choose an applied payment</option>
             {payments.map((item,index)=><option key={item.allocationId} value={item.allocationId}>
-              {index+1}. {item.paidOn} · {quoteMoney(item.availableCents)} available
+              {index+1}. {item.fundingOriginId?'Held funds · ':''}{item.paidOn} · {quoteMoney(item.availableCents)} available
             </option>)}
           </select></label>}
         <label>Credit date (optional)<input type="date" value={date} disabled={busy}

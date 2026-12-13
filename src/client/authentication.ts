@@ -1,3 +1,4 @@
+import {sessionChecked} from './session-read';
 // Browser transport only. Credentials/cookies are never persisted by this module.
 export type Proof=Readonly<{csrfToken:string;expiresAt:number}>;
 export type LoginInput={email:string;password:string;code:string;trusted:boolean};
@@ -29,7 +30,16 @@ async function post(path:'bootstrap'|'login'|'session'|'logout',body:LoginInput|
   }catch(error){throw error instanceof AuthenticationError?error:new AuthenticationError('uncertain');}
 }
 export const authentication=Object.freeze({
-  async session(signal:AbortSignal):Promise<Proof>{return proof(await post('session',{},signal));},
+  async session(signal:AbortSignal):Promise<Proof>{
+    try{
+      const value=proof(await post('session',{},signal));
+      if(!signal.aborted)sessionChecked(value);
+      return value;
+    }catch(error){
+      if(!signal.aborted)sessionChecked(null);
+      throw error;
+    }
+  },
   async login(input:LoginInput,signal:AbortSignal):Promise<Proof>{
     const pending=proof(await post('bootstrap',{},signal));
     proof(await post('login',input,signal,pending.csrfToken));
@@ -37,6 +47,7 @@ export const authentication=Object.freeze({
     return proof(await post('session',{},signal));
   },
   async logout(current:Proof,signal:AbortSignal):Promise<Readonly<{localRevoked:true;providerSignedOut:boolean}>>{
+    sessionChecked(null);
     const value=await post('logout',{},signal,current.csrfToken);
     if(!exact(value,['localRevoked','providerSignedOut'])||value.localRevoked!==true||typeof value.providerSignedOut!=='boolean')throw new AuthenticationError('uncertain');
     return Object.freeze({localRevoked:true,providerSignedOut:value.providerSignedOut});

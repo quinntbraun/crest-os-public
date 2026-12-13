@@ -11,6 +11,8 @@ import {parseCloseCostReviewRegister} from './period-close-cost-review-contract.
 import {mergePeriodCloseDisclosures} from './period-close-disclosure.ts';
 import {periodCloseKnownExceptions} from './period-close-known-exceptions.ts';
 import {parsePeriodCloseCostInventoryWire} from './period-close-cost-contract.ts';
+import {parseUnclassifiedTrialBalanceV16} from './unclassified-report-contract.ts';
+import {checkClosingSuspense} from './period-close-suspense-contract.ts';
 import {parseOwnerActualReturnTrialBalanceV15,parseOwnerMoneyTrialBalanceV14} from './owner-money-report-contract.ts';
 import {parseCloseBalanceReviews} from './period-close-balance-review-contract.ts';
 import {parsePeriodCloseOutstandingInventory} from './period-close-outstanding-contract.ts';
@@ -83,7 +85,9 @@ export function parsePeriodCloseOwnerWorkspace(value:unknown,businessId:string,r
  require(!hasDuplicateReviews||costDuplicates!==null);const duplicateReviews=hasDuplicateReviews&&costDuplicates?parseDuplicateReviewRegister(duplicateReviewWire,costDuplicates):null;
  require(!hasCostReviews||costs!==null);const costReviews=hasCostReviews&&costs?parseCloseCostReviewRegister(costReviewWire,costs):null;
  const balances=parsePeriodCloseBalanceControlsView(value.balances,{businessId,periodId:p.id,generation:p.generation,startsOn:p.startsOn,throughOn:p.throughOn,timeZone:p.timeZone,state:p.state});
- require((balances.profile==='crest.period-close-balance-control-inventory.v3')===(sourceChecks.ownerBalances===true));
+ const classified=balances.profile==='crest.period-close-balance-control-inventory.v4';
+ require((classified||balances.profile==='crest.period-close-balance-control-inventory.v3')===(sourceChecks.ownerBalances===true));
+ if(suspense)require(suspense.typedResolutionSupported===classified);
  const custodyControl=custodyReviews&&ownership?periodCloseCustodyControl(custodyReviews,balances,ownership):null;
  const workflow=Object.hasOwn(value,'workflow')&&value.workflow!==null?parsePeriodCloseWorkflowInventory(value.workflow,{businessId,periodId:p.id,generation:p.generation,startsOn:p.startsOn,throughOn:p.throughOn,timeZone:p.timeZone,state:p.state}):null;
  const workDisclosures=Object.hasOwn(value,'workDisclosures')&&value.workDisclosures!==null&&workflow?parseCloseWorkDisclosures(value.workDisclosures,workflow):null;
@@ -111,7 +115,8 @@ export function parsePeriodCloseOwnerWorkspace(value:unknown,businessId:string,r
   require(exact(b.period,['id','businessId','startsOn','throughOn','timeZone','openingBoundary','state','generation'])&&b.period.id===p.id&&b.period.businessId===businessId&&b.period.generation===p.generation&&b.period.startsOn===p.startsOn&&b.period.throughOn===p.throughOn&&b.period.timeZone===p.timeZone&&b.period.state===p.state);
   require(b.report&&typeof b.report==='object'&&!Array.isArray(b.report));const report=b.report as Record<string,unknown>;
   require(exact(report.refundDue,['count','totalCents','rows','truncated'])&&typeof report.refundDue.truncated==='boolean');
-  const {truncated,...refundDue}=report.refundDue;const checkedReport=(ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)({...report,refundDue},businessId,p.throughOn);require(truncated===checkedReport.refundDue.truncated);
+  const {truncated,...refundDue}=report.refundDue;const checkedReport=(suspense?.typedResolutionSupported?parseUnclassifiedTrialBalanceV16:ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)({...report,refundDue},businessId,p.throughOn);require(truncated===checkedReport.refundDue.truncated);
+  checkClosingSuspense(suspense,checkedReport);
   const seen=new Set<string>();checks=b.checks.map(row=>{require(exact(row,['requirement','state','evidence'])&&typeof row.requirement==='string'&&Object.hasOwn(periodCloseControlLabels,row.requirement)&&!seen.has(row.requirement)&&(row.state==='verified'||row.state==='needs_review'||row.state==='unavailable'));seen.add(row.requirement);return Object.freeze({requirement:row.requirement as keyof typeof periodCloseControlLabels,state:row.state});});
  }
  const taxClassificationControl=taxClassifications?Object.freeze({state:periodCloseTaxClassificationState(taxClassifications,balanceReviews?.groups.find(g=>g.requirement==='tax_classification')?.state??balances.groups.find(g=>g.requirement==='tax_classification')?.state??'unavailable'),balanceState:balanceReviews?.groups.find(g=>g.requirement==='tax_classification')?.state??balances.groups.find(g=>g.requirement==='tax_classification')?.state??'unavailable',asOfOn:taxClassifications.asOfOn,exceptions:periodCloseKnownExceptions(null,null,null,null,null,null,null,null,null,taxClassifications),exceptionResolutionAvailable:false as const,completeMonthEnd:false as const,lockAuthorized:false as const}):null;

@@ -1,7 +1,4 @@
 'use client';
-import {UnclassifiedMoney} from './unclassified-money';
-import {BusinessTransfers} from './business-transfers';
-import {OwnerMoney} from './owner-money';
 import {SignInLink} from "../../sign-in-link";
 
 import {useFinancialNotice} from './use-financial-notice';
@@ -12,19 +9,15 @@ import {useSearchParams} from 'next/navigation';
 import {accountingNavigationHref,readAccountingNavigation} from '../../../client/accounting-navigation';
 import type {AccountingNavigation} from '../../../client/accounting-navigation';
 import type {FormEvent} from 'react';
-import {InvoiceSetup} from './invoice-setup';
-import {StatementStaging} from './statement-staging';
-import {ReconciliationWorkspace} from './reconciliation-workspace';
-import {OpeningWorksheet} from './opening-worksheet';
-import {OpeningJournalReview} from './opening-journal-review';
-import {PeriodCloseCounts} from './period-close-counts';
-import {AccountingReports} from './accounting-reports';
 import styles from './screen.module.css';
 import {AuthenticationError} from '../../../client/authentication';
+import {DeferredPanel} from '../../deferred-panel';
+import {downloadFinanceHistory} from '../../../client/finance-history-csv';
 import {
- clearPendingFinanceAccount,downloadFinanceHistory,financeAccounts,readPendingFinanceAccount,retainPendingFinanceAccount,
-} from '../../../client/finance-accounts';
-import type {FinanceAccountContext} from '../../../client/finance-accounts';
+ clearPendingFinanceAccount,financeAccountRegister as financeAccounts,readPendingFinanceAccount,retainPendingFinanceAccount,
+} from '../../../client/finance-account-register';
+import type {FinanceAccountContext} from '../../../client/finance-context';
+import {accountPresets} from '../../../bookkeeping/chart-of-accounts';
 import {
  financeAccountTypes,financeAccountReviewReason,parseFinanceAccountDraft,requireFinanceAccount as check,
 } from '../../../bookkeeping/finance-account-contract';
@@ -61,6 +54,18 @@ function downloadHistory(rows:readonly AccountHistoryRow[]){
 }
 const initialMessage='Checking accounting access…';
 type Area='reports'|'setup'|'accounts'|'transfers'|'unclassified';
+
+const setupTools=()=>import('./setup-tools').then(m=>m.SetupTools);
+const reportTools=()=>import('./report-tools').then(m=>m.ReportTools);
+const unclassifiedMoney=()=>import('./unclassified-money').then(m=>m.UnclassifiedMoney);
+const businessTransfers=()=>import('./business-transfers').then(m=>m.BusinessTransfers);
+
+function focusAreaHeading(area:Area) {
+ // A first visit may still be loading its chunk. The stable region stays
+ // focused when the form replaces the loading message.
+ const target=document.getElementById('finance-'+area+'-heading')??document.getElementById('finance-'+area+'-panel');
+ target?.focus();
+}
 
 export function FinanceAccountsScreen(){
  const navigation=useSearchParams();
@@ -292,6 +297,7 @@ export function FinanceAccountsScreen(){
  }
  const writable=workspace?.context.writeState==='ready'&&!pending&&!signedOut;
  const context=workspace?.context;
+ const workspaceKey=context?[context.businessId,context.binding,context.recoveryEpoch].join(':'):undefined;
  const hasSetupLinks=context&&(context.fixedMappings||context.moneyChannels||context.categoryMappings||context.taxProfiles);
  const hasSetup=!!(hasSetupLinks||context?.invoiceIssue||context?.openingWorksheet||context?.statementStaging);
  const currentArea=area??entryArea;
@@ -299,13 +305,13 @@ export function FinanceAccountsScreen(){
  function selectArea(next:Area){
   setArea(next);
   updateReportNavigation({view:next});
-  if(next===activeArea)document.getElementById('finance-'+next+'-heading')?.focus();
+  if(next===activeArea)focusAreaHeading(next);
   else focusArea.current=next;
  }
  useEffect(()=>{
   if(focusArea.current===activeArea){
    focusArea.current=null;
-   document.getElementById('finance-'+activeArea+'-heading')?.focus();
+   focusAreaHeading(activeArea);
   }
  },[activeArea]);
  const loading=initialRead||busy;
@@ -323,18 +329,33 @@ export function FinanceAccountsScreen(){
   {workspace&&!editor&&(context?.trialBalance||hasSetup)&&<nav className={styles.sectionLinks} aria-label="Accounting sections">
    {context?.trialBalance&&<button type="button" className="secondary" aria-current={activeArea==='reports'?'true':undefined} onClick={()=>selectArea('reports')}>Reports</button>}
    {context?.unclassifiedOutflows174&&<button type="button" className="secondary" aria-current={activeArea==='unclassified'?'true':undefined} onClick={()=>selectArea('unclassified')}>Unclassified money</button>}
+   {context?.earlierPayments&&<a href="/settings/accounts/earlier-payments">Earlier payments</a>}
+   {context?.physicalMoney&&<a href="/settings/accounts/checks">Cash and checks</a>}
+   {context?.reviewedBooks&&<a href="/settings/accounts/books">Book entries and equipment</a>}
+   {context?.clearing&&<a href="/settings/accounts/clearing">Deposits and settlements</a>}
    {context?.businessTransfers&&<button type="button" className="secondary" aria-current={activeArea==='transfers'?'true':undefined} onClick={()=>selectArea('transfers')}>{context.moneyAccountFees?'Transfers & fees':'Transfers'}</button>}
    <button type="button" className="secondary" aria-current={activeArea==='accounts'?'true':undefined} onClick={()=>selectArea('accounts')}>Accounts</button>
    {hasSetup&&<button type="button" className="secondary" aria-current={activeArea==='setup'?'true':undefined} onClick={()=>selectArea('setup')}>Setup</button>}
   </nav>}
-  {context?.unclassifiedOutflows174&&!editor&&<div hidden={activeArea!=='unclassified'}><UnclassifiedMoney context={context}/></div>}
-  {context?.businessTransfers&&!editor&&activeArea==='transfers'&&<BusinessTransfers key={context.businessId+context.binding} context={context} onAccessDenied={reportAccessDenied}/>}
+  {context?.unclassifiedOutflows174 && !editor && (
+    <div id="finance-unclassified-panel" role="group" aria-label="Unclassified money" tabIndex={-1} hidden={activeArea !== 'unclassified'}>
+      <DeferredPanel key={workspaceKey} label="Unclassified money" active={activeArea === 'unclassified'}
+        load={unclassifiedMoney} panelProps={{ context }} />
+    </div>
+  )}
+  {context?.businessTransfers && !editor && activeArea === 'transfers' && (
+    <div id="finance-transfers-panel" role="group" aria-label="Business transfers" tabIndex={-1}>
+      <DeferredPanel key={workspaceKey} label="Transfers" active load={businessTransfers}
+        panelProps={{ context, onAccessDenied: reportAccessDenied }} />
+    </div>
+  )}
   {context?.trialBalance&&!editor&&<section className={styles.reportSection} aria-labelledby="finance-reports-heading" hidden={activeArea!=='reports'}>
    <h2 id="finance-reports-heading" tabIndex={-1}>Reports</h2>
-   <AccountingReports key={context.businessId} context={context} navigation={reportNavigation} onNavigate={updateReportNavigation}
-    onAccessDenied={reportAccessDenied}/>
-   {context.periodCloseControls&&activeArea==='reports'&&<PeriodCloseCounts key={context.businessId+context.binding} context={context}/>}
-   {context.ownerMoney&&activeArea==='reports'&&<OwnerMoney key={context.businessId+context.binding} context={context} onAccessDenied={reportAccessDenied}/>}
+   <DeferredPanel key={workspaceKey} label="Accounting reports" active={activeArea==='reports'}
+     load={reportTools} panelProps={{
+       active: activeArea==='reports', context, navigation: reportNavigation,
+       onNavigate: updateReportNavigation, onAccessDenied: reportAccessDenied,
+     }} />
   </section>}
   {context&&hasSetup&&!editor&&<section className={styles.section} aria-labelledby="finance-setup-heading" hidden={activeArea!=='setup'}>
    <h2 id="finance-setup-heading" tabIndex={-1}>Finance setup</h2>
@@ -344,11 +365,8 @@ export function FinanceAccountsScreen(){
     {context.categoryMappings&&<li><a href="/settings/accounts/mappings/categories">Expense category mappings</a></li>}
     {context.taxProfiles&&<li><a href="/settings/accounts/tax">Tax profiles</a></li>}
    </ul>}
-   {context.invoiceIssue&&<InvoiceSetup businessId={context.businessId}/>}
-   {context.openingPostedReports&&context.statementMatchReview&&context.statementMatchDrafts&&<ReconciliationWorkspace key={'reconciliation:'+context.businessId+':'+context.binding} context={context}/>}
-   {context.statementStaging&&<StatementStaging key={context.businessId} context={context}/>}
-   {context.openingWorksheet&&<OpeningWorksheet businessId={context.businessId} arPreview={context.openingArPreview===true} funds={context.openingFunds===true} payables={context.openingPayables===true} balanceDetails={context.openingBalanceDetails===true}/>}
-   {context.openingPostedReports&&context.openingWorksheet&&context.openingArPreview&&context.openingFunds&&context.openingPayables&&context.openingBalanceDetails&&<OpeningJournalReview key={`${context.businessId}:${context.binding}:${context.recoveryEpoch}`} context={context}/>}
+   <DeferredPanel key={workspaceKey} label="Setup tools" active={activeArea==='setup'}
+     load={setupTools} panelProps={{context}} />
   </section>}
   {pending&&workspace&&<section className={styles.section} aria-label="Interrupted account save">
    <button type="button" disabled={busy} onClick={()=>void checkPending()}>Check save status</button>
@@ -399,6 +417,20 @@ export function FinanceAccountsScreen(){
   {editor&&<form onSubmit={event=>void submit(event)}>
    <fieldset disabled={busy||!!pending||signedOut}>
     <legend>{editor.account?'Edit account':'New account'}</legend>
+    {!editor.account&&<>
+     <label htmlFor="finance-account-preset">Start from the chart of accounts</label>
+     <select id="finance-account-preset" value="" onChange={event=>{
+      const preset=accountPresets.find(row=>row.identity.code===event.target.value);
+      if(preset){
+       const {code,accountType,reportRole,controlKind}=preset.identity;
+       setEditor({...editor,code,accountType,reportRole,controlKind:controlKind??'',name:preset.name});
+      }
+     }}>
+      <option value="">Fill from a standard account</option>
+      {accountPresets.map(({identity,name})=><option key={identity.code} value={identity.code}>{identity.code} · {name}</option>)}
+     </select>
+     <p className="field-help">Choose an account to fill the fields below. Check the details before saving. Approve mappings and opening balances separately.</p>
+    </>}
     <label htmlFor="finance-account-name">Account name</label>
     <input id="finance-account-name" value={editor.name} maxLength={400} required
      onChange={event=>setEditor({...editor,name:event.target.value})}/>

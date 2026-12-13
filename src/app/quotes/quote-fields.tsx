@@ -1,4 +1,5 @@
 'use client';
+import {useOwnerTemplates} from '../owner-templates';
 import {useId,useState} from 'react';
 import type {QuoteDiscountKind} from '../../client/quote-draft';
 import {followUpCandidates,followUpWall} from '../leads/follow-up-time';
@@ -9,7 +10,26 @@ export function SearchSaved({label,busy,find}:{label:string;busy:boolean;find:(v
  return <div className="service-search"><label htmlFor={field}>{label}<input id={field} type="search" maxLength={200} value={value} disabled={busy} onChange={event=>setValue(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();find(value);}}}/></label><button type="button" className="secondary" disabled={busy} onClick={()=>find(value)}>Find saved records</button></div>;
 }
 export function DiscountFields({label,kind,value,change}:{label:string;kind:QuoteDiscountKind;value:string;change:(kind:QuoteDiscountKind,value:string)=>void}){
- return <div className="service-pair"><label>{label}<select value={kind} onChange={event=>change(event.target.value as QuoteDiscountKind,'')}><option value="none">No discount</option><option value="fixed">Fixed amount (USD)</option><option value="percent">Percentage</option></select></label>{kind!=='none'&&<label>{label} value<input inputMode="decimal" maxLength={24} value={value} onChange={event=>change(kind,event.target.value)} placeholder={kind==='fixed'?'0.00':'0'}/></label>}</div>;
+ const presets=useOwnerTemplates()?.discounts.filter(row=>row.active)??[];
+ return <div className="service-pair">
+  <label>{label}
+   <select value={kind} onChange={event=>{
+    const next=event.target.value;
+    if(next==='none'||next==='fixed'||next==='percent')change(next,'');
+    else {
+     const preset=presets[Number(next)];
+     if(preset)change(preset.kind,preset.amount);
+    }
+   }}>
+    <option value="none">No discount</option>
+    <option value="fixed">Fixed amount (USD)</option>
+    <option value="percent">Percentage</option>
+    {!!presets.length&&<optgroup label="Saved discounts">{presets.map(({label:description,kind:type,amount},index)=>
+     <option key={description} value={index}>{description} · {type==='fixed'?'$'+amount:amount+'%'}</option>)}</optgroup>}
+   </select>
+  </label>
+  {kind!=='none'&&<label>{label} value<input inputMode="decimal" maxLength={24} value={value} onChange={event=>change(kind,event.target.value)} placeholder={kind==='fixed'?'0.00':'0'}/></label>}
+ </div>;
 }
 export function QuoteExpiry({value,zone,change}:{value:string;zone:string;change:(value:string)=>void}){
  const [wall,setWall]=useState(()=>followUpWall(value,zone)),[exact,setExact]=useState(value),[candidates,setCandidates]=useState<readonly string[]>([]),[message,setMessage]=useState('');

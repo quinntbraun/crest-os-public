@@ -47,3 +47,14 @@ export function replayUnclassifiedOutflowResolutionCapacity(binding:unknown,inpu
  const activeAllocations=Object.freeze([...claims.values()].filter(value=>value.remaining>0n).map(value=>Object.freeze({id:value.entry.id,cause:value.entry.cause,cents:value.remaining.toString(),sourceSha256:value.entry.sourceSha256}))),classified=original-unresolved;require(classified>=0n&&classified+unresolved===original&&activeAllocations.reduce((sum,row)=>sum+BigInt(row.cents),0n)===classified);
  return Object.freeze({profile:'crest.unclassified-outflow-resolution-capacity.v1' as const,businessId:binding.businessId,itemId:binding.itemId,originalCents:binding.originalCents,classifiedCents:classified.toString(),unresolvedCents:unresolved.toString(),state:unresolved===original?'unresolved' as const:unresolved===0n?'classified' as const:'partly_classified' as const,entries:Object.freeze(entries),activeAllocations,financialHistoryVerified:false as const,postingAuthorized:false as const,cleanCloseEligible:false as const,completeBooks:false as const});
 }
+
+const beforeLiabilitySettlements = Object.freeze([
+  'owner_distribution','ordinary_expense','fixed_asset','prepaid','bank_error_return','payable_settlement','transfer_dispatch',
+] as const);
+const liabilitySettlements = Object.freeze([...beforeLiabilitySettlements,'debt_principal','tax_payable_settlement'] as const);
+
+export function resolutionCauses(value: unknown) {
+  if (!Array.isArray(value)) return null;
+  const causes = value.length === beforeLiabilitySettlements.length ? beforeLiabilitySettlements : liabilitySettlements;
+  return value.length === causes.length && causes.every((cause, index) => cause === value[index]) ? causes : null;
+}

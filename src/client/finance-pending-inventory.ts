@@ -3,6 +3,9 @@ import {customerUuid} from '../customer/customer-contract';
 // Discovery only. Never parse/display stored values, resolve a save, clear a
 // reference or bypass a domain's fresh authentication and exact receipt checks.
 const entries=[
+ ['earlier-payments','Earlier payment or adjustment','/settings/accounts/earlier-payments'],
+ ['reviewed-books','Reviewed book entry','/settings/accounts/books'],
+ ['clearing','Deposit or settlement','/settings/accounts/clearing'],
  ['capital-recognition','Depreciation or prepaid expense recognition','/settings/accounts?view=unclassified'],
  ['unclassified-outflow','Unclassified outgoing money','/settings/accounts?view=unclassified'],
  ['unclassified-resolution','Unclassified money classification','/settings/accounts?view=unclassified'],

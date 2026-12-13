@@ -1,4 +1,5 @@
 'use client';
+import { useTestWorkspace } from "../../../workspace-mode";
 import {SignInLink} from "../../../sign-in-link";
 
 import {FinanceHistoryComparison,previousLoadedFinanceVersion} from '../history-comparison';
@@ -35,6 +36,7 @@ function amountInput(gross:string,discount:string) {
 }
 
 export function FinanceTaxProfilesScreen(){
+  const testWorkspace = useTestWorkspace();
  const [jurisdiction,setJurisdiction]=useState(''),[applicability,setApplicability]=useState<Applicability>('');
  const [serviceId,setServiceId]=useState(''),[search,setSearch]=useState('');
  const [servicePage,setServicePage]=useState<ServicePage|null>(null);
@@ -141,7 +143,7 @@ export function FinanceTaxProfilesScreen(){
    if(signal.aborted)return;
    setPreview(result);
    if(result.profile)nextFocus.current=resultHeading;
-   setMessage(result.state==='ready'?'Fictional tax calculation loaded.':result.state==='exemption_review_required'
+   setMessage(result.state==='ready'?(testWorkspace ? 'Fictional tax calculation loaded.' : 'Tax calculation loaded.'):result.state==='exemption_review_required'
     ?'An exemption policy applies. This transaction needs its own evidence.':'No verified tax treatment applies on that date.');
   });
  }
@@ -212,7 +214,7 @@ export function FinanceTaxProfilesScreen(){
   {approvalTask!=='idle'&&<p className="field-help">Finish or cancel the approval draft, or review the interrupted approval, before changing this selection.</p>}
   </section>
   <details className={styles.taxDisclosure}>
-   <summary>Manage fictional approvals</summary>
+   <summary>{testWorkspace ? "Manage fictional approvals" : "Manage tax approvals"}</summary>
    <TaxApprovalEditor key={JSON.stringify(scope)} scope={scope} applicabilityLabel={applicabilityLabel} disabled={controlsDisabled} onSaved={resetResults} onTaskStateChange={setApprovalTask}/>
   </details>
   <details className={styles.taxDisclosure}>

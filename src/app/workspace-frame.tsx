@@ -1,6 +1,10 @@
 'use client';
+import {WorkspaceMode} from './workspace-mode';
 import {WorkspaceIcon} from './workspace-icon';
 import {WorkspaceConnection} from './workspace-connection';
+import {OwnerTemplates} from './owner-templates';
+import {PhotoHost} from './service-photos';
+import {WorkspaceProtection} from './workspace-protection';
 import {usePathname} from 'next/navigation';
 import {createContext,useCallback,useContext,useEffect,useImperativeHandle,useRef,useState} from 'react';
 import type {FocusEvent,ReactNode,Ref} from 'react';
@@ -16,11 +20,15 @@ const tools=[
     ['/lead-sources','Lead sources'],
   ]},
   {label:'Money',links:[
+    ['/reports','Reports'],
     ['/expenses','Expenses'],
     ['/settings/accounts','Accounting'],
   ]},
   {label:'Workspace settings',links:[
     ['/settings','Business settings'],
+    ['/settings/backup-status','Backup status'],
+    ['/settings/profile','Business profile'],
+    ['/settings/devices','Signed-in devices'],
     ['/export-files','Data exports'],
     ['/save-review','Interrupted saves'],
     ['/sign-in','Sign in / sign out'],
@@ -28,11 +36,36 @@ const tools=[
 ] as const;
 const routes=[...destinations.map(([href,name])=>({href,name,group:'Main navigation'})),
   ...tools.flatMap(({label,links})=>links.map(([href,name])=>({href,name,group:label})))];
+// Keep the menu short. Search can take the owner directly to frequently
+// used sections without putting a record, a balance or a write in the URL.
+const ownerMoneyTools=([
+ ['/settings/accounts?view=reports&report=income','Income statement','profit loss net revenue'],
+ ['/settings/accounts?view=reports&report=receivables','Receivables','aging ageing unpaid invoices past due'],
+ ['/settings/accounts?view=reports&report=funds','Customer funds','deposits held credit balance'],
+ ['/settings/accounts?view=setup','Bank statement staging','wallet import csv matching reconcile reconciliation'],
+ ['/settings/accounts?view=transfers','Transfers and fees','move money between accounts'],
+ ['/settings/accounts?view=accounts','Chart of accounts','balance categories ledger'],
+ ['/settings/accounts?view=unclassified','Unclassified money','outflow expense unknown withdrawal'],
+ ['/settings/accounts/channels','Money channels','bank wallet cash accounts'],
+ ['/settings/accounts/checks','Cash and checks','deposit cheque bounced register'],
+ ['/settings/accounts/clearing','Deposits and settlements','incoming unidentified deposit'],
+ ['/settings/accounts/earlier-payments','Earlier payments','legacy receipt refund historical chargeback'],
+ ['/settings/accounts/books','Book entries and equipment','assets depreciation prepaids owner paid split purchase tax payable loan principal'],
+ ['/expenses?view=suppliers','Supplier bills and payables','vendor payment payable'],
+ ['/reports/review','Report review','reference history import historical paid jobs job costs']
+] as const).map(([href,name,keywords])=>({href,name,keywords,group:'Money'}));
 const searchTerms:Record<string,string>={
+  ...Object.fromEntries(ownerMoneyTools.map(({href,keywords})=>[href,keywords])),
   '/':'home dashboard', '/schedule':'calendar appointments jobs mileage travel pictures photos', '/leads':'prospects follow up',
-  '/quotes':'estimate proposals', '/customers':'clients contacts address payments invoices', '/settings/accounts':'finance books ledger reconciliation reports',
-  '/expenses':'receipts supplier bills payables purchases', '/export-files':'csv downloads portability',
+  '/quotes':'estimate proposals book appointment visit', '/customers':'clients contacts address payments invoices',
+  '/settings/accounts':'finance books ledger reconciliation reports deposits settlements withdrawals supplier claims',
+  '/expenses':'receipts supplier bills payables purchases', '/export-files':'csv downloads portability accountant handoff workbook original files',
+  '/reports':'performance dashboard analytics income mileage profit time travel conversion customers revenue',
   '/save-review':'recovery pending failed saves', '/vehicles':'cars trucks',
+  '/settings':'business mobile app install home screen device iphone android',
+  '/settings/backup-status':'recovery retention verification restore copies',
+  '/settings/profile':'contact template discount presets review link time zone accepted payment methods',
+  '/settings/devices':'lost phone sign out sessions revoke security access login',
 };
 const navigationParents:Readonly<Record<string,string>>={
  '/addresses':'/customers',
@@ -53,7 +86,9 @@ export function WorkspaceToolSearchButton({className}:{className?:string}){
  return <button className={className} type="button" aria-haspopup="dialog" onClick={event=>open?.(event.currentTarget)}>Find a tool</button>;
 }
 
-function WorkspaceSearch({searchRef,schedulingOnly=false}:{searchRef:Ref<OpenToolSearch>;schedulingOnly?:boolean}){
+const toolAvailable=(href:string,ownerRecords:boolean)=>ownerRecords||!['/settings/devices','/settings/profile'].includes(href);
+
+function WorkspaceSearch({searchRef,schedulingOnly=false,ownerRecords}:{searchRef:Ref<OpenToolSearch>;schedulingOnly?:boolean;ownerRecords:boolean}){
   const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),input=useRef<HTMLInputElement>(null);
   const returnFocus=useRef<HTMLElement|null>(null);
   const [query,setQuery]=useState('');
@@ -92,7 +127,8 @@ function WorkspaceSearch({searchRef,schedulingOnly=false}:{searchRef:Ref<OpenToo
     if(terms.every(term=>label.includes(term)))return 2;
     return 3;
   }
-  const results=routes.filter(({href,name,group})=>(!schedulingOnly||href!=='/expenses'&&href!=='/settings/accounts')&&terms.every(term=>
+  const available=ownerRecords&&!schedulingOnly&&search?[...routes,...ownerMoneyTools]:routes;
+  const results=available.filter(({href,name,group})=>toolAvailable(href,ownerRecords)&&(!schedulingOnly||group!=='Money')&&terms.every(term=>
     (name+' '+group+' '+(searchTerms[href]??'')).toLowerCase().includes(term)))
     .sort((left,right)=>priority(left.name)-priority(right.name));
   return <>
@@ -128,7 +164,10 @@ function WorkspaceSearch({searchRef,schedulingOnly=false}:{searchRef:Ref<OpenToo
             else first.click();
           }}/>
         <ul aria-label="Matching tools">{results.map(({href,name,group})=><li key={href}>
-          <a href={href}><span>{name}</span><small>{group}</small><span aria-hidden="true">↗</span></a>
+          <a href={href}><span>{name}</span><small>{group}</small>
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6"
+              strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+          </a>
         </li>)}</ul>
         {results.length===0&&<p aria-live="polite">No tools match that search.</p>}
       </div>
@@ -137,12 +176,27 @@ function WorkspaceSearch({searchRef,schedulingOnly=false}:{searchRef:Ref<OpenToo
 }
 
 // Document navigation preserves the editors' native unsaved-change warning.
-export function WorkspaceFrame({children,workspaceMode='test',releaseScope='complete'}:{children:ReactNode;workspaceMode?:'test'|'production';releaseScope?:'scheduling'|'complete'}){
+export function WorkspaceFrame({children,ownerRecords=false,workspaceMode='test',releaseScope='complete'}:{children:ReactNode;ownerRecords?:boolean;workspaceMode?:'test'|'production';releaseScope?:'scheduling'|'complete'}){
   const path=usePathname(),signIn=path==='/sign-in';
   const schedulingOnly=workspaceMode==='production'&&releaseScope==='scheduling';
   const navigation=useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDetailsElement>(null);
   const search=useRef<OpenToolSearch>(null);
   const openSearch=useCallback<OpenToolSearch>(opener=>search.current?.(opener),[]);
+
+  useEffect(() => {
+    const panel = menu.current;
+    if (!panel) return;
+    const closeOutside = (event: Event) => {
+      if (panel.open && event.target instanceof Node && !panel.contains(event.target)) panel.open = false;
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, []);
 
   useEffect(()=>{
     const nav=navigation.current,root=document.documentElement;
@@ -174,8 +228,8 @@ export function WorkspaceFrame({children,workspaceMode='test',releaseScope='comp
       <a className="crest-wordmark" href="/" aria-label="Crest OS home">
         <span>Crest OS</span>
       </a>
-      {!signIn&&<WorkspaceSearch searchRef={search} schedulingOnly={schedulingOnly}/>}
-      <details className="workspace-menu" onKeyDown={event=>{
+      {!signIn&&<WorkspaceSearch ownerRecords={ownerRecords} searchRef={search} schedulingOnly={schedulingOnly}/>}
+      <details ref={menu} className="workspace-menu" onKeyDown={event=>{
         if(event.key!=='Escape'||!event.currentTarget.open)return;
         event.preventDefault();
         event.currentTarget.open=false;
@@ -185,7 +239,7 @@ export function WorkspaceFrame({children,workspaceMode='test',releaseScope='comp
         <nav aria-label="Workspace tools">
           {tools.filter(group=>!schedulingOnly||group.label!=='Money').map(({label,links})=><div className="workspace-menu-group" key={label}>
             <p>{label}</p>
-            <ul>{links.map(([href,name])=><li key={href}>
+            <ul>{links.filter(([href])=>toolAvailable(href,ownerRecords)).map(([href,name])=><li key={href}>
               <a href={href} aria-current={navigationState(path,href)}>{name}</a>
             </li>)}</ul>
           </div>)}
@@ -199,19 +253,26 @@ export function WorkspaceFrame({children,workspaceMode='test',releaseScope='comp
       <div className="workspace-sidebar-tools">
         <div className="workspace-sidebar-group">
           <h2>Operations</h2>
-          <a href="/vehicles" aria-current={navigationState(path,'/vehicles')}>Vehicles</a>
-          <a href="/services" aria-current={navigationState(path,'/services')}>Services</a>
+          <a href="/vehicles" aria-current={navigationState(path,'/vehicles')}><span className="destination-glyph" aria-hidden="true"><WorkspaceIcon name="vehicles"/></span>Vehicles</a>
+          <a href="/services" aria-current={navigationState(path,'/services')}><span className="destination-glyph" aria-hidden="true"><WorkspaceIcon name="services"/></span>Services</a>
         </div>
         {!schedulingOnly&&<div className="workspace-sidebar-group">
           <h2>Money</h2>
-          <a href="/expenses" aria-current={navigationState(path,'/expenses')}>Expenses</a>
-          <a href="/settings/accounts" aria-current={navigationState(path,'/settings/accounts')}>Accounting</a>
+          <a href="/reports" aria-current={navigationState(path,'/reports')}><span className="destination-glyph" aria-hidden="true"><WorkspaceIcon name="reports"/></span>Reports</a>
+          <a href="/expenses" aria-current={navigationState(path,'/expenses')}><span className="destination-glyph" aria-hidden="true"><WorkspaceIcon name="expenses"/></span>Expenses</a>
+          <a href="/settings/accounts" aria-current={navigationState(path,'/settings/accounts')}><span className="destination-glyph" aria-hidden="true"><WorkspaceIcon name="accounting"/></span>Accounting</a>
         </div>}
       </div>
     </nav>}
     <div id="workspace-content" className="workspace-content" tabIndex={-1} onFocus={keepFocusAboveNavigation}>
       <WorkspaceConnection/>
-      <WorkspaceToolSearchContext value={openSearch}>{children}</WorkspaceToolSearchContext>
+      <WorkspaceProtection records={ownerRecords&&!signIn} warn={workspaceMode==='production'&&!signIn&&path!=='/'&&path!=='/settings/backup-status'}>
+        <OwnerTemplates enabled={path==='/quotes'||path==='/quotes/amendments'||path==='/schedule/work/complete'}>
+          <PhotoHost><WorkspaceToolSearchContext value={openSearch}>
+            <WorkspaceMode value={workspaceMode}>{children}</WorkspaceMode>
+          </WorkspaceToolSearchContext></PhotoHost>
+        </OwnerTemplates>
+      </WorkspaceProtection>
     </div>
   </div>;
 }

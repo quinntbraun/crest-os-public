@@ -1,7 +1,7 @@
 import {randomBytes,randomUUID} from 'node:crypto';
 import {beforeAll,describe,it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
-import {createBrowserSessionFlow,BrowserSessionError} from '../../src/security/browser-session-flow.ts';
+import {createBrowserSessionFlow,BrowserSessionError,loginContextDeadline} from '../../src/security/browser-session-flow.ts';
 import {createProviderBoundary} from '../../src/security/provider-auth.ts';
 import {createProviderTokenStore} from '../../src/security/provider-token-store.ts';
 const origin='https://crest.example.com',owner={subject:randomUUID(),factorId:randomUUID()},loginKey=randomBytes(32);
@@ -11,6 +11,13 @@ let store:Awaited<ReturnType<typeof createProviderTokenStore>>;
 beforeAll(async()=>{store=await createProviderTokenStore('test',[{id:'test',key:randomBytes(32)}]);});
 const request=(overrides:Record<string,string>={})=>({method:'POST',headers:new Headers({origin,'content-type':'application/json',...overrides})});
 describe('browser session orchestration input boundary',()=>{
+  it('bounds the pending cookie on both clocks without exceeding either deadline',()=>{
+    const start=1800000000000;
+    expect(loginContextDeadline(start,start+3,start+600002)).toBe(start+599999);
+    expect(loginContextDeadline(start,start-8,start+599990)).toBe(start+599990);
+    for(const remaining of [0,-1,600001,Infinity,NaN,123.5])
+      expect(()=>loginContextDeadline(start,start,start+remaining)).toThrow(BrowserSessionError);
+  });
   it('rejects invalid trusted owner configuration',()=>{
     expect(()=>createBrowserSessionFlow({...config,owner:{...owner,subject:'bad'}},provider,store)).toThrow('BROWSER_OWNER_CONFIGURATION_REQUIRED');
   });

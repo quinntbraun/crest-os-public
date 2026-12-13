@@ -1,4 +1,6 @@
 import 'server-only';
+import {allowFileBody} from '../files/upload-deadlines.ts';
+import type {ReceiptDispatch} from '../bookkeeping/expenses/receipt-http.ts';
 import {customerUuid as uuid,customerVersion as version,exactCustomerObject as exact} from '../customer/customer-contract.ts';
 import {readBrowserCookies} from '../security/browser-http.ts';
 import {privateJsonResponse,readFlatJsonBody} from '../security/private-http.ts';
@@ -32,6 +34,7 @@ type Config=SessionDatabaseConfiguration&ProductionCapabilityConfiguration&{orig
 export type DropoffPhotoRuntime=Readonly<{
  objects:ReturnType<typeof createPrivateObjectStore>;
  stagingOrigin:string;
+ serviceDispatch?:ReceiptDispatch;
  dispatch:(credential:string,scope:DropoffPhotoScope,signal:AbortSignal)=>Promise<unknown>;
  close?:()=>void;
 }>;
@@ -64,7 +67,7 @@ export function createDropoffPhotoHttp(config:Config,provider:Parameters<typeof 
    if(route==='reserve-pickup'&&!pickupEnabled||route==='reserve-return'&&!returnEnabled)return dropoffPhotoFailure(404);
    if(request.method!=='POST')return dropoffPhotoFailure(405);
    if(request.headers.has('range'))return dropoffPhotoFailure(416);
-   const signal=AbortSignal.any([request.signal,AbortSignal.timeout(40000)]);
+   const signal=AbortSignal.any([request.signal,AbortSignal.timeout(route==='upload'?120000:route==='verify'?95000:40000)]);
    const bounded=new Request(request,{signal}),credential=readBrowserCookies(bounded.headers).session;
    check(credential);
    await (route==='upload'?uploadCsrf:csrf)(bounded,credential,signal);
@@ -101,6 +104,7 @@ export function createDropoffPhotoHttp(config:Config,provider:Parameters<typeof 
      request.headers.get('content-length')===String(reservation.byte_size)&&bounded.body);
     const capability=(await access.upload(credential,scope,signal)).forUpload(),destination=new URL(capability.url);
     check(destination.origin===storage.origin&&!destination.username&&!destination.password&&!destination.hash);
+    allowFileBody(request);
     const body=boundedFileStream(bounded.body,reservation.byte_size,signal);
     started=true;
     const reply=await fetch(destination,{method:'PUT',headers:{...capability.headers,'content-length':String(reservation.byte_size)},body,duplex:'half',

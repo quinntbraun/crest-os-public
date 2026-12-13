@@ -73,7 +73,7 @@ function* csvRecords(file:Uint8Array):Generator<string[]>{
  if(row.length||state!=='field_start')yield appendRow(text.length,text.length);
 }
 
-function csvRows(file:Uint8Array){
+export function csvRows(file:Uint8Array){
  const records=csvRecords(file),first=records.next();
  require(!first.done,'LEGACY_CSV_HEADER_REQUIRED');
  const headers=first.value;

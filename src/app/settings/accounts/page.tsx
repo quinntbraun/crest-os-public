@@ -10,6 +10,7 @@ export default function FinanceAccountsPage(){
    <a href="/settings">Business settings</a>
    <h1>Accounting</h1>
    <p>Review posted balances, customer funds, and outstanding invoices.</p>
+   <a href="/reports">Operating reports and mileage</a>
   </header>
   <details><summary>Review interrupted accounting saves</summary><FinancePendingNotice/></details>
   <FinanceAccountsScreen/>

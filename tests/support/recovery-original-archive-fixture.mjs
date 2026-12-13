@@ -1,3 +1,5 @@
+import {isVolumeEdition} from '../../src/export/volume-edition.ts';
+import {versionedProtocol} from './recovery-publication-vault.mjs';
 import {sharedSoftwareActualCaptureFixture} from './shared-software-actual-capture.mjs';
 import {createOwnerMoneyObjectRestore,verifiedOwnerMoneyPreparedObjects} from '../../src/tooling/owner-custody-object-restore.ts';
 import {applyOwnerMoneyRecoveryObjects} from '../../src/tooling/recovery-object-apply.ts';
@@ -65,7 +67,7 @@ async function exerciseHeldObjectApplication({inventory,workspace,recipient,reta
 }
 
 export async function exerciseRecoveryOriginalArchive({inventory,workspace,recipient,bytes,preview,encrypt,decrypt,mode,dataConfiguration,identityFile}){
- let objectApplication=null,sharedSoftware;
+ let objectApplication=null,sharedSoftware,owned;
  const retainedDomain=dataConfiguration?.retainedDomain??'expense_receipt',retainedPrefix='/source-'+retainedDomain.replaceAll('_','-')+'/',retainedPublishedCount=inventory.objects.filter(object=>object.domain===retainedDomain).length,retainedExpectedCount=retainedPublishedCount+2;
  const publishedCount=inventory.objects.length;
  const runMode=mode.startsWith('run'),distribution=runMode?await recoveryDistributionFixture(workspace,dataConfiguration?.candidate,dataConfiguration?.registeredSource===true,dataConfiguration?.sourceSchemaVersion):null,dataMode=mode.startsWith('data')||runMode,retained=new Map(),transferred=[],calls=[],point={formatVersion:1,pointId:mode==='retained-apply'?(dataConfiguration?.pointId??randomUUID()):randomUUID(),businessId:inventory.objects[0].businessId,startedAt:new Date().toISOString(),appReleaseId:distribution?.manifest.buildIdentity.appReleaseId??'a'.repeat(40),migrationRegistrySha256:dataConfiguration?.migrationRegistrySha256??'b'.repeat(64),sourceSchemaVersion:dataConfiguration?.sourceSchemaVersion??138},retainUntil=new Date(Date.now()+400*86400000).toISOString();let attempt,client,directory,reviewRequired=false,onVaultPut;
@@ -74,6 +76,10 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
  if(mode==='retained-apply')for(const domain of ['supplier_document','condition_photo']){const prefix='/source-'+domain.replaceAll('_','-')+'/';primary.set(prefix+pending.key,Buffer.from([0,255,17,60,0]));primary.set(prefix+'originals/'+pending.businessId+'/'+pending.attachmentId,Buffer.alloc(0));}
  if(mode==='data-missing-original')primary.delete('/source-expense-receipt/'+inventory.objects.find(object=>object.domain==='expense_receipt'&&object.variant==='original').key);
  const restoredHttp=recoveryObjectDestinationHttp(async({bucket,key,bytes,contentType})=>{const label=bucket.replace(/^restore-(?:fault-)?/,''),slot=['expense_receipt','supplier_document','condition_photo','quarantine'].find(slot=>label.startsWith(slot.replaceAll('_','-')+'-'));assert(slot);let domain=slot,sourceKey=key;if(slot==='quarantine'){const parts=key.split('/');assert.equal(parts[0],'quarantine');assert.equal(parts[1],point.pointId);domain=parts[2];sourceKey=parts.slice(3).join('/');assert.equal(contentType,'application/octet-stream');}else{assert.equal(contentType,inventory.objects.find(object=>object.domain===domain&&object.key===key)?.contentType);}assert.deepEqual(bytes,primary.get('/source-'+domain.replaceAll('_','-')+'/'+sourceKey));const binding=createHash('sha256').update('crest.restore.destination.v1\0'+'f'.repeat(32)+'\0'+bucket).digest('hex');let reserved=false;if(process.env.CREST_TEST_LINUX_RESTORE_IMAGE&&mode!=='retained-apply'){reserved=await inspectLinuxObjectReservation(point.pointId,{binding,key,byteSize:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});}else{const spool=join(workspace,'object-spool-'+point.pointId),entries=await readdir(spool,{recursive:true});for(const path of entries.filter(path=>path.endsWith('.reserved.json'))){const value=JSON.parse(await readFile(join(spool,path),'utf8'));if(value.binding===binding&&value.key===key&&value.byteSize===bytes.length&&value.sha256===createHash('sha256').update(bytes).digest('hex'))reserved=true;}}assert(reserved,'RESERVATION_MUST_EXIST_BEFORE_OBJECT_PUT');if(bucket.startsWith('restore-fault-'))restoredHttp.lostAcknowledgement.add(bucket);});
+ const versioned=versionedProtocol(retained);
+ const operational=isVolumeEdition(point.sourceSchemaVersion)&&process.env.CREST_TEST_SHARED_SOFTWARE_RUN==='1'&&mode==='run';
+ const receipts=[];
+ let verifiedCatalog;
  const server=createServer(async(req,res)=>{try{
   const url=new URL(req.url,'http://127.0.0.1'),path=decodeURIComponent(url.pathname);calls.push({method:req.method,path,version:url.searchParams.get('versionId')});assert(req.headers.authorization?.startsWith('AWS4-HMAC-SHA256 '));
   if(await restoredHttp.handle(req,res,url,path))return;
@@ -82,18 +88,19 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
    const object=inventory.objects.find(value=>path==='/source-'+value.domain.replaceAll('_','-')+'/'+value.key),value=primary.get(path);if(!value){res.writeHead(404);res.end();return;}const body=Buffer.from(value),etag='"'+createHash('md5').update(body).digest('hex')+'"';if(retainedMode)assert.equal(req.headers['if-match'],etag);if(mode==='corrupt')body[0]^=1;res.writeHead(200,{'content-type':object?.contentType??'application/octet-stream','content-length':body.length,etag,'last-modified':modified.toUTCString()});res.end(body);return;
   }
   assert(path.startsWith('/crest-test-vault/'));const key=path.slice('/crest-test-vault/'.length);
+  if(operational&&(url.searchParams.has('versions')||key.endsWith('.json')||req.method==='HEAD'))return await versioned(req,res,url,key);
   if(req.method==='PUT'){assert(!retained.has(key));const chunks=[];for await(const chunk of req)chunks.push(Buffer.from(chunk));const body=Buffer.concat(chunks);assert.equal(req.headers['content-md5'],createHash('md5').update(body).digest('base64'));assert.equal(req.headers['x-amz-object-lock-mode'],'COMPLIANCE');const lockedUntil=recoveryS3RetentionTime(req.headers['x-amz-object-lock-retain-until-date']);if(dataMode)assert(Date.parse(lockedUntil)>=Date.parse(point.startedAt)+7*86400000);else assert.equal(lockedUntil,retainUntil);const version='synthetic-version-'+randomUUID();retained.set(key,{body,version,retainUntil:lockedUntil});if(onVaultPut)await onVaultPut(retained.size);if(mode==='lost-write'){req.socket.destroy();return;}res.writeHead(200,{'x-amz-version-id':version});res.end();return;}
   const item=retained.get(key);assert(item);assert.equal(url.searchParams.get('versionId'),item.version);if(url.searchParams.has('retention')){res.writeHead(200,{'content-type':'application/xml'});res.end(`<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>COMPLIANCE</Mode><RetainUntilDate>${item.retainUntil}</RetainUntilDate></Retention>`);return;}
   res.writeHead(200,{'content-type':'application/octet-stream','content-length':item.body.length,'x-amz-version-id':item.version});res.end(item.body);
  }catch{res.destroy();}});
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));client=new S3Client({region:'auto',endpoint:`http://127.0.0.1:${server.address().port}`,forcePathStyle:true,maxAttempts:1,credentials:{accessKeyId:randomBytes(16).toString('hex'),secretAccessKey:randomBytes(32).toString('hex')},requestChecksumCalculation:'WHEN_REQUIRED',responseChecksumValidation:'WHEN_REQUIRED'});
-  const vault=createRecoveryVault(client,'crest-test-vault',10000),stores=Object.fromEntries(['expense_receipt','supplier_document','condition_photo'].map(domain=>[domain,createPrivateObjectStore(client,'source-'+domain.replaceAll('_','-'))]));
-  if(process.platform==='linux'){directory=await mkdtemp(join(workspace,'journal-'));attempt=await createRecoveryAttempt(directory,point);}else attempt={view:()=>({header:point,reviewRequired,completeBackup:false}),async publish(reserved,path,vault,signal){try{return await vault.publishEncryptedFile({key:recoveryVaultArtifactKey(point.pointId,reserved.artifactId),path,retainUntil:reserved.retainUntil},signal);}catch(error){reviewRequired=true;throw error;}}};
+  const vault=createRecoveryVault(client,'crest-test-vault',distribution?.imageKind==='actual'?120000:10000),stores=Object.fromEntries(['expense_receipt','supplier_document','condition_photo'].map(domain=>[domain,createPrivateObjectStore(client,'source-'+domain.replaceAll('_','-'))]));
+  if(process.platform==='linux'){directory=await mkdtemp(join(workspace,'journal-'));attempt=await createRecoveryAttempt(directory,point);}else attempt={view:()=>({header:point,artifacts:receipts,reviewRequired,completeBackup:false}),async publish(reserved,path,vault,signal){try{const artifact=await vault.publishEncryptedFile({key:recoveryVaultArtifactKey(point.pointId,reserved.artifactId),path,retainUntil:reserved.retainUntil},signal);receipts.push({state:'verified',reservation:reserved,artifact});return artifact;}catch(error){reviewRequired=true;throw error;}}};
   const capture=()=>captureRecoveryOriginalArchive({inventory,workspace,recipient,retainUntil,...(dataConfiguration?.candidateCapture?{candidateCapture:dataConfiguration.candidateCapture}:{})},{readSource:async(object,signal)=>{const value=await stores[object.domain].readVerifiedCandidate(object,signal);transferred.push(value);return value;},encrypt,attempt,vault},new AbortController().signal);
   if(dataMode){
    const sources=Object.fromEntries(['expense_receipt','supplier_document','condition_photo'].map(domain=>[domain,createRecoveryPrimaryStore(client,'source-'+domain.replaceAll('_','-'),domain)]));if(mode==='data-missing-store')delete sources.supplier_document;
-   const owned=await dataConfiguration.createReader(),run=createRecoveryDataArchive(dataConfiguration.launch),input={client:owned,businessId:point.businessId,expectedAppReleaseId:point.appReleaseId,migrationRegistrySha256:point.migrationRegistrySha256,migrations:dataConfiguration.migrations,database:{environment:'test',connectionString:dataConfiguration.connectionString,rootCertificate:null,workspace,recipient},retainUntil:new Date(Date.parse(point.startedAt)+7*86400000).toISOString()};
+   owned=await dataConfiguration.createReader();const run=createRecoveryDataArchive(dataConfiguration.launch),input={client:owned,businessId:point.businessId,expectedAppReleaseId:point.appReleaseId,migrationRegistrySha256:point.migrationRegistrySha256,migrations:dataConfiguration.migrations,database:{environment:'test',connectionString:dataConfiguration.connectionString,rootCertificate:null,workspace,recipient},retainUntil:new Date(Date.parse(point.startedAt)+7*86400000).toISOString()};
    if(runMode){
     const configuration=recoveryConfigurationFixture({businessId:point.businessId,appReleaseId:point.appReleaseId,migrationRegistrySha256:point.migrationRegistrySha256,sourceSchemaVersion:point.sourceSchemaVersion,referenceDirectoryId:randomUUID()}),pid=(await owned.query('SELECT pg_backend_pid() AS pid')).rows[0].pid;let lockChecked=false;
     onVaultPut=async count=>{
@@ -101,8 +108,17 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
      if(count!==publishedCount+6)return;if(mode==='run-lease-loss'){await dataConfiguration.terminateReader(pid);}else{const competitor=await dataConfiguration.createReader();await assert.rejects(withRecoveryBackupLease(competitor,point.businessId,new AbortController().signal,async()=>{throw Error('BUSINESS_LEASE_MUST_REMAIN_HELD');}),{message:'RECOVERY_BACKUP_LEASE_REVIEW_REQUIRED'});lockChecked=true;}
     };
     const capture=async()=>{
+     if(operational) input.retainUntil=(await import('./recovery-publication-bridge178.mjs')).publicationHold178(point.startedAt);
      if(process.env.CREST_TEST_SHARED_SOFTWARE_RUN==='1')sharedSoftware=await sharedSoftwareActualCaptureFixture({workspace,client,vault,header:point,referenceDirectoryId:configuration.target.referenceDirectoryId,distribution,recipient,retainUntil:input.retainUntil,createReader:dataConfiguration.createReader,launch:dataConfiguration.launch,countWrites:()=>calls.filter(call=>call.method==='PUT'&&call.path.startsWith('/crest-test-vault/')).length});
      const execute=createRecoveryRun(dataConfiguration.launch,sharedSoftware?.distribute),request={...input,distribution,configuration:{source:configuration.source,expected:configuration.target}},ports={sources,attempt,vault},signal=new AbortController().signal;
+     if(operational){
+       const publication=await (await import('./recovery-publication-bridge178.mjs')).publishFixture178({
+         point,admin:dataConfiguration.admin,configuration,distribution,recipient,software:sharedSoftware,client,vault,signal});
+       assert.equal(publication.retention,request.retainUntil);
+       const result=await execute(request,{...ports,...publication.ports},signal);
+       verifiedCatalog=await publication.confirm();
+       return result;
+     }
      if(process.platform!=='linux'||mode!=='run')return execute(request,ports,signal);
      const signals=[],monitor=createRecoveryMonitorAttempt('https://hc-ping.com/'+randomUUID(),{runId:point.pointId,startedAt:point.startedAt},async(url,options)=>{signals.push({url:String(url),body:JSON.parse(options.body)});return new Response('OK',{status:200});});
      let controlled;
@@ -112,18 +128,189 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
      const finish=JSON.parse(await readFile(join(directory,'run-'+point.pointId,'finished.json'),'utf8'));assert.equal(finish.state,'candidate_review_required');assert.equal(finish.completeBackup,false);assert.deepEqual(finish.manifest,controlled.candidate.forRecoveryTools().manifest);return controlled.candidate;
     };
     if(mode!=='run'){await assert.rejects(capture(),{message:'RECOVERY_RUN_REVIEW_REQUIRED'});assert.equal(retained.size,mode==='run-changed-image'?publishedCount+5:publishedCount+6);if(mode==='run-lease-loss')assert.equal(attempt.view().reviewRequired,true);}else{
-     const result=await capture();assert.throws(()=>JSON.stringify(result));const proof=result.forRecoveryTools();assert.equal(proof.completeBackup,false);assert.equal(lockChecked,true);assert.equal(retained.size,publishedCount+5+Math.ceil(distribution.manifest.sourceArchive.byteSize/distribution.partByteSize)+Math.ceil(distribution.manifest.imageArchive.byteSize/distribution.partByteSize)+(distribution.fileWorker?Math.ceil(distribution.fileWorker.manifest.sourceArchive.byteSize/distribution.partByteSize)+Math.ceil(distribution.fileWorker.manifest.archive.byteSize/distribution.partByteSize):0)+3);const index=JSON.parse((await decrypt(retained.get(proof.manifest.key).body)).toString('utf8'));assert.equal(index.profile,sharedSoftware?'crest.private-recovery-run-candidate.v2':'crest.private-recovery-run-candidate.v1');if(sharedSoftware)assert.equal(index.application.profile,'crest.shared-release-reference.v1');const applicationDistribution=sharedSoftware?index.application.software.distribution:index.application;assert.equal(index.completeBackup,false);assert.equal(index.data.snapshotId,proof.snapshotId);assert.equal(index.header.pointId,proof.pointId);assert.equal(index.requiredAcceptance.length,5);assert.equal(index.application.pointId,proof.pointId);assert.equal(index.configuration.pointId,proof.pointId);assert.equal(index.data.publishedObjectCount,publishedCount);assert.equal(index.data.quarantineObjectCount,2);
+     const result=await capture();assert.throws(()=>JSON.stringify(result));const proof=result.forRecoveryTools();assert.equal(proof.completeBackup,false);assert.equal(lockChecked,true);assert.equal(retained.size,(verifiedCatalog?2:0)+publishedCount+5+Math.ceil(distribution.manifest.sourceArchive.byteSize/distribution.partByteSize)+Math.ceil(distribution.manifest.imageArchive.byteSize/distribution.partByteSize)+(distribution.fileWorker?Math.ceil(distribution.fileWorker.manifest.sourceArchive.byteSize/distribution.partByteSize)+Math.ceil(distribution.fileWorker.manifest.archive.byteSize/distribution.partByteSize):0)+3);const index=JSON.parse((await decrypt(retained.get(proof.manifest.key).body)).toString('utf8'));assert.equal(index.profile,sharedSoftware?'crest.private-recovery-run-candidate.v2':'crest.private-recovery-run-candidate.v1');if(sharedSoftware)assert.equal(index.application.profile,'crest.shared-release-reference.v1');const applicationDistribution=sharedSoftware?index.application.software.distribution:index.application;assert.equal(index.completeBackup,false);assert.equal(index.data.snapshotId,proof.snapshotId);assert.equal(index.header.pointId,proof.pointId);assert.equal(index.requiredAcceptance.length,5);assert.equal(index.application.pointId,proof.pointId);assert.equal(index.configuration.pointId,proof.pointId);assert.equal(index.data.publishedObjectCount,publishedCount);assert.equal(index.data.quarantineObjectCount,2);
      const application=JSON.parse((await decrypt(retained.get(applicationDistribution.manifest.key).body)).toString('utf8')),settings=JSON.parse((await decrypt(retained.get(index.configuration.artifact.key).body)).toString('utf8')),data=JSON.parse((await decrypt(retained.get(index.data.manifest.key).body)).toString('utf8'));assert.deepEqual(application.buildManifest,distribution.manifest);assert.deepEqual(settings,configuration.recipe);assert.equal(data.snapshot.id,proof.snapshotId);assert.equal(data.financialSummary.debitCents,dataConfiguration.expectedJournalDebitCents??'51250');for(const receipt of [index.data.manifest,index.configuration.artifact,proof.manifest])assert.equal(retained.get(receipt.key).retainUntil,index.retention.data);if(sharedSoftware)assert(Date.parse(retained.get(applicationDistribution.manifest.key).retainUntil)>=Date.parse(index.retention.data));else assert.equal(retained.get(applicationDistribution.manifest.key).retainUntil,index.retention.data);
-     const recovered=(await createRecoveryArtifactRestore(dataConfiguration.launch)({kind:'database',artifact:data.database.artifact,plaintext:data.database.plaintext,workspace,identityFile},vault,new AbortController().signal)).forRecoveryTools(),dump=await readFile(recovered.path);assert.equal(dump.subarray(0,5).toString(),'PGDMP');assert.equal(createHash('sha256').update(dump).digest('hex'),data.database.plaintext.sha256);assert.equal(recovered.applied,false);assert.equal(recovered.rendered,false);dump.fill(0);
-     const restoreExpected={pointId:point.pointId,...configuration.target},credentials=await client.config.credentials(),profilePath=join(workspace,randomUUID()+'.restore-input.json'),output=join(workspace,randomUUID()+'.restore-output.json'),env={CREST_ENV:'test'};for(const name of ['PATH','SystemRoot','WINDIR'])if(process.env[name])env[name]=process.env[name];await writeFile(profilePath,JSON.stringify({endpoint:`http://127.0.0.1:${server.address().port}`,credentials:{accessKeyId:credentials.accessKeyId,secretAccessKey:credentials.secretAccessKey},age:dataConfiguration.age,destination:await dataConfiguration.createRestoreDestination(),registrySource:dataConfiguration.registrySource,candidateSource:JSON.stringify(proof),expected:restoreExpected,workspace,identityFile,output,...(sharedSoftware?{sharedSoftware:sharedSoftware.publicRecovery}:{}),fileWorker:Boolean(distribution.fileWorker),actualImage:distribution.imageKind==='actual',expectedEventCount:dataConfiguration.expectedEventCount??5,expectedBusinessCount:dataConfiguration.expectedBusinessCount??2,expectedSessionCount:dataConfiguration.expectedSessionCount??2,expectedCountRecords:dataConfiguration.expectedCountRecords??0}),{flag:'wx',mode:0o600});const requests=calls.filter(call=>call.method==='PUT'&&call.path.startsWith('/crest-test-vault/')).length;let status,diagnostic='';if(process.env.CREST_TEST_LINUX_RESTORE_IMAGE){({status,diagnostic}=await runLinuxRecoveryRestore(profilePath));}else{const child=spawn(process.execPath,['--conditions=react-server','tests/support/restore-coordinated-run.mjs',profilePath],{env,stdio:['ignore','pipe','pipe'],windowsHide:true});for(const stream of [child.stdout,child.stderr])stream.on('data',chunk=>{diagnostic+=chunk;if(diagnostic.length>32768)child.kill('SIGKILL');});status=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});}assert.equal(status,0,diagnostic);const restored=JSON.parse(await readFile(output,'utf8')),prepared=restored.prepared;if(process.env.CREST_TEST_LINUX_RESTORE_IMAGE){assert.equal(restored.linuxExecution.actualDurableFenceJournal,true);assert.equal(restored.linuxExecution.dockerSocketExposed,false);assert.equal(restored.fenceJournal.databaseCommitAcknowledged,true);}if(distribution.imageKind==='actual'){assert.equal(restored.imageIdentityVerification.compiledAndFileIdentityVerified,true);assert.equal(restored.imageIdentityVerification.archiveAuthenticated,true);assert.equal(restored.imageIdentityVerification.imageId,distribution.manifest.containerImageId);assert.equal(restored.imageIdentityVerification.archiveSha256,distribution.manifest.imageArchive.sha256);assert.equal(restored.imageIdentityVerification.runtimeActivated,false);}assert.equal(restored.isolatedDatabaseApplied,true);assert.equal(restored.financialPostingComparison.checkedEventCount,dataConfiguration.expectedEventCount??5);assert.equal(restored.financialPostingComparison.canonicalPostingRulesVerified,true);assert.equal(restored.financialPostingComparison.fullBusinessReconciliationVerified,false);assert.equal(restored.financialPostingComparison.canonicalSchemaCatalogVerified,true);assert.equal(restored.accountControlsComparison.checkedBusinessCount,dataConfiguration.expectedBusinessCount??2);assert.equal(restored.accountControlsComparison.canonicalPostedAccountControlsVerified,true);assert.equal(restored.authenticatedApplicationCapabilityVerified,true);if(point.sourceSchemaVersion===152||point.sourceSchemaVersion===153||point.sourceSchemaVersion===154||point.sourceSchemaVersion===155||point.sourceSchemaVersion===156||point.sourceSchemaVersion===157||point.sourceSchemaVersion===161||point.sourceSchemaVersion===162||point.sourceSchemaVersion===163||point.sourceSchemaVersion===164||(point.sourceSchemaVersion===165||point.sourceSchemaVersion===166||point.sourceSchemaVersion===167||(point.sourceSchemaVersion===170||(point.sourceSchemaVersion===171||point.sourceSchemaVersion===172||(point.sourceSchemaVersion===173||point.sourceSchemaVersion===176))))){assert.equal(restored.normalRegisteredRecoveryPathVerified,true);assert.equal(restored.localWriteFence.localSessionsInvalidated,true);assert.equal(restored.localWriteFence.businessWritesDisabled,true);assert.equal(restored.localWriteFence.securityAndRecoveryEpochsRotated,true);if(distribution.imageKind==='actual'){assert.equal(restored.actualImageRestored,true);assert.equal(restored.applicationImageNotActivated,true);}else assert.equal(restored.syntheticImageNotActivated,true);}else{assert.equal(restored.refusedChangedReceivable,true);assert.equal(restored.refusedUnexpectedSchemaObject,true);assert.equal(restored.refusedChangedPolicy,true);assert.equal(restored.refusedDisabledInternalTrigger,true);assert.equal(restored.refusedMissingSourceEvent,true);assert.equal(restored.refusedChangedRoutine,true);assert.equal(restored.refusedChangedFinancialSource,true);assert.equal(restored.refusedWrongRegistry,true);assert.equal(restored.refusedChangedContents,true);}assert.equal(restored.databaseComparison.exactTableContentsVerified,true);assert.equal(restored.databaseComparison.exactFinancialComparisonsVerified,true);assert.equal(restored.databaseComparison.originalInventoryVerified,true);assert.equal(restored.databaseComparison.runtimeActivated,false);assert.equal(prepared.filesVerified,true);if(distribution.fileWorker){assert.equal(restored.fileWorkerRecoveryVerification.archivesAuthenticated,true);assert.equal(restored.fileWorkerRecoveryVerification.compiledAndFileIdentityVerified,true);assert.equal(restored.fileWorkerRecoveryVerification.workerBuildReceiptVerified,true);assert.equal(restored.fileWorkerRecoveryVerification.actualIsolatedDecoderRemoved,true);assert.equal(restored.fileWorkerRecoveryVerification.runtimeActivated,false);assert.equal(prepared.files.filter(item=>item.kind==='file_worker_source').length,1);assert.equal(prepared.files.filter(item=>item.kind==='file_worker_image').length,1);}assert.equal(prepared.completeBackup,false);assert.equal(prepared.databaseApplied,false);assert.equal(prepared.configurationResolved,false);assert.equal(prepared.applicationLoaded,false);assert.deepEqual(prepared.binding,restoreExpected);assert.equal(prepared.files.filter(item=>item.kind==='original').length,publishedCount);assert.equal(prepared.files.filter(item=>item.kind==='quarantine').length,2);assert.equal(prepared.files.filter(item=>item.kind==='source').length,1);assert.equal(prepared.files.filter(item=>item.kind==='image').length,1);assert.equal(calls.filter(call=>call.method==='PUT'&&call.path.startsWith('/crest-test-vault/')).length,requests);if(dataConfiguration.expectedCountRecords){assert.equal(restored.countRecovery.records,dataConfiguration.expectedCountRecords);assert.equal(restored.localWriteFence.localSessionsInvalidated,true);assert.equal(restored.localWriteFence.businessWritesDisabled,true);assert.equal(restored.localWriteFence.securityAndRecoveryEpochsRotated,true);assert.equal(restored.localWriteFence.reopenAuthorized,false);assert.equal(restored.localWriteFence.providerSessionsRevoked,false);}assert.equal(restored.objectRestoration.objectCount,publishedCount+2);assert.equal(restored.objectRestoration.publishedCount,publishedCount);assert.equal(restored.objectRestoration.quarantineCount,2);assert.equal(restored.refusedExistingDestinations,true);assert.equal(restored.uncertainObjectWriteRetained,true);if(point.sourceSchemaVersion===152||point.sourceSchemaVersion===153||point.sourceSchemaVersion===154||point.sourceSchemaVersion===155||point.sourceSchemaVersion===156||point.sourceSchemaVersion===157||point.sourceSchemaVersion===161||point.sourceSchemaVersion===162||point.sourceSchemaVersion===163||point.sourceSchemaVersion===164||(point.sourceSchemaVersion===165||point.sourceSchemaVersion===166||point.sourceSchemaVersion===167||(point.sourceSchemaVersion===170||(point.sourceSchemaVersion===171||point.sourceSchemaVersion===172||(point.sourceSchemaVersion===173||point.sourceSchemaVersion===176)))))objectApplication={...restored,pointId:point.pointId,snapshotId:proof.snapshotId};assert.equal(restoredHttp.requests.filter(call=>call.method==='PUT'&&call.bucket.startsWith('restore-fault-')).length,1);assert.equal(restoredHttp.objects.size,publishedCount+3);assert.equal((await readFile(prepared.databasePath)).subarray(0,5).toString(),'PGDMP');for(const item of prepared.files.filter(item=>item.source)){assert.deepEqual(await readFile(join(prepared.directory,item.file)),primary.get('/source-'+item.source.domain.replaceAll('_','-')+'/'+item.source.key));}
+     // This fixture fits in one authenticated database part. The full recovery
+     // command below independently assembles the versioned archive.
+     const volume=isVolumeEdition(point.sourceSchemaVersion);
+     if(volume){assert.equal(data.database.parts.length,1);assert.deepEqual(data.database.parts[0].plaintext,data.database.plaintext);}
+     const recovered=(await createRecoveryArtifactRestore(dataConfiguration.launch)({kind:'database',artifact:volume?data.database.parts[0].artifact:data.database.artifact,plaintext:data.database.plaintext,workspace,identityFile},vault,new AbortController().signal)).forRecoveryTools(),dump=await readFile(recovered.path);assert.equal(dump.subarray(0,5).toString(),'PGDMP');assert.equal(createHash('sha256').update(dump).digest('hex'),data.database.plaintext.sha256);assert.equal(recovered.applied,false);assert.equal(recovered.rendered,false);dump.fill(0);
+     // Earlier cataloged restores and current volume editions use the registered path.
+     const registeredRestore =
+       volume ||
+       [
+         152, 153, 154, 155, 156, 157, 161, 162, 163, 164, 165, 166, 167, 170, 171, 172, 173, 176, 177,
+       ].includes(point.sourceSchemaVersion);
+     const restoreExpected = { pointId: point.pointId, ...configuration.target },
+       credentials = await client.config.credentials(),
+       profilePath = join(workspace, randomUUID() + '.restore-input.json'),
+       output = join(workspace, randomUUID() + '.restore-output.json'),
+       env = { CREST_ENV: 'test' };
+     for (const name of ['PATH', 'SystemRoot', 'WINDIR'])
+       if (process.env[name]) env[name] = process.env[name];
+     await writeFile(
+       profilePath,
+       JSON.stringify({
+         endpoint: `http://127.0.0.1:${server.address().port}`,
+         credentials: { accessKeyId: credentials.accessKeyId, secretAccessKey: credentials.secretAccessKey },
+         age: dataConfiguration.age,
+         destination: await dataConfiguration.createRestoreDestination(),
+         registrySource: dataConfiguration.registrySource,
+         candidateSource: JSON.stringify(proof),
+         verifiedCatalog,
+         expected: restoreExpected,
+         workspace,
+         identityFile,
+         output,
+         ...(sharedSoftware ? { sharedSoftware: sharedSoftware.publicRecovery } : {}),
+         fileWorker: Boolean(distribution.fileWorker),
+         actualImage: distribution.imageKind === 'actual',
+         expectedEventCount: dataConfiguration.expectedEventCount ?? 5,
+         expectedBusinessCount: dataConfiguration.expectedBusinessCount ?? 2,
+         expectedSessionCount: dataConfiguration.expectedSessionCount ?? 2,
+         expectedCountRecords: dataConfiguration.expectedCountRecords ?? 0,
+       }),
+       { flag: 'wx', mode: 0o600 },
+     );
+     const requests = calls.filter(
+       (call) => call.method === 'PUT' && call.path.startsWith('/crest-test-vault/'),
+     ).length;
+     let status,
+       diagnostic = '';
+     if (process.env.CREST_TEST_LINUX_RESTORE_IMAGE) {
+       ({ status, diagnostic } = await runLinuxRecoveryRestore(profilePath));
+     } else {
+       const child = spawn(
+         process.execPath,
+         ['--conditions=react-server', 'tests/support/restore-coordinated-run.mjs', profilePath],
+         { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true },
+       );
+       for (const stream of [child.stdout, child.stderr])
+         stream.on('data', (chunk) => {
+           diagnostic += chunk;
+           if (diagnostic.length > 32768) child.kill('SIGKILL');
+         });
+       status = await new Promise((resolve, reject) => {
+         child.once('error', reject);
+         child.once('close', resolve);
+       });
+     }
+     assert.equal(status, 0, diagnostic);
+     const restored = JSON.parse(await readFile(output, 'utf8')),
+       prepared = restored.prepared;
+     if (process.env.CREST_TEST_LINUX_RESTORE_IMAGE) {
+       assert.equal(restored.linuxExecution.actualDurableFenceJournal, true);
+       assert.equal(restored.linuxExecution.dockerSocketExposed, false);
+       assert.equal(restored.fenceJournal.databaseCommitAcknowledged, true);
+     }
+     if (distribution.imageKind === 'actual') {
+       assert.equal(restored.imageIdentityVerification.compiledAndFileIdentityVerified, true);
+       assert.equal(restored.imageIdentityVerification.archiveAuthenticated, true);
+       assert.equal(restored.imageIdentityVerification.imageId, distribution.manifest.containerImageId);
+       assert.equal(
+         restored.imageIdentityVerification.archiveSha256,
+         distribution.manifest.imageArchive.sha256,
+       );
+       assert.equal(restored.imageIdentityVerification.runtimeActivated, false);
+     }
+     assert.equal(restored.isolatedDatabaseApplied, true);
+     assert.equal(
+       restored.financialPostingComparison.checkedEventCount,
+       dataConfiguration.expectedEventCount ?? 5,
+     );
+     assert.equal(restored.financialPostingComparison.canonicalPostingRulesVerified, true);
+     assert.equal(restored.financialPostingComparison.fullBusinessReconciliationVerified, false);
+     assert.equal(restored.financialPostingComparison.canonicalSchemaCatalogVerified, true);
+     assert.equal(
+       restored.accountControlsComparison.checkedBusinessCount,
+       dataConfiguration.expectedBusinessCount ?? 2,
+     );
+     assert.equal(restored.accountControlsComparison.canonicalPostedAccountControlsVerified, true);
+     assert.equal(restored.authenticatedApplicationCapabilityVerified, true);
+     if (registeredRestore) {
+       assert.equal(restored.normalRegisteredRecoveryPathVerified, true);
+       assert.equal(restored.localWriteFence.localSessionsInvalidated, true);
+       assert.equal(restored.localWriteFence.businessWritesDisabled, true);
+       assert.equal(restored.localWriteFence.securityAndRecoveryEpochsRotated, true);
+       if (distribution.imageKind === 'actual') {
+         assert.equal(restored.actualImageRestored, true);
+         assert.equal(restored.applicationImageNotActivated, true);
+       } else assert.equal(restored.syntheticImageNotActivated, true);
+     } else {
+       assert.equal(restored.refusedChangedReceivable, true);
+       assert.equal(restored.refusedUnexpectedSchemaObject, true);
+       assert.equal(restored.refusedChangedPolicy, true);
+       assert.equal(restored.refusedDisabledInternalTrigger, true);
+       assert.equal(restored.refusedMissingSourceEvent, true);
+       assert.equal(restored.refusedChangedRoutine, true);
+       assert.equal(restored.refusedChangedFinancialSource, true);
+       assert.equal(restored.refusedWrongRegistry, true);
+       assert.equal(restored.refusedChangedContents, true);
+     }
+     assert.equal(restored.databaseComparison.exactTableContentsVerified, true);
+     assert.equal(restored.databaseComparison.exactFinancialComparisonsVerified, true);
+     assert.equal(restored.databaseComparison.originalInventoryVerified, true);
+     assert.equal(restored.databaseComparison.runtimeActivated, false);
+     assert.equal(prepared.filesVerified, true);
+     if (distribution.fileWorker) {
+       assert.equal(restored.fileWorkerRecoveryVerification.archivesAuthenticated, true);
+       assert.equal(restored.fileWorkerRecoveryVerification.compiledAndFileIdentityVerified, true);
+       assert.equal(restored.fileWorkerRecoveryVerification.workerBuildReceiptVerified, true);
+       assert.equal(restored.fileWorkerRecoveryVerification.actualIsolatedDecoderRemoved, true);
+       assert.equal(restored.fileWorkerRecoveryVerification.runtimeActivated, false);
+       assert.equal(prepared.files.filter((item) => item.kind === 'file_worker_source').length, 1);
+       assert.equal(prepared.files.filter((item) => item.kind === 'file_worker_image').length, 1);
+     }
+     assert.equal(prepared.completeBackup, false);
+     assert.equal(prepared.databaseApplied, false);
+     assert.equal(prepared.configurationResolved, false);
+     assert.equal(prepared.applicationLoaded, false);
+     assert.deepEqual(prepared.binding, restoreExpected);
+     assert.equal(prepared.files.filter((item) => item.kind === 'original').length, publishedCount);
+     assert.equal(prepared.files.filter((item) => item.kind === 'quarantine').length, 2);
+     assert.equal(prepared.files.filter((item) => item.kind === 'source').length, 1);
+     assert.equal(prepared.files.filter((item) => item.kind === 'image').length, 1);
+     assert.equal(
+       calls.filter((call) => call.method === 'PUT' && call.path.startsWith('/crest-test-vault/')).length,
+       requests,
+     );
+     if (dataConfiguration.expectedCountRecords) {
+       assert.equal(restored.countRecovery.records, dataConfiguration.expectedCountRecords);
+       assert.equal(restored.localWriteFence.localSessionsInvalidated, true);
+       assert.equal(restored.localWriteFence.businessWritesDisabled, true);
+       assert.equal(restored.localWriteFence.securityAndRecoveryEpochsRotated, true);
+       assert.equal(restored.localWriteFence.reopenAuthorized, false);
+       assert.equal(restored.localWriteFence.providerSessionsRevoked, false);
+     }
+     assert.equal(restored.objectRestoration.objectCount, publishedCount + 2);
+     assert.equal(restored.objectRestoration.publishedCount, publishedCount);
+     assert.equal(restored.objectRestoration.quarantineCount, 2);
+     assert.equal(restored.refusedExistingDestinations, true);
+     assert.equal(restored.uncertainObjectWriteRetained, true);
+     if (registeredRestore)
+       objectApplication = { ...restored, pointId: point.pointId, snapshotId: proof.snapshotId };
+     assert.equal(
+       restoredHttp.requests.filter(
+         (call) => call.method === 'PUT' && call.bucket.startsWith('restore-fault-'),
+       ).length,
+       1,
+     );
+     assert.equal(restoredHttp.objects.size, publishedCount + 3);
+     assert.equal((await readFile(prepared.databasePath)).subarray(0, 5).toString(), 'PGDMP');
+     for (const item of prepared.files.filter((item) => item.source)) {
+       assert.deepEqual(
+         await readFile(join(prepared.directory, item.file)),
+         primary.get('/source-' + item.source.domain.replaceAll('_', '-') + '/' + item.source.key),
+       );
+     }
      const existing=(await readdir(workspace)).sort(),bad={...proof,manifestPlaintext:{...proof.manifestPlaintext,sha256:'0'.repeat(64)}};await assert.rejects(createRecoveryRunRestore(dataConfiguration.launch)({candidateSource:JSON.stringify(bad),expected:restoreExpected,workspace,identityFile},vault,new AbortController().signal),{message:'RECOVERY_RUN_RESTORE_REVIEW_REQUIRED'});assert.deepEqual((await readdir(workspace)).sort(),existing);
      const mixed=structuredClone(index);mixed.data.snapshotId='00000000-00000000-0';const sealed=(await encrypt({workspace,recipient,bytes:Buffer.from(JSON.stringify(mixed)+'\n')},new AbortController().signal)).forRecoveryTools(),mixedArtifact=await attempt.publish({artifactId:randomUUID(),purpose:'manifest',byteSize:sealed.ciphertext.byteSize,sha256:sealed.ciphertext.sha256,retainUntil:index.retention.data},sealed.path,vault,new AbortController().signal);await unlink(sealed.path);const baseline=(await readdir(workspace)).sort(),getCount=calls.filter(call=>call.method==='GET').length;await assert.rejects(createRecoveryRunRestore(dataConfiguration.launch)({candidateSource:JSON.stringify({...proof,manifest:mixedArtifact,manifestPlaintext:sealed.plaintext}),expected:restoreExpected,workspace,identityFile},vault,new AbortController().signal),{message:'RECOVERY_RUN_RESTORE_REVIEW_REQUIRED',stage:'indexes'});assert.equal(calls.filter(call=>call.method==='GET').length,getCount+2);assert.deepEqual((await readdir(workspace)).sort(),baseline);
     }
     onVaultPut=undefined;const after=await dataConfiguration.createReader();await withRecoveryBackupLease(after,point.businessId,new AbortController().signal,lease=>lease.assertHeld());
    }else if(mode!=='data'){await assert.rejects(run(input,{sources,attempt,vault},new AbortController().signal),{message:'RECOVERY_DATA_ARCHIVE_REVIEW_REQUIRED',stage:mode==='data-missing-store'?'preflight':'retained_stores'});assert.equal(retained.size,mode==='data-missing-store'?0:2);if(mode==='data-missing-store')assert.equal(calls.length,0);}else{
     const result=await run(input,{sources,attempt,vault},new AbortController().signal);assert.throws(()=>JSON.stringify(result));const proof=result.forRecoveryTools();assert.equal(proof.completeBackup,false);assert.equal(proof.publishedObjectCount,publishedCount);assert.equal(proof.quarantineObjectCount,2);assert.equal(retained.size,publishedCount+5);assert.equal(listings,6);
-    const index=JSON.parse((await decrypt(retained.get(proof.manifest.key).body)).toString('utf8'));assert.equal(index.profile,'crest.private-business-data-archive.v1');assert.equal(index.snapshot.id,proof.snapshotId);assert.equal(index.completeBackup,false);assert.equal(index.primaryAtomicSnapshot,false);assert.equal(index.financialSummary.journalBalanced,true);assert.equal(index.financialSummary.debitCents,dataConfiguration.expectedJournalDebitCents??'51250');assert.equal(index.financialSummary.creditCents,dataConfiguration.expectedJournalDebitCents??'51250');assert.equal(index.pendingAttachmentCount,inventory.pendingCount);assert.deepEqual(index.sources.map(source=>source.domain),['expense_receipt','supplier_document','condition_photo']);assert.equal(index.retention.requested,input.retainUntil);assert(Date.parse(index.retention.data)>=Date.parse(point.startedAt)+8*86400000);assert(Date.parse(index.retention.originals)>=Date.parse(point.startedAt)+401*86400000);
-    const metadata=JSON.parse((await decrypt(retained.get(index.metadata.artifact.key).body)).toString('utf8'));assert.equal(metadata.profile,'crest.private-database-recovery-metadata.v2');for(const field of ['databaseInventory','originalInventory','financialControls'])assert.equal(metadata[field].snapshotId,index.snapshot.id);assert.equal(metadata.financialControls.journalDebitCents,dataConfiguration.expectedJournalDebitCents??'51250');const dump=await decrypt(retained.get(index.database.artifact.key).body);assert.equal(dump.subarray(0,5).toString(),'PGDMP');assert.equal(createHash('sha256').update(dump).digest('hex'),index.database.plaintext.sha256);dump.fill(0);
+    const index=JSON.parse((await decrypt(retained.get(proof.manifest.key).body)).toString('utf8'));assert.equal(index.profile,isVolumeEdition(point.sourceSchemaVersion)?'crest.private-business-data-archive.v2':'crest.private-business-data-archive.v1');assert.equal(index.snapshot.id,proof.snapshotId);assert.equal(index.completeBackup,false);assert.equal(index.primaryAtomicSnapshot,false);assert.equal(index.financialSummary.journalBalanced,true);assert.equal(index.financialSummary.debitCents,dataConfiguration.expectedJournalDebitCents??'51250');assert.equal(index.financialSummary.creditCents,dataConfiguration.expectedJournalDebitCents??'51250');assert.equal(index.pendingAttachmentCount,inventory.pendingCount);assert.deepEqual(index.sources.map(source=>source.domain),['expense_receipt','supplier_document','condition_photo']);assert.equal(index.retention.requested,input.retainUntil);assert(Date.parse(index.retention.data)>=Date.parse(point.startedAt)+8*86400000);assert(Date.parse(index.retention.originals)>=Date.parse(point.startedAt)+401*86400000);
+    const metadata=JSON.parse((await decrypt(retained.get(index.metadata.artifact.key).body)).toString('utf8'));assert.equal(metadata.profile,'crest.private-database-recovery-metadata.v2');for(const field of ['databaseInventory','originalInventory','financialControls'])assert.equal(metadata[field].snapshotId,index.snapshot.id);assert.equal(metadata.financialControls.journalDebitCents,dataConfiguration.expectedJournalDebitCents??'51250');const dump=await decrypt(retained.get(isVolumeEdition(point.sourceSchemaVersion)?index.database.parts[0].artifact.key:index.database.artifact.key).body);assert.equal(dump.subarray(0,5).toString(),'PGDMP');assert.equal(createHash('sha256').update(dump).digest('hex'),index.database.plaintext.sha256);dump.fill(0);
     for(const source of index.sources){assert.equal(source.snapshotId,index.snapshot.id);for(const entry of source.entries){assert.equal(entry.artifact.retainUntil,index.retention.originals);const plain=await decrypt(retained.get(entry.artifact.key).body);try{assert.deepEqual(plain,primary.get('/source-'+source.domain.replaceAll('_','-')+'/'+entry.source.key));}finally{plain.fill(0);}}}
    }await assert.rejects(owned.query('SELECT 1'));
   }else if(mode==='retained-apply'){
@@ -144,5 +331,5 @@ export async function exerciseRecoveryOriginalArchive({inventory,workspace,recip
   }
   assert.deepEqual(restoredHttp.failures,[]);if(directory){const journal=inspectRecoveryAttempt(await readFile(join(directory,point.pointId+'.jsonl'),'utf8'));assert.equal(journal.reviewRequired,mode==='lost-write'||mode==='run-lease-loss');assert.equal(journal.completeBackup,false);}
   return objectApplication;
- }finally{await attempt?.close?.();client?.destroy();server.closeAllConnections();await new Promise(resolve=>server.close(()=>resolve()));}
+ }finally{await owned?.end().catch(()=>{});await attempt?.close?.();client?.destroy();server.closeAllConnections();await new Promise(resolve=>server.close(()=>resolve()));}
 }

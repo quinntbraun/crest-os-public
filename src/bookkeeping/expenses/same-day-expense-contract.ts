@@ -132,7 +132,7 @@ export function parseSameDayExpenseOptions(value:unknown,businessId:string,expen
   const channels=value.channels.map((row:unknown)=>{
     check(exact(row,['channelId','channelVersionId','version','accountId','label','kind'])&&customerUuid(row.channelId)
       &&customerUuid(row.channelVersionId)&&customerVersion(row.version)&&customerUuid(row.accountId)
-      &&financeAccountReviewReason(row.label)&&(row.kind==='bank'||row.kind==='wallet'));
+      &&financeAccountReviewReason(row.label)&&(row.kind==='bank'||row.kind==='wallet'||row.kind==='cash'));
     return {channelId:row.channelId,channelVersionId:row.channelVersionId,version:row.version,
       accountId:row.accountId,label:row.label,kind:row.kind};
   });

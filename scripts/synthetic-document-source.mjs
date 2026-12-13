@@ -1,3 +1,11 @@
+import {statementCsv184RecoveryCatalog} from '../src/tooling/statement-csv184-catalog.ts';
+import {settlementClose183RecoveryCatalog} from '../src/tooling/settlement-close183-catalog.ts';
+import {physicalMoney182RecoveryCatalog} from '../src/tooling/physical-money182-catalog.ts';
+import {reviewedBooks181RecoveryCatalog} from '../src/tooling/reviewed-books181-catalog.ts';
+import {fieldService180RecoveryCatalog} from '../src/tooling/field-service180-catalog.ts';
+import {checkedReports179RecoveryCatalog} from '../src/tooling/checked-reports179-catalog.ts';
+import {operations178RecoveryCatalog} from '../src/tooling/operations178-catalog.ts';
+import {ownerOperations177RecoveryCatalog} from '../src/tooling/owner-operations177-catalog.ts';
 import {resolutionReference176RecoveryCatalog} from '../src/tooling/resolution-reference176-catalog.ts';
 import {currentClosingExport173RecoveryCatalog} from '../src/tooling/current-closing-export173-catalog.ts';
 import {currentPeriodClosing172RecoveryCatalog} from '../src/tooling/current-period-closing172-catalog.ts';
@@ -17,7 +25,10 @@ import {ownerMoney154SourceProfile} from '../src/tooling/owner-money154-catalog.
 export async function syntheticDocumentSourceSupported(version,minimum){
  if(!Number.isSafeInteger(version)||!Number.isSafeInteger(minimum)||minimum<49||minimum>121)return false;
  if(version>=minimum&&version<=121)return true;
- const profile=version===176?resolutionReference176RecoveryCatalog:version===173?currentClosingExport173RecoveryCatalog:version===172?currentPeriodClosing172RecoveryCatalog:version===171?currentPeriodClosing171RecoveryCatalog:version===170?currentBusinessExport170RecoveryCatalog:version===169?managedBackup169SourceProfile:version===168?managedProvider168SourceProfile:version===167?ownerWorkspace167SourceProfile:version===156?ownerMoney156SourceProfile:version===155?ownerMoney155SourceProfile:version===154?ownerMoney154SourceProfile:null;
+ const profile=[statementCsv184RecoveryCatalog,settlementClose183RecoveryCatalog,physicalMoney182RecoveryCatalog,reviewedBooks181RecoveryCatalog,fieldService180RecoveryCatalog,checkedReports179RecoveryCatalog,operations178RecoveryCatalog,ownerOperations177RecoveryCatalog,resolutionReference176RecoveryCatalog,
+  currentClosingExport173RecoveryCatalog,currentPeriodClosing172RecoveryCatalog,currentPeriodClosing171RecoveryCatalog,
+  currentBusinessExport170RecoveryCatalog,managedBackup169SourceProfile,managedProvider168SourceProfile,ownerWorkspace167SourceProfile,
+  ownerMoney156SourceProfile,ownerMoney155SourceProfile,ownerMoney154SourceProfile].find(p=>p.sourceSchemaVersion===version);
  if(!profile?.registered)return false;
  try{
   const bytes=await readFile(new URL('../supabase/migration-checksums.json',import.meta.url));

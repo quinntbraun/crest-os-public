@@ -1,3 +1,4 @@
+import {unclassifiedSourceContext} from './unclassified-source-context.ts';
 import {parseOwnerCustodyReceiptResult} from './owner-custody-receipt-contract.ts';
 // Independent held150 P03 fee reconstruction; no database callbacks or flags.
 import {createHash} from 'node:crypto';
@@ -34,8 +35,27 @@ export function verifyReceiptFeeSourceIntegrity(capture:Pick<CurrentBusinessRows
  const seenEvents=new Set<string>(),seenOperations=new Set<string>(),seenZeroEvidence=new Set<string>(),seenFeeLines=new Set<string>(),checkedReceivables=new Set<string>();let positive=0,zero=0,unknown=0,unknownCustody=0,tipReceipts=0,custodyReceiptCount=0;
  function mappingAt(id:string|null|undefined,purpose:string,day:string){const m=get(mappings,id);require(m.purpose===purpose&&customerDate(m.effective_from)&&m.effective_from<=day&&![...mappings.values()].some(other=>other.purpose===purpose&&other.effective_from!<=day&&other.effective_from!>m.effective_from!));return m;}
  function fixedAccount(mapping:Row,code:string,type:string,side:string,control:string|null){const account=get(accounts,mapping.account_id);require(account.code===code&&account.account_type===type&&account.normal_side===side&&account.control_kind===control&&account.currency==='USD');return account;}
+ // A dishonored payment can reopen AR after the approved opening.
+ // Require the exact original 183 source already checked by the settlement replay.
+ const retained=unclassifiedSourceContext(capture);
+ const earlier=new Map<string,Row>();
+ if(retained?.profile==='crest.settlement-close-business.v1'){
+  const history=retained.sources.find(s=>s.source==='crest.legacy_settlements');
+  require(history);
+  for(const d of history.rows)if(d.kind==='charge_failure'){
+   const id=text(d,'id');
+   require(customerUuid(id)&&!earlier.has(id));
+   earlier.set(id,d);
+  }
+ }
  function originEvent(r:Row){
   if(r.invoice_id!==null){const found=selected(events.values(),'invoice_id',text(r,'invoice_id')).filter(e=>e.template==='P01'||e.template==='P02');require(found.length===1);return found[0]!;}
+  if(r.opening_origin_id===null){
+   const d=get(earlier,r.id),event=get(events,d.event_id),group=get(groups,event.group_id);
+   require(d.business_id===capture.businessId&&d.id===d.event_id&&d.customer_id===r.customer_id&&d.cents===r.original_cents
+    &&event.template==='P11'&&event.effective_on===d.effective_on&&group.operation_id===d.operation_id);
+   return event;
+  }
   const opening=get(openingOrigins,r.opening_origin_id),cutover=get(cutovers,opening.cutover_id);require(opening.customer_id===r.customer_id&&rows('opening_posted_components').some(c=>c.id===opening.component_id&&c.receivable_id===r.id&&c.account_id===r.account_id&&c.source_kind==='receivable'));return get(events,cutover.event_id);
  }
  function receivableHistory(r:Row){

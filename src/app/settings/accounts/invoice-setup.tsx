@@ -1,5 +1,5 @@
 'use client';
-
+import { useTestWorkspace } from "../../workspace-mode";
 import { useEffect, useRef, useState } from 'react';
 import { financeAccounts } from '../../../client/finance-accounts';
 import type { FinanceAccountContext } from '../../../client/finance-accounts';
@@ -9,6 +9,7 @@ type Setup=Awaited<ReturnType<typeof financeAccounts.readInvoiceSetup>>;
 type SetupRequest=ReturnType<typeof parseInvoiceSetupRequest>;
 
 export function InvoiceSetup({businessId}:{businessId:string}){
+  const testWorkspace = useTestWorkspace();
   const [setup,setSetup]=useState<Setup|null>(null);
   const [label,setLabel]=useState('');
   const [seriesReason,setSeriesReason]=useState('');
@@ -85,7 +86,7 @@ export function InvoiceSetup({businessId}:{businessId:string}){
 
   return <details onToggle={event=>{if(!event.currentTarget.open)clear();}}>
     <summary>Invoice numbering and periods</summary>
-    <section aria-label="Fictional invoice setup" aria-busy={busy}>
+    <section aria-label={testWorkspace ? "Fictional invoice setup" : "Invoice setup"} aria-busy={busy}>
       <button type="button" className="secondary" disabled={busy} onClick={()=>void load()}>Load invoice setup</button>
       <p role="status">{message}</p>
       {setup && <>

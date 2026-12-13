@@ -1,3 +1,11 @@
+import {statementCsv184History,statementCsv184SourceProfile} from '../../src/tooling/statement-csv184-identity.ts';
+import {settlementClose183History,settlementClose183SourceProfile} from '../../src/tooling/settlement-close183-identity.ts';
+import {physicalMoney182History,physicalMoney182SourceProfile} from '../../src/tooling/physical-money182-identity.ts';
+import {reviewedBooks181History,reviewedBooks181SourceProfile} from '../../src/tooling/reviewed-books181-identity.ts';
+import {fieldService180History,fieldService180SourceProfile} from '../../src/tooling/field-service180-identity.ts';
+import {checkedReports179History,checkedReports179SourceProfile} from '../../src/tooling/checked-reports179-identity.ts';
+import {operations178History,operations178SourceProfile} from '../../src/tooling/operations178-identity.ts';
+import {ownerOperations177History,ownerOperations177SourceProfile} from '../../src/tooling/owner-operations177-identity.ts';
 import {resolutionReference176History,resolutionReference176SourceProfile} from '../../src/tooling/resolution-reference176-identity.ts';
 import {currentClosingExport173History,currentClosingExport173SourceProfile} from '../../src/tooling/current-closing-export173-identity.ts';
 import {currentPeriodClosing172History,currentPeriodClosing172SourceProfile} from '../../src/tooling/current-period-closing172-identity.ts';
@@ -437,7 +445,7 @@ export async function keyPair(directory){
   assert.match(recipient,/^age1[a-z0-9]+$/);return {path,recipient};
 }
 export async function postgresTool(name,url,args=[],input){
-  assert(['pg_dump','pg_restore'].includes(name));const u=target(url);
+  assert(['pg_dump','pg_restore'].includes(name)||(name==='psql'&&args.join(' ')==='-X -q -v ON_ERROR_STOP=on'&&Buffer.isBuffer(input)));const u=target(url);
   const env={...process.env,PGPASSWORD:decodeURIComponent(u.password)};
   if(process.env.CREST_TEST_NATIVE_RESTORE_TOOLS!==undefined){
     assert.equal(process.env.CREST_ENV,'test');assert.equal(process.platform,'linux');assert.equal(process.env.CREST_TEST_NATIVE_RESTORE_TOOLS,'1');
@@ -480,7 +488,31 @@ async function multiRolePolicySets(client){
 }
 // Explicit reviewed current schema range; unknown future schemas stay closed.
 const current170CandidateProfile=Object.freeze({schemaVersion:170,registrySha256:currentBusinessExport170SourceProfile.migrationRegistrySha256,heldCurrentBusinessExport170Sha256:currentBusinessExport170SourceProfile.migrationSha256});
-export function currentBackupReaderSchemaAllowed(version){return Number.isSafeInteger(version)&&version>=138&&(version<=167||version===168||version===169||version===170||version===171||version===172||version===173||version===176);}
+// Registry fingerprints and exact history predicates are paired. Never infer
+// role grants from an unreviewed schema number or a caller-provided profile.
+const managedDrillReleases=new Map([
+  [169,[managedBackup169SourceProfile,null]],
+  [170,[currentBusinessExport170SourceProfile,currentBusinessExport170History]],
+  [171,[currentPeriodClosing171SourceProfile,currentPeriodClosing171History]],
+  [172,[currentPeriodClosing172SourceProfile,currentPeriodClosing172History]],
+  [173,[currentClosingExport173SourceProfile,currentClosingExport173History]],
+  [176,[resolutionReference176SourceProfile,resolutionReference176History]],
+  [177,[ownerOperations177SourceProfile,ownerOperations177History]],
+  [178,[operations178SourceProfile,operations178History]],
+  [179,[checkedReports179SourceProfile,checkedReports179History]],
+  [180,[fieldService180SourceProfile,fieldService180History]],
+  [181,[reviewedBooks181SourceProfile,reviewedBooks181History]],
+  [182,[physicalMoney182SourceProfile,physicalMoney182History]],
+  [183,[settlementClose183SourceProfile,settlementClose183History]],
+  [184,[statementCsv184SourceProfile,statementCsv184History]],
+]);
+export function currentBackupReaderSchemaAllowed(version){
+  return Number.isSafeInteger(version)&&(version>=138&&version<=168||managedDrillReleases.has(version));
+}
+function plannedManagedReader(profile){
+  const release=managedDrillReleases.get(currentProfile.schemaVersion);
+  return profile===currentProfile&&release!==undefined&&currentProfile.registrySha256===release[0].migrationRegistrySha256;
+}
 export async function roleDefinitions(client,allowBackupReader=false,restoreProfile){
   const roles=(await client.query("SELECT rolname,rolsuper,rolinherit,rolcreaterole,rolcreatedb,rolcanlogin,rolreplication,rolbypassrls,rolconnlimit,rolconfig FROM pg_roles WHERE rolname ~ '^crest_[a-z_]+$' ORDER BY rolname")).rows;
   assert(roles.length>0);
@@ -488,9 +520,13 @@ export async function roleDefinitions(client,allowBackupReader=false,restoreProf
   for(const r of roles)assert(!r.rolsuper&&!r.rolinherit&&!r.rolcreaterole&&!r.rolcreatedb&&!r.rolcanlogin&&!r.rolreplication&&r.rolbypassrls===(allowBackupReader&&r.rolname==='crest_backup_reader')&&r.rolconnlimit===-1&&r.rolconfig===null,'unexpected source role authority');
   let actualManaged169=false;
   if(allowBackupReader&&(await client.query("SELECT to_regclass('supabase_migrations.schema_migrations') AS relation")).rows[0].relation){
-    const identity=(await client.query("SELECT count(*)::integer AS count,max(version) AS version,(array_agg(name ORDER BY version DESC))[1] AS name FROM supabase_migrations.schema_migrations")).rows[0];actualManaged169=managedBackup169Tip(identity)||identity.count===170&&currentBusinessExport170History((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows)||identity.count===171&&currentPeriodClosing171History((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows)||identity.count===172&&currentPeriodClosing172History((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows)||identity.count===173&&currentClosingExport173History((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows)||identity.count===176&&resolutionReference176History((await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows);
+    const identity=(await client.query("SELECT count(*)::integer AS count,max(version) AS version,(array_agg(name ORDER BY version DESC))[1] AS name FROM supabase_migrations.schema_migrations")).rows[0];
+    const checkHistory=managedDrillReleases.get(identity.count)?.[1];
+    actualManaged169=managedBackup169Tip(identity)||Boolean(checkHistory&&checkHistory(
+      (await client.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows
+    ));
   }
-  const plannedManaged169=restoreProfile===currentProfile&&(currentProfile.schemaVersion===169&&currentProfile.registrySha256===managedBackup169SourceProfile.migrationRegistrySha256||currentProfile.schemaVersion===170&&currentProfile.registrySha256===currentBusinessExport170SourceProfile.migrationRegistrySha256||currentProfile.schemaVersion===171&&currentProfile.registrySha256===currentPeriodClosing171SourceProfile.migrationRegistrySha256||currentProfile.schemaVersion===172&&currentProfile.registrySha256===currentPeriodClosing172SourceProfile.migrationRegistrySha256||currentProfile.schemaVersion===173&&currentProfile.registrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256||currentProfile.schemaVersion===176&&currentProfile.registrySha256===resolutionReference176SourceProfile.migrationRegistrySha256);
+  const plannedManaged169=plannedManagedReader(restoreProfile);
   const managedRead=allowBackupReader&&(actualManaged169||plannedManaged169||restoreProfile===current170CandidateProfile);
   const links=(await client.query("SELECT a.rolname AS role,b.rolname AS member,m.admin_option,m.inherit_option,m.set_option FROM pg_auth_members m JOIN pg_roles a ON a.oid=m.roleid JOIN pg_roles b ON b.oid=m.member WHERE b.rolname ~ '^crest_[a-z_]+$'")).rows;
   assert.equal(links.length,managedRead?1:0,'unreviewed outgoing role membership');
@@ -1542,7 +1578,7 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
       if(!(await client.query('SELECT 1 FROM pg_roles WHERE rolname=$1',[r.rolname])).rowCount)
         await client.query(`CREATE ROLE "${r.rolname}" NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION ${backupReader?'BYPASSRLS':'NOBYPASSRLS'}`);
     }
-    if(profile===current170CandidateProfile||profile===currentProfile&&(profile.schemaVersion===169&&profile.registrySha256===managedBackup169SourceProfile.migrationRegistrySha256||profile.schemaVersion===170&&profile.registrySha256===currentBusinessExport170SourceProfile.migrationRegistrySha256||profile.schemaVersion===171&&profile.registrySha256===currentPeriodClosing171SourceProfile.migrationRegistrySha256||profile.schemaVersion===172&&profile.registrySha256===currentPeriodClosing172SourceProfile.migrationRegistrySha256||profile.schemaVersion===173&&profile.registrySha256===currentClosingExport173SourceProfile.migrationRegistrySha256||profile.schemaVersion===176&&profile.registrySha256===resolutionReference176SourceProfile.migrationRegistrySha256))await client.query('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');
+    if(profile===current170CandidateProfile||plannedManagedReader(profile))await client.query('GRANT pg_read_all_data TO crest_backup_reader WITH ADMIN FALSE,INHERIT TRUE,SET FALSE');
     assert.deepEqual(await roleDefinitions(client,(profile===current170CandidateProfile||profile===currentProfile&&currentBackupReaderSchemaAllowed(profile.schemaVersion)),profile),manifest.roles);
     stage='restore';await postgresTool('pg_restore',url,['--exit-on-error','--single-transaction'],dump);
     stage='rows';assert.deepEqual(await inventory(client),manifest.rows,'restored row content differs');
@@ -1563,7 +1599,7 @@ async function restoreWithProfile(profile,directory,identity,url,restoreObjects)
         }catch{/* Diagnostic failure never changes the original strict schema refusal. */}
       }
       let knownRangeVerified=false;
-      if(profile===current170CandidateProfile||profile===currentProfile&&profile.schemaVersion>=155&&(profile.schemaVersion<=167||profile.schemaVersion===168||profile.schemaVersion===169||profile.schemaVersion===170||profile.schemaVersion===171||profile.schemaVersion===172||profile.schemaVersion===173||profile.schemaVersion===176)){
+      if(profile===current170CandidateProfile||profile===currentProfile&&profile.schemaVersion>=155&&currentBackupReaderSchemaAllowed(profile.schemaVersion)){
         try{
           const originalSchema=normalizedSchema(await run('docker',['run','--pull=never','--rm','--interactive','--network','none','--read-only','--cap-drop','ALL',pins.testDatabaseImage,'pg_restore','--schema-only','--file=-'],{input:dump}));
           knownRangeVerified=knownRecoveryPresentationMatches(originalSchema,restoredSchema,manifest.schemaSha256,policyRoleSets);
@@ -1597,7 +1633,7 @@ export async function recoveryCluster(options={}){
       try{await probe.connect();admin=probe;break;}catch{await probe.end().catch(()=>{});await delay(250);}
     }
     assert(admin,'recovery cluster not ready');clients.push(admin);
-    return {testDatabaseUrl:base+'/crest_test',async database(){
+    return {testDatabaseUrl:base+'/crest_test',containerName:name,async database(){
       const db=`crest_migrate_${randomBytes(8).toString('hex')}`;await admin.query(`CREATE DATABASE "${db}" TEMPLATE template0`);return base+'/'+db;
     },async close(){for(const c of clients)await c.end();if(owned){await run('docker',['rm','--force','--volumes',name]);owned=false;}}};
   }catch{for(const c of clients)await c.end().catch(()=>{});if(owned)await run('docker',['rm','--force','--volumes',name]);throw new Error('SYNTHETIC_RECOVERY_CLUSTER_FAILED');}

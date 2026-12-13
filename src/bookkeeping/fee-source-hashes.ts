@@ -21,7 +21,7 @@ function require(value:unknown):asserts value{if(!value)throw Error('FEE_SOURCE_
 // PostgreSQL JSONB text sorts keys by UTF-8 byte length, then byte order. Bigint
 // tokens remain integers throughout; never round cents through a JS number.
 
-function timestamp(value:string){
+export function sourceTimestamp(value:string){
  require(customerInstant(value));
  const match=/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\.(\d{6})Z$/.exec(value);require(match);
  const fraction=match[2]!.replace(/0+$/,'');
@@ -37,7 +37,7 @@ export function feeSourceSqlRow(source:Pick<Source,'columns'|'types'>,row:Row){
   if(value===null){result[column]=null;continue;}
   if(type==='uuid'){require(customerUuid(value));result[column]=value;}
   else if(type==='date'){require(customerDate(value));result[column]=value;}
-  else if(type==='timestamp with time zone')result[column]=timestamp(value);
+  else if(type==='timestamp with time zone')result[column]=sourceTimestamp(value);
   else if(type==='boolean'){require(value==='true'||value==='false');result[column]=value==='true';}
   else if(type==='smallint'||type==='integer'||type==='bigint'){
    require(/^(0|-?[1-9][0-9]*)$/.test(value));const integer=BigInt(value),limit=type==='smallint'?32768n:type==='integer'?2147483648n:9223372036854775808n;

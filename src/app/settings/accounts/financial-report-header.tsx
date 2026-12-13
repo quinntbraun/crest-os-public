@@ -8,7 +8,7 @@ function snapshotTime(observedAt:string,timeZone:string){
 
 export function FinancialReportHeader({period,timeZone,observedAt,scopeLabel,coverage,basis,details,action,sticky=true}:{
  period:ReactNode;timeZone:string;observedAt:string;
- scopeLabel:'Coverage incomplete'|'Posted customer funds'|'Posted invoices'|'Invoices and opening balances';
+ scopeLabel:'Coverage incomplete'|'Posted customer funds'|'Posted invoices'|'Invoices and opening balances'|'All posted receivables';
  coverage:string;basis?:ReactNode;details?:ReactNode;action?:ReactNode;sticky?:boolean;
 }){
  return <>

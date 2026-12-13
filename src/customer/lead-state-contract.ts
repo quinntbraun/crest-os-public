@@ -3,7 +3,7 @@ import {leadStates} from './lead-contract.ts';
 import type {LeadState} from './lead-contract.ts';
 
 // BR02.2: these targets need no commercial event. Quote Sent and Won belong
-// to future confirmed-send/acceptance commands, never this owner input.
+// to confirmed-send/acceptance commands, never this owner input.
 export const manualLeadTargets=['new','contacted','awaiting_information','quote_needed','follow_up','lost'] as const;
 export type ManualLeadTarget=(typeof manualLeadTargets)[number];
 export type LeadStateDraft=Readonly<{fromState:LeadState;toState:ManualLeadTarget;reason:string|null}>;

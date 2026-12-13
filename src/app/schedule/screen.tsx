@@ -191,6 +191,6 @@ export function ScheduleScreen({initialJobId,initialJobVehicleId,visitsSource}:{
     {view.dropoffCustodyAvailable&&<VehicleCustodyQueue key="dropoff" kind="dropoff" timezone={view.timezone}/>}
     {view.pickupReturnsAvailable&&<VehicleCustodyQueue key="pickup" kind="pickup" timezone={view.timezone}/>}
   </div>}
-  {!linkedJob&&<nav aria-label="Schedule tools"><ScheduleLink href="/schedule/modes">Service arrangements</ScheduleLink><ScheduleLink href="/quotes">Accepted quote scope</ScheduleLink><ScheduleLink href="/appointment-holds">Unconfirmed appointment proposals</ScheduleLink><ScheduleLink href="/save-review">Interrupted saves</ScheduleLink></nav>}
+  {!linkedJob&&<nav aria-label="Schedule tools"><ScheduleLink href="/schedule/modes">Service arrangements</ScheduleLink><ScheduleLink href="/appointment-holds">Unconfirmed appointment proposals</ScheduleLink><ScheduleLink href="/save-review">Interrupted saves</ScheduleLink></nav>}
  </section></ScheduleNavigationProvider>;
 }

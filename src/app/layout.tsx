@@ -4,8 +4,11 @@ import { headers } from "next/headers";
 import { requireDocumentNonce } from "../security/document-policy.ts";
 import "./globals.css";
 import "./workspace-design.css";
+import "./workspace-materials.css";
+import "./owner-records.css";
+import "./outreach.css";
 import {WorkspaceFrame} from './workspace-frame';
-import {workspaceRuntimeMode} from '../server/workspace-runtime-mode';
+import {workspaceRuntimeMode,workspaceOwnerRecords} from '../server/workspace-runtime-mode';
 import {productionReleaseScope} from '../security/production-release-policy';
 import compatibility from '../../release/compatibility.json';
 
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   title: "Crest OS",
   description: "Crest Detailing internal workspace",
   applicationName: "Crest OS",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Crest OS", statusBarStyle: "default" },
   icons: {
     icon: { url: "/brand/crest-app-192.png", type: "image/png", sizes: "192x192" },
@@ -21,11 +25,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }
 };
 
-export const viewport: Viewport = { themeColor: "#141414" };
+export const viewport: Viewport = {
+  themeColor: "#141414",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+};
 
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   requireDocumentNonce(await headers());
-  return <html lang="en"><body><WorkspaceFrame workspaceMode={workspaceRuntimeMode()} releaseScope={productionReleaseScope(compatibility)??'scheduling'}>{children}</WorkspaceFrame></body></html>;
+  return <html lang="en"><body><WorkspaceFrame ownerRecords={workspaceOwnerRecords()} workspaceMode={workspaceRuntimeMode()} releaseScope={productionReleaseScope(compatibility)??'scheduling'}>{children}</WorkspaceFrame></body></html>;
 }

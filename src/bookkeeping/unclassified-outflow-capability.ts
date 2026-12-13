@@ -1,5 +1,13 @@
+import {statementCsv184History} from '../tooling/statement-csv184-identity.ts';
+import {settlementClose183History} from '../tooling/settlement-close183-identity.ts';
+import {physicalMoney182History} from '../tooling/physical-money182-identity.ts';
+import {reviewedBooks181History} from '../tooling/reviewed-books181-identity.ts';
+import {fieldService180History} from '../tooling/field-service180-identity.ts';
+import {checkedReports179History} from '../tooling/checked-reports179-identity.ts';
+import {operations178History} from '../tooling/operations178-identity.ts';
 import 'server-only';
 import {resolutionReference176History} from '../tooling/resolution-reference176-identity.ts';
+import {ownerOperations177History} from '../tooling/owner-operations177-identity.ts';
 import {unclassifiedResolutionReferenceRights} from './unclassified-resolution-reference-capability.ts';
 import {unclassified174History} from '../tooling/unclassified174-identity.ts';
 import {currentAccounting175History} from '../tooling/current-accounting175-identity.ts';
@@ -34,5 +42,6 @@ export async function unclassifiedOutflowsAvailable(query:(sql:string,args:unkno
  if(!available)return false;
  const history=await query('SELECT crest_commands.read_unclassified_outflow_runtime_history() AS result',[]);
  if(!Array.isArray(history))throw Error('UNCLASSIFIED_OUTFLOW_CAPABILITY_REQUIRED');
- return unclassified174History(history)||currentAccounting175History(history)||resolutionReference176History(history)&&await unclassifiedResolutionReferenceRights(query);
+ return unclassified174History(history)||currentAccounting175History(history)||
+   (resolutionReference176History(history)||ownerOperations177History(history)||operations178History(history)||checkedReports179History(history)||fieldService180History(history)||reviewedBooks181History(history)||physicalMoney182History(history)||settlementClose183History(history)||statementCsv184History(history))&&await unclassifiedResolutionReferenceRights(query);
 }

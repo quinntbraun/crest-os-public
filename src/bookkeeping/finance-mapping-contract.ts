@@ -10,6 +10,7 @@ export const fixedFinanceMappingLabels={
  fixed_asset:'Equipment at cost',accumulated_depreciation:'Accumulated depreciation',depreciation_expense:'Depreciation expense',
  disposal_gain:'Gain on asset disposal',disposal_loss:'Loss on asset disposal',prepaid:'Prepaid business costs',
  suspense_outflow:'Unresolved outflow clearing',unidentified_inflow:'Unidentified incoming funds',
+ debt:'Business debt principal',other_income:'Identified non-service income',
 } as const;
 export const expenseCategoryMappingLabels={
  category_supplies:'Supplies',category_equipment:'Equipment',category_vehicle:'Vehicle',category_fuel:'Fuel',

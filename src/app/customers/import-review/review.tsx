@@ -1,5 +1,5 @@
 'use client';
-
+import { useTestWorkspace } from "../../workspace-mode";
 import {useCallback,useEffect,useId,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import type {FormEvent} from 'react';
 import {AuthenticationError,authentication} from '../../../client/authentication';
@@ -151,6 +151,7 @@ function ReviewResults({review,saved,busy,checkSaved}:{review:LegacyCsvReview;sa
  </section>;
 }
 export function LegacyContactReview(){
+  const testWorkspace = useTestWorkspace();
  const [access,setAccess]=useState<Access|null>(null),[busy,setBusy]=useState(true),[signedOut,setSignedOut]=useState(false);
  const [draftsAvailable,setDraftsAvailable]=useState(false);
  const [effectsAvailable,setEffectsAvailable]=useState(false);
@@ -324,7 +325,7 @@ export function LegacyContactReview(){
     <div className="legacy-file-chooser"><label htmlFor={fileId}>Contact CSV</label>
     <input id={fileId} ref={fileInput} type="file" accept=".csv,text/csv" disabled={busy} aria-describedby={fileId+'-help'}
      onChange={event=>void selectFile(event.currentTarget.files?.[0])}/>
-    <p id={fileId+'-help'} className="field-help">UTF-8 CSV, up to 25 MiB and 100,000 records. Use fictional records in this workspace.</p></div>
+    <p id={fileId+'-help'} className="field-help">UTF-8 CSV, up to 25 MiB and 100,000 records.{testWorkspace && ' Use fictional records in this workspace.'}</p></div>
     {source&&<div className="legacy-file"><p>{countFormat.format(source.sourceRowCount)} CSV records</p>
      <button className="secondary" type="button" disabled={busy} onClick={()=>{clear();setMessage('Choose a CSV to inspect.');}}>Clear file</button></div>}
    </section>

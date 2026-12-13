@@ -1,6 +1,10 @@
 'use client';
+import {RelationshipHistory} from '../relationship-history';
+import {StatementHistory} from '../statement-history';
+import {ServicePhotos} from '../service-photos';
 import {SignInLink} from "../sign-in-link";
 import {DirectoryRecall} from '../directory-recall';
+import {WorkspaceIcon} from '../workspace-icon';
 import {useDirectoryReturn} from '../../client/use-directory-return';
 
 import {captureDirectoryOrigin,restoreDirectoryOrigin} from '../../client/directory-origin';
@@ -152,6 +156,7 @@ export function VehicleScreen({initialVehicleId=null,initialVisits=false,linkCus
       <ul className="customer-list customer-directory-list vehicle-results">{view.rows.map(row=>{
             const title=vehicleTitle(row);
             return <li key={row.id}>
+              <span className="directory-symbol" aria-hidden="true"><WorkspaceIcon name="vehicles"/></span>
               <button type="button" className="secondary" aria-current={row.id===selectedId?'true':undefined} disabled={view.busy} onClick={event=>void open(row.id,event.currentTarget)}>{title}{row.archived_at!==null?' — archived':''}</button>
               {(row.label!==title||row.plate)&&<p className="customer-contact">{[row.label!==title?row.label:null,row.plate].filter(Boolean).join(' · ')}</p>}
             </li>;
@@ -181,6 +186,9 @@ export function VehicleScreen({initialVehicleId=null,initialVisits=false,linkCus
           {view.draft.archived&&<><label htmlFor="archive-reason">Archive reason</label><textarea id="archive-reason" name="archive-reason" rows={3} maxLength={2000} value={view.draft.archiveReason??''} onChange={event=>edit('archiveReason',event.target.value)} required/><p className="field-help">{[...(view.draft.archiveReason??'')].length}/1000 characters. Archiving retains the record and its history.</p></>}
         </fieldset>{view.draftIssue&&<p className="field-help">{view.draftIssue}</p>}<div className="vehicle-actions"><button type="submit" disabled={!view.canSave}>Save vehicle</button>{view.selected&&<button type="button" className="secondary" disabled={view.busy} onClick={closeEditor}>Close editor</button>}</div>
       </form>}
+      {view.selected&&<RelationshipHistory kind="vehicle" target={view.selected.id}/>}
+      {view.selected&&<StatementHistory key={view.selected.id} kind="vehicle" target={view.selected.id}/>}
+      {view.selected&&<ServicePhotos scope="vehicle" target={view.selected.id}/>}
       {view.selected&&view.recordJobHistoryAvailable&&<RecordJobHistory key={'jobs:'+view.selected.id} businessId={view.selected.business_id} recordId={view.selected.id} kind="vehicle" initiallyOpen={initialVisits&&selectedId===initialVehicleId}/>}
       {view.history&&<details className="home-panel vehicle-history" aria-label="Vehicle history"><summary>Record history and download</summary><p>Current version {view.history.vehicle.version}</p>
         <SavedRecordDownload key={view.history.vehicle.id} kind="vehicle" record={view.history.vehicle} disabled={view.busy}/>

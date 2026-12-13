@@ -1,4 +1,9 @@
 'use client';
+import {RelationshipHistory} from '../relationship-history';
+import {StatementHistory} from '../statement-history';
+import {useOwnerScope} from '../workspace-protection';
+import {Outreach} from '../outreach';
+import {ServicePhotos} from '../service-photos';
 import {SignInLink} from "../sign-in-link";
 import {DirectoryRecall} from '../directory-recall';
 import {useDirectoryReturn} from '../../client/use-directory-return';
@@ -19,7 +24,7 @@ import {ReviewMessageHistory} from '../review-message-history';
 import {MaintenanceReminders} from '../maintenance-reminders';
 import {draftFromCustomer} from '../../customer/customer-contract';
 import {draftChanged} from '../../client/draft-changed';
-import {CustomerPayments} from './customer-payments';
+import {DeferredPanel} from '../deferred-panel';
 import {ScheduleLink} from '../schedule/navigation';
 import {RecordJobHistory} from '../schedule/record-job-history';
 import {useCustomerProfile} from './use-customer-profile';
@@ -27,11 +32,19 @@ import {customerDraftFieldIssues} from '../../customer/customer-contract';
 import {CustomerPhoneActions} from './customer-phone-actions';
 import {CustomerDraftIssue} from './customer-draft-issue';
 
+function customerInitials(name: string) {
+  const words = name.trim().split(/\s+/u);
+  const parts = words.length > 1 ? [words[0]!, words.at(-1)!] : words;
+  return parts.map(part => Array.from(part)[0] ?? '').join('').toUpperCase();
+}
+
 function CustomerDetails({customer}:{customer:Customer}){
   const unknown=(value:string|null)=>value===null?'Not recorded':value===''?'Recorded as empty':value;
   return <dl className="customer-values"><dt>Name</dt><dd>{customer.display_name}</dd><dt>Phone</dt><dd>{unknown(customer.phone_raw)}</dd><dt>Email</dt><dd>{unknown(customer.email_raw)}</dd><dt>Contact preference</dt><dd>{unknown(customer.contact_preference)}</dd><dt>Outreach</dt><dd>{customer.outreach_opt_out?'Opted out':'Not opted out'}</dd><dt>Customer since</dt><dd>{unknown(customer.customer_since)}</dd><dt>Notes</dt><dd>{unknown(customer.notes)}</dd><dt>Status</dt><dd>{customer.archived_at===null?'Active':'Archived: '+customer.archived_reason}</dd></dl>;
 }
 const sectionLabels={overview:'Overview',vehicles:'Vehicles',visits:'Visits',payments:'Payments',history:'History'} as const;
+const loadPayments = async () => (await import('./customer-payments')).CustomerPayments;
+
 type CustomerSection=keyof typeof sectionLabels;
 
 function VisitLink({visit}:{visit:{jobId:string;at:string;timezone:string}}){
@@ -47,6 +60,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
   initialIncludeAll?:boolean;
 }={}){
   const {selection,includeAll,remember,rememberFilter}=useDirectoryReturn('customers',initialCustomerId,initialIncludeAll);
+  const owner=useOwnerScope();
   const [section,setSection]=useState<CustomerSection>(initialSection);
   const [showRecord,setShowRecord]=useState(Boolean(initialCustomerId));
   const directoryTrigger=useRef<HTMLElement|null>(null);
@@ -63,7 +77,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
   const {profile}=customerProfile;
   const sections:CustomerSection[]=['overview','vehicles'];
   if(view.recordJobHistoryAvailable)sections.push('visits');
-  if(view.selected?.archived_at===null)sections.push('payments');
+  if(view.selected&&(view.selected.archived_at===null||owner?.finance))sections.push('payments');
   sections.push('history');
   const activeSection=selectedId&&sections.includes(section)?section:'overview';
   const clearDirectoryOrigin=useCallback(()=>{directoryOrigin.current=null;directoryTrigger.current=null;returnFocus.current=false;focusRequest.current=null;},[]);
@@ -161,6 +175,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
         <label className="trust"><input name="archived" type="checkbox" defaultChecked={view.includeArchived} disabled={view.busy}/>Include archived customers</label>
       </form>
       {view.rows.length>0?<ul className="customer-list customer-directory-list">{view.rows.map(row=><li key={row.id}>
+        <span className="directory-symbol" aria-hidden="true">{customerInitials(row.display_name)}</span>
         <button type="button" className="secondary" aria-current={selectedId===row.id?'true':undefined} aria-describedby={'customer-contact-'+row.id} disabled={view.busy} onClick={event=>void open(row.id,event.currentTarget)}>
           {row.display_name}{row.archived_at!==null?' — archived':''}
         </button>
@@ -174,7 +189,10 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
       {view.selected&&<header className="customer-record-header customer-profile-identity" data-split-identity={profileAvailable&&!!(view.selected.phone_raw||view.selected.email_raw||view.selected.contact_preference)}>
         <div className="customer-record-title">
           <h2>{view.selected.display_name}</h2>
-          {view.selected.archived_at===null&&!view.writesPaused&&<a className="record-return-link" href={'/quotes?customer='+encodeURIComponent(view.selected.id)}>Start a quote</a>}
+          {view.selected.archived_at===null&&!view.writesPaused&&<div className="customer-new-actions">
+            <a className="record-return-link" href={'/leads?customer='+encodeURIComponent(view.selected.id)}>New inquiry</a>
+            <a className="record-return-link" href={'/quotes?customer='+encodeURIComponent(view.selected.id)}>Start a quote</a>
+          </div>}
         </div>
         {(view.selected.phone_raw||view.selected.email_raw||view.selected.contact_preference)&&<dl className="customer-profile-contact">
           {view.selected.phone_raw&&<div><dt>Phone</dt><dd>{phonePresentation(view.selected.phone_raw)}<CustomerPhoneActions name={view.selected.display_name} phone={view.selected.phone_raw} optedOut={view.selected.outreach_opt_out} dirty={dirty} busy={view.busy}/></dd></div>}
@@ -219,6 +237,7 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
           </details>
         </fieldset><CustomerDraftIssue message={view.draftIssue} issues={fieldIssues}/><button type="submit" disabled={!view.canSave}>Save customer</button>
       </form>}
+      {view.selected&&<Outreach key={view.selected.id+':'+view.selected.version} kind="customer" target={view.selected.id}/>}
       {view.selected&&view.reviewHistoryAvailable&&<ReviewMessageHistory key={view.selected.id}
        businessId={view.selected.business_id} scope={{kind:'customer',id:view.selected.id}}/>}
       {view.selected&&view.maintenanceFollowUpAvailable&&<MaintenanceReminders key={view.selected.id}
@@ -240,11 +259,15 @@ export function CustomerScreen({related:Related,initialCustomerId=null,initialSe
         {Related&&<Related key={view.selected.id} customerId={view.selected.id}/>}
       </section>}
       {view.selected&&view.recordJobHistoryAvailable&&<section id="customer-panel-visits" className="customer-record-panel" hidden={activeSection!=='visits'}>
+        {activeSection==='visits'&&<RelationshipHistory kind="customer" target={view.selected.id}/>}
+        {activeSection==='visits'&&<ServicePhotos scope="customer" target={view.selected.id}/>}
         <RecordJobHistory key={'jobs:'+view.selected.id} businessId={view.selected.business_id} recordId={view.selected.id} kind="customer" initiallyOpen={activeSection==='visits'&&showRecord}/>
       </section>}
-      {view.selected?.archived_at===null&&<section id="customer-panel-payments" className="home-panel customer-record-panel" hidden={activeSection!=='payments'}>
+      {view.selected&&(view.selected.archived_at===null||owner?.finance)&&<section id="customer-panel-payments" className="home-panel customer-record-panel" hidden={activeSection!=='payments'}>
         <h2 ref={activeSection==='payments'?panelHeading:undefined} tabIndex={-1}>Payments</h2>
-        <CustomerPayments key={'payments:'+view.selected.id} businessId={view.selected.business_id} customerId={view.selected.id}/>
+        {showRecord&&activeSection==='payments'&&<StatementHistory key={view.selected.id} kind="customer" target={view.selected.id}/>}
+        {view.selected.archived_at===null&&<DeferredPanel key={'payments:'+view.selected.id} label="Payments" active={showRecord&&activeSection==='payments'}
+          load={loadPayments} panelProps={{businessId:view.selected.business_id,customerId:view.selected.id}}/>}
       </section>}
       {view.selected&&<section id="customer-panel-history" className="home-panel customer-record-panel" aria-label="Customer history" hidden={activeSection!=='history'}>
         <h2 ref={activeSection==='history'?panelHeading:undefined} tabIndex={-1}>Retained history</h2>

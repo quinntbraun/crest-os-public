@@ -8,6 +8,7 @@
 !scripts/
 !scripts/extract-recovery-postgres.sh
 !scripts/install-recovery-tools.mjs
+!scripts/operational-recovery.mjs
 !scripts/recovery-capture.mjs
 !scripts/recovery-capture-status.mjs
 !scripts/recovery-scheduled-capture.mjs

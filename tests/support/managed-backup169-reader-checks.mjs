@@ -1,3 +1,11 @@
+import {statementCsv184History} from '../../src/tooling/statement-csv184-identity.ts';
+import {settlementClose183History} from '../../src/tooling/settlement-close183-identity.ts';
+import {physicalMoney182History} from '../../src/tooling/physical-money182-identity.ts';
+import {reviewedBooks181History} from '../../src/tooling/reviewed-books181-identity.ts';
+import {fieldService180History} from '../../src/tooling/field-service180-identity.ts';
+import {checkedReports179History} from '../../src/tooling/checked-reports179-identity.ts';
+import {operations178History} from '../../src/tooling/operations178-identity.ts';
+import {ownerOperations177History} from '../../src/tooling/owner-operations177-identity.ts';
 import {currentClosingExport173History} from '../../src/tooling/current-closing-export173-identity.ts';
 import {unclassified174History} from '../../src/tooling/unclassified174-identity.ts';
 import {currentAccounting175History} from '../../src/tooling/current-accounting175-identity.ts';
@@ -13,7 +21,7 @@ import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.t
 import {currentBusinessExport170History} from '../../src/tooling/current-business-export170-identity.ts';
 import {captureRecoveryDatabaseInventory} from '../../src/tooling/recovery-database-inventory.ts';
 async function checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions=false){
- migrationTestTarget('test',url);assert.equal(process.env.CREST_ENV,'test');assert(migrations.length===169||currentBusinessExport170History(migrations)||currentPeriodClosing171History(migrations)||currentPeriodClosing172History(migrations)||currentClosingExport173History(migrations)||unclassified174History(migrations)||currentAccounting175History(migrations)||resolutionReference176History(migrations));
+ migrationTestTarget('test',url);assert.equal(process.env.CREST_ENV,'test');assert(migrations.length===169||currentBusinessExport170History(migrations)||currentPeriodClosing171History(migrations)||currentPeriodClosing172History(migrations)||currentClosingExport173History(migrations)||unclassified174History(migrations)||currentAccounting175History(migrations)||resolutionReference176History(migrations)||ownerOperations177History(migrations)||operations178History(migrations)||checkedReports179History(migrations)||fieldService180History(migrations)||reviewedBooks181History(migrations)||physicalMoney182History(migrations)||settlementClose183History(migrations)||statementCsv184History(migrations));
  const login='backup169_probe_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');let owned=false,reader,phase='login';
  try{
   await admin.query(`CREATE ROLE "${login}" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD '${password}'`);owned=true;
@@ -58,3 +66,43 @@ export function checkManagedCurrentClosing173Reader(admin,url,migrations,exercis
 export function checkManagedUnclassified174Reader(admin,url,migrations,exerciseRoleOptions=false){assert(unclassified174History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}
 export function checkManagedCurrentAccounting175Reader(admin,url,migrations,exerciseRoleOptions=false){assert(currentAccounting175History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}
 export function checkManagedResolutionReference176Reader(admin,url,migrations,exerciseRoleOptions=false){assert(resolutionReference176History(migrations));return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);}
+
+export function checkManagedOwnerOperations177Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(ownerOperations177History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedFieldService180Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(fieldService180History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedCheckedReports179Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(checkedReports179History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedOperations178Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(operations178History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedReviewedBooks181Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(reviewedBooks181History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedPhysicalMoney182Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(physicalMoney182History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedSettlementClose183Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(settlementClose183History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}
+
+export function checkManagedStatementCsv184Reader(admin,url,migrations,exerciseRoleOptions=false){
+ assert(statementCsv184History(migrations));
+ return checkManagedBackupReader(admin,url,migrations,exerciseRoleOptions);
+}

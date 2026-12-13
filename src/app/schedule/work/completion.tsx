@@ -1,5 +1,7 @@
 'use client';
 import {useId,useLayoutEffect,useRef,useState} from 'react';
+import {useOwnerScope} from '../../workspace-protection';
+import {useOwnerTemplates} from '../../owner-templates';
 import {quoteDollarsInput,quoteMoney} from '../../../commercial/quote-pricing';
 import type {CompletionAssignment,CompletionBody,CompletionContext,CompletionSummary} from '../../../operations/work-completion-contract';
 import type {CompletionAllocation,CompletionPiece,WorkOutcome} from '../../../operations/work-completion';
@@ -141,7 +143,9 @@ export function CompletionEditor({context,visit,disabled,save}:{context:Completi
  const [scope,setScope]=useState<Record<string,ScopeDraft>>({});
  const [walkthrough,setWalkthrough]=useState<''|'done'|'unavailable'>('');
  const [reason,setReason]=useState(''),[walkthroughReason,setWalkthroughReason]=useState('');
- const [reviewUrl,setReviewUrl]=useState(''),[skipReason,setSkipReason]=useState('');
+ const defaults=useOwnerTemplates();
+ const [reviewOverride,setReviewUrl]=useState<string|null>(null),[skipReason,setSkipReason]=useState('');
+ const reviewUrl=reviewOverride??defaults?.reviewUrl??'';
  const [additional,setAdditional]=useState(''),[contactReview,setContactReview]=useState('');
  const [error,setError]=useState('');
  const [activeItem,setActiveItem]=useState<number|null>(0);
@@ -264,6 +268,7 @@ export function CompletionEditor({context,visit,disabled,save}:{context:Completi
   </fieldset>
   <fieldset disabled={disabled}>
    <legend>Optional details</legend>
+   {defaults?.reviewUrl&&<p className="field-help">{reviewOverride===null?'The saved review link is selected. You can change it or skip this request below.':'You changed the review link for this visit.'}</p>}
    <details><summary>Completion note and review request</summary>
     <label htmlFor={id+'-reason'}>Completion note</label><textarea id={id+'-reason'} rows={2} maxLength={1000} value={reason} onChange={event=>setReason(event.target.value)}/>
     <label htmlFor={id+'-url'}>HTTPS review link</label><input id={id+'-url'} inputMode="url" maxLength={2048} value={reviewUrl} onChange={event=>setReviewUrl(event.target.value)}/>
@@ -357,6 +362,7 @@ export function SavedCompletion({summary,outcome,outcomeEnabled,historyAvailable
  historyAvailable:boolean;invoicePreparationAvailable:boolean;
  saveOutcome:(body:ReviewOutcomeBody)=>Promise<void>
 }){
+ const ownerScope=useOwnerScope();
  const reviewLabel=outcome?reviewLabels[outcome.kind]:outcomeEnabled?'Saved status unavailable':'Prepared';
  return <section className="saved-completion" aria-label="Saved completion">
   <header className="saved-completion-heading">
@@ -383,7 +389,7 @@ export function SavedCompletion({summary,outcome,outcomeEnabled,historyAvailable
   </section>
   <section className="completion-review-request" aria-label="Completion review request">
   <h3>Review request</h3>
-  {summary.review.message?<PreparedReviewMessage key={'draft:'+summary.jobId+':'+(outcome?.eventId??summary.jobVersion)}
+  {summary.review.message?ownerScope?<><p>{reviewLabel} · See review follow-up below for contact checks.</p><details><summary>Original review draft</summary><p className="completion-text">{summary.review.message.text}</p></details></>:<PreparedReviewMessage key={'draft:'+summary.jobId+':'+(outcome?.eventId??summary.jobVersion)}
    message={summary.review.message} label={reviewLabel} canCopy={outcomeEnabled?!!outcome&&outcome.kind!=='owner_confirmed_sent':true}/>:
    <p>{summary.review.state==='pending'?'Pending':'Skipped'}{summary.review.reason?' · '+summary.review.reason:''}</p>}
   {outcome&&outcome.kind!=='prepared'&&<p>Event time <time dateTime={outcome.effectiveAt} title={outcome.effectiveAt}>{new Date(outcome.effectiveAt).toLocaleString()}</time>{outcome.reason?' · '+outcome.reason:''}</p>}

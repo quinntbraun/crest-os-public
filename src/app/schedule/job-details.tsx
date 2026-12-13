@@ -1,4 +1,7 @@
 'use client';
+import {Directions,Outreach} from '../outreach';
+import {useOwnerScope} from '../workspace-protection';
+import {ServicePhotos} from '../service-photos';
 import {ScheduleLink} from './navigation';
 
 import type {Ref} from 'react';
@@ -13,7 +16,7 @@ import {quoteMoney} from '../../commercial/quote-pricing';
 import {DropoffCustodyHistory} from './dropoff-custody-history';
 import {PickupCollection} from './pickup-collection';
 import {PickupTrips} from './pickup-trips';
-import {InvoiceDrafts} from './work/invoice-drafts';
+import {DeferredPanel} from '../deferred-panel';
 import {defaultWorkAction,workActionLabels} from './work/actions';
 
 export type SavedJobResources=Exclude<ReturnType<typeof parseJobResources>,{state:'absent'}>;
@@ -34,9 +37,12 @@ type Props=Readonly<{
  resources:SavedJobResources;headingRef?:Ref<HTMLHeadingElement>;initialJobVehicleId?:string;visitsSource?:'customer'|'vehicle';history:readonly JobHistoryEvent[];historyComplete:boolean;busy:boolean;canChange:boolean;
  onWorkStatus?:(()=>void)|undefined;completionAvailable?:boolean;invoiceDraftsAvailable?:boolean;googleCalendarAvailable?:boolean;mileageAvailable?:boolean;workTimeAvailable?:boolean;dropoffCustodyAvailable?:boolean;pickupTripsAvailable?:boolean;pickupWorkAvailable?:boolean;pickupCollectionAvailable?:boolean;pickupPhotosAvailable?:boolean;pickupReleaseAvailable?:boolean;onChangeAppointment?:()=>void;onCancel?:()=>void;onDownload?:()=>void;onMoreHistory?:()=>void;
 }>;
+const loadInvoices = async () => (await import('./work/invoice-drafts')).InvoiceDrafts;
+
 export function SavedJobDetails(props:Props){return <SavedJobDetailsContent key={props.resources.head.job.id+':'+props.resources.head.job.version} {...props}/>;}
 function SavedJobDetailsContent({resources,headingRef,initialJobVehicleId,visitsSource,history,historyComplete,busy,canChange,onWorkStatus,completionAvailable,invoiceDraftsAvailable,googleCalendarAvailable,mileageAvailable,workTimeAvailable,dropoffCustodyAvailable,pickupTripsAvailable,pickupWorkAvailable,pickupCollectionAvailable,pickupPhotosAvailable,pickupReleaseAvailable,onChangeAppointment,onCancel,onDownload,onMoreHistory}:Props){
  const {head}=resources,{job,appointment,latestAppointment}=head;
+ const ownerScope=useOwnerScope();
  const visitDetailsOpen=useSyncExternalStore(subscribeVisitWidth,wideVisitDetails,()=>false);
  const customer=parseCustomer(resources.vehicles[0]!.customer_snapshot,resources.businessId);
  const primaryVehicle=parseVehicle((resources.vehicles.find(row=>row.id===initialJobVehicleId)??resources.vehicles[0]!).vehicle_snapshot,resources.businessId);
@@ -79,9 +85,10 @@ function SavedJobDetailsContent({resources,headingRef,initialJobVehicleId,visits
    {!fieldAction&&!completionAction&&appointmentActions}
   </header>
   <details className="schedule-job-visit-details" open={visitDetailsOpen}><summary>Location and visit contact</summary><dl className="schedule-job-facts">
-   <div><dt>Work location</dt><dd><WorkLocation value={location}/></dd></div>
+   <div><dt>Work location</dt><dd><WorkLocation value={location}/>{job.state!=='cancelled'&&<Directions location={location}/>}</dd></div>
    <div><dt>Contact for this visit</dt><dd>{contact.kind==='no_contact'?<>No contact selected: {contact.reason}</>:contact.value}</dd></div>
   </dl></details>
+  <Outreach legacyConfirmation={head.confirmationDraft?.bodyText} key={'visit:'+job.id+':'+job.version} target={job.id} expanded={job.state==='en_route'}/>
   <nav className="schedule-job-jumps" aria-label="Job sections">
    <ScheduleLink href="#job-vehicles">Vehicles</ScheduleLink>
    <ScheduleLink href="#job-work">Work scope</ScheduleLink>
@@ -101,9 +108,11 @@ function SavedJobDetailsContent({resources,headingRef,initialJobVehicleId,visits
     {dropoffCustodyAvailable&&job.fulfillment_mode==='dropoff'&&<DropoffCustodyHistory businessId={resources.businessId} jobId={job.id} jobVehicleId={row.id} vehicleId={vehicle.id} timezone={appointment.timezone} canChange={canChange}/>}
    </details>;
   })}</section>
+  <ServicePhotos scope="job" target={head.job.id}/>
   <section id="job-work" aria-label="Retained work allocation"><h3>Work for this visit</h3><ul>{resources.scopeParts.map(part=><li key={part.sourceAllocationId+'/'+part.partitionId}><p>{part.scopeDescription}</p><p className="field-help">{quoteMoney(part.amountCents)} allocated · {part.state==='cancelled'?'Cancelled allocation':part.state==='completed'?'Completed scope':'Assigned scope'}</p></li>)}</ul></section>
-  {head.confirmationDraft&&<details><summary>Prepared confirmation message</summary><p className="field-help">Prepared only. No message delivery is recorded here.</p><textarea aria-label="Prepared confirmation text" readOnly value={head.confirmationDraft.bodyText} rows={6}/><button type="button" className="secondary" disabled={busy} onClick={()=>void copyMessage()}>Copy message</button><p role="status" aria-live="polite">{copyState}</p></details>}
-  {invoiceDraftsAvailable&&<div id="job-money"><InvoiceDrafts businessId={resources.businessId} jobId={job.id} canPrepare={job.state!=='cancelled'}/></div>}
+  {head.confirmationDraft&&!ownerScope&&<details><summary>Prepared confirmation message</summary><p className="field-help">Prepared only. No message delivery is recorded here.</p><textarea aria-label="Prepared confirmation text" readOnly value={head.confirmationDraft.bodyText} rows={6}/><button type="button" className="secondary" disabled={busy} onClick={()=>void copyMessage()}>Copy message</button><p role="status" aria-live="polite">{copyState}</p></details>}
+  {invoiceDraftsAvailable&&<div id="job-money"><DeferredPanel label="Invoices" active load={loadInvoices}
+    panelProps={{businessId:resources.businessId,jobId:job.id,canPrepare:job.state!=='cancelled'}}/></div>}
   {(googleCalendarAvailable||mileageAvailable||workTimeAvailable&&job.fulfillment_mode==='mobile'&&job.first_work_at)&&
    <nav className="schedule-job-tools" aria-label="Saved job tools">
     {googleCalendarAvailable&&<ScheduleLink href={'/settings/google-calendar?job='+encodeURIComponent(job.id)}>Calendar sync status</ScheduleLink>}

@@ -109,7 +109,7 @@ export function parseRefundTransferOptions(value: unknown, businessId: string, c
   });
   const channels = value.channels.map((channel: unknown) => {
     check(exact(channel, ['channelId', 'version', 'label', 'kind']) && customerUuid(channel.channelId)
-      && customerVersion(channel.version) && reviewed(channel.label) && (channel.kind === 'bank' || channel.kind === 'wallet'));
+      && customerVersion(channel.version) && reviewed(channel.label) && (channel.kind === 'bank' || channel.kind === 'wallet'||channel.kind==='cash'));
     return {channelId: channel.channelId, version: channel.version, label: channel.label, kind: channel.kind};
   });
   check(new Set(refunds.map(refund => refund.priorEventId)).size === refunds.length

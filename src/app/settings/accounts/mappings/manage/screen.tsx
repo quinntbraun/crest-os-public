@@ -1,4 +1,5 @@
 'use client';
+import {templateForMapping} from '../../../../../bookkeeping/chart-of-accounts';
 import {SignInLink} from "../../../../sign-in-link";
 
 import {useFinancialNotice} from '../../use-financial-notice';
@@ -256,6 +257,7 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
  }
  const latest=workspace?.data.latest,eligible=workspace?.data.eligible,choices=workspace?.choices;
  const hasChoice=categories?!!choices?.rows.length:!!eligible;
+ const preset=templateForMapping(purpose);
  const canEdit=workspace?.context.writeState==='ready'&&!pending;
  const canClose=latest!==null&&latest!==undefined&&latest.accountId!==null;
  const proposedAccount=draft?.action==='approve'?(categories?choices?.rows.find(account=>account.id===draft.accountId):eligible):null;
@@ -299,7 +301,8 @@ export function FinanceMappingEditor({categories=false,initialPurpose=''}:{categ
     'No approved mapping yet.'}</p>
    {eligible&&<p>Eligible account <strong>{eligible.code} · {eligible.name}</strong></p>}
    {categories&&choices?.latest?.accountCode&&<p>Approved account <strong>{choices.latest.accountCode}</strong></p>}
-   {!hasChoice&&<p>Add or activate an eligible account in the chart of accounts before approving this {categories?'mapping':'purpose'}.</p>}
+   {!hasChoice&&<p>Add or activate {preset?preset.identity.code+' · '+preset.name:'an eligible account'} in the{' '}
+    <a href="/settings/accounts?view=accounts">chart of accounts</a> before approving this {categories?'mapping':'purpose'}.</p>}
    {canEdit&&!draft&&<div className={styles.actions}>
     {hasChoice&&<button type="button" disabled={controlsDisabled} onClick={()=>setDraft({action:'approve',date:'',reason:'',accountId:eligible?.id??''})}>Approve mapping</button>}
     {canClose&&<button type="button" className="secondary" disabled={controlsDisabled}

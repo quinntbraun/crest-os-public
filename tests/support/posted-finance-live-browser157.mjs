@@ -33,11 +33,16 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
   await expect(page.getByRole('heading',{name:'Finance records',exact:true})).toBeVisible();await expect(page.getByText('CSV + Excel in one ZIP',{exact:true})).toBeVisible();
   const responsePromise=page.waitForResponse(response=>response.url()===origin+'/api/business/exports/posted-finance'&&response.request().method()==='POST');
   await page.getByRole('button',{name:'Prepare finance records',exact:true}).click();const response=await responsePromise;assert.equal(response.status(),200);
+  // Save ZIP can release Chromium's network buffer. Capture the original
+  // response first so we can still compare every byte of the saved download.
+  const received = await response.body();
   await expect(page.getByRole('button',{name:'Save ZIP',exact:true})).toBeVisible();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(axe.violations.map(violation=>violation.id),[]);
   await page.screenshot({path:join(directory,'phone-ready.png'),fullPage:true});await page.setViewportSize({width:1440,height:1000});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'desktop-ready.png'),fullPage:true});
   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Save ZIP',exact:true}).click();const download=await downloadPromise;assert.equal(download.suggestedFilename(),'crest-posted-finance.zip');await download.saveAs(join(directory,'download.zip'));
-  const saved=await readFile(join(directory,'download.zip')),received=await response.body();assert.deepEqual(saved,received);assert.equal(createHash('sha256').update(saved).digest('hex'),response.headers()['x-crest-sha256']);
+  const saved = await readFile(join(directory, 'download.zip'));
+  assert.deepEqual(saved, received);
+  assert.equal(createHash('sha256').update(saved).digest('hex'), response.headers()['x-crest-sha256']);
   const files=unzipSync(saved),manifest=JSON.parse(strFromU8(files['manifest.json']));assert.equal(manifest.sourceSchemaVersion,expectedSourceSchemaVersion);assert.equal(manifest.schemaVersion,expectedSourceSchemaVersion===158?30:29);assert(files['business_records.xlsx']&&files['workbook_coverage.json']);assert.deepEqual(errors,[]);
   let ownerReportBrowserProof={};
   if([157,158].includes(expectedSourceSchemaVersion)){
@@ -68,6 +73,55 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
     const details=[];for(const name of ['revenue and other income','recorded expenses'])details.push(await verifyReportCsvDownload(page,directory,name,[populatedReportScope.fromOn,populatedReportScope.throughOn,'USD']));
     incomeCsvProof=await verifyIncomeDetailCsvReconciliation(directory,details,loaded.body);assert.equal(incomeCsvProof.revenueCents,populatedReportScope.revenueCents);assert.equal(incomeCsvProof.expenseCents,populatedReportScope.expenseCents);csvs.push(...details);
     pdfs.push(await verifyReportPdfDownload(page,directory,'revenue and other income',['Revenue and other income','$250.00']));pdfs.push(await verifyReportPdfDownload(page,directory,'recorded expenses',['Recorded expenses','$7.89']));
+    const statement = page.getByRole('region', {name:'Recorded income statement', exact:true});
+    const disclosure = statement.locator('summary').filter({hasText:'Account details'});
+    const accounts = statement.getByRole('region', {name:'Contributing accounts'});
+    const reads = [];
+    const observe = request => {
+      if (request.url().endsWith('/opening-report-income')) reads.push(request.method());
+    };
+    page.on('request', observe);
+    try {
+      await expect(statement).toContainText('Net service revenue $250.00');
+      await expect(statement.getByRole('row', {name:'Recorded-book net income $242.11'})).toBeVisible();
+      await disclosure.press('Enter');
+      await expect(accounts.locator('li')).toHaveCount(loaded.body.rows.length);
+      const category = statement.getByLabel('Income statement category');
+      await category.selectOption('expense');
+      await expect(accounts.locator('li')).toHaveCount(loaded.body.rows.filter(row => row.section === 'expense').length);
+      await expect(accounts.locator('li').filter({hasText:'5998'}).locator('dd')).toHaveText(['-$7.89','$7.89','$0.00']);
+      const postings = accounts.getByRole('region', {name:'Journal entries for 5998'});
+      const check = accounts.getByRole('button', {name:'Check postings for 5998'});
+      const journal = await clickBufferedJsonResponse(page, origin + '/api/business/finance-accounts/opening-report-journal',
+        () => check.click());
+      assert.equal(journal.response.status(), 200);
+      const expense = loaded.body.rows.find(row => row.code === '5998');
+      const matching = journal.body.rows.filter(row => row.accountId === expense.accountId
+        && row.effectiveOn >= loaded.body.fromOn && row.effectiveOn <= loaded.body.throughOn);
+      assert(matching.length > 0);
+      await expect(postings.locator('article')).toHaveCount(matching.length);
+      await expect(postings).toContainText('Debit $7.89');
+      await expect(postings).toContainText(matching[0].source.id);
+      await expect(accounts).toContainText('Debits and credits match this account for the selected dates.');
+      for (const width of [360, 1440]) {
+        await page.setViewportSize({width, height:900});
+        await accounts.scrollIntoViewIfNeeded();
+        assert((await disclosure.boundingBox()).height >= 44);
+        assert(await accounts.evaluate(node => node.scrollWidth <= node.clientWidth));
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.deepEqual((await new AxeBuilder({page}).include('[aria-label="Recorded income statement"]').analyze()).violations, []);
+        await page.screenshot({path:join(directory, 'income-accounts-' + width + '.png')});
+      }
+      await category.selectOption('service_revenue');
+      await expect(postings).toHaveCount(0);
+      await expect(accounts).toContainText('$250.00');
+      await expect(accounts).not.toContainText('5998');
+      await disclosure.press('Space');
+      await expect(accounts).toHaveCount(0);
+      assert.deepEqual(reads, []);
+    } finally {
+      page.off('request', observe);
+    }
    }
 
    for(const [label,width,height]of [['narrow-phone',360,780],['phone',390,844],['tablet',768,1024],['desktop',1440,1000]]){
@@ -79,6 +133,25 @@ export async function preparePostedFinanceLiveBrowser157(expectedSourceSchemaVer
     await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:join(directory,'income-'+label+'-full.png'),fullPage:true});
    }
    const reportAxe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();assert.deepEqual(reportAxe.violations.map(violation=>violation.id),[]);
+   if (populatedReportScope) {
+    const statement = page.getByRole('region', {name:'Recorded income statement', exact:true});
+    const date = statement.getByLabel('From date', {exact:true});
+    await date.fill('2026-01-01');
+    await expect(statement.getByText(/Account details/)).toHaveCount(0);
+    // The additional journal and preset reads can exhaust the real test session
+    // before the remaining downloads. Wait for its rolling window, without
+    // changing admission policy or retrying a financial request.
+    await prepareEvidenceAccess();
+    const range = await clickBufferedJsonResponse(page, origin + '/api/business/finance-accounts/opening-report-income',
+      () => statement.getByRole('button', {name:'Year to date',exact:true}).press('Enter'));
+    assert.equal(range.response.status(), 200);
+    const today = new Intl.DateTimeFormat('sv-SE', {timeZone:range.body.timeZone}).format(new Date(range.body.observedAt));
+    assert.equal(range.body.fromOn, today.slice(0,4) + '-01-01');
+    assert.equal(range.body.throughOn, today);
+    await expect(date).toHaveValue(range.body.fromOn);
+    await expect(statement.getByLabel('Through date', {exact:true})).toHaveValue(today);
+    await expect(statement.getByText('Coverage incomplete', {exact:true})).toBeVisible();
+   }
    await page.setViewportSize({width:390,height:844});
    await page.getByRole('button',{name:'Customer funds',exact:true}).click();await load('Load customer funds','customer-funds-report');csvs.push(await verifyReportCsvDownload(page,directory,'listed customer funds',['2026-07-31','USD']));
    await page.getByRole('button',{name:'Receivables',exact:true}).click();await load('Load outstanding balances','receivable-aging');csvs.push(await verifyReportCsvDownload(page,directory,'listed receivable balances',['2026-07-31','USD']));await verifyPdfAccess(pdfs,csvs);

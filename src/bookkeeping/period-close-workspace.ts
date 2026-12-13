@@ -22,6 +22,8 @@ import {parseInvoiceSetupRead} from './invoice-setup-contract.ts';
 import {readOpeningJournalStatus} from './opening-journal-command.ts';
 import {parseFictionalTrialBalanceV12} from './opening-posted-report-contract.ts';
 import {parseFeeTrialBalanceV13} from './fee-report-contract.ts';
+import {parseUnclassifiedTrialBalanceV16} from './unclassified-report-contract.ts';
+import {checkClosingSuspense} from './period-close-suspense-contract.ts';
 import {parseOwnerActualReturnTrialBalanceV15,parseOwnerMoneyTrialBalanceV14} from './owner-money-report-contract.ts';
 import {preparePeriodCloseReview} from './period-close-review.ts';
 import {parsePeriodCloseWorkflowInventory} from './period-close-workflow-contract.ts';
@@ -91,8 +93,10 @@ export async function readPeriodCloseWorkspace(query:Query,args:unknown[],busine
  // The final day must have elapsed in the stored business zone. Do not query a
  // future trial balance or present today's known work as complete month-end facts.
  if(period.throughOn>=setup.today)return Object.freeze({state:'period_in_progress' as const,businessId,requestedOn,today:setup.today,period:Object.freeze({...period,state,generation}),workflow,reconciliations,balances,physicalCounts,...(workDisclosures?{workDisclosures}:{}),...(outstanding?{outstanding}:{}),...(balanceReviews?{balanceReviews}:{}),lockAuthorized:false as const,lockPerformed:false as const,completeBooks:false as const});
- const wire=await query('SELECT crest_commands.'+(ownerMoneyReports==='actualReturn'?'read_fictional_trial_balance_v15':ownerMoneyReports?'read_fictional_trial_balance_v14':feeReports?'read_fictional_trial_balance_v13':'read_fictional_trial_balance_v12')+'('+authority+',$9::date) AS result',[...args,period.throughOn]);
- const report=(ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)(wire,businessId,period.throughOn);
+ const typedSuspense=suspense?.typedResolutionSupported===true;
+ const wire=await query('SELECT crest_commands.'+(typedSuspense?'read_fictional_trial_balance_v16':ownerMoneyReports==='actualReturn'?'read_fictional_trial_balance_v15':ownerMoneyReports?'read_fictional_trial_balance_v14':feeReports?'read_fictional_trial_balance_v13':'read_fictional_trial_balance_v12')+'('+authority+',$9::date) AS result',[...args,period.throughOn]);
+ const report=(typedSuspense?parseUnclassifiedTrialBalanceV16:ownerMoneyReports==='actualReturn'?parseOwnerActualReturnTrialBalanceV15:ownerMoneyReports?parseOwnerMoneyTrialBalanceV14:feeReports?parseFeeTrialBalanceV13:parseFictionalTrialBalanceV12)(wire,businessId,period.throughOn);
+ checkClosingSuspense(suspense,report);
  const reportContent=Object.fromEntries(Object.entries(report).filter(([key])=>key!=='observedAt'));
  const balanceContent=balances?Object.fromEntries(Object.entries(balances).filter(([key])=>key!=='observedBusinessOn')):null;
  const sourceSha256=createHash('sha256').update(JSON.stringify({opening,period,report:reportContent,workflow,reconciliations,balances:balanceContent,physicalCounts,...(taxClassifications?{taxClassifications}:{}),...(ownerMatching?{ownerMatching}:{}),...(custodyReviews?{custodyReviews}:{}),...(ownership?{ownership}:{}),...(suspense?{suspense}:{}),...(costs?{costs}:{}),...(costReviews?{costReviews}:{}),...(costDuplicates?{costDuplicates}:{}),...(duplicateReviews?{duplicateReviews}:{}),...(documentDuplicates?{documentDuplicates}:{}),...(documentReviews?{documentReviews}:{}),...(workDisclosures?{workDisclosures}:{}),...(outstanding?{outstanding}:{}),...(balanceReviews?{balanceReviews}:{})})).digest('hex');

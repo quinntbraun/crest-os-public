@@ -1,3 +1,4 @@
+import { includesOwnerRecords } from './book-source-columns.ts';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {customerDate,customerInstant,customerUuid,customerVersion} from '../customer/customer-contract.ts';
@@ -20,7 +21,7 @@ const day=(instant:string,zone:string)=>new Intl.DateTimeFormat('en-CA',{timeZon
 // Reconstruct reviewed noncash recognition from original records. This does
 // not estimate depreciation, market value or the completeness of Crest's books.
 export function verifyCapitalRecognitionSourceIntegrity(capture:CurrentBusinessRows){
- require(capture.profile==='crest.unclassified-business-candidate.v1'&&customerUuid(capture.businessId));
+ require((includesOwnerRecords(capture.profile)||capture.profile==='crest.unclassified-business-candidate.v1')&&customerUuid(capture.businessId));
  const sources=new Map(capture.sources.map(source=>[source.source,source]));require(sources.size===capture.sources.length);
  const rows=(name:string)=>{const source=sources.get(name);require(source);return source.rows;};
  function index(name:string,key='id'){const result=new Map<string,Row>();for(const row of rows(name)){const id=text(row,key);require(customerUuid(id)&&!result.has(id));result.set(id,row);}return result;}

@@ -1,6 +1,8 @@
+import {sameChecks,selectedChecks} from './physical-money-input.ts';
 import {customerDate,customerUuid,customerVersion,customerInstant,exactCustomerObject as exact} from '../customer/customer-contract.ts';
 import {financeAccountReviewReason} from './finance-account-contract.ts';
 import {isFinanceCents} from './finance-inclusive-charge.ts';
+import {identifiedTransferArrival,identifiedTransferTotals,verifyTransferTimeline} from './identified-transfer-arrivals.ts';
 function require(value:unknown):asserts value{if(!value)throw Error('BUSINESS_TRANSFER_COMMAND_REVIEW_REQUIRED');}
 const positive=(value:unknown):value is string=>isFinanceCents(value)&&value!=='0';
 const hash=(value:unknown):value is string=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -18,22 +20,27 @@ function amounts(gross:unknown,net:unknown,fee:unknown,state:unknown,which:Retur
  require(isFinanceCents(net)&&isFinanceCents(fee)&&BigInt(gross)===BigInt(net)+BigInt(fee)&&(state==='confirmed'||state==='unconfirmed'&&fee==='0'));
 }
 export function parseBusinessTransferSaveRequest(value:unknown){
- require(exact(value,['operation','body']));const operation=parseBusinessTransferOperation(value.operation),b=value.body;
- require(exact(b,['transferId','legId','kind','actualOn','originChannelId','destinationChannelId','originVersion','destinationVersion','grossCents','netCents','feeState','feeCents','feeConfirmation','feeExpectationCents','expectedRemainingCents','outflowEvidence','inflowEvidence','settlementEvidence','reason'])&&b.transferId===operation.transferId&&b.legId===operation.legId&&customerDate(b.actualOn)&&b.actualOn>='1900-01-01'&&customerUuid(b.originChannelId)&&customerUuid(b.destinationChannelId)&&b.originChannelId!==b.destinationChannelId&&customerVersion(b.originVersion)&&customerVersion(b.destinationVersion));
+ require(exact(value,['operation','body']));const operation=parseBusinessTransferOperation(value.operation),b=value.body,selection=selectedChecks(b);
+ require(exact(b,['transferId','legId','kind','actualOn','originChannelId','destinationChannelId','originVersion','destinationVersion','grossCents','netCents','feeState','feeCents','feeConfirmation','feeExpectationCents','expectedRemainingCents','outflowEvidence','inflowEvidence','settlementEvidence','reason',...Object.keys(selection)])&&b.transferId===operation.transferId&&b.legId===operation.legId&&customerDate(b.actualOn)&&b.actualOn>='1900-01-01'&&customerUuid(b.originChannelId)&&customerUuid(b.destinationChannelId)&&b.originChannelId!==b.destinationChannelId&&customerVersion(b.originVersion)&&customerVersion(b.destinationVersion));
  const selected=kind(b.kind),initial=selected==='dispatch'||selected==='same_day';amounts(b.grossCents,b.netCents,b.feeCents,b.feeState,selected);
  require(initial?b.expectedRemainingCents===null:isFinanceCents(b.expectedRemainingCents)&&BigInt(b.grossCents as string)<=BigInt(b.expectedRemainingCents));
  require(selected==='dispatch'?(b.feeExpectationCents===null||isFinanceCents(b.feeExpectationCents))&&b.feeConfirmation===null:b.feeExpectationCents===null);
  const feeConfirmation=b.feeState==='confirmed'?note(b.feeConfirmation):null;if(feeConfirmation===null)require(b.feeConfirmation===null);
  const outflow=initial?evidence(b.outflowEvidence):null;if(!initial)require(b.outflowEvidence===null);
  const inflow=b.netCents!==null&&b.netCents!=='0'?evidence(b.inflowEvidence):null;if(!inflow)require(b.inflowEvidence===null);
- return Object.freeze({operation,body:Object.freeze({transferId:operation.transferId,legId:operation.legId,kind:selected,actualOn:b.actualOn,originChannelId:b.originChannelId,destinationChannelId:b.destinationChannelId,originVersion:b.originVersion,destinationVersion:b.destinationVersion,grossCents:b.grossCents as string,netCents:b.netCents as string|null,feeState:b.feeState as 'confirmed'|'unconfirmed'|null,feeCents:b.feeCents as string|null,feeConfirmation,feeExpectationCents:b.feeExpectationCents as string|null,expectedRemainingCents:b.expectedRemainingCents as string|null,outflowEvidence:outflow,inflowEvidence:inflow,settlementEvidence:document(b.settlementEvidence),reason:note(b.reason)})});
+ return Object.freeze({operation,body:Object.freeze({...selection,transferId:operation.transferId,legId:operation.legId,kind:selected,actualOn:b.actualOn,originChannelId:b.originChannelId,destinationChannelId:b.destinationChannelId,originVersion:b.originVersion,destinationVersion:b.destinationVersion,grossCents:b.grossCents as string,netCents:b.netCents as string|null,feeState:b.feeState as 'confirmed'|'unconfirmed'|null,feeCents:b.feeCents as string|null,feeConfirmation,feeExpectationCents:b.feeExpectationCents as string|null,expectedRemainingCents:b.expectedRemainingCents as string|null,outflowEvidence:outflow,inflowEvidence:inflow,settlementEvidence:document(b.settlementEvidence),reason:note(b.reason)})});
 }
 export type BusinessTransferSaveRequest=ReturnType<typeof parseBusinessTransferSaveRequest>;
 export function parseBusinessTransferReceipt(value:unknown,businessId:string,operation:BusinessTransferOperation){
- require(customerUuid(businessId)&&exact(value,['schemaVersion','businessId','transferId','legId','operationId','kind','actualOn','grossCents','netCents','feeState','feeCents','eventId','remainingTransitCents'])&&value.schemaVersion===1&&value.businessId===businessId&&value.transferId===operation.transferId&&value.legId===operation.legId&&value.operationId===operation.operationId&&customerUuid(value.eventId)&&customerDate(value.actualOn)&&value.actualOn>='1900-01-01'&&isFinanceCents(value.remainingTransitCents));
+ const selection=selectedChecks(value);
+ require(customerUuid(businessId)&&exact(value,['schemaVersion','businessId','transferId','legId','operationId','kind','actualOn','grossCents','netCents','feeState','feeCents','eventId','remainingTransitCents',...Object.keys(selection)])&&value.schemaVersion===1&&value.businessId===businessId&&value.transferId===operation.transferId&&value.legId===operation.legId&&value.operationId===operation.operationId&&customerUuid(value.eventId)&&customerDate(value.actualOn)&&value.actualOn>='1900-01-01'&&isFinanceCents(value.remainingTransitCents));
  const selected=kind(value.kind);amounts(value.grossCents,value.netCents,value.feeCents,value.feeState,selected);
  require(selected==='dispatch'?value.remainingTransitCents===value.grossCents:selected!=='same_day'||value.remainingTransitCents==='0');
- return Object.freeze({schemaVersion:1 as const,businessId,transferId:operation.transferId,legId:operation.legId,operationId:operation.operationId,kind:selected,actualOn:value.actualOn,grossCents:value.grossCents as string,netCents:value.netCents as string|null,feeState:value.feeState as 'confirmed'|'unconfirmed'|null,feeCents:value.feeCents as string|null,eventId:value.eventId,remainingTransitCents:value.remainingTransitCents});
+ return Object.freeze({schemaVersion:1 as const,businessId,...selection,transferId:operation.transferId,legId:operation.legId,operationId:operation.operationId,kind:selected,actualOn:value.actualOn,grossCents:value.grossCents as string,netCents:value.netCents as string|null,feeState:value.feeState as 'confirmed'|'unconfirmed'|null,feeCents:value.feeCents as string|null,eventId:value.eventId,remainingTransitCents:value.remainingTransitCents});
+}
+export function checkTransferReceipt(receipt:ReturnType<typeof parseBusinessTransferReceipt>,b:ReturnType<typeof parseBusinessTransferSaveRequest>['body']){
+ require(sameChecks(receipt.checkItems,b.checkItems)&&receipt.kind===b.kind&&receipt.actualOn===b.actualOn&&receipt.grossCents===b.grossCents&&receipt.netCents===b.netCents&&receipt.feeState===b.feeState&&receipt.feeCents===b.feeCents);
+   if(b.expectedRemainingCents!==null)require(receipt.remainingTransitCents===(BigInt(b.expectedRemainingCents)-BigInt(b.grossCents)).toString());
 }
 export function parseBusinessTransferOutcome(value:unknown,businessId:string,operation:BusinessTransferOperation,reviewEpoch:string,mode:'save'|'lookup'|'retire'){
  require(customerUuid(businessId)&&customerUuid(reviewEpoch));operation=parseBusinessTransferOperation(operation);
@@ -66,7 +73,29 @@ function parseOrdinaryBusinessTransferHistory(value:unknown,businessId:string,tr
  require(value.remainingTransitCents===remaining.toString()&&value.state===(remaining===0n?'settled':'in_transit'));
  return Object.freeze({schemaVersion:1 as const,businessId,transferId,originChannelId:value.originChannelId as string,destinationChannelId:value.destinationChannelId as string,originAccountId:value.originAccountId as string,destinationAccountId:value.destinationAccountId as string,grossCents:value.grossCents,feeExpectationCents:value.feeExpectationCents as string|null,remainingTransitCents:value.remainingTransitCents,state:remaining===0n?'settled' as const:'in_transit' as const,legs:Object.freeze(legs),completeBooks:false as const,sourceSha256:value.sourceSha256});
 }
-export function parseBusinessTransferHistory(value:unknown,businessId:string,transferId:string){
+type TransferHistory = ReturnType<typeof parseDispatchHistory> & {
+ readonly identifiedArrivals?: readonly ReturnType<typeof identifiedTransferArrival>[];
+};
+export function parseBusinessTransferHistory(value:unknown,businessId:string,transferId:string):TransferHistory{
+ if(!value||typeof value!=='object'||!('identifiedArrivals' in value))return parseDispatchHistory(value,businessId,transferId);
+ const {identifiedArrivals,...raw}=value as Record<string,unknown>;
+ require(Array.isArray(identifiedArrivals)&&identifiedArrivals.length>0&&identifiedArrivals.length<=20000
+   &&isFinanceCents(raw.remainingTransitCents)&&raw.state===(raw.remainingTransitCents==='0'?'settled':'in_transit'));
+ const totals=identifiedTransferTotals(),ids=new Set<string>();
+ let previous=0n;
+ const entries=identifiedArrivals.map((item:unknown)=>{
+   const a=identifiedTransferArrival(item,businessId,transferId);
+   require(!ids.has(a.id)&&BigInt(a.groupSequence)>previous);
+   ids.add(a.id);previous=BigInt(a.groupSequence);totals.add(a);
+   return a;
+ });
+ const before=BigInt(raw.remainingTransitCents)+totals.total;
+ const base=parseDispatchHistory({...raw,remainingTransitCents:before.toString(),state:before?'in_transit':'settled'},businessId,transferId);
+ verifyTransferTimeline(base,entries);
+ return Object.freeze({...base,remainingTransitCents:raw.remainingTransitCents,state:raw.state as 'settled'|'in_transit',
+   identifiedArrivals:Object.freeze(entries)});
+}
+function parseDispatchHistory(value:unknown,businessId:string,transferId:string){
  if(!value||typeof value!=='object'||Array.isArray(value)||(value as Record<string,unknown>).schemaVersion!==2)return parseOrdinaryBusinessTransferHistory(value,businessId,transferId);
  require(exact(value,['schemaVersion','businessId','transferId','originChannelId','destinationChannelId','originAccountId','destinationAccountId','grossCents','feeExpectationCents','remainingTransitCents','state','legs','completeBooks','sourceSha256','originKind','dispatchResolutionId','dispatchSourceSha256','reversedDispatchCents','currentPrincipalCents','dispatchCorrections','withdrawnOn'])&&customerDate(value.withdrawnOn)&&value.originKind==='existing_withdrawal'&&customerUuid(value.dispatchResolutionId)&&hash(value.dispatchSourceSha256)&&isFinanceCents(value.grossCents)&&isFinanceCents(value.remainingTransitCents)&&isFinanceCents(value.reversedDispatchCents)&&isFinanceCents(value.currentPrincipalCents)&&BigInt(value.currentPrincipalCents)+BigInt(value.reversedDispatchCents)===BigInt(value.grossCents)&&BigInt(value.remainingTransitCents)<=BigInt(value.currentPrincipalCents)&&Array.isArray(value.dispatchCorrections)&&value.dispatchCorrections.length<=10000);
  const projected={...value};for(const key of ['originKind','dispatchResolutionId','dispatchSourceSha256','reversedDispatchCents','currentPrincipalCents','dispatchCorrections','withdrawnOn'])delete projected[key];const ordinaryRemaining=(BigInt(value.remainingTransitCents)+BigInt(value.reversedDispatchCents)).toString();

@@ -1,5 +1,5 @@
 import {exactCustomerObject as exact} from '../customer/customer-contract';
-import {replayUnclassifiedOutflowResolutionCapacity} from '../bookkeeping/unclassified-outflow-resolution-capacity';
+import {replayUnclassifiedOutflowResolutionCapacity,resolutionCauses} from '../bookkeeping/unclassified-outflow-resolution-capacity';
 import type {parseUnclassifiedMoneyRequest} from '../bookkeeping/unclassified-money-contract';
 export function parseUnclassifiedOutflowHistory(value:unknown,original:ReturnType<typeof parseUnclassifiedMoneyRequest>){
  const require=(condition:unknown):void=>{if(!condition)throw Error('UNCLASSIFIED_HISTORY_REVIEW_REQUIRED');};
@@ -12,6 +12,8 @@ export function parseUnclassifiedOutflowHistory(value:unknown,original:ReturnTyp
  for(const key of ['profile','businessId','itemId','originalCents','classifiedCents','unresolvedCents','state','financialHistoryVerified','postingAuthorized','cleanCloseEligible','completeBooks'] as const)require(value.capacity[key]===capacity[key]);
  if(!Array.isArray(value.capacity.activeAllocations)||value.capacity.activeAllocations.length!==capacity.activeAllocations.length)throw Error('UNCLASSIFIED_HISTORY_REVIEW_REQUIRED');
  for(const [index,row]of value.capacity.activeAllocations.entries())require(exact(row,['id','cause','cents','sourceSha256'])&&(['id','cause','cents','sourceSha256'] as const).every(key=>row[key]===capacity.activeAllocations[index]![key]));
- require(value.revision===String(capacity.entries.length)&&Array.isArray(value.supportedCauses)&&JSON.stringify(value.supportedCauses)===JSON.stringify(['owner_distribution','ordinary_expense','fixed_asset','prepaid','bank_error_return','payable_settlement','transfer_dispatch']));
+ const supported=resolutionCauses(value.supportedCauses);
+ require(value.revision===String(capacity.entries.length)&&supported
+   &&capacity.entries.every(entry=>supported.some(cause=>cause===entry.cause)));
  return Object.freeze({capacity,revision:value.revision as string,sourceSha256:value.sourceSha256 as string,historySha256:value.historySha256 as string});
 }

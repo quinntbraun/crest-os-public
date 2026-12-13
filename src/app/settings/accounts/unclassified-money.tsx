@@ -118,6 +118,7 @@ function UnclassifiedMoneyContent({context}:Props){
  const eligible=channels.filter(channel=>channel.ownershipScope==='dedicated_business'&&(channel.kind==='bank'||channel.kind==='wallet'));
  return <section className={styles.workspace} aria-labelledby="finance-unclassified-heading" aria-busy={busy}>
   <header className={styles.header}><div><h2 id="finance-unclassified-heading" tabIndex={-1}>Unclassified money</h2><p>Record a confirmed withdrawal now. Keep its explanation and follow-up connected.</p></div><button type="button" disabled={busy||dirty} onClick={()=>void load()}>{loaded?'Reload accounts':'Load accounts'}</button></header>
+  {context.clearing&&<a href="/settings/accounts/clearing">Identify deposits, settle liabilities or review supplier claims</a>}
   <p role="status" ref={status} tabIndex={-1} className={styles.status}>{message}</p>
   {!loaded&&busy&&<div className={styles.loading} aria-hidden="true"><span className="workspace-skeleton"/><span className="workspace-skeleton"/></div>}
   {blocked&&!busy&&<nav className={styles.actions} aria-label="Accounting recovery"><SignInLink returnTo="accounting" context={{view:'unclassified'}}>Sign in again</SignInLink><a href="/save-review">Review interrupted saves</a></nav>}

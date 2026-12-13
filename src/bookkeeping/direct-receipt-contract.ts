@@ -210,15 +210,17 @@ export function parseDirectReceiptOptions(value:unknown,businessId:string,custom
       accountId:row.accountId,label:row.label,kind:row.kind};
   });
   const receivables=value.receivables.map((row:unknown)=>{
-    if(value.schemaVersion===2&&exact(row,['receivableId','invoiceId','invoiceNumber','issuedOn','dueOn','remainingCents','opening'])){
-      const opening=row.opening;
+    const failed=typeof row==='object'&&row!==null&&'failure' in row;
+    if(value.schemaVersion===2&&exact(row,['receivableId','invoiceId','invoiceNumber','issuedOn','dueOn','remainingCents',failed?'failure':'opening'])){
+      const opening=failed?row.failure:row.opening;
       check(customerUuid(row.receivableId)&&row.invoiceId===null&&row.invoiceNumber===null&&row.issuedOn===null
         &&customerDate(row.dueOn)&&positive(row.remainingCents)&&exact(opening,['originId','cutoverId','legacyReference','openedOn'])
         &&customerUuid(opening.originId)&&customerUuid(opening.cutoverId)&&text(opening.legacyReference,200)
         &&customerDate(opening.openedOn)&&opening.openedOn<=actualOn);
+      check(!failed||opening.originId===row.receivableId);
+      const source={originId:opening.originId,cutoverId:opening.cutoverId,legacyReference:opening.legacyReference,openedOn:opening.openedOn};
       return {receivableId:row.receivableId,invoiceId:null,invoiceNumber:null,issuedOn:null,dueOn:row.dueOn,
-        remainingCents:row.remainingCents,opening:{originId:opening.originId,cutoverId:opening.cutoverId,
-          legacyReference:opening.legacyReference,openedOn:opening.openedOn}};
+        remainingCents:row.remainingCents,...(failed?{failure:source}:{opening:source})};
     }
     check(exact(row,['receivableId','invoiceId','invoiceNumber','issuedOn','dueOn','remainingCents'])
       &&customerUuid(row.receivableId)&&customerUuid(row.invoiceId)
@@ -235,7 +237,8 @@ export function parseDirectReceiptOptions(value:unknown,businessId:string,custom
 }
 
 export function directReceiptReceivableLabel(row:Extract<ReturnType<typeof parseDirectReceiptOptions>,{state:'ready'}>['receivables'][number]){
-  return row.invoiceId===null?'Opening balance · '+row.opening.legacyReference:'Invoice '+row.invoiceNumber;
+  if(row.invoiceId!==null)return 'Invoice '+row.invoiceNumber;
+  return 'failure' in row?'Failed earlier payment · '+row.failure.legacyReference:'Opening balance · '+row.opening.legacyReference;
 }
 
 export const directReceiptRefusals=[

@@ -14,7 +14,7 @@ export function conditionPhotoType(file:File){
 }
 
 function request(route:string,proof:Proof,signal:AbortSignal,body:BodyInit,headers:Record<string,string>){
- const bounded=AbortSignal.any([signal,AbortSignal.timeout(40000)]);
+ const bounded=AbortSignal.any([signal,AbortSignal.timeout(route==='upload'?125000:route==='verify'?100000:40000)]);
  return fetch(prefix+route,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',
   referrerPolicy:'no-referrer',body,signal:bounded,headers:{...headers,'x-crest-csrf':proof.csrfToken}});
 }

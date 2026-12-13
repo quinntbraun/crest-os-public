@@ -75,8 +75,8 @@ export function ReceivableAging({businessId,initialThrough='',onThroughChange,on
     <section aria-label="Outstanding customer balances by due date" aria-busy={busy}>
       {!report&&<p className="field-help">Load recorded customer balances and their due dates. The report identifies the records included in its coverage.</p>}
       <ReportReadingSummary snapshot={report} loading={busy&&!report}>{report&&<FinancialReportHeader period={<>Receivables · As of <time dateTime={report.throughOn}>{displayDate(report.throughOn)}</time></>}
-          timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel={report.includesOpening?'Invoices and opening balances':'Posted invoices'}
-          coverage={report.includesOpening?'Includes posted invoices and opening receivables. Other legacy balances are excluded.':'Posted invoices only. Opening receivables and other legacy balances are excluded.'}
+          timeZone={report.timeZone} observedAt={report.observedAt} scopeLabel={report.includesLegacy?'All posted receivables':report.includesOpening?'Invoices and opening balances':'Posted invoices'}
+          coverage={report.includesLegacy?'Includes invoices, opening balances and enforceable charges from failed earlier payments.':report.includesOpening?'Includes posted invoices and opening receivables. Other legacy balances are excluded.':'Posted invoices only. Opening receivables and other legacy balances are excluded.'}
           details={<><p className={styles.reportAmount}><span>Total outstanding</span> <strong>{usd(report.totalCents)}</strong></p>{report.truncated&&<p className="field-help">Showing the first 100 by due date. Totals include all outstanding balances in this report.</p>}</>}
           action={downloadAccessAvailable?<ReportCsvDownload reportName="listed receivable balances" label="Download listed balances (CSV)" createReport={()=>({scope:{businessId,kind:'receivable_aging',period:'Through '+report.throughOn+' · listed entries',observedAt:report.observedAt,timeZone:report.timeZone,filename:'crest-posted-receivables-'+report.throughOn+'.csv',units:'USD'},rows:receivableAgingCsvRows(report)})}/>:<button type="button" className="secondary" onClick={()=>downloadFinanceHistory('crest-posted-receivables-'+report.throughOn+'.csv',receivableAgingCsvRows(report))}>Download listed balances (CSV)</button>}/>}</ReportReadingSummary>
       <form className={styles.agingDateForm} onSubmit={event=>{event.preventDefault();void load();}}>
@@ -98,7 +98,7 @@ export function ReceivableAging({businessId,initialThrough='',onThroughChange,on
           {report.truncated&&<p className="field-help">Showing the first 100 by due date. Totals include all outstanding balances in this report.</p>}
           <ul className={styles.agingInvoices}>
             {report.rows.map(row=><li key={row.receivableId}>
-              <div className={styles.agingIdentity}><strong>{row.customerName}</strong><span>{row.opening?'Opening balance · '+row.opening.reference:'Invoice '+row.invoiceNumber}</span></div>
+              <div className={styles.agingIdentity}><strong>{row.customerName}</strong><span>{row.failure?'Failed earlier payment · '+row.failure.reference:row.opening?'Opening balance · '+row.opening.reference:'Invoice '+row.invoiceNumber}</span></div>
               <div className={styles.agingDue}><span>Due</span><time dateTime={row.dueOn}>{displayDate(row.dueOn)}</time></div>
               <div className={styles.agingBalance}><strong>{usd(row.outstandingCents)}</strong><span>{row.daysOverdue===0?'Current':row.daysOverdue+' days overdue'}</span></div>
             </li>)}

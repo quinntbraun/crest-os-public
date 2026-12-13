@@ -5,8 +5,24 @@ import {randomBytes,randomUUID} from 'node:crypto';
 import {execFileSync,execFile} from 'node:child_process';
 import pg from 'pg';
 import {isDeepStrictEqual} from 'node:util';
-/** @param {{atomic?:boolean,currentBusinessExport170?:boolean,currentPeriodClosing171?:boolean,currentPeriodClosing172?:boolean,currentClosingExport173?:boolean,currentUnclassified174?:boolean,currentAccounting175?:boolean,resolutionReference176?:boolean,install176?:null|((context:{client:import('pg').Client,database:string,scriptSha256:string,executeProgram:()=>Promise<unknown>})=>Promise<void>),prepare176?:null|((input:import('../../src/tooling/managed-install-script.ts').ManagedInstallScriptInput,source:{application:Buffer,history:Buffer,directory:string,emptyBusinessCount:number,historyRowsSha256:string,backupInventoryJson:string})=>Promise<{script:string,sha256:string,installerRole:string,productionReady:false,restoredSourceInventoryJson?:string}> )}} [options] */
-export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false,currentClosingExport173=false,currentUnclassified174=false,currentAccounting175=false,resolutionReference176=false,prepare176=null,install176=null}={}){
+/** @param {{atomic?:boolean,currentBusinessExport170?:boolean,currentPeriodClosing171?:boolean,currentPeriodClosing172?:boolean,currentClosingExport173?:boolean,currentUnclassified174?:boolean,currentAccounting175?:boolean,resolutionReference176?:boolean,ownerOperations177?:boolean,operations178?:boolean,checkedReports179?:boolean,fieldService180?:boolean,reviewedBooks181?:boolean,physicalMoney182?:boolean,settlementClose183?:boolean,statementCsv184?:boolean,install176?:null|((context:{client:import('pg').Client,database:string,scriptSha256:string,executeProgram:()=>Promise<unknown>})=>Promise<void>),prepare176?:null|((input:import('../../src/tooling/managed-install-script.ts').ManagedInstallScriptInput,source:{application:Buffer,history:Buffer,directory:string,emptyBusinessCount:number,historyRowsSha256:string,backupInventoryJson:string})=>Promise<{script:string,sha256:string,installerRole:string,productionReady:false,restoredSourceInventoryJson?:string}> )}} [options] */
+export async function rehearseManagedBackup169Baseline({atomic=false,currentBusinessExport170=false,currentPeriodClosing171=false,currentPeriodClosing172=false,currentClosingExport173=false,currentUnclassified174=false,currentAccounting175=false,resolutionReference176=false,ownerOperations177=false,operations178=false,checkedReports179=false,fieldService180=false,reviewedBooks181=false,physicalMoney182=false,settlementClose183=false,statementCsv184=false,prepare176=null,install176=null}={}){
+assert.equal(typeof statementCsv184,'boolean');
+ if(statementCsv184)settlementClose183=true;
+ assert.equal(typeof settlementClose183,'boolean');
+ if(settlementClose183)physicalMoney182=true;
+ assert.equal(typeof physicalMoney182,'boolean');
+ if(physicalMoney182)reviewedBooks181=true;
+ assert.equal(typeof reviewedBooks181,'boolean');
+ if(reviewedBooks181)fieldService180=true;
+ assert.equal(typeof fieldService180,'boolean');
+ assert.equal(typeof checkedReports179,'boolean');
+ if(fieldService180)checkedReports179=true;
+assert.equal(typeof operations178,'boolean');
+if(checkedReports179)operations178=true;
+assert.equal(typeof ownerOperations177,'boolean');
+if(operations178)ownerOperations177=true;
+if(ownerOperations177)resolutionReference176=true;
 assert(prepare176===null||typeof prepare176==='function'&&atomic&&resolutionReference176);
 assert(install176===null||typeof install176==='function'&&atomic&&resolutionReference176);
 assert.equal(process.env.CREST_ENV,'test');
@@ -39,10 +55,10 @@ const {checkBoundProviderReader}=await import('./managed-provider-session-checks
 // This rehearsal always restores the complete exact compatibility candidate.
 // It has no hosted target, production mode or alternate schema option.
 const candidate=true,full=true;
-const {checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurrent171Reader,checkManagedCurrent172Reader,checkManagedCurrentClosing173Reader,checkManagedUnclassified174Reader,checkManagedCurrentAccounting175Reader,checkManagedResolutionReference176Reader}=await import('./managed-backup169-reader-checks.mjs');
-const checkReader=resolutionReference176?checkManagedResolutionReference176Reader:currentAccounting175?checkManagedCurrentAccounting175Reader:currentUnclassified174?checkManagedUnclassified174Reader:currentClosingExport173?checkManagedCurrentClosing173Reader:currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
-const {compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,compileCurrentClosingExport173ManagedInstallScript,compileUnclassified174ManagedInstallScript,compileCurrentAccounting175ManagedInstallScript,compileResolutionReference176ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
-const compileManagedInstallScript=resolutionReference176?compileResolutionReference176ManagedInstallScript:currentAccounting175?compileCurrentAccounting175ManagedInstallScript:currentUnclassified174?compileUnclassified174ManagedInstallScript:currentClosingExport173?compileCurrentClosingExport173ManagedInstallScript:currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
+const {checkManagedStatementCsv184Reader,checkManagedSettlementClose183Reader,checkManagedPhysicalMoney182Reader,checkManagedReviewedBooks181Reader,checkManagedFieldService180Reader,checkManagedCheckedReports179Reader,checkManagedOperations178Reader,checkManagedOwnerOperations177Reader,checkManagedBackup169Reader,checkManagedCurrent170Reader,checkManagedCurrent171Reader,checkManagedCurrent172Reader,checkManagedCurrentClosing173Reader,checkManagedUnclassified174Reader,checkManagedCurrentAccounting175Reader,checkManagedResolutionReference176Reader}=await import('./managed-backup169-reader-checks.mjs');
+const checkReader=statementCsv184?checkManagedStatementCsv184Reader:settlementClose183?checkManagedSettlementClose183Reader:physicalMoney182?checkManagedPhysicalMoney182Reader:reviewedBooks181?checkManagedReviewedBooks181Reader:fieldService180?checkManagedFieldService180Reader:checkedReports179?checkManagedCheckedReports179Reader:operations178?checkManagedOperations178Reader:ownerOperations177?checkManagedOwnerOperations177Reader:resolutionReference176?checkManagedResolutionReference176Reader:currentAccounting175?checkManagedCurrentAccounting175Reader:currentUnclassified174?checkManagedUnclassified174Reader:currentClosingExport173?checkManagedCurrentClosing173Reader:currentPeriodClosing172?checkManagedCurrent172Reader:currentPeriodClosing171?checkManagedCurrent171Reader:currentBusinessExport170?checkManagedCurrent170Reader:checkManagedBackup169Reader;
+const {compileStatementCsv184ManagedInstallScript,compileSettlementClose183ManagedInstallScript,compilePhysicalMoney182ManagedInstallScript,compileReviewedBooks181ManagedInstallScript,compileFieldService180ManagedInstallScript,compileCheckedReports179ManagedInstallScript,compileOperations178ManagedInstallScript,compileOwnerOperations177ManagedInstallScript,compileManagedInstallScript:compile169,compileCurrentBusinessExport170ManagedInstallScript,compileCurrentPeriodClosing171ManagedInstallScript,compileCurrentPeriodClosing172ManagedInstallScript,compileCurrentClosingExport173ManagedInstallScript,compileUnclassified174ManagedInstallScript,compileCurrentAccounting175ManagedInstallScript,compileResolutionReference176ManagedInstallScript,managedInstallArchiveSelection,managedInstallPsqlArguments}=await import('../../src/tooling/managed-install-script.ts');
+const compileManagedInstallScript=statementCsv184?compileStatementCsv184ManagedInstallScript:settlementClose183?compileSettlementClose183ManagedInstallScript:physicalMoney182?compilePhysicalMoney182ManagedInstallScript:reviewedBooks181?compileReviewedBooks181ManagedInstallScript:fieldService180?compileFieldService180ManagedInstallScript:checkedReports179?compileCheckedReports179ManagedInstallScript:operations178?compileOperations178ManagedInstallScript:ownerOperations177?compileOwnerOperations177ManagedInstallScript:resolutionReference176?compileResolutionReference176ManagedInstallScript:currentAccounting175?compileCurrentAccounting175ManagedInstallScript:currentUnclassified174?compileUnclassified174ManagedInstallScript:currentClosingExport173?compileCurrentClosingExport173ManagedInstallScript:currentPeriodClosing172?compileCurrentPeriodClosing172ManagedInstallScript:currentPeriodClosing171?compileCurrentPeriodClosing171ManagedInstallScript:currentBusinessExport170?compileCurrentBusinessExport170ManagedInstallScript:compile169;
 let sourceBackupProof,targetBackupProof,restoredSourceInventoryJson=null;
 const plan=JSON.parse(await readFile('planning/MANAGED_PROVIDER_COMPATIBILITY_CANDIDATE.json','utf8'));
 assert.equal(hash(await readFile('tests/support/registered167-migration-checksums.json')),plan.priorRegistrySha256);
@@ -141,6 +157,37 @@ try{
   const entry={version:resolutionReference176Identity.version,file:resolutionReference176Identity.version+'_'+resolutionReference176Identity.name+'.sql',sha256:hash(sql)};registry.migrations.push(entry);
   const encoded=JSON.stringify(registry,null,2)+'\n';assert.equal(hash(encoded),resolutionReference176SourceProfile.migrationRegistrySha256);await writeFile(join(workspace,'supabase/migrations',entry.file),sql);await writeFile(join(workspace,'supabase/migration-checksums.json'),encoded);await applyTestMigrations(options);
  }
+ if(ownerOperations177){
+  const {ownerOperations177SourceProfile}=await import('../../src/tooling/owner-operations177-identity.ts');
+  const {operations178SourceProfile}=await import('../../src/tooling/operations178-identity.ts');
+  const {statementCsv184SourceProfile}=await import('../../src/tooling/statement-csv184-identity.ts');
+  const {settlementClose183SourceProfile}=await import('../../src/tooling/settlement-close183-identity.ts');
+  const {physicalMoney182SourceProfile}=await import('../../src/tooling/physical-money182-identity.ts');
+  const {reviewedBooks181SourceProfile}=await import('../../src/tooling/reviewed-books181-identity.ts');
+  const {fieldService180SourceProfile}=await import('../../src/tooling/field-service180-identity.ts');
+    const {checkedReports179SourceProfile}=await import('../../src/tooling/checked-reports179-identity.ts');
+  const editions=[ownerOperations177SourceProfile];
+  if(operations178)editions.push(operations178SourceProfile);
+  if(checkedReports179)editions.push(checkedReports179SourceProfile);
+    if(fieldService180)editions.push(fieldService180SourceProfile);
+  if(reviewedBooks181)editions.push(reviewedBooks181SourceProfile);
+  if(physicalMoney182)editions.push(physicalMoney182SourceProfile);
+  if(settlementClose183)editions.push(settlementClose183SourceProfile);
+  if(statementCsv184)editions.push(statementCsv184SourceProfile);
+  for(const reviewed of editions) {
+  phase='ordinary_cli_'+reviewed.sourceSchemaVersion;
+  const current=await readFile(reviewed.sourceSchemaVersion===184?'supabase/migration-checksums.json':`tests/support/registered${reviewed.sourceSchemaVersion}-migration-checksums.json`,'utf8');
+  assert.equal(hash(current),reviewed.migrationRegistrySha256);
+  const edition=JSON.parse(current);
+  assert.deepEqual(edition.migrations.slice(0,-1),registry.migrations);
+  const entry=edition.migrations.at(-1),sql=await readFile(join('supabase/migrations',entry.file));
+  assert.equal(hash(sql),reviewed.migrationSha256);
+  registry.migrations.push(entry);
+  await writeFile(join(workspace,'supabase/migrations',entry.file),sql);
+  await writeFile(join(workspace,'supabase/migration-checksums.json'),current);
+  await applyTestMigrations(options);
+  }
+ }
  const migrationIdentity=registry.migrations.map(m=>({version:m.version,name:m.file.slice(15,-4)}));
  const catalog169=await catalogs(sourceUrl);await writeFile(join(directory,'candidate169-catalog.json'),JSON.stringify(catalog169,null,2)+'\n');
  phase='current_source_backup_reader';sourceBackupProof=await checkReader(source,sourceUrl,migrationIdentity,true);assert.equal(sourceBackupProof.roleOptionRefusals,true);
@@ -217,7 +264,7 @@ try{
   const tool=async(command,args,bytes,mount=[])=>new Promise((ok,no)=>{const child=execFile('docker',['run','--pull=never','--rm','--interactive',...(process.platform==='win32'?[]:['--network','host']),...mount,...(command==='psql'?['--env','PGPASSWORD']:[]),pins.testDatabaseImage,command,...args],{env:{...process.env,PGPASSWORD:password},encoding:'utf8',timeout:120000,maxBuffer:67108864,windowsHide:true},(error,out,err)=>{if(error){void writeFile(join(directory,phase+'-tool-error.txt'),err,{flag:'wx',mode:0o600}).catch(()=>{});restoreDiagnostic={atomicTool:command,sqlState:err.match(/(?:ERROR|FATAL):\s+([A-Z0-9]{5})\b/)?.[1]??null,scriptLine:err.match(/<stdin>:(\d+):/)?.[1]??null,permissionDenied:/42501/.test(err),duplicateObject:/42710/.test(err),missingObject:/42704|42P01/.test(err),divisionByZero:/22012/.test(err),dependency:/2BP01/.test(err)};no(Error('ATOMIC_INSTALL_TOOL_REVIEW_REQUIRED'));}else ok(out);});child.stdin.on('error',()=>{});child.stdin.end(bytes);});
   const sql=async(bytes,kind)=>{
    let selection=[],mount=[];
-   if(kind!=='history'){const listing=await tool('pg_restore',['--list'],bytes),selected=managedInstallArchiveSelection(listing,kind),path=join(directory,'atomic-'+kind+'-list.txt');await writeFile(path,selected,{flag:'wx',mode:0o600});mount=['--mount','type=bind,source='+path+',target=/selection.txt,readonly'];selection=['--use-list=/selection.txt'];}
+   if(kind!=='history'){const listing=await tool('pg_restore',['--list'],bytes),selected=managedInstallArchiveSelection(listing,kind,migrationIdentity.length),path=join(directory,'atomic-'+kind+'-list.txt');await writeFile(path,selected,{flag:'wx',mode:0o600});mount=['--mount','type=bind,source='+path+',target=/selection.txt,readonly'];selection=['--use-list=/selection.txt'];}
    return tool('pg_restore',['--file=-',...selection,...(kind==='history'?['--no-owner','--no-privileges']:kind==='application'?['--no-privileges']:[])],bytes,mount);
   };
   const namespaceRows=(await source.query("SELECT n.nspname AS name,r.rolname AS owner FROM pg_namespace n JOIN pg_roles r ON r.oid=n.nspowner WHERE n.nspname IN('crest','crest_private','crest_commands') ORDER BY n.nspname")).rows;
@@ -284,7 +331,15 @@ try{
  const result={...proof,...(currentPeriodClosing171?{candidate171SchemaProven:true}:{}),...(currentBusinessExport170?{candidateNotRegistered:false,candidate170SchemaProven:true,releaseAccepted:false}:{}),...(atomic?{providerCapacity:{maxConnections:60,maxLocksPerTransaction:64,maxPreparedTransactions:0}}:{}),providerMfaFixturePreserved:true,...(currentClosingExport173?{candidate173SchemaProven:true,candidateNotRegistered:!currentClosingExport173SourceProfile.registered}:{}),...(currentPeriodClosing172?{candidate172SchemaProven:true,candidateNotRegistered:!currentPeriodClosing172SourceProfile.registered}:{}),...(currentClosingExport173?{candidateNotRegistered:!currentClosingExport173SourceProfile.registered}:{})};
  if(currentUnclassified174)Object.assign(result,{candidate174SchemaProven:true,candidateNotRegistered:!unclassified174SourceProfile.registered});
  if(currentAccounting175)Object.assign(result,{candidate175SchemaProven:true,candidateNotRegistered:!currentAccounting175SourceProfile.registered});
- if(resolutionReference176)Object.assign(result,{candidate176SchemaProven:true,candidateNotRegistered:!resolutionReference176SourceProfile.registered});
+ if(operations178)Object.assign(result,{operations178SchemaProven:true});
+ if(checkedReports179)Object.assign(result,{checkedReports179SchemaProven:true});
+   if(fieldService180)Object.assign(result,{fieldService180SchemaProven:true});
+   if(reviewedBooks181)Object.assign(result,{reviewedBooks181SchemaProven:true});
+   if(physicalMoney182)Object.assign(result,{physicalMoney182SchemaProven:true});
+   if(settlementClose183)Object.assign(result,{settlementClose183SchemaProven:true});
+   if(statementCsv184)Object.assign(result,{statementCsv184SchemaProven:true});
+ if(ownerOperations177)Object.assign(result,{ownerOperations177SchemaProven:true,candidateNotRegistered:false});
+ else if(resolutionReference176)Object.assign(result,{candidate176SchemaProven:true,candidateNotRegistered:!resolutionReference176SourceProfile.registered});
  await writeFile(join(directory,'result.json'),JSON.stringify(result,null,2)+'\n');return result;
 }catch{
  if(currentDirectory)await writeFile(join(currentDirectory,'failure.json'),JSON.stringify({phase,restoreDiagnostic,installerPrivileges,catalogDifference})+'\n');

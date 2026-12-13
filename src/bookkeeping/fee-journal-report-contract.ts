@@ -1,4 +1,6 @@
-import {parseUnclassifiedSuspense,unclassifiedReportControls,unclassifiedReportTemplates,unclassifiedJournalSourceTemplates,unclassifiedJournalSourcePurposes} from './unclassified-report-shared.ts';
+import {legacyPurpose,legacyCodes} from './legacy-journal.ts';
+import {reviewedPurpose} from './reviewed-book-journal.ts';
+import {parseUnclassifiedSuspense,unclassifiedReportControls,unclassifiedTemplatesFor,unclassifiedJournalSourceTemplates,unclassifiedJournalSourcePurposes} from './unclassified-report-shared.ts';
 import {feeReportTemplates} from './fee-report-contract.ts';
 import {ownerMoneyReportControls,ownerMoneyReportTemplates} from './owner-money-report-contract.ts';
 import {customerDate,customerUuid,exactCustomerObject as exact} from '../customer/customer-contract.ts';
@@ -41,7 +43,7 @@ const actualReturnSourcePurposes={...ownerSourcePurposes,owner_actual_capital_re
 const actualReturnReferenceKinds=new Set([...ownerReferenceKinds,'owner_actual_capital_return']);
 const unclassifiedSourceTemplates={...actualReturnSourceTemplates,...unclassifiedJournalSourceTemplates};
 const unclassifiedSourcePurposes={...actualReturnSourcePurposes,...unclassifiedJournalSourcePurposes};
-const unclassifiedReferenceKinds=new Set([...actualReturnReferenceKinds,...Object.keys(unclassifiedJournalSourceTemplates),'unclassified_resolution','external_money_event']);
+const unclassifiedReferenceKinds=new Set([...actualReturnReferenceKinds,...Object.keys(unclassifiedJournalSourceTemplates),'book_origin','legacy_target','unclassified_resolution','external_money_event']);
 
 function parseSource(input:unknown,template:string,purpose:string,ownerMoney:boolean,actualReturn=false,unclassified=false){
  const supportedTemplates:Record<string,string[]>=unclassified?unclassifiedSourceTemplates:actualReturn?actualReturnSourceTemplates:ownerMoney?ownerSourceTemplates:sourceTemplates,supportedPurposes:Record<string,string[]>=unclassified?unclassifiedSourcePurposes:actualReturn?actualReturnSourcePurposes:ownerMoney?ownerSourcePurposes:sourcePurposes;
@@ -65,7 +67,9 @@ function parseSource(input:unknown,template:string,purpose:string,ownerMoney:boo
 
 function parseJournal(value:unknown,businessId:string,throughOn:string,accountId:string|null,
  afterLineId:string|null,expectedSourceSha256:string|null,pageSize:number,ownerMoney:boolean,actualReturn=false,unclassified=false){
- const templates=unclassified?unclassifiedReportTemplates:ownerMoney?ownerMoneyReportTemplates:feeReportTemplates,requiredControls=unclassified?unclassifiedReportControls:ownerMoney?ownerMoneyReportControls:controls;
+ const suspenseValue=value&&typeof value==='object'&&'suspense' in value?value.suspense:null;
+ const templates=unclassified?unclassifiedTemplatesFor(suspenseValue,value&&typeof value==='object'&&'coverage' in value?value.coverage:null):ownerMoney?ownerMoneyReportTemplates:feeReportTemplates;
+ const requiredControls=unclassified?unclassifiedReportControls:ownerMoney?ownerMoneyReportControls:controls;
  check(Number.isInteger(pageSize)&&pageSize>=1&&pageSize<=100&&(accountId===null||customerUuid(accountId))
   &&(afterLineId===null||customerUuid(afterLineId))&&(afterLineId===null)===(expectedSourceSha256===null)
   &&(expectedSourceSha256===null||sha(expectedSourceSha256)));
@@ -97,6 +101,8 @@ function parseJournal(value:unknown,businessId:string,throughOn:string,accountId
    &&amount(row.debitCents)&&amount(row.creditCents)&&(row.debitCents==='0')!==(row.creditCents==='0')&&signed(row.runningBalanceCents)
    &&Array.isArray(row.references)&&row.references.length>0&&row.references.length<=40);
   const source=parseSource(row.source,row.template,row.purpose,ownerMoney,actualReturn,unclassified);
+  if(source.kind==='legacy_settlement')check(legacyPurpose(row.template,row.purpose)&&(row.purpose==='legacy_money'||legacyCodes[row.purpose]===row.code));
+  if(source.kind==='book_adjustment')check(templates.includes('P36')&&reviewedPurpose(row.template,row.purpose));
   let refPrevious='';
   const references=row.references.map((reference:unknown)=>{
    check(exact(reference,['kind','id'])&&typeof reference.kind==='string'&&(unclassified?unclassifiedReferenceKinds:actualReturn?actualReturnReferenceKinds:ownerMoney?ownerReferenceKinds:referenceKinds).has(reference.kind)&&customerUuid(reference.id));

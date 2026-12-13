@@ -1,3 +1,4 @@
+import {ownerBusinessSourceInventory} from './owner-source-columns.ts';
 import {periodClosingBusinessSourceInventory} from './period-closing-source-columns.ts';
 import {unclassifiedBusinessSourceInventory} from './unclassified-source-columns.ts';
 import {orderedReopeningBusinessSourceInventory} from './ordered-reopening-source-columns.ts';
@@ -22,8 +23,13 @@ import {ownerMixedFeeBusinessSourceInventory} from './owner-mixed-fee-source-col
 import {ownerExternalAliasBusinessSourceInventory} from './owner-external-alias-source-columns.ts';
 import {formatSourceCsvRows,formatClosingBaseCsvRows} from '../security/current-business-source-csv.ts';
 import {formatDeclaredSourceWorkbook,formatClosingBaseSourceWorkbook} from '../security/current-business-source-workbook.ts';
-type Mode='unclassified'|'closingBase'|'closing'|'orderedReopening'|'orderedCustody'|'reopenings'|'custody'|'funding'|'returns'|'opening'|'actualReturn'|'externalEvidence'|'externalMatch'|'externalMatchCorrections'|'custodyFee'|'mixedFee'|'externalAlias'|'intervalReviews'|'initialReviews';
+type Mode='ownerOperations'|'unclassified'|'closingBase'|'closing'|'orderedReopening'|'orderedCustody'|'reopenings'|'custody'|'funding'|'returns'|'opening'|'actualReturn'|'externalEvidence'|'externalMatch'|'externalMatchCorrections'|'custodyFee'|'mixedFee'|'externalAlias'|'intervalReviews'|'initialReviews';
 const definitions=Object.freeze({
+ ownerOperations:Object.freeze({
+   inventory:ownerBusinessSourceInventory,vocabulary:28,page:'business_source_page_unclassified',
+   profile:'crest.owner-operations-business.v1',manifestProfile:'crest.owner-operations-source.v1',
+   schema:'crest_owner_source',versionLabel:'Schema 177, owner operations, dictionary v28'
+ }),
  unclassified:Object.freeze({inventory:unclassifiedBusinessSourceInventory,vocabulary:27,page:'business_source_page_unclassified',profile:'crest.unclassified-business-candidate.v1',manifestProfile:'crest.unclassified-business-source-candidate.v1',schema:'crest_unclassified_candidate_source',versionLabel:'unregistered withdrawal classifications and capital recognition; dictionary v27'}),
  closingBase:Object.freeze({inventory:periodClosingBusinessSourceInventory,vocabulary:26,page:'business_source_page_period_closing168',profile:'crest.period-closing-base-candidate.v1',manifestProfile:'crest.period-closing-base-source-candidate.v1',schema:'crest_closing_candidate_source',versionLabel:'unregistered closing base; close rows deferred to independent parts; dictionary v26'}),
  closing:Object.freeze({inventory:periodClosingBusinessSourceInventory,vocabulary:26,page:'business_source_page_period_closing168',profile:'crest.period-closing-business-candidate.v1',manifestProfile:'crest.period-closing-business-source-candidate.v1',schema:'crest_closing_candidate_source',versionLabel:'unregistered period-closing cohort; dictionary v26'}),
@@ -59,7 +65,8 @@ async function captureData(mode:Mode,businessId:string,query:Query,check:()=>voi
  const maximumCaptureBytes=mode==='closingBase'?134217728:33554432;
  const sources:Source[]=[];let snapshotToken:string|null=null,observedAt:string|null=null,recordCount=0,bytes=0;
  for(const descriptor of inventory){
-  const pageSize=descriptor.source==='crest.accounting_period_closes'?1:100;
+  const pageSize=descriptor.source==='crest.accounting_period_closes'||
+    (mode==='ownerOperations'&&['crest.unclassified_inflow_returns','crest.clearing_decisions'].includes(descriptor.source))?1:100;
   let cursor:string[]|null=null,prior:string[]|null=null,types:Record<string,string>|undefined,primaryKey:string[]|undefined;
   const rows:Row[]=[];
   for(;;){

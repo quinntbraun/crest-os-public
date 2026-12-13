@@ -1,5 +1,7 @@
 # Full V1 workflow release matrix — December 7, 2026
 
+> **Historical baseline.** The work list and estimate below describe December 7. Use the [December 13 engineering review](V1_RELEASE_REVIEW_20261213.md) for the later implementation through schema 184, local evidence and outstanding launch checks.
+
 Authority: [PRODUCT](../docs/PRODUCT.md), [ACCOUNTING](../docs/ACCOUNTING.md), [TESTING](../docs/TESTING.md), the immutable migration register and [current execution checkpoint](WORKING_STATE.md). This execution matrix does not amend those contracts. Earlier dated observations remain in Git history and WORKING_STATE.
 
 ## Current verified scope

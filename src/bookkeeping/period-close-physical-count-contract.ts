@@ -41,3 +41,15 @@ export function preparePeriodClosePhysicalCount(input:unknown,inventory:Inventor
   detail:row.controlKind==='cash'?Object.freeze({kind:'cash_count' as const,locations:Object.freeze(locations)}):Object.freeze({kind:'check_inventory' as const,checks:Object.freeze(checks)}),
   bookCents:row.bookCents,countedCents:counted.toString(),differenceCents:difference.toString(),state:warnings.length?'needs_review' as const:'review_ready' as const,warnings:Object.freeze(warnings.map(warning=>Object.freeze(warning))),recordingAuthorized:false as const,lockAuthorized:false as const,lockPerformed:false as const,completeBooks:false as const});
 }
+
+// The saved check identities are verified against receipts and opening
+// components under the database fence. The browser knows the book total
+// alone. The server may flag a mismatch but cannot override a local warning.
+export function savedCountWarnings(
+ prepared:ReturnType<typeof preparePeriodClosePhysicalCount>,
+ state:'review_ready'|'needs_review',
+){
+ if(prepared.state===state)return prepared.warnings;
+ require(prepared.detail.kind==='check_inventory'&&state==='needs_review'&&prepared.state==='review_ready');
+ return Object.freeze([Object.freeze({code:'check_identity_mismatch'})]);
+}

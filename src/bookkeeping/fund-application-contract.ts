@@ -26,10 +26,10 @@ export function parseFundApplicationInput(value:unknown){
 }
 
 function receivableSource(value:unknown,invoiceId:unknown,effectiveOn:string){
-  if(exact(value,['kind','originId','cutoverId','reference','effectiveOn'])&&value.kind==='opening'){
+  if(exact(value,['kind','originId','cutoverId','reference','effectiveOn'])&&(value.kind==='opening'||value.kind==='legacy_collection_failure')){
     check(invoiceId===null&&customerUuid(value.originId)&&customerUuid(value.cutoverId)
       &&financeAccountReviewReason(value.reference)&&[...value.reference].length<=200&&validDate(value.effectiveOn)&&value.effectiveOn<=effectiveOn);
-    return {kind:'opening' as const,originId:value.originId,cutoverId:value.cutoverId,reference:value.reference,effectiveOn:value.effectiveOn};
+    return {kind:value.kind as 'opening'|'legacy_collection_failure',originId:value.originId,cutoverId:value.cutoverId,reference:value.reference,effectiveOn:value.effectiveOn};
   }
   check(exact(value,['kind','invoiceId','reference','effectiveOn'])&&value.kind==='invoice'&&customerUuid(value.invoiceId)&&value.invoiceId===invoiceId
     &&typeof value.reference==='string'&&/^[A-Za-z0-9][A-Za-z0-9-]{0,79}-[1-9][0-9]{0,18}$/.test(value.reference)
@@ -38,6 +38,14 @@ function receivableSource(value:unknown,invoiceId:unknown,effectiveOn:string){
 }
 
 function fundSource(value:unknown,unapplicationId:unknown){
+  if(exact(value,['kind','eventId'])&&value.kind==='legacy_settlement'){
+    check(unapplicationId===null&&customerUuid(value.eventId));
+    return {kind:'legacy_settlement' as const,eventId:value.eventId};
+  }
+  if(exact(value,['kind','decisionId','eventId'])&&value.kind==='identified_inflow'){
+    check(unapplicationId===null&&customerUuid(value.decisionId)&&customerUuid(value.eventId));
+    return {kind:'identified_inflow' as const,decisionId:value.decisionId,eventId:value.eventId};
+  }
   if(exact(value,['kind','cutoverId','itemId','eventId'])&&value.kind==='opening'){
     check(unapplicationId===null&&customerUuid(value.cutoverId)&&customerUuid(value.itemId)&&customerUuid(value.eventId));
     return {kind:'opening' as const,cutoverId:value.cutoverId,itemId:value.itemId,eventId:value.eventId};
@@ -90,6 +98,7 @@ export function parseReceivableFundApplicationOptions(value:unknown,businessId:s
     &&validDate(value.effectiveOn)&&(requestedOn===null||requestedOn===value.effectiveOn)
     &&isFinanceCents(value.availableBalanceCents)&&typeof value.openPeriod==='boolean');
   const source=receivableSource(value.receivableSource,value.invoiceId,value.effectiveOn),lots=availableLots(value.lots,value.effectiveOn);
+  if(source.kind==='legacy_collection_failure')check(source.originId===value.receivableId);
   return {state:'review' as const,receivableId:value.receivableId,effectiveOn:value.effectiveOn,
     availableBalanceCents:value.availableBalanceCents,openPeriod:value.openPeriod,lots,receivableSource:source};
 }
@@ -117,22 +126,33 @@ export function parseFundApplicationResult(value:unknown,businessId:string,refer
     ||exact(receipt,[...fields,'collectionFailureSettlementEventId','collectionFailureSettlementComponentId'])
       &&receipt.schemaVersion===4&&receipt.unapplicationId===null&&customerUuid(receipt.collectionFailureSettlementEventId)
       &&customerUuid(receipt.collectionFailureSettlementComponentId)
-    ||exact(receipt,[...fields,'fundSource','receivableSource'])&&receipt.schemaVersion===5)
+    ||exact(receipt,[...fields,'fundSource','receivableSource'])&&(receipt.schemaVersion===5||receipt.schemaVersion===6||receipt.schemaVersion===7))
     &&receipt.businessId===businessId&&receipt.operationId===reference.operationId
     &&receipt.fundApplicationId===reference.fundApplicationId&&customerUuid(receipt.eventId)&&customerUuid(receipt.fundLotId)
     &&customerUuid(receipt.fundingOriginId)&&customerUuid(receipt.parentPartitionId)
     &&customerUuid(receipt.customerId)&&customerUuid(receipt.receivableId)
-    &&(customerUuid(receipt.invoiceId)||receipt.invoiceId===null&&receipt.schemaVersion===5)
+    &&(customerUuid(receipt.invoiceId)||receipt.invoiceId===null&&(receipt.schemaVersion===5||receipt.schemaVersion===6||receipt.schemaVersion===7))
     &&(customerUuid(receipt.unapplicationId)||receipt.unapplicationId===null)
     &&customerUuid(receipt.arAccountId)&&customerUuid(receipt.fundsAccountId)&&receipt.arAccountId!==receipt.fundsAccountId
     &&customerUuid(receipt.mappingId)&&validDate(receipt.effectiveOn)&&positive(receipt.cents)&&financeAccountReviewReason(receipt.reason));
   const consumed=range({firstCent:receipt.firstCent,lastCent:receipt.lastCent});
   check(BigInt(receipt.cents)===BigInt(consumed.lastCent)-BigInt(consumed.firstCent)+1n);
-  const sources=receipt.schemaVersion===5?{
+  const sources=receipt.schemaVersion===5||receipt.schemaVersion===6||receipt.schemaVersion===7?{
     fundSource:fundSource(receipt.fundSource,receipt.unapplicationId),
     receivableSource:receivableSource(receipt.receivableSource,receipt.invoiceId,receipt.effectiveOn),
   }:null;
-  check(sources===null||sources.fundSource.kind==='opening'||sources.receivableSource.kind==='opening');
+  const failed=sources?.receivableSource.kind==='legacy_collection_failure';
+  const earlier=sources?.fundSource.kind==='legacy_settlement';
+  check((receipt.schemaVersion===7)===(failed||earlier));
+  if(failed)check(sources.receivableSource.originId===receipt.receivableId);
+  if(earlier)check(sources.fundSource.eventId===receipt.fundLotId);
+  if(receipt.schemaVersion===7){
+    if(sources?.fundSource.kind==='identified_inflow')check(sources.fundSource.decisionId===receipt.fundLotId);
+  }else if(receipt.schemaVersion===6){
+    check(sources?.fundSource.kind==='identified_inflow'&&sources.fundSource.decisionId===receipt.fundLotId);
+  }else if(sources){
+    check(sources.fundSource.kind!=='identified_inflow'&&(sources.fundSource.kind==='opening'||sources.receivableSource.kind==='opening'));
+  }
   check(sources===null||sources.fundSource.eventId!==receipt.eventId);
   if(sources?.fundSource.kind==='opening'&&sources.receivableSource.kind==='opening')check(sources.fundSource.cutoverId===sources.receivableSource.cutoverId);
   return {state:'committed' as const,receipt:{fundApplicationId:reference.fundApplicationId,eventId:receipt.eventId,
