@@ -7,13 +7,13 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
-import {build} from 'rolldown';
+import { buildExpenseFixture } from '../support/build-expense-fixture.mjs';
 import {chromium,webkit} from 'playwright';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 test('deferred exports and receipt downloads cannot create private downloads after unmount or source replacement',async()=>{
  const directory=await mkdtemp(join(root,'.local/expense-lifecycle-'));let server;
  try{
-  const bundle=join(directory,'entry.js');await build({input:join(root,'tests/fixtures/owner-expenses-lifecycle.tsx'),platform:'browser',transform:{jsx:'react-jsx'},output:{file:bundle,format:'esm'}});const js=await readFile(bundle);
+  const bundle=join(directory,'entry.js');await buildExpenseFixture(join(root,'tests/fixtures/owner-expenses-lifecycle.tsx'),bundle);const js=await readFile(bundle);
   server=createServer((req,res)=>{res.setHeader('content-type',req.url==='/entry.js'?'text/javascript':'text/html');res.end(req.url==='/entry.js'?js:'<!doctype html><html lang="en"><head><title>Synthetic lifecycle regression</title></head><body><div id="root"></div><script type="module" src="/entry.js"></script></body></html>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   for(const engine of [chromium,webkit]){const browser=await engine.launch();try{
    for(const mode of ['export','receipt'])for(const leave of ['Leave expense screen','Change source scope',null]){

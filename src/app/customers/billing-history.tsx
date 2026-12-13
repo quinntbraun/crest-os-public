@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { financeAccounts } from '../../client/finance-accounts';
+import { customerStatements } from '../../client/finance-accounts';
 import { businessSettings } from '../../client/business-settings';
 import { ownerSession, OwnerRecordError, ownerIssue, type OwnerScope } from '../../client/owner-records';
 import { ActivityChanged } from '../../reports/owner-activity';
@@ -211,7 +211,7 @@ function Balances({ page }: { page: CustomerStatement }) {
   );
 }
 
-type StatementSession = { scope: OwnerScope; finance: Awaited<ReturnType<typeof financeAccounts.context>> };
+type StatementSession = { scope: OwnerScope; finance: Awaited<ReturnType<typeof customerStatements.context>> };
 async function read(
   scope: OwnerScope,
   request: StatementRequest,
@@ -229,14 +229,14 @@ async function read(
   const finance =
     session?.scope === scope && request.snapshot !== null
       ? session.finance
-      : await financeAccounts.context(signal, proof);
+      : await customerStatements.context(signal, proof);
   if (
     !finance.customerStatement ||
     finance.businessId !== scope.businessId ||
     finance.recoveryEpoch !== scope.epoch
   )
     throw new OwnerRecordError('denied');
-  const result = await financeAccounts.customerStatement(finance, request, signal, proof);
+  const result = await customerStatements.customerStatement(finance, request, signal, proof);
   const checked = await businessSettings.settings(proof, signal);
   signal.throwIfAborted();
   if (

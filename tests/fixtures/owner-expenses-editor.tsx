@@ -10,7 +10,25 @@ import type {ReceiptView} from '../../src/bookkeeping/expenses/receipt-contract'
 const businessId='11111111-1111-1111-1111-111111111111',epoch='22222222-2222-2222-2222-222222222222',actorId='33333333-3333-3333-3333-333333333333';
 const rows:ExpenseRevision[]=[];let loseReply=true,historyReads=0;
 const context:ExpenseContext={businessId,recoveryEpoch:epoch,writeState:'ready',binding:'A'.repeat(43)};
-const client:ReturnType<typeof createExpenseClient>={async register(){throw Error("legacy expense fixture");},async lookup(_context,reference){const expense=rows.find(row=>row.operationId===reference.operationId&&row.expenseId===reference.expenseId&&BigInt(row.revision)===BigInt(reference.expectedRevision)+1n);return expense?{state:'committed',expense}:{state:'absent'};},async context(){return context;},async history(){historyReads++;if(historyReads>1&&!rows.some(r=>r.expenseId==='bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'))rows.push({businessId,expenseId:'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',revision:'1',operationId:'cccccccc-cccc-cccc-cccc-cccccccccccc',actorId,recordedAt:'2026-10-28T23:30:00.000000Z',payload:{...rows[0]!.payload,description:'Synthetic other-device expense',amountCents:'2399',voided:false,changeReason:null}});return rows;},async save(_context,request){let row=rows.find(r=>r.operationId===request.operationId);if(!row){row={businessId,expenseId:request.expenseId,revision:(BigInt(request.expectedRevision)+1n).toString(),operationId:request.operationId,actorId,recordedAt:'2026-10-28T23:00:00.000000Z',payload:request.payload};rows.push(row);}if(loseReply){loseReply=false;throw new Error('Synthetic lost response');}return {state:'committed',expense:row};}};
+const client:ReturnType<typeof createExpenseClient>={async register(){throw Error("legacy expense fixture");},async lookup(_context,reference){const expense=rows.find(row=>row.operationId===reference.operationId&&row.expenseId===reference.expenseId&&BigInt(row.revision)===BigInt(reference.expectedRevision)+1n);return expense?{state:'committed',expense}:{state:'absent'};},async context(){return context;},
+ async history() {
+   historyReads++;
+   if (historyReads > 1 && !rows.some(row => row.expenseId === 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')) {
+     rows.push({
+       businessId, expenseId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', revision: '1',
+       operationId: 'cccccccc-cccc-cccc-cccc-cccccccccccc', actorId,
+       recordedAt: '2026-10-28T23:30:00.000000Z',
+       payload: {
+         ...rows[0]!.payload, description: 'Synthetic other-device expense',
+         amountCents: '2399', voided: false, changeReason: null,
+       },
+     });
+   }
+   // Each HTTP read gives React a snapshot. Server-side changes must not
+   // update a previously delivered client response in place.
+   return structuredClone(rows);
+ },
+ async save(_context,request){let row=rows.find(r=>r.operationId===request.operationId);if(!row){row={businessId,expenseId:request.expenseId,revision:(BigInt(request.expectedRevision)+1n).toString(),operationId:request.operationId,actorId,recordedAt:'2026-10-28T23:00:00.000000Z',payload:request.payload};rows.push(row);}if(loseReply){loseReply=false;throw new Error('Synthetic lost response');}return {state:'committed',expense:row};}};
 const receipts:ReceiptView[]=[];let loseReceiptReply=true,loseResumeReply=true,receiptOriginal:PendingReceipt|null=null;
 async function fictionalReceiptPreview(){
  const canvas=document.createElement('canvas');canvas.width=480;canvas.height=500;

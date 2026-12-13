@@ -6,6 +6,9 @@ import {currentPeriodClosing171Identity,currentPeriodClosing171SourceProfile} fr
 export const currentPeriodClosing171RecoveryCatalog=Object.freeze({
  ...currentBusinessExport170RecoveryCatalog,
  sourceSchemaVersion:171 as const,
+ // Period closing adds crest.accounting_period_closes. Editions 172 and 173
+ // use this inventory until the unclassified-money tables arrive in 174.
+ sourceCount:243,
  migrationVersion:currentPeriodClosing171Identity.version,
  migrationName:currentPeriodClosing171Identity.name,
  migrationSha256:currentPeriodClosing171SourceProfile.migrationSha256,

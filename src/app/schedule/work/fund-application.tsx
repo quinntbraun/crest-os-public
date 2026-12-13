@@ -3,15 +3,15 @@ import {AuthenticationError} from '../../../client/authentication';
 import {SignInLink} from '../../sign-in-link';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {clearPendingFundApplication,downloadFinanceHistory,financeAccounts,readPendingFundApplication,
+import {clearPendingFundApplication,downloadFinanceHistory,customerPayments,readPendingFundApplication,
   retainPendingFundApplication} from '../../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../../client/finance-accounts';
 import {parseFundApplicationInput} from '../../../bookkeeping/fund-application-contract';
 import {quoteDollarsInput,quoteMoney} from '../../../commercial/quote-pricing';
 
-type Review=Extract<Awaited<ReturnType<typeof financeAccounts.fundApplicationOptions>>,{state:'review'}>
-  |Extract<Awaited<ReturnType<typeof financeAccounts.receivableFundApplicationOptions>>,{state:'review'}>;
-type Receipt=Extract<Awaited<ReturnType<typeof financeAccounts.lookupFundApplication>>,{state:'committed'}>['receipt'];
+type Review=Extract<Awaited<ReturnType<typeof customerPayments.fundApplicationOptions>>,{state:'review'}>
+  |Extract<Awaited<ReturnType<typeof customerPayments.receivableFundApplicationOptions>>,{state:'review'}>;
+type Receipt=Extract<Awaited<ReturnType<typeof customerPayments.lookupFundApplication>>,{state:'committed'}>['receipt'];
 const rangeSize=(range:{firstCent:string;lastCent:string})=>BigInt(range.lastCent)-BigInt(range.firstCent)+1n;
 
 type Props={businessId:string;customerId:string}&({invoiceId:string;receivableId?:never}|{receivableId:string;invoiceId?:never});
@@ -64,7 +64,7 @@ export function FundApplication({businessId,customerId,invoiceId,receivableId}:P
     const controller=new AbortController(),signal=controller.signal;
     request.current=controller;setBusy(true);setMessage('Checking saved customer funds…');
     try{
-      const context=await financeAccounts.context(signal);
+      const context=await customerPayments.context(signal);
       if(signal.aborted)return;
       if(!context.fundApplications||context.businessId!==businessId){
         clearPrivate();
@@ -90,8 +90,8 @@ export function FundApplication({businessId,customerId,invoiceId,receivableId}:P
         if(original.businessId!==businessId||original.binding!==context.binding||!sameLocation){
           setMessage('Open the original '+('receivableId' in original?'balance':'invoice')+' in the same sign-in to check this application.');return;
         }
-        const result=retirementReason?await financeAccounts.retireFundApplication(context,original.reference,retirementReason,signal)
-          :await financeAccounts.lookupFundApplication(context,original.reference,signal);
+        const result=retirementReason?await customerPayments.retireFundApplication(context,original.reference,retirementReason,signal)
+          :await customerPayments.lookupFundApplication(context,original.reference,signal);
         if(signal.aborted)return;
         if(result.state==='committed'||result.state==='retired'){
           if(result.state==='committed'&&(result.receipt.customerId!==customerId||(receivableId?result.receipt.receivableId!==receivableId:result.receipt.invoiceId!==invoiceId)))throw Error();
@@ -106,8 +106,8 @@ export function FundApplication({businessId,customerId,invoiceId,receivableId}:P
         return;
       }
       clearReview();setReceipt(null);
-      const result=receivableId?await financeAccounts.receivableFundApplicationOptions(context,customerId,receivableId,date||null,signal)
-        :await financeAccounts.fundApplicationOptions(context,customerId,invoiceId!,date||null,signal);
+      const result=receivableId?await customerPayments.receivableFundApplicationOptions(context,customerId,receivableId,date||null,signal)
+        :await customerPayments.fundApplicationOptions(context,customerId,invoiceId!,date||null,signal);
       if(signal.aborted)return;
       if(result.state==='absent'){setMessage('The saved '+targetName+' is unavailable.');return;}
       setReview(result);setDate(result.effectiveOn);
@@ -139,7 +139,7 @@ export function FundApplication({businessId,customerId,invoiceId,receivableId}:P
       });
       const original=retainPendingFundApplication(context,receivableId?{receivableId}:invoiceId!,input.reference);
       setPending(true);
-      const result=await financeAccounts.submitFundApplication(context,input,signal);
+      const result=await customerPayments.submitFundApplication(context,input,signal);
       if(signal.aborted)return;
       if(result.state==='refused'){
         clearPendingFundApplication(original);setPending(false);clearReview();

@@ -1,8 +1,25 @@
 import {readFileSync} from 'node:fs';
-import {expect,it} from 'vitest';
+import {expect,it,vi} from 'vitest';
+vi.mock('server-only', () => ({}));
+import {currentBusinessExport170RecoveryCatalog} from '../../src/tooling/current-business-export170-catalog';
+import {currentPeriodClosing172RecoveryCatalog} from '../../src/tooling/current-period-closing172-catalog';
+import {currentClosingExport173RecoveryCatalog} from '../../src/tooling/current-closing-export173-catalog';
+import {periodClosing168RecoveryInventory} from '../../src/tooling/period-closing168-recovery-inventory';
+import {unclassified174RecoveryCatalog} from '../../src/tooling/unclassified174-catalog';
 import {currentPeriodClosing171History,currentPeriodClosing171Identity as identity,currentPeriodClosing171RegistryBytesMatch,currentPeriodClosing171SourceProfile as profile} from '../../src/tooling/current-period-closing171-identity';
 import {currentPeriodClosing171RecoveryCatalog as catalog} from '../../src/tooling/current-period-closing171-catalog';
 import {recoverySourceProfileMatches} from '../../src/tooling/recovery-source-profile';
+
+it('counts the new closing table in every catalog that uses the 171 inventory', () => {
+  expect(currentBusinessExport170RecoveryCatalog.sourceCount).toBe(242);
+  const sources = new Set(periodClosing168RecoveryInventory.map(row => row.source));
+  expect(sources.size).toBe(243);
+  expect(sources.has('crest.accounting_period_closes')).toBe(true);
+  for (const edition of [catalog, currentPeriodClosing172RecoveryCatalog, currentClosingExport173RecoveryCatalog]) {
+    expect(edition.sourceCount).toBe(sources.size);
+  }
+  expect(unclassified174RecoveryCatalog.sourceCount).toBe(252);
+});
 
 const base=JSON.parse(readFileSync('tests/support/current170-frozen-migration-checksums.json','utf8')) as {schemaVersion:number;migrations:{version:string;file:string;sha256:string}[]};
 const registry={...base,migrations:[...base.migrations,{version:identity.version,file:identity.version+'_'+identity.name+'.sql',sha256:profile.migrationSha256}]};

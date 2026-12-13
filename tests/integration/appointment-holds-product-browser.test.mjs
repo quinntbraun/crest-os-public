@@ -19,7 +19,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
   assert(unsent);const late=await page.evaluate(async body=>{const proof=await(await fetch('/api/auth/session',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).json();return(await fetch('/api/business/appointment-holds/save',{method:'POST',headers:{'content-type':'application/json','x-crest-csrf':proof.csrfToken},body:JSON.stringify(body)})).status;},unsent);assert.equal(late,409);assert.equal((await f.client.query('SELECT count(*)::int AS n FROM crest.appointment_hold_versions WHERE business_id=$1',[f.business])).rows[0].n,1);assert.equal((await f.client.query("SELECT to_regclass('crest.jobs') AS value")).rows[0].value,null);
   await page.goto(f.origin+'/appointment-holds');await expect(status(page)).toContainText('Recorded proposals loaded');
   await expect(page.getByRole('navigation',{name:'Main navigation',exact:true}).getByRole('link',{name:'Schedule',exact:true})).toHaveAttribute('aria-current','location');
-  await expect(page.getByRole('button',{name:'Unconfirmed',exact:true})).toHaveCSS('background-color','rgb(235, 239, 255)');
+  const unconfirmed=page.getByRole('button',{name:'Unconfirmed',exact:true});
+  await expect(unconfirmed).toHaveAttribute('aria-pressed','true');
+  await expect(unconfirmed).toHaveCSS('background-color','rgb(251, 241, 218)');
   await expect(page.getByRole('button',{name:'New unconfirmed proposal',exact:true})).toBeEnabled();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await context.close();
  }finally{await browser?.close();await f.close();}
 },{timeout:180000});

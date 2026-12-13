@@ -56,7 +56,9 @@ for(const [name,engine,mobile]of [['chromium',chromium,false],['webkit',webkit,t
      observer.observe(element,{attributes:true,attributeFilter:['class']});
     });
     await load(page);
-    await expect(region(page).locator('.export-package-meta time')).toHaveCount(2);await expect(region(page).locator('.export-assurance')).toContainText('Complete business portability and a recoverable backup still require the remaining source and original-file components.');await captureExportCenter(page,name,'ready');
+    await expect(region(page).locator('.export-package-meta time')).toHaveCount(2);
+    await expect(region(page).locator('.export-assurance')).toContainText('Compare saved copies on this device. Keep recovery backups separate from these files.');
+    await captureExportCenter(page,name,'ready');
     await expect(priorityButton).toHaveAttribute('data-priority-transition','observed');
     try{
      const contrast=await new AxeBuilder({page}).analyze();
@@ -115,22 +117,46 @@ for(const sourceSchemaVersion of[138,140,141,142])for(const [name,engine]of [['c
   await page.goto(f.origin+'/sign-in');const credentials=f.credentials();await page.getByLabel('Email',{exact:true}).fill(credentials.email);await page.getByLabel('Password',{exact:true}).fill(credentials.password);await page.getByLabel('Authenticator code',{exact:true}).fill(credentials.code);await page.getByRole('button',{name:'Sign in',exact:true}).click();await expect(page.getByRole('heading',{name:'Session verified',exact:true})).toBeVisible();
   const cookie=(await context.cookies()).find(value=>value.name==='__Host-crest_session');assert(cookie?.httpOnly&&cookie.secure);const originalCount=f.references.length,pendingCount=sourceSchemaVersion===142?1:0;
   await page.goto(f.origin+'/export-files');const downloads=region(page);await downloads.getByRole('button',{name:'Check sign-in and load file list',exact:true}).click();await expect(downloads.getByRole('status')).not.toHaveText('Load the file list before downloading this export.');try{await expect(downloads).toHaveAttribute('aria-busy','false',{timeout:95000});}finally{console.log('CURRENT_ORIGINAL_CATALOGUE '+JSON.stringify(f.catalogueDiagnostics()));}await expect(downloads.getByRole('status')).toContainText('The complete file list is checked.');
-  if(sourceSchemaVersion===140||sourceSchemaVersion===141||sourceSchemaVersion===142){
+  // The controller finishes only after checking access and verifying every part.
+  // Wait for that operation to settle, then independently assert the save state.
+  async function savePreparedFile() {
+   await expect(downloads).toHaveAttribute('aria-busy','false',{timeout:95000});
+   const save=downloads.getByRole('button',{name:'Save file',exact:true});
+   await expect(save).toBeEnabled();
+   const [file]=await Promise.all([page.waitForEvent('download'),save.click()]);
+   return file;
+  }
+  if(sourceSchemaVersion>=140){
    await downloads.getByRole('button',{name:'Choose individual files',exact:true}).click();
-   const selection=downloads.getByLabel('Data file',{exact:true});await expect(selection).toBeVisible();
-   await selection.selectOption('crest_opening_funds_schedule_revisions.csv');
-   await downloads.getByRole('button',{name:'Prepare selected data file',exact:true}).click();await expect(downloads.getByRole('button',{name:'Save file',exact:true})).toBeEnabled();
-   const waiting=page.waitForEvent('download');await downloads.getByRole('button',{name:'Save file',exact:true}).click();const csv=await waiting;
-   assert.equal(csv.suggestedFilename(),'crest_opening_funds_schedule_revisions.csv');const text=(await readFile(await csv.path())).toString('utf8');assert(text.includes('9007199254740993'));assert(text.includes('Synthetic deposit review'));
-   if(sourceSchemaVersion===141||sourceSchemaVersion===142){
-    await selection.selectOption('crest_opening_payables_schedule_revisions.csv');await downloads.getByRole('button',{name:'Prepare selected data file',exact:true}).click();await expect(downloads.getByRole('button',{name:'Save file',exact:true})).toBeEnabled();const next=page.waitForEvent('download');await downloads.getByRole('button',{name:'Save file',exact:true}).click();const supplier=await next;assert.equal(supplier.suggestedFilename(),'crest_opening_payables_schedule_revisions.csv');const supplierText=(await readFile(await supplier.path())).toString('utf8');assert(supplierText.includes('9007199254740993'));assert(supplierText.includes('Synthetic supplier review'));
+   // Opening records can sit beyond the first 150 results.
+   await downloads.getByRole('searchbox',{name:'Find a file',exact:true}).fill('opening');
+   const selection=downloads.getByLabel('Data file',{exact:true});
+   await expect(selection).toBeVisible();
+   async function verifyOpeningFile(name, expected) {
+    await selection.selectOption(name);
+    await downloads.getByRole('button',{name:'Prepare selected data file',exact:true}).click();
+    const file=await savePreparedFile();
+    assert.equal(file.suggestedFilename(),name);
+    const text=await readFile(await file.path(),'utf8');
+    for(const value of expected)assert(text.includes(value));
+   }
+   await verifyOpeningFile('crest_opening_funds_schedule_revisions.csv',['9007199254740993','Synthetic deposit review']);
+   if(sourceSchemaVersion>=141){
+    await verifyOpeningFile('crest_opening_payables_schedule_revisions.csv',['9007199254740993','Synthetic supplier review']);
+   }
+   if(sourceSchemaVersion===142){
+    const {documentId,reference,sha256,pendingId}=f.openingSource;
+    await verifyOpeningFile('crest_opening_document_intents.csv',[documentId,reference,sha256,pendingId]);
    }
   }
-  if(sourceSchemaVersion===142){
-   const selection=downloads.getByLabel('Data file',{exact:true});await selection.selectOption('crest_opening_document_intents.csv');await downloads.getByRole('button',{name:'Prepare selected data file',exact:true}).click();await expect(downloads.getByRole('button',{name:'Save file',exact:true})).toBeEnabled();const waiting=page.waitForEvent('download');await downloads.getByRole('button',{name:'Save file',exact:true}).click();const document=await waiting,text=(await readFile(await document.path())).toString('utf8');assert(text.includes(f.openingSource.documentId));assert(text.includes(f.openingSource.reference));assert(text.includes(f.openingSource.sha256));assert(text.includes(f.openingSource.pendingId));
-  }
-  const originals=page.getByRole('region',{name:'Original receipts, documents and photos',exact:true});await originals.getByRole('button',{name:'Load original file list',exact:true}).click();await expect(originals).toContainText(`${originalCount} available originals`);assert.equal(f.originals.requests.filter(value=>value.method==='GET').length,0);
-  await originals.getByRole('button',{name:'Prepare original-file ZIP',exact:true}).click();await expect(downloads.getByRole('button',{name:'Save file',exact:true})).toBeEnabled();const waiting=page.waitForEvent('download');await downloads.getByRole('button',{name:'Save file',exact:true}).click();const download=await waiting,saved=await readFile(await download.path()),entries=unzipSync(saved),manifest=JSON.parse(new TextDecoder().decode(entries['original_batch.json']));
+  const originals=page.getByRole('region',{name:'Original receipts, documents and photos',exact:true});
+  await originals.getByRole('button',{name:'Load original file list',exact:true}).click();
+  await expect(downloads).toHaveAttribute('aria-busy','false',{timeout:95000});
+  await expect(originals).toContainText(`${originalCount} available originals`);
+  assert.equal(f.originals.requests.filter(value=>value.method==='GET').length,0);
+  await originals.getByRole('button',{name:'Prepare original-file ZIP',exact:true}).click();
+  const download=await savePreparedFile(),saved=await readFile(await download.path());
+  const entries=unzipSync(saved),manifest=JSON.parse(new TextDecoder().decode(entries['original_batch.json']));
   assert.equal(manifest.header.sourceSchemaVersion,sourceSchemaVersion);assert.equal(manifest.header.exportJobId,f.jobId);assert.equal(manifest.originalCount,originalCount);assert.equal(manifest.pendingCount,pendingCount);assert.equal(manifest.completeBackup,false);assert.deepEqual(new Set(manifest.files.map(file=>file.kind)),new Set(['expense_receipt','supplier_document','condition_photo']));
   for(const file of manifest.files){assert.deepEqual(Buffer.from(entries[file.path]),f.bytes);assert.equal(sha(entries[file.path]),file.sha256);}
   const audits=await f.accesses();assert.equal(audits.length,originalCount);for(const file of manifest.files){const scope=audits.find(value=>value.file.attachmentId===file.attachmentId);assert(scope);assert.equal(scope.indexSha256,manifest.inventorySha256);assert.equal(scope.header.generationId,manifest.header.generationId);assert.deepEqual(scope.file,file);}

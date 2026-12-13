@@ -2,7 +2,7 @@ import {postFinance as post,bindingPattern} from './finance-transport';
 import {financeReports} from './finance-reports';
 import {accountFailures as knownFailure, financeAccountRegister} from './finance-account-register';
 export {clearPendingFinanceAccount,readPendingFinanceAccount,retainPendingFinanceAccount} from './finance-account-register';
-import type {FinanceAccountContext} from './finance-context';
+import {financeContext,type FinanceAccountContext} from './finance-context';
 export type {FinanceAccountContext} from './finance-context';
 export {downloadFinanceHistory,financeHistoryCsv} from './finance-history-csv';
 
@@ -255,7 +255,249 @@ async function submitSupplierPosting(context:FinanceAccountContext,route:'suppli
  return result;
 }
 
+// Keep customer views independent of the full accounting workspace. The shared
+// methods below retain their request validation and saved-operation recovery.
+export const customerStatements={
+ context:financeContext,
+ async customerStatement(context:FinanceAccountContext,input:StatementRequest,signal:AbortSignal,proof?:Proof){
+  check(context.customerStatement&&context.ownerActivity);
+  const filter=parseStatementRequest(input);
+  const {status,value}=await post('customer-statement',filter,signal,context.binding,proof);
+  check(status===200||status===409);
+  return parseCustomerStatement(value,context.businessId,filter);
+ },
+};
+
+export const customerPayments={
+ context:financeContext,
+ async plainCustodyReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){check(context.custodyReceipts);const request=parseCustodyReceiptOptionsRequest({customerId,actualOn}),{status,value}=await post('custody-receipt-plain-options',request,signal,context.binding);check(status===200);return parseDirectReceiptOptions(value,context.businessId,customerId,actualOn,true);},
+ async recordCustodyReceipt(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.custodyReceipts&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptInput(input);check(save.reference.recoveryEpoch===context.recoveryEpoch&&(save.tip===undefined||context.directReceiptTips));const {status,value}=await post('custody-receipt-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);const {outcome,baseResult}=parseOwnerCustodyReceiptResult(value,context.businessId,save.reference);if(outcome.state==='committed')check(outcome.receipt.schemaVersion===6&&baseResult!==null&&directReceiptMatchesInput(baseResult,save));return outcome;},
+ async custodyReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){check(context.custodyReceiptFees);const request=parseCustodyReceiptOptionsRequest({customerId,actualOn}),{status,value}=await post('custody-receipt-options',request,signal,context.binding);check(status===200);return parseCustodyReceiptOptions(value,context.businessId,request);},
+ async recordCustodyReceiptWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.custodyReceiptFees&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptFeeSave(input,context.businessId);check(save.receipt.reference.recoveryEpoch===context.recoveryEpoch&&(save.receipt.tip===undefined||context.directReceiptTips));const {status,value}=await post('custody-receipt-fee-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);return parseOwnerCustodyReceiptFeeSaveOutcome(value,context.businessId,save);},
+ async lookupCustodyReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,signal:AbortSignal){check(context.custodyReceiptFees||context.custodyReceipts);const ref=parseDirectReceiptReference(reference),{status,value}=await post('custody-receipt-lookup',ref,signal,context.binding);check(status===200);return parseOwnerCustodyReceiptResult(value,context.businessId,ref).outcome;},
+ async retireCustodyReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,reason:string,signal:AbortSignal){check((context.custodyReceiptFees||context.custodyReceipts)&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));const ref=parseDirectReceiptReference(reference),{status,value}=await post('custody-receipt-retire',{reference:ref,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);check(status===200||status===409);return parseOwnerCustodyReceiptResult(value,context.businessId,ref).outcome;},
+ async directReceiptFeeOptions(context:FinanceAccountContext,actualOn:string,signal:AbortSignal){check(context.embeddedReceiptFees&&customerDate(actualOn));const {status,value}=await post('receipt-fee-options',{actualOn},signal,context.binding);check(status===200);return parseMoneyAccountFeeOptions(value,context.businessId,actualOn);},
+ async recordDirectReceiptWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.embeddedReceiptFees&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptFeeSave(input,context.businessId);check(save.receipt.reference.recoveryEpoch===context.recoveryEpoch&&(save.receipt.tip===undefined||context.directReceiptTips));const {status,value}=await post('receipt-fee-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);return parseDirectReceiptFeeSaveOutcome(value,context.businessId,save);},
+ async directReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){
+  check(context.directReceipts&&customerUuid(customerId)&&(actualOn===null||customerDate(actualOn)));
+  const {status,value}=await post('receipt-options',{customerId,actualOn},signal,context.binding);
+  check(status===200);
+  return parseDirectReceiptOptions(value,context.businessId,customerId,actualOn,context.excessReceipts);
+ },
+ async directReceiptTipOptions(context:FinanceAccountContext,customerId:string,actualOn:string,jurisdiction:string|null,signal:AbortSignal){
+  check(context.directReceiptTips&&customerUuid(customerId)&&customerDate(actualOn)
+   &&(jurisdiction===null||financeAccountReviewReason(jurisdiction)&&[...jurisdiction].length<=200));
+  const {status,value}=await post('receipt-tip-options',{customerId,actualOn,jurisdiction},signal,context.binding);
+  check(status===200);
+  return parseDirectReceiptTipOptions(value,context.businessId,customerId,actualOn,jurisdiction);
+ },
+ async fundApplicationOptions(context:FinanceAccountContext,customerId:string,invoiceId:string,effectiveOn:string|null,signal:AbortSignal){
+  check(context.fundApplications&&customerUuid(customerId)&&customerUuid(invoiceId)
+   &&(effectiveOn===null||customerDate(effectiveOn)));
+  const {status,value}=await post('fund-application-options',{customerId,invoiceId,effectiveOn},signal,context.binding);
+  check(status===200);
+  return parseFundApplicationOptions(value,context.businessId,customerId,invoiceId,effectiveOn);
+ },
+ async receivableFundApplicationOptions(context:FinanceAccountContext,customerId:string,receivableId:string,effectiveOn:string|null,signal:AbortSignal){
+  check(context.fundApplications&&customerUuid(customerId)&&customerUuid(receivableId)&&(effectiveOn===null||customerDate(effectiveOn)));
+  const {status,value}=await post('fund-application-receivable-options',{customerId,receivableId,effectiveOn},signal,context.binding);
+  check(status===200);
+  return parseReceivableFundApplicationOptions(value,context.businessId,customerId,receivableId,effectiveOn);
+ },
+ async submitFundApplication(context:FinanceAccountContext,input:ReturnType<typeof parseFundApplicationInput>,signal:AbortSignal){
+  check(context.fundApplications&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
+  const request=parseFundApplicationInput(input);
+  const {status,value}=await post('fund-application-submit',request,signal,context.binding);
+  if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};
+  check(status===200||status===409);
+  const result=parseFundApplicationResult(value,context.businessId,request.reference);
+  check(result.state==='conflict'||result.state==='committed'&&fundApplicationMatchesInput(result,request));
+  return result;
+ },
+ async lookupFundApplication(context:FinanceAccountContext,reference:ReturnType<typeof parseFundApplicationReference>,signal:AbortSignal){
+  check(context.fundApplications);
+  const {status,value}=await post('fund-application-lookup',parseFundApplicationReference(reference),signal,context.binding);
+  check(status===200||status===409);
+  return parseFundApplicationResult(value,context.businessId,reference);
+ },
+ async retireFundApplication(context:FinanceAccountContext,reference:ReturnType<typeof parseFundApplicationReference>,reason:string,signal:AbortSignal){
+  check(context.fundApplications&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  const {status,value}=await post('fund-application-retire',{reference:parseFundApplicationReference(reference),
+   reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  return parseFundApplicationResult(value,context.businessId,reference);
+ },
+ async excessReturnOptions(context:FinanceAccountContext,customerId:string,actualOn:string,signal:AbortSignal){
+  check(context.excessReturns&&customerUuid(customerId)&&customerDate(actualOn));
+  const {status,value}=await post('excess-return-options',{customerId,actualOn},signal,context.binding);
+  check(status===200);
+  return parseExcessReturnOptions(value,context.businessId,customerId,actualOn);
+ },
+ async openingExcessReturnOptions(context:FinanceAccountContext,customerId:string,actualOn:string,signal:AbortSignal){
+  check(context.excessReturns&&context.openingFunds&&customerUuid(customerId)&&customerDate(actualOn));
+  const {status,value}=await post('excess-return-opening-options',{customerId,actualOn},signal,context.binding);
+  check(status===200);
+  return parseOpeningExcessReturnOptions(value,context.businessId,customerId,actualOn);
+ },
+ async recordOpeningExcessReturn(context:FinanceAccountContext,input:ReturnType<typeof parseOpeningExcessReturnInput>,signal:AbortSignal){
+  check(context.excessReturns&&context.openingFunds&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
+  const request=parseOpeningExcessReturnInput(input);
+  const {status,value}=await post('excess-return-opening-submit',request,signal,context.binding);
+  const reason=status===409&&exact(value,['error'])?excessReturnRefusal(value.error):null;
+  if(reason)return {state:'refused' as const,reason};
+  check(status===200||status===409);
+  const result=parseExcessReturnResult(value,context.businessId,request.reference);
+  check(result.state==='conflict'||result.state==='committed'&&openingExcessReturnMatchesInput(result.receipt,request));
+  return result;
+ },
+ async recordExcessReturn(context:FinanceAccountContext,input:ReturnType<typeof parseExcessReturnInput>,signal:AbortSignal){
+  check(context.excessReturns&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
+  const request=parseExcessReturnInput(input);
+  const {status,value}=await post('excess-return-submit',request,signal,context.binding);
+  const reason=status===409&&exact(value,['error'])?excessReturnRefusal(value.error):null;
+  if(reason)return {state:'refused' as const,reason};
+  check(status===200||status===409);
+  const result=parseExcessReturnResult(value,context.businessId,request.reference);
+  check(result.state==='conflict'||result.state==='committed'&&excessReturnMatchesInput(result.receipt,request));
+  return result;
+ },
+ async lookupExcessReturn(context:FinanceAccountContext,reference:ReturnType<typeof parseExcessReturnReference>,signal:AbortSignal){
+  check(context.excessReturns);
+  const {status,value}=await post('excess-return-lookup',parseExcessReturnReference(reference),signal,context.binding);
+  check(status===200||status===409);
+  return parseExcessReturnResult(value,context.businessId,reference);
+ },
+ async retireExcessReturn(context:FinanceAccountContext,reference:ReturnType<typeof parseExcessReturnReference>,reason:string,signal:AbortSignal){
+  check(context.excessReturns&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  const {status,value}=await post('excess-return-retire',{reference:parseExcessReturnReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  const result=parseExcessReturnResult(value,context.businessId,reference);
+  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
+  return result;
+ },
+ async groupedRecredits(context:FinanceAccountContext,customerId:string,signal:AbortSignal){
+  check(context.collectionFailureGroupedRecredits&&customerUuid(customerId));
+  const {status,value}=await post('grouped-payment-recredit-list',{customerId},signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200);
+  return parseCollectionFailureRecreditList(value,context.businessId,customerId);
+ },
+ async groupedRecreditOptions(context:FinanceAccountContext,customerId:string,failureId:string,actualOn:string,signal:AbortSignal){
+  check(context.collectionFailureGroupedRecredits&&customerUuid(customerId)&&customerUuid(failureId)&&customerDate(actualOn));
+  const {status,value}=await post('grouped-payment-recredit-options',{customerId,failureId,actualOn},signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200);
+  return parseGroupedRecreditOptions(value,context.businessId,customerId,failureId,actualOn,context.collectionFailureTipReinstatements===true);
+ },
+ async recordGroupedRecredit(context:FinanceAccountContext,input:ReturnType<typeof parseGroupedRecreditInput>,signal:AbortSignal){
+  check(context.collectionFailureGroupedRecredits&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
+  const change=parseGroupedRecreditInput(input);
+  check(context.collectionFailureTipReinstatements||change.ranges.every(range=>range.disposition!=='tip'));
+  const {status,value}=await post('grouped-payment-recredit-submit',change,signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200||status===409);
+  const result=parseGroupedRecreditResult(value,context.businessId,change.reference);
+  check(result.state==='conflict'||result.state==='committed'&&groupedRecreditMatchesInput(result.receipt,change));
+  return result;
+ },
+ async lookupGroupedRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseGroupedRecreditReference>,signal:AbortSignal){
+  check(context.collectionFailureGroupedRecredits);
+  const {status,value}=await post('grouped-payment-recredit-lookup',parseGroupedRecreditReference(reference),signal,context.binding);
+  check(status===200||status===409);
+  return parseGroupedRecreditResult(value,context.businessId,reference);
+ },
+ async retireGroupedRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseGroupedRecreditReference>,reason:string,signal:AbortSignal){
+  check(context.collectionFailureGroupedRecredits&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  const {status,value}=await post('grouped-payment-recredit-retire',{reference:parseGroupedRecreditReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  const result=parseGroupedRecreditResult(value,context.businessId,reference);
+  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
+  return result;
+ },
+ async collectionFailureRecredits(context:FinanceAccountContext,customerId:string,signal:AbortSignal){
+  check(context.collectionFailureRecredits&&customerUuid(customerId));
+  const {status,value}=await post('payment-recredit-list',{customerId},signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200);
+  return parseCollectionFailureRecreditList(value,context.businessId,customerId);
+ },
+ async collectionFailureRecreditOptions(context:FinanceAccountContext,customerId:string,failureId:string,actualOn:string,signal:AbortSignal){
+  check(context.collectionFailureRecredits&&customerUuid(customerId)&&customerUuid(failureId)&&customerDate(actualOn));
+  const {status,value}=await post('payment-recredit-options',{customerId,failureId,actualOn},signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200);
+  return parseCollectionFailureRecreditOptions(value,context.businessId,customerId,failureId,actualOn);
+ },
+ async recordCollectionFailureRecredit(context:FinanceAccountContext,input:ReturnType<typeof parseCollectionFailureRecreditInput>,signal:AbortSignal){
+  check(context.collectionFailureRecredits&&context.writeState==='ready'&&input.reference.recoveryEpoch===context.recoveryEpoch);
+  const change=parseCollectionFailureRecreditInput(input);
+  const {status,value}=await post('payment-recredit-submit',change,signal,context.binding);
+  if(status===409&&exact(value,['error'])){
+   const reason=collectionFailureRecreditRefusal(value.error);
+   if(reason)return {state:'refused' as const,reason};
+  }
+  check(status===200||status===409);
+  const result=parseCollectionFailureRecreditResult(value,context.businessId,change.reference);
+  check(result.state==='conflict'||result.state==='committed'&&collectionFailureRecreditMatchesInput(result.receipt,change));
+  return result;
+ },
+ async lookupCollectionFailureRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseCollectionFailureRecreditReference>,signal:AbortSignal){
+  check(context.collectionFailureRecredits);
+  const {status,value}=await post('payment-recredit-lookup',parseCollectionFailureRecreditReference(reference),signal,context.binding);
+  check(status===200||status===409);
+  return parseCollectionFailureRecreditResult(value,context.businessId,reference);
+ },
+ async retireCollectionFailureRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseCollectionFailureRecreditReference>,reason:string,signal:AbortSignal){
+  check(context.collectionFailureRecredits&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  const {status,value}=await post('payment-recredit-retire',{reference:parseCollectionFailureRecreditReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  const result=parseCollectionFailureRecreditResult(value,context.businessId,reference);
+  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
+  return result;
+ },
+ async recordDirectReceipt(context:FinanceAccountContext,input:ReturnType<typeof parseDirectReceiptInput>,signal:AbortSignal){
+  check(context.directReceipts&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
+  const request=parseDirectReceiptInput(input);
+  check((request.fundsMappingId===undefined||context.excessReceipts)&&(request.tip===undefined||context.directReceiptTips));
+  const {status,value}=await post(request.tip?'receipt-tip-record':'receipt-record',request,signal,context.binding);
+  if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};
+  check(status===200||status===409);
+  const result=parseDirectReceiptResult(value,context.businessId,request.reference);
+  check(result.state==='conflict'||result.state==='committed'&&directReceiptMatchesInput(result,request));
+  return result;
+ },
+ async lookupDirectReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,signal:AbortSignal){
+  check(context.directReceipts);
+  const {status,value}=await post('receipt-lookup',parseDirectReceiptReference(reference),signal,context.binding);
+  check(status===200);
+  return parseDirectReceiptResultForFeeMode(value,context.businessId,reference,context.embeddedReceiptFees);
+ },
+ async retireDirectReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,reason:string,signal:AbortSignal){
+  check(context.directReceipts&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
+  const {status,value}=await post('receipt-retire',{reference:parseDirectReceiptReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
+  check(status===200||status===409);
+  return parseDirectReceiptResultForFeeMode(value,context.businessId,reference,context.embeddedReceiptFees);
+ },
+};
+
 export const financeAccounts={
+ ...customerStatements,
+ ...customerPayments,
  ...financeReports,
  async checkRegister(context:FinanceAccountContext,query:RegisterQuery,signal:AbortSignal,proof?:Proof){
   check(context.physicalMoney&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));
@@ -263,13 +505,6 @@ export const financeAccounts={
   const {status,value}=await post('physical-money-read',{reviewEpoch:context.recoveryEpoch,payload},signal,context.binding,proof);
   check(status===200);
   return parsePhysicalRegister(value,context.businessId,context.recoveryEpoch,payload);
- },
- async customerStatement(context:FinanceAccountContext,input:StatementRequest,signal:AbortSignal,proof?:Proof){
-  check(context.customerStatement&&context.ownerActivity);
-  const filter=parseStatementRequest(input);
-  const {status,value}=await post('customer-statement',filter,signal,context.binding,proof);
-  check(status===200||status===409);
-  return parseCustomerStatement(value,context.businessId,filter);
  },
  async readOwnerReview(context:FinanceAccountContext,filter:ReviewFilter,signal:AbortSignal){
   check(context.ownerActivity);
@@ -981,68 +1216,11 @@ export const financeAccounts={
  async saveOwnerExternalAlias(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.ownerExternalAliases&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseOwnerExternalAliasBody(input);check(save.reference.recoveryEpoch===context.recoveryEpoch);const {status,value}=await post('owner-external-alias-save',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string'&&ownerExternalAliasRefusals.some(reason=>reason===value.error))return {state:'refused' as const,reason:value.error};check(status===200||status===409);const result=parseOwnerExternalAliasResult(value,context.businessId,{...save.reference,actionKind:save.actionKind});check(result.state==='committed'||result.state==='conflict');if(result.state==='committed')check(JSON.stringify(result.receipt.body)===JSON.stringify(save));return result;},
  async lookupOwnerExternalAlias(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.ownerExternalAliases);const reference=parseOwnerExternalAliasReference(input),{status,value}=await post('owner-external-alias-lookup',reference,signal,context.binding);check(status===200);return parseOwnerExternalAliasResult(value,context.businessId,reference);},
  async retireOwnerExternalAlias(context:FinanceAccountContext,input:unknown,reason:string,signal:AbortSignal){check(context.ownerExternalAliases&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));const reference=parseOwnerExternalAliasReference(input),{status,value}=await post('owner-external-alias-retire',{reviewEpoch:context.recoveryEpoch,reference,reason},signal,context.binding);check(status===200||status===409);const result=parseOwnerExternalAliasResult(value,context.businessId,reference);check(result.state!=='absent');return result;},
- async plainCustodyReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){check(context.custodyReceipts);const request=parseCustodyReceiptOptionsRequest({customerId,actualOn}),{status,value}=await post('custody-receipt-plain-options',request,signal,context.binding);check(status===200);return parseDirectReceiptOptions(value,context.businessId,customerId,actualOn,true);},
- async recordCustodyReceipt(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.custodyReceipts&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptInput(input);check(save.reference.recoveryEpoch===context.recoveryEpoch&&(save.tip===undefined||context.directReceiptTips));const {status,value}=await post('custody-receipt-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);const {outcome,baseResult}=parseOwnerCustodyReceiptResult(value,context.businessId,save.reference);if(outcome.state==='committed')check(outcome.receipt.schemaVersion===6&&baseResult!==null&&directReceiptMatchesInput(baseResult,save));return outcome;},
- async custodyReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){check(context.custodyReceiptFees);const request=parseCustodyReceiptOptionsRequest({customerId,actualOn}),{status,value}=await post('custody-receipt-options',request,signal,context.binding);check(status===200);return parseCustodyReceiptOptions(value,context.businessId,request);},
- async recordCustodyReceiptWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.custodyReceiptFees&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptFeeSave(input,context.businessId);check(save.receipt.reference.recoveryEpoch===context.recoveryEpoch&&(save.receipt.tip===undefined||context.directReceiptTips));const {status,value}=await post('custody-receipt-fee-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);return parseOwnerCustodyReceiptFeeSaveOutcome(value,context.businessId,save);},
- async lookupCustodyReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,signal:AbortSignal){check(context.custodyReceiptFees||context.custodyReceipts);const ref=parseDirectReceiptReference(reference),{status,value}=await post('custody-receipt-lookup',ref,signal,context.binding);check(status===200);return parseOwnerCustodyReceiptResult(value,context.businessId,ref).outcome;},
- async retireCustodyReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,reason:string,signal:AbortSignal){check((context.custodyReceiptFees||context.custodyReceipts)&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));const ref=parseDirectReceiptReference(reference),{status,value}=await post('custody-receipt-retire',{reference:ref,reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);check(status===200||status===409);return parseOwnerCustodyReceiptResult(value,context.businessId,ref).outcome;},
- async directReceiptFeeOptions(context:FinanceAccountContext,actualOn:string,signal:AbortSignal){check(context.embeddedReceiptFees&&customerDate(actualOn));const {status,value}=await post('receipt-fee-options',{actualOn},signal,context.binding);check(status===200);return parseMoneyAccountFeeOptions(value,context.businessId,actualOn);},
- async recordDirectReceiptWithFee(context:FinanceAccountContext,input:unknown,signal:AbortSignal){check(context.embeddedReceiptFees&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch));const save=parseDirectReceiptFeeSave(input,context.businessId);check(save.receipt.reference.recoveryEpoch===context.recoveryEpoch&&(save.receipt.tip===undefined||context.directReceiptTips));const {status,value}=await post('receipt-fee-record',{reviewEpoch:context.recoveryEpoch,save},signal,context.binding);if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};check(status===200||status===409);return parseDirectReceiptFeeSaveOutcome(value,context.businessId,save);},
- async directReceiptOptions(context:FinanceAccountContext,customerId:string,actualOn:string|null,signal:AbortSignal){
-  check(context.directReceipts&&customerUuid(customerId)&&(actualOn===null||customerDate(actualOn)));
-  const {status,value}=await post('receipt-options',{customerId,actualOn},signal,context.binding);
-  check(status===200);
-  return parseDirectReceiptOptions(value,context.businessId,customerId,actualOn,context.excessReceipts);
- },
- async directReceiptTipOptions(context:FinanceAccountContext,customerId:string,actualOn:string,jurisdiction:string|null,signal:AbortSignal){
-  check(context.directReceiptTips&&customerUuid(customerId)&&customerDate(actualOn)
-   &&(jurisdiction===null||financeAccountReviewReason(jurisdiction)&&[...jurisdiction].length<=200));
-  const {status,value}=await post('receipt-tip-options',{customerId,actualOn,jurisdiction},signal,context.binding);
-  check(status===200);
-  return parseDirectReceiptTipOptions(value,context.businessId,customerId,actualOn,jurisdiction);
- },
  async invoicePaymentAllocations(context:FinanceAccountContext,customerId:string,invoiceId:string,signal:AbortSignal){
   check(context.paymentCorrections&&customerUuid(customerId)&&customerUuid(invoiceId));
   const {status,value}=await post('payment-correction-list',{customerId,invoiceId},signal,context.binding);
   check(status===200);
   return parseInvoicePaymentAllocations(value,context.businessId,customerId,invoiceId);
- },
- async fundApplicationOptions(context:FinanceAccountContext,customerId:string,invoiceId:string,effectiveOn:string|null,signal:AbortSignal){
-  check(context.fundApplications&&customerUuid(customerId)&&customerUuid(invoiceId)
-   &&(effectiveOn===null||customerDate(effectiveOn)));
-  const {status,value}=await post('fund-application-options',{customerId,invoiceId,effectiveOn},signal,context.binding);
-  check(status===200);
-  return parseFundApplicationOptions(value,context.businessId,customerId,invoiceId,effectiveOn);
- },
- async receivableFundApplicationOptions(context:FinanceAccountContext,customerId:string,receivableId:string,effectiveOn:string|null,signal:AbortSignal){
-  check(context.fundApplications&&customerUuid(customerId)&&customerUuid(receivableId)&&(effectiveOn===null||customerDate(effectiveOn)));
-  const {status,value}=await post('fund-application-receivable-options',{customerId,receivableId,effectiveOn},signal,context.binding);
-  check(status===200);
-  return parseReceivableFundApplicationOptions(value,context.businessId,customerId,receivableId,effectiveOn);
- },
- async submitFundApplication(context:FinanceAccountContext,input:ReturnType<typeof parseFundApplicationInput>,signal:AbortSignal){
-  check(context.fundApplications&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
-  const request=parseFundApplicationInput(input);
-  const {status,value}=await post('fund-application-submit',request,signal,context.binding);
-  if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};
-  check(status===200||status===409);
-  const result=parseFundApplicationResult(value,context.businessId,request.reference);
-  check(result.state==='conflict'||result.state==='committed'&&fundApplicationMatchesInput(result,request));
-  return result;
- },
- async lookupFundApplication(context:FinanceAccountContext,reference:ReturnType<typeof parseFundApplicationReference>,signal:AbortSignal){
-  check(context.fundApplications);
-  const {status,value}=await post('fund-application-lookup',parseFundApplicationReference(reference),signal,context.binding);
-  check(status===200||status===409);
-  return parseFundApplicationResult(value,context.businessId,reference);
- },
- async retireFundApplication(context:FinanceAccountContext,reference:ReturnType<typeof parseFundApplicationReference>,reason:string,signal:AbortSignal){
-  check(context.fundApplications&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
-  const {status,value}=await post('fund-application-retire',{reference:parseFundApplicationReference(reference),
-   reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  check(status===200||status===409);
-  return parseFundApplicationResult(value,context.businessId,reference);
  },
  async invoiceCreditOptions(context:FinanceAccountContext,customerId:string,invoiceId:string,effectiveOn:string|null,signal:AbortSignal){
   check(context.invoiceCredits&&customerUuid(customerId)&&customerUuid(invoiceId)&&(effectiveOn===null||customerDate(effectiveOn)));
@@ -1092,54 +1270,6 @@ export const financeAccounts={
   check(status===200||status===409);
   return parseServiceRefundResult(value,context.businessId,reference);
  },
- async excessReturnOptions(context:FinanceAccountContext,customerId:string,actualOn:string,signal:AbortSignal){
-  check(context.excessReturns&&customerUuid(customerId)&&customerDate(actualOn));
-  const {status,value}=await post('excess-return-options',{customerId,actualOn},signal,context.binding);
-  check(status===200);
-  return parseExcessReturnOptions(value,context.businessId,customerId,actualOn);
- },
- async openingExcessReturnOptions(context:FinanceAccountContext,customerId:string,actualOn:string,signal:AbortSignal){
-  check(context.excessReturns&&context.openingFunds&&customerUuid(customerId)&&customerDate(actualOn));
-  const {status,value}=await post('excess-return-opening-options',{customerId,actualOn},signal,context.binding);
-  check(status===200);
-  return parseOpeningExcessReturnOptions(value,context.businessId,customerId,actualOn);
- },
- async recordOpeningExcessReturn(context:FinanceAccountContext,input:ReturnType<typeof parseOpeningExcessReturnInput>,signal:AbortSignal){
-  check(context.excessReturns&&context.openingFunds&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
-  const request=parseOpeningExcessReturnInput(input);
-  const {status,value}=await post('excess-return-opening-submit',request,signal,context.binding);
-  const reason=status===409&&exact(value,['error'])?excessReturnRefusal(value.error):null;
-  if(reason)return {state:'refused' as const,reason};
-  check(status===200||status===409);
-  const result=parseExcessReturnResult(value,context.businessId,request.reference);
-  check(result.state==='conflict'||result.state==='committed'&&openingExcessReturnMatchesInput(result.receipt,request));
-  return result;
- },
- async recordExcessReturn(context:FinanceAccountContext,input:ReturnType<typeof parseExcessReturnInput>,signal:AbortSignal){
-  check(context.excessReturns&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
-  const request=parseExcessReturnInput(input);
-  const {status,value}=await post('excess-return-submit',request,signal,context.binding);
-  const reason=status===409&&exact(value,['error'])?excessReturnRefusal(value.error):null;
-  if(reason)return {state:'refused' as const,reason};
-  check(status===200||status===409);
-  const result=parseExcessReturnResult(value,context.businessId,request.reference);
-  check(result.state==='conflict'||result.state==='committed'&&excessReturnMatchesInput(result.receipt,request));
-  return result;
- },
- async lookupExcessReturn(context:FinanceAccountContext,reference:ReturnType<typeof parseExcessReturnReference>,signal:AbortSignal){
-  check(context.excessReturns);
-  const {status,value}=await post('excess-return-lookup',parseExcessReturnReference(reference),signal,context.binding);
-  check(status===200||status===409);
-  return parseExcessReturnResult(value,context.businessId,reference);
- },
- async retireExcessReturn(context:FinanceAccountContext,reference:ReturnType<typeof parseExcessReturnReference>,reason:string,signal:AbortSignal){
-  check(context.excessReturns&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
-  const {status,value}=await post('excess-return-retire',{reference:parseExcessReturnReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  check(status===200||status===409);
-  const result=parseExcessReturnResult(value,context.businessId,reference);
-  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
-  return result;
- },
  async tipReturnOptions(context:FinanceAccountContext,customerId:string,actualOn:string,signal:AbortSignal){
   check(context.tipReturns&&customerUuid(customerId)&&customerDate(actualOn));
   const {status,value}=await post('tip-return-options',{customerId,actualOn},signal,context.binding);
@@ -1178,101 +1308,6 @@ export const financeAccounts={
   if(reason)return {state:'refused' as const,reason};
   check(status===200);
   return {state:'ready' as const,options:parseCollectionFailureOptions(value,context.businessId,customerId,originalPaymentId,effectiveOn)};
- },
- async groupedRecredits(context:FinanceAccountContext,customerId:string,signal:AbortSignal){
-  check(context.collectionFailureGroupedRecredits&&customerUuid(customerId));
-  const {status,value}=await post('grouped-payment-recredit-list',{customerId},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200);
-  return parseCollectionFailureRecreditList(value,context.businessId,customerId);
- },
- async groupedRecreditOptions(context:FinanceAccountContext,customerId:string,failureId:string,actualOn:string,signal:AbortSignal){
-  check(context.collectionFailureGroupedRecredits&&customerUuid(customerId)&&customerUuid(failureId)&&customerDate(actualOn));
-  const {status,value}=await post('grouped-payment-recredit-options',{customerId,failureId,actualOn},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200);
-  return parseGroupedRecreditOptions(value,context.businessId,customerId,failureId,actualOn,context.collectionFailureTipReinstatements===true);
- },
- async recordGroupedRecredit(context:FinanceAccountContext,input:ReturnType<typeof parseGroupedRecreditInput>,signal:AbortSignal){
-  check(context.collectionFailureGroupedRecredits&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
-  const change=parseGroupedRecreditInput(input);
-  check(context.collectionFailureTipReinstatements||change.ranges.every(range=>range.disposition!=='tip'));
-  const {status,value}=await post('grouped-payment-recredit-submit',change,signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200||status===409);
-  const result=parseGroupedRecreditResult(value,context.businessId,change.reference);
-  check(result.state==='conflict'||result.state==='committed'&&groupedRecreditMatchesInput(result.receipt,change));
-  return result;
- },
- async lookupGroupedRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseGroupedRecreditReference>,signal:AbortSignal){
-  check(context.collectionFailureGroupedRecredits);
-  const {status,value}=await post('grouped-payment-recredit-lookup',parseGroupedRecreditReference(reference),signal,context.binding);
-  check(status===200||status===409);
-  return parseGroupedRecreditResult(value,context.businessId,reference);
- },
- async retireGroupedRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseGroupedRecreditReference>,reason:string,signal:AbortSignal){
-  check(context.collectionFailureGroupedRecredits&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
-  const {status,value}=await post('grouped-payment-recredit-retire',{reference:parseGroupedRecreditReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  check(status===200||status===409);
-  const result=parseGroupedRecreditResult(value,context.businessId,reference);
-  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
-  return result;
- },
- async collectionFailureRecredits(context:FinanceAccountContext,customerId:string,signal:AbortSignal){
-  check(context.collectionFailureRecredits&&customerUuid(customerId));
-  const {status,value}=await post('payment-recredit-list',{customerId},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200);
-  return parseCollectionFailureRecreditList(value,context.businessId,customerId);
- },
- async collectionFailureRecreditOptions(context:FinanceAccountContext,customerId:string,failureId:string,actualOn:string,signal:AbortSignal){
-  check(context.collectionFailureRecredits&&customerUuid(customerId)&&customerUuid(failureId)&&customerDate(actualOn));
-  const {status,value}=await post('payment-recredit-options',{customerId,failureId,actualOn},signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200);
-  return parseCollectionFailureRecreditOptions(value,context.businessId,customerId,failureId,actualOn);
- },
- async recordCollectionFailureRecredit(context:FinanceAccountContext,input:ReturnType<typeof parseCollectionFailureRecreditInput>,signal:AbortSignal){
-  check(context.collectionFailureRecredits&&context.writeState==='ready'&&input.reference.recoveryEpoch===context.recoveryEpoch);
-  const change=parseCollectionFailureRecreditInput(input);
-  const {status,value}=await post('payment-recredit-submit',change,signal,context.binding);
-  if(status===409&&exact(value,['error'])){
-   const reason=collectionFailureRecreditRefusal(value.error);
-   if(reason)return {state:'refused' as const,reason};
-  }
-  check(status===200||status===409);
-  const result=parseCollectionFailureRecreditResult(value,context.businessId,change.reference);
-  check(result.state==='conflict'||result.state==='committed'&&collectionFailureRecreditMatchesInput(result.receipt,change));
-  return result;
- },
- async lookupCollectionFailureRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseCollectionFailureRecreditReference>,signal:AbortSignal){
-  check(context.collectionFailureRecredits);
-  const {status,value}=await post('payment-recredit-lookup',parseCollectionFailureRecreditReference(reference),signal,context.binding);
-  check(status===200||status===409);
-  return parseCollectionFailureRecreditResult(value,context.businessId,reference);
- },
- async retireCollectionFailureRecredit(context:FinanceAccountContext,reference:ReturnType<typeof parseCollectionFailureRecreditReference>,reason:string,signal:AbortSignal){
-  check(context.collectionFailureRecredits&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
-  const {status,value}=await post('payment-recredit-retire',{reference:parseCollectionFailureRecreditReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  check(status===200||status===409);
-  const result=parseCollectionFailureRecreditResult(value,context.businessId,reference);
-  check(result.state!=='absent'&&(result.state!=='retired'||result.receipt.reviewEpoch===context.recoveryEpoch));
-  return result;
  },
  async collectionFailurePayments(context:FinanceAccountContext,customerId:string,signal:AbortSignal){
   check(context.collectionFailures&&customerUuid(customerId));
@@ -1452,29 +1487,6 @@ export const financeAccounts={
    reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
   check(status===200||status===409);
   return parseAllocationUnapplicationResult(value,context.businessId,reference);
- },
- async recordDirectReceipt(context:FinanceAccountContext,input:ReturnType<typeof parseDirectReceiptInput>,signal:AbortSignal){
-  check(context.directReceipts&&context.writeState==='ready'&&context.recoveryEpoch===input.reference.recoveryEpoch);
-  const request=parseDirectReceiptInput(input);
-  check((request.fundsMappingId===undefined||context.excessReceipts)&&(request.tip===undefined||context.directReceiptTips));
-  const {status,value}=await post(request.tip?'receipt-tip-record':'receipt-record',request,signal,context.binding);
-  if(status===409&&exact(value,['error'])&&typeof value.error==='string')return {state:'refused' as const,reason:value.error};
-  check(status===200||status===409);
-  const result=parseDirectReceiptResult(value,context.businessId,request.reference);
-  check(result.state==='conflict'||result.state==='committed'&&directReceiptMatchesInput(result,request));
-  return result;
- },
- async lookupDirectReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,signal:AbortSignal){
-  check(context.directReceipts);
-  const {status,value}=await post('receipt-lookup',parseDirectReceiptReference(reference),signal,context.binding);
-  check(status===200);
-  return parseDirectReceiptResultForFeeMode(value,context.businessId,reference,context.embeddedReceiptFees);
- },
- async retireDirectReceipt(context:FinanceAccountContext,reference:ReturnType<typeof parseDirectReceiptReference>,reason:string,signal:AbortSignal){
-  check(context.directReceipts&&context.writeState==='ready'&&customerUuid(context.recoveryEpoch)&&financeAccountReviewReason(reason));
-  const {status,value}=await post('receipt-retire',{reference:parseDirectReceiptReference(reference),reviewEpoch:context.recoveryEpoch,reason},signal,context.binding);
-  check(status===200||status===409);
-  return parseDirectReceiptResultForFeeMode(value,context.businessId,reference,context.embeddedReceiptFees);
  },
  async invoicePreparation(context:FinanceAccountContext,jobId:string,signal:AbortSignal){
   check(context.invoicePreparation&&customerUuid(jobId));

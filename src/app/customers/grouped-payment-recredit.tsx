@@ -7,13 +7,13 @@ import {collectionFailureRecreditRefusal} from '../../bookkeeping/collection-fai
 import {parseGroupedRecreditInput} from '../../bookkeeping/collection-failure-grouped-recredit-contract';
 import {financeAccountReviewReason} from '../../bookkeeping/finance-account-contract';
 import {quoteDollarsInput, quoteMoney} from '../../commercial/quote-pricing';
-import {clearPendingGroupedRecredit, downloadFinanceHistory, financeAccounts, readPendingCollectionFailureRecredit,
+import {clearPendingGroupedRecredit, downloadFinanceHistory, customerPayments, readPendingCollectionFailureRecredit,
  readPendingGroupedRecredit, retainPendingGroupedRecredit} from '../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../client/finance-accounts';
 
-type Failures = Extract<Awaited<ReturnType<typeof financeAccounts.groupedRecredits>>, {state: 'ready'}>;
-type Options = Extract<Awaited<ReturnType<typeof financeAccounts.groupedRecreditOptions>>, {state: 'ready'}>;
-type Receipt = Extract<Awaited<ReturnType<typeof financeAccounts.lookupGroupedRecredit>>, {state: 'committed'}>['receipt'];
+type Failures = Extract<Awaited<ReturnType<typeof customerPayments.groupedRecredits>>, {state: 'ready'}>;
+type Options = Extract<Awaited<ReturnType<typeof customerPayments.groupedRecreditOptions>>, {state: 'ready'}>;
+type Receipt = Extract<Awaited<ReturnType<typeof customerPayments.lookupGroupedRecredit>>, {state: 'committed'}>['receipt'];
 const title = 'Restore a failed payment';
 const emptyDeposit = {amount: '', channelId: '', namespace: '', transaction: '', statement: '', confirmation: '', reason: ''};
 const originName = {
@@ -128,7 +128,7 @@ export function GroupedPaymentRecredit({businessId, customerId}: {businessId: st
     active.current = current;
     setBusy(true); setMessage(working);
     try {
-      const context = await financeAccounts.context(current.signal);
+      const context = await customerPayments.context(current.signal);
       if (current.signal.aborted) return;
       if (context.businessId !== businessId || !context.collectionFailureGroupedRecredits) {clearPrivate();
         setMessage('Failed payment recovery is unavailable.'); return;
@@ -146,7 +146,7 @@ export function GroupedPaymentRecredit({businessId, customerId}: {businessId: st
       if (readPendingCollectionFailureRecredit()) { setLegacyPending(true); setMessage('Check the original held-funds save first.'); return; }
       const original = readPendingGroupedRecredit();
       if (original) { setPending(true); setMessage('Check the original save first.'); return; }
-      const result = await financeAccounts.groupedRecredits(context, customerId, signal);
+      const result = await customerPayments.groupedRecredits(context, customerId, signal);
       if (signal.aborted) return;
       if (result.state === 'refused') { setMessage(refusalText[result.reason]); return; }
       if (result.state === 'absent') { setMessage('Crest could not open the saved customer.'); return; }
@@ -161,7 +161,7 @@ export function GroupedPaymentRecredit({businessId, customerId}: {businessId: st
     setReceipt(null); setOptions(null); setDeposit(emptyDeposit); setChoices({});
     void run(async (context, signal) => {
       if (context.writeState !== 'ready') { setMessage('Accounting changes are paused.'); return; }
-      const result = await financeAccounts.groupedRecreditOptions(context, customerId, selected.failureId, date, signal);
+      const result = await customerPayments.groupedRecreditOptions(context, customerId, selected.failureId, date, signal);
       if (signal.aborted) return;
       if (result.state === 'refused') { setMessage(refusalText[result.reason]); return; }
       if (result.state === 'absent') { setMessage('The selected failed payment is unavailable.'); return; }
@@ -192,7 +192,7 @@ export function GroupedPaymentRecredit({businessId, customerId}: {businessId: st
       } catch { setMessage(refusalText.input_required); return; }
       const saved = retainPendingGroupedRecredit(context, customerId, reference);
       setPending(true); setOptions(null); setDeposit(emptyDeposit); setChoices({}); setReceipt(null);
-      const result = await financeAccounts.recordGroupedRecredit(context, input, signal);
+      const result = await customerPayments.recordGroupedRecredit(context, input, signal);
       if (signal.aborted) return;
       if (result.state === 'conflict') { setMessage('Check the original save before starting another.'); return; }
       clearPendingGroupedRecredit(saved); setPending(false);
@@ -210,8 +210,8 @@ export function GroupedPaymentRecredit({businessId, customerId}: {businessId: st
         setMessage('Open the original customer in the same sign-in to check this save.'); return;
       }
       const result = reason
-        ? await financeAccounts.retireGroupedRecredit(context, saved.reference, reason, signal)
-        : await financeAccounts.lookupGroupedRecredit(context, saved.reference, signal);
+        ? await customerPayments.retireGroupedRecredit(context, saved.reference, reason, signal)
+        : await customerPayments.lookupGroupedRecredit(context, saved.reference, signal);
       if (signal.aborted) return;
       if (result.state === 'committed' || result.state === 'retired') {
         if (result.state === 'committed' && result.receipt.customerId !== customerId) {

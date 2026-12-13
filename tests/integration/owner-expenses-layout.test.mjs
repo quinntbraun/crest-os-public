@@ -7,14 +7,14 @@ import {readFile,mkdtemp,rm,mkdir} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
-import {build} from 'rolldown';
+import { buildExpenseFixture } from '../support/build-expense-fixture.mjs';
 import {chromium,webkit} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 test('expense editor handles a lost save response and fits phone/desktop widths',async()=>{
  const directory=await mkdtemp(join(root,'.local/expense-layout-')),bundle=join(directory,'entry.js');let server;
  try{
-  await build({input:join(root,'tests/fixtures/owner-expenses-editor.tsx'),platform:'browser',transform:{jsx:'react-jsx'},output:{file:bundle,format:'esm'}});
+  await buildExpenseFixture(join(root,'tests/fixtures/owner-expenses-editor.tsx'),bundle);
   const js=await readFile(bundle),css=(await Promise.all(['globals.css','workspace-design.css'].map(file=>readFile(join(root,'src/app',file),'utf8')))).join('\n'),fonts=new Map(await Promise.all(['IBMPlexSans-Regular.woff2','IBMPlexSans-SemiBold.woff2'].map(async name=>['/fonts/'+name,await readFile(join(root,'public/fonts',name))])));
   server=createServer((req,res)=>{const font=fonts.get(req.url);if(font){res.setHeader('content-type','font/woff2');res.end(font);return;}if(req.url==='/entry.js'){res.setHeader('content-type','text/javascript');res.end(js);return;}res.setHeader('content-type','text/html;charset=utf-8');res.end('<!doctype html><html lang="en"><head><title>Synthetic expense layout</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><div id="root"></div><script type="module" src="/entry.js"></script></body></html>');});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

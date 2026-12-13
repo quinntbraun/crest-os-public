@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
-import {financeAccounts} from '../../client/finance-accounts';
+import {customerPayments} from '../../client/finance-accounts';
 import {DirectReceipt} from '../schedule/work/direct-receipt';
 import {CollectionFailureRecredit} from './collection-failure-recredit';
 import {GroupedPaymentRecredit} from './grouped-payment-recredit';
@@ -33,7 +33,7 @@ export function CustomerPayments({businessId,customerId}:{businessId:string;cust
       if(controller)return;
       controller=new AbortController();
       const {signal}=controller;
-      void financeAccounts.context(signal).then(context=>{
+      void customerPayments.context(signal).then(context=>{
         if(signal.aborted)return;
         setPayments(context.businessId===businessId&&context.directReceiptTips===true);
         setRecredits(context.businessId===businessId&&context.collectionFailureRecredits===true);

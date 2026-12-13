@@ -39,7 +39,8 @@ export async function reviewTaskActionPriority(page,fixture,engine,kind,phase,pr
    },taskSelector);
    assert.equal(result.primaryCount,1,'Only the current task stage has primary emphasis');
    assert.equal(result.expectedIsPrimary,true);assert.equal(result.focusedUnobscured,true);assert.equal(result.overflow,false);assert(result.targetHeight>=44);
-   assert.equal(result.background,kind==='cancellation'&&phase==='review'?'rgb(141, 50, 52)':'rgb(32, 43, 70)');
+   const cancellationReview=kind==='cancellation'&&phase==='review';
+   assert.equal(result.background,cancellationReview?'rgb(141, 50, 52)':'rgb(28, 30, 32)');
    for(const secondary of result.secondary){assert.notEqual(secondary.background,result.background);assert(secondary.height>=44);}
    assert.deepEqual((await new AxeBuilder({page}).analyze()).violations.map(row=>row.id),[]);
    const path='.local/review/task-priority-'+kind+'-'+phase+'-'+engine+'-'+width+'.png';

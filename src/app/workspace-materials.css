@@ -71,7 +71,12 @@ input::placeholder, textarea::placeholder { color:#646970; opacity:1; }
   padding:.5rem;
 }
 .workspace-menu a:focus-visible { outline-offset:-3px; }
-.workspace-menu a:is(:hover,[aria-current]), .workspace-search li a:is(:hover,:focus-visible) {
+.workspace-menu a[aria-current] {
+  color:var(--gold-ink);
+  background:var(--accent-soft);
+  box-shadow:inset 3px 0 var(--gold-ink);
+}
+.workspace-search li a:is(:hover,:focus-visible) {
   color:var(--gold-ink);
   background:var(--accent-soft);
   box-shadow:none;
@@ -134,8 +139,9 @@ input::placeholder, textarea::placeholder { color:#646970; opacity:1; }
   .workspace-header .crest-wordmark::before { width:2.125rem; height:2.125rem; }
   /* A single blur surface avoids re-blurring each destination on scroll. */
   .workspace-destinations {
-    display:grid;
-    grid-template-columns:.85fr 1.26fr 1.08fr .84fr .97fr;
+    /* At larger text sizes, wrap whole destinations instead of splitting the label. */
+    display:flex;
+    flex-wrap:wrap;
     left:max(.375rem,env(safe-area-inset-left));
     right:max(.375rem,env(safe-area-inset-right));
     padding:.3125rem .3125rem calc(.75rem + env(safe-area-inset-bottom));
@@ -156,7 +162,8 @@ input::placeholder, textarea::placeholder { color:#646970; opacity:1; }
     pointer-events:none;
   }
   .workspace-destinations a {
-    min-width:0;
+    flex:1 0 max-content;
+    min-width:44px;
     min-height:55px;
     border-radius:1.5rem;
     flex-direction:column;
@@ -321,7 +328,7 @@ input,select,textarea { max-width:100%; }
 .vehicle-results .directory-symbol svg { width:1.25rem; height:1.25rem; }
 :is(.customer-add,.quote-add,.lead-directory-toolbar > button)::before { content:'+' / ''; margin-right:.5rem; }
 .lead-directory-toolbar .lead-view-switch { background:#efefed; border-color:transparent; }
-.lead-view-switch button[aria-current] { color:white; border-color:#262729; background:var(--dark-control); box-shadow:var(--dark-edge); }
+.lead-view-switch button[aria-current] { color:white; border-color:#262729; background:#25272a var(--dark-control); box-shadow:var(--dark-edge); }
 :is(.expense-workbench-navigation,.proposal-filters) button[aria-pressed=true] { color:#5b3c0e; border-color:#cead6e; }
 .expenses-page .expense-workbench-navigation { flex-wrap:wrap; }
 .expense-record-search .customer-search-row { align-items:center; }

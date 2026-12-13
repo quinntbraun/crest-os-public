@@ -1,11 +1,11 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {financeAccounts,readPendingFundApplication} from '../../client/finance-accounts';
+import {customerPayments,readPendingFundApplication} from '../../client/finance-accounts';
 import {directReceiptReceivableLabel} from '../../bookkeeping/direct-receipt-contract';
 import {quoteMoney} from '../../commercial/quote-pricing';
 import {FundApplication} from '../schedule/work/fund-application';
 
-type Ready=Extract<Awaited<ReturnType<typeof financeAccounts.directReceiptOptions>>,{state:'ready'}>;
+type Ready=Extract<Awaited<ReturnType<typeof customerPayments.directReceiptOptions>>,{state:'ready'}>;
 type Opening=Extract<Ready['receivables'][number],{invoiceId:null}>;
 export function OpeningFundApplication({businessId,customerId}:{businessId:string;customerId:string}){
   const [balances,setBalances]=useState<Opening[]>([]),[selected,setSelected]=useState('');
@@ -23,7 +23,7 @@ export function OpeningFundApplication({businessId,customerId}:{businessId:strin
     const controller=new AbortController();request.current=controller;const {signal}=controller;
     setBalances([]);setSelected('');setRecovery(null);setBusy(true);setMessage('Checking earlier balances…');
     try{
-      const context=await financeAccounts.context(signal);if(signal.aborted)return;
+      const context=await customerPayments.context(signal);if(signal.aborted)return;
       if(context.businessId!==businessId||!context.fundApplications||!context.directReceipts){setMessage('Applying held funds is unavailable for this workspace.');return;}
       const pending=readPendingFundApplication();
       if(pending){
@@ -31,14 +31,14 @@ export function OpeningFundApplication({businessId,customerId}:{businessId:strin
         if('invoiceId' in pending){setMessage('Open the original invoice to review the earlier funds application.');return;}
         // A committed application may have paid the balance completely. Resolve
         // its retained identity directly rather than losing recovery in an open-only list.
-        const original=await financeAccounts.receivableFundApplicationOptions(context,customerId,pending.receivableId,null,signal);
+        const original=await customerPayments.receivableFundApplicationOptions(context,customerId,pending.receivableId,null,signal);
         if(signal.aborted)return;
         if(original.state==='absent'){setMessage('Open the original customer to review the earlier application.');return;}
         const source=original.receivableSource;
         setRecovery({receivableId:original.receivableId,label:source.kind==='legacy_collection_failure'?'Failed earlier payment · '+source.reference:source.kind==='opening'?'Opening balance · '+source.reference:'Invoice '+source.reference});
         setMessage('Review the original application before applying any more funds.');return;
       }
-      const options=await financeAccounts.directReceiptOptions(context,customerId,null,signal);if(signal.aborted)return;
+      const options=await customerPayments.directReceiptOptions(context,customerId,null,signal);if(signal.aborted)return;
       if(options.state==='absent'){setMessage('This customer’s saved balances are unavailable.');return;}
       const openings=options.receivables.filter((row):row is Opening=>row.invoiceId===null);
       setBalances(openings);setSelected(openings.length===1?openings[0]!.receivableId:'');

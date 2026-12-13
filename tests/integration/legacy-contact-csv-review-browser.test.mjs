@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {waitForWorkspaceFonts} from '../support/workspace-fonts.mjs';
 import {test} from 'node:test';
 import {setTimeout as delay} from 'node:timers/promises';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -71,7 +72,8 @@ async function inspectCsvSurface(page,region,name,stage,check=async()=>{}){
  try{
   await mkdir('.local/review',{recursive:true});
   for(const width of [360,390,768,1100,1440]){
-   await page.setViewportSize({width,height:900});await page.evaluate(async()=>{await document.fonts.ready;});
+   await page.setViewportSize({width,height:900});
+   await waitForWorkspaceFonts(page);
    await region.evaluate(element=>element.scrollIntoView({block:'start',behavior:'instant'}));
    await check(width);
    if(stage==='preview'&&width===1440){

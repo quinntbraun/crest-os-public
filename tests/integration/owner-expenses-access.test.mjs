@@ -6,14 +6,14 @@ import {readFile,mkdtemp,rm} from 'node:fs/promises';
 import {join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
-import {build} from 'rolldown';
+import { buildExpenseFixture } from '../support/build-expense-fixture.mjs';
 import {chromium,webkit,expect} from '@playwright/test';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const proof=()=>({csrfToken:'A'.repeat(43),expiresAt:Date.now()+60000}),json=value=>({status:200,contentType:'application/json',headers:{'cache-control':'private, no-store'},body:JSON.stringify(value)});
 test('expense access is explicit, clears private forms on hide and ignores a late proof',async()=>{
  const directory=await mkdtemp(join(root,'.local/expense-access-'));let server;
  try{
-  const bundle=join(directory,'entry.js');await build({input:join(root,'tests/fixtures/owner-expenses-access.tsx'),platform:'browser',transform:{jsx:'react-jsx'},output:{file:bundle,format:'esm'}});const js=await readFile(bundle);server=createServer((req,res)=>{res.setHeader('content-type',req.url==='/entry.js'?'text/javascript':'text/html');res.end(req.url==='/entry.js'?js:'<!doctype html><html lang="en"><head><title>Synthetic expense access</title></head><body><div id="root"></div><script type="module" src="/entry.js"></script></body></html>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const bundle=join(directory,'entry.js');await buildExpenseFixture(join(root,'tests/fixtures/owner-expenses-access.tsx'),bundle);const js=await readFile(bundle);server=createServer((req,res)=>{res.setHeader('content-type',req.url==='/entry.js'?'text/javascript':'text/html');res.end(req.url==='/entry.js'?js:'<!doctype html><html lang="en"><head><title>Synthetic expense access</title></head><body><div id="root"></div><script type="module" src="/entry.js"></script></body></html>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   for(const engine of [chromium,webkit]){const browser=await engine.launch();try{
    for(const scenario of ['signed-out','unavailable','ready','late']){
     const context=await browser.newContext(),page=await context.newPage();let calls=0,complete;

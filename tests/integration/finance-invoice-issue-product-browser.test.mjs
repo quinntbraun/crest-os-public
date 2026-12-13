@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {waitForWorkspaceFonts} from '../support/workspace-fonts.mjs';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
@@ -316,7 +317,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
       for(const width of [360,390,768,1440,1920]){
        await page.setViewportSize({width,height:900});await outstanding.scrollIntoViewIfNeeded();
        if(width===1440){
-        await page.evaluate(async()=>{await document.fonts.ready;});
+        await waitForWorkspaceFonts(page);
         const fonts=await page.evaluate(()=>({faces:[...document.fonts].filter(face=>face.family.includes('IBM Plex')).map(face=>({family:face.family,weight:face.weight,status:face.status}))}));
         if(name==='chromium'){
          const session=await context.newCDPSession(page);
@@ -1345,7 +1346,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
            await expect(save).toBeDisabled();
            await affected.getByRole('button',{name:'Start at cent 101',exact:true}).press('Enter');
            await debit.fill('0.25');
-           await panel.getByRole('combobox',{name:'Account debited',exact:true}).selectOption({label:'Fictional checking'});
+           await panel.getByRole('combobox',{name:'Account affected',exact:true}).selectOption({label:'Fictional checking'});
            await panel.getByLabel('Reference type',{exact:true}).fill('ledger');
            const transaction='fictional-incoming-failure';
            await panel.getByLabel('Transaction ID',{exact:true}).fill(transaction);

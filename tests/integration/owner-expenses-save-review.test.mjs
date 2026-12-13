@@ -7,7 +7,7 @@ import {join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createServer} from 'node:http';
 import {randomBytes,randomUUID} from 'node:crypto';
-import {build} from 'rolldown';
+import { buildExpenseFixture } from '../support/build-expense-fixture.mjs';
 import {chromium,webkit} from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -15,7 +15,7 @@ const kinds=['bookkeeping.expense.save','bookkeeping.receipt.reserve','bookkeepi
 test('financial save review requires explicit confirmation and exact receipt reconciliation in both browsers',async()=>{
  const directory=await mkdtemp(join(root,'.local/expense-save-review-'));let server;
  try{
-  const bundle=join(directory,'entry.js');await build({input:join(root,'tests/fixtures/owner-expenses-save-review.tsx'),platform:'browser',transform:{jsx:'react-jsx'},output:{file:bundle,format:'esm'}});
+  const bundle=join(directory,'entry.js');await buildExpenseFixture(join(root,'tests/fixtures/owner-expenses-save-review.tsx'),bundle);
   const js=await readFile(bundle),css=(await Promise.all(['globals.css','workspace-design.css'].map(name=>readFile(join(root,'src/app',name),'utf8')))).join('\n'),fonts=new Map(await Promise.all(['IBMPlexSans-Regular.woff2','IBMPlexSans-SemiBold.woff2'].map(async name=>['/fonts/'+name,await readFile(join(root,'public/fonts',name))])));
   server=createServer((req,res)=>{const font=fonts.get(req.url);if(font){res.setHeader('content-type','font/woff2');res.end(font);return;}res.setHeader('content-type',req.url==='/entry.js'?'text/javascript':'text/html;charset=utf-8');res.end(req.url==='/entry.js'?js:'<!doctype html><html lang="en"><head><title>Synthetic original save review</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>'+css+'</style></head><body><div id="root"></div><script type="module" src="/entry.js"></script></body></html>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   await mkdir(join(root,'.local/review'),{recursive:true});

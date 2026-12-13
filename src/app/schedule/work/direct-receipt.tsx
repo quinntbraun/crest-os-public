@@ -8,22 +8,22 @@ import {AuthenticationError} from '../../../client/authentication';
 import {SignInLink} from '../../sign-in-link';
 
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {clearPendingDirectReceipt,downloadFinanceHistory,financeAccounts,readPendingDirectReceipt,
+import {clearPendingDirectReceipt,downloadFinanceHistory,customerPayments,readPendingDirectReceipt,
   retainPendingDirectReceipt} from '../../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../../client/finance-accounts';
 import {directReceiptReceivableLabel,parseDirectReceiptInput,parseDirectReceiptResult} from '../../../bookkeeping/direct-receipt-contract';
 import {calculateInclusiveFinanceCharge,isFinanceCents} from '../../../bookkeeping/finance-inclusive-charge';
 import {quoteDollarsInput,quoteMoney} from '../../../commercial/quote-pricing';
 
-type Options=Extract<Awaited<ReturnType<typeof financeAccounts.directReceiptOptions>>,{state:'ready'}>;
-type FeeOptions=Awaited<ReturnType<typeof financeAccounts.directReceiptFeeOptions>>;
+type Options=Extract<Awaited<ReturnType<typeof customerPayments.directReceiptOptions>>,{state:'ready'}>;
+type FeeOptions=Awaited<ReturnType<typeof customerPayments.directReceiptFeeOptions>>;
 type FeeReceipt=Extract<ReturnType<typeof parseDirectReceiptFeeResult>['outcome'],{state:'committed'}>['receipt'];
-type Receipt=Extract<Awaited<ReturnType<typeof financeAccounts.lookupDirectReceipt>>|Awaited<ReturnType<typeof financeAccounts.lookupCustodyReceipt>>,{state:'committed'}>['receipt'];
+type Receipt=Extract<Awaited<ReturnType<typeof customerPayments.lookupDirectReceipt>>|Awaited<ReturnType<typeof customerPayments.lookupCustodyReceipt>>,{state:'committed'}>['receipt'];
 // Fee receipts use the same validated held-funds/tip core; custody fees use outer version v7.
 type CoreReceipt=Extract<ReturnType<typeof parseDirectReceiptResult>,{state:'committed'}>['receipt'];
 type HeldFunds=Extract<CoreReceipt,{heldFunds:unknown}>['heldFunds'];
 type SavedTip=Extract<CoreReceipt,{tip:unknown}>['tip'];
-type TipOptions=Extract<Awaited<ReturnType<typeof financeAccounts.directReceiptTipOptions>>,{state:'ready'}>;
+type TipOptions=Extract<Awaited<ReturnType<typeof customerPayments.directReceiptTipOptions>>,{state:'ready'}>;
 const failureText:Readonly<Record<string,string>>={
   DIRECT_RECEIPT_DUPLICATE_REVIEW_REQUIRED:'A similar payment is already saved. Review it before recording a distinct receipt.',
   DIRECT_RECEIPT_EXTERNAL_ID_ALREADY_RECORDED:'This provider reference is already recorded.',
@@ -145,7 +145,7 @@ export function DirectReceipt({businessId,customerId,invoiceId}: {businessId:str
     let accessDenied=false;
     request.current=controller;setBusy(true);announce(reviewingTip?'Checking saved tip settings…':'Checking saved payment details…');
     try{
-      const context=await financeAccounts.context(controller.signal);
+      const context=await customerPayments.context(controller.signal);
       if(controller.signal.aborted)return;
       if(!context.directReceipts||context.businessId!==businessId){clearPrivate();setMessage('Payments are unavailable for this workspace.');return;}
       setSignedOut(false);
@@ -175,8 +175,8 @@ export function DirectReceipt({businessId,customerId,invoiceId}: {businessId:str
           setMessage(('invoiceId' in original?'Open the original invoice':'Open the original customer')
             +' in the same sign-in to review the interrupted payment.');return;
         }
-        const result=original.fundingMode==='custody_fee'||original.fundingMode==='custody'?(reason?await financeAccounts.retireCustodyReceipt(context,original.reference,reason,signal):await financeAccounts.lookupCustodyReceipt(context,original.reference,signal))
-          :reason?await financeAccounts.retireDirectReceipt(context,original.reference,reason,signal):await financeAccounts.lookupDirectReceipt(context,original.reference,signal);
+        const result=original.fundingMode==='custody_fee'||original.fundingMode==='custody'?(reason?await customerPayments.retireCustodyReceipt(context,original.reference,reason,signal):await customerPayments.lookupCustodyReceipt(context,original.reference,signal))
+          :reason?await customerPayments.retireDirectReceipt(context,original.reference,reason,signal):await customerPayments.lookupDirectReceipt(context,original.reference,signal);
         if(signal.aborted)return;
         if(result.state==='committed'||result.state==='retired'){
           if(result.state==='committed'&&result.receipt.customerId!==customerId)throw Error();
@@ -197,17 +197,17 @@ export function DirectReceipt({businessId,customerId,invoiceId}: {businessId:str
         return;
       }
       setOptions(null);setReceipt(null);
-      let available:Awaited<ReturnType<typeof financeAccounts.directReceiptOptions>>,feeContext:FeeOptions|null=null;
+      let available:Awaited<ReturnType<typeof customerPayments.directReceiptOptions>>,feeContext:FeeOptions|null=null;
       if(destination==='custody_fee'){
         if(!context.custodyReceiptFees){setMessage('Custody settlements are unavailable. Reload payment details.');return;}
-        const source=await financeAccounts.custodyReceiptOptions(context,customerId,date||null,signal);if(signal.aborted)return;
+        const source=await customerPayments.custodyReceiptOptions(context,customerId,date||null,signal);if(signal.aborted)return;
         if(source.state==='absent'){setMessage('The saved customer is unavailable.');return;}
         available={state:'ready',actualOn:source.actualOn,channels:source.channels.map(row=>({channelId:row.channelId,channelVersionId:row.channelVersionId,version:row.version,accountId:row.accountId,label:row.label,kind:row.kind})),receivables:[...source.receivables],fundsMappingId:source.fundsMappingId};
         feeContext={schemaVersion:1,businessId,actualOn:source.actualOn,businessOn:source.businessOn,timeZone:source.timeZone,period:source.period,feeMappingId:source.feeMappingId,unattributedEmbeddedFees:source.unattributedEmbeddedFees,completeBooks:false,channels:source.channels.map(row=>({channelId:row.channelId,versionId:row.channelVersionId,version:row.version,accountId:row.accountId,label:row.label,kind:row.kind,accountCode:row.accountCode,maskedSuffix:row.maskedSuffix,providerNamespace:row.providerNamespace}))};
-      }else if(destination==='custody'){if(!context.custodyReceipts){setMessage('Custody payments are unavailable. Reload payment details.');return;}available=await financeAccounts.plainCustodyReceiptOptions(context,customerId,date||null,signal);}else available=await financeAccounts.directReceiptOptions(context,customerId,date||null,signal);
+      }else if(destination==='custody'){if(!context.custodyReceipts){setMessage('Custody payments are unavailable. Reload payment details.');return;}available=await customerPayments.plainCustodyReceiptOptions(context,customerId,date||null,signal);}else available=await customerPayments.directReceiptOptions(context,customerId,date||null,signal);
       if(signal.aborted)return;
       if(available.state==='absent'){setMessage('The saved customer is unavailable.');return;}
-      if(destination==='dedicated'&&context.embeddedReceiptFees)feeContext=await financeAccounts.directReceiptFeeOptions(context,available.actualOn,signal);if(signal.aborted)return;setAllowFees(destination==='custody_fee'||destination==='dedicated'&&context.embeddedReceiptFees===true);setFeeOptions(feeContext);resetFee();if(destination==='custody_fee')setIncludeFee(true);
+      if(destination==='dedicated'&&context.embeddedReceiptFees)feeContext=await customerPayments.directReceiptFeeOptions(context,available.actualOn,signal);if(signal.aborted)return;setAllowFees(destination==='custody_fee'||destination==='dedicated'&&context.embeddedReceiptFees===true);setFeeOptions(feeContext);resetFee();if(destination==='custody_fee')setIncludeFee(true);
       setOptions(available);setDate(available.actualOn);setChannel(available.channels.length===1?available.channels[0]!.channelId:'');
       setAllocations({});setReceived('');setFundsMapping('');
       setAllowTips(context.directReceiptTips===true);resetTip();
@@ -222,7 +222,7 @@ export function DirectReceipt({businessId,customerId,invoiceId}: {businessId:str
   function reviewTip(){
     if(!options)return;
     void run(async(context,signal)=>{
-      const result=await financeAccounts.directReceiptTipOptions(context,customerId,options.actualOn,tipJurisdiction||null,signal);
+      const result=await customerPayments.directReceiptTipOptions(context,customerId,options.actualOn,tipJurisdiction||null,signal);
       if(signal.aborted)return;
       if(result.state==='absent'){setTipOptions(null);setTipMessage('The saved customer is unavailable.');return;}
       setTipOptions(result);
@@ -282,7 +282,7 @@ export function DirectReceipt({businessId,customerId,invoiceId}: {businessId:str
       const feeInput=includeFee&&feeDetails&&feeProof?parseDirectReceiptFeeSave({receipt:input,embeddedFee:{cents:feeDetails.cents,netCents:feeDetails.netCents,mappingId:feeDetails.mappingId,confirmation:feeConfirmation.trim()},feeIdentity:{operationId:crypto.randomUUID(),componentId:crypto.randomUUID(),economicFee:{businessId,providerNamespace:feeDetails.providerNamespace,externalAccountId:feeDetails.accountId,namespace:feeNamespace.trim(),id:feeReference.trim(),normalizationRule:'exact_case_v1'},feeEvidence:feeProof,reason:feeConfirmation.trim()}},businessId):null;
       const original=retainPendingDirectReceipt(context,invoiceId?{invoiceId}:{customerId},input.reference,fundingMode==='dedicated'?undefined:fundingMode);
       setPending(true);
-      const result=feeInput?(fundingMode==='custody_fee'?await financeAccounts.recordCustodyReceiptWithFee(context,feeInput,signal):await financeAccounts.recordDirectReceiptWithFee(context,feeInput,signal)):fundingMode==='custody'?await financeAccounts.recordCustodyReceipt(context,input,signal):await financeAccounts.recordDirectReceipt(context,input,signal);
+      const result=feeInput?(fundingMode==='custody_fee'?await customerPayments.recordCustodyReceiptWithFee(context,feeInput,signal):await customerPayments.recordDirectReceiptWithFee(context,feeInput,signal)):fundingMode==='custody'?await customerPayments.recordCustodyReceipt(context,input,signal):await customerPayments.recordDirectReceipt(context,input,signal);
       if(signal.aborted)return;
       if(result.state==='refused'){
         clearPendingDirectReceipt(original);setPending(false);

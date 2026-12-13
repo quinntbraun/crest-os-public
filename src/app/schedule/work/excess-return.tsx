@@ -13,17 +13,17 @@ import { quoteDollarsInput, quoteMoney } from '../../../commercial/quote-pricing
 import {
   clearPendingExcessReturn,
   downloadFinanceHistory,
-  financeAccounts,
+  customerPayments,
   readPendingExcessReturn,
   retainPendingExcessReturn,
 } from '../../../client/finance-accounts';
 import type { FinanceAccountContext } from '../../../client/finance-accounts';
 
 type Options =
-  | Awaited<ReturnType<typeof financeAccounts.excessReturnOptions>>
-  | Awaited<ReturnType<typeof financeAccounts.openingExcessReturnOptions>>;
+  | Awaited<ReturnType<typeof customerPayments.excessReturnOptions>>
+  | Awaited<ReturnType<typeof customerPayments.openingExcessReturnOptions>>;
 type Receipt = Extract<
-  Awaited<ReturnType<typeof financeAccounts.lookupExcessReturn>>,
+  Awaited<ReturnType<typeof customerPayments.lookupExcessReturn>>,
   { state: 'committed' }
 >['receipt'];
 type Range = Options['lots'][number]['availableRanges'][number];
@@ -142,7 +142,7 @@ export function ExcessReturn({
     setMessage(working);
     void (async () => {
       try {
-        const context = await financeAccounts.context(signal);
+        const context = await customerPayments.context(signal);
         if (signal.aborted) return;
         if (
           !context.excessReturns ||
@@ -213,8 +213,8 @@ export function ExcessReturn({
           return;
         }
         const result = reason
-          ? await financeAccounts.retireExcessReturn(context, original.reference, reason, signal)
-          : await financeAccounts.lookupExcessReturn(context, original.reference, signal);
+          ? await customerPayments.retireExcessReturn(context, original.reference, reason, signal)
+          : await customerPayments.lookupExcessReturn(context, original.reference, signal);
         if (signal.aborted) return;
         if (result.state === 'committed' || result.state === 'retired') {
           if (
@@ -257,7 +257,7 @@ export function ExcessReturn({
           return;
         }
         const saved = await (
-          opening ? financeAccounts.openingExcessReturnOptions : financeAccounts.excessReturnOptions
+          opening ? customerPayments.openingExcessReturnOptions : customerPayments.excessReturnOptions
         )(context, customerId, date, signal);
         if (signal.aborted) return;
         if (context.writeState !== 'ready') {
@@ -351,8 +351,8 @@ export function ExcessReturn({
         setOptions(null);
         const result =
           'openingCutoverId' in input
-            ? await financeAccounts.recordOpeningExcessReturn(context, input, signal)
-            : await financeAccounts.recordExcessReturn(context, input, signal);
+            ? await customerPayments.recordOpeningExcessReturn(context, input, signal)
+            : await customerPayments.recordExcessReturn(context, input, signal);
         if (signal.aborted) return;
         if (result.state === 'conflict') {
           setMessage('Check the original return before starting another.');

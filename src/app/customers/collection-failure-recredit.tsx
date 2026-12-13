@@ -6,13 +6,13 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import {collectionFailureRecreditRefusal, parseCollectionFailureRecreditInput} from '../../bookkeeping/collection-failure-recredit-contract';
 import {financeAccountReviewReason} from '../../bookkeeping/finance-account-contract';
 import {quoteDollarsInput, quoteMoney} from '../../commercial/quote-pricing';
-import {clearPendingCollectionFailureRecredit, downloadFinanceHistory, financeAccounts,
+import {clearPendingCollectionFailureRecredit, downloadFinanceHistory, customerPayments,
  readPendingCollectionFailureRecredit, retainPendingCollectionFailureRecredit} from '../../client/finance-accounts';
 import type {FinanceAccountContext} from '../../client/finance-accounts';
 
-type Failures = Extract<Awaited<ReturnType<typeof financeAccounts.collectionFailureRecredits>>, {state: 'ready'}>;
-type Options = Extract<Awaited<ReturnType<typeof financeAccounts.collectionFailureRecreditOptions>>, {state: 'ready'}>;
-type Receipt = Extract<Awaited<ReturnType<typeof financeAccounts.lookupCollectionFailureRecredit>>, {state: 'committed'}>['receipt'];
+type Failures = Extract<Awaited<ReturnType<typeof customerPayments.collectionFailureRecredits>>, {state: 'ready'}>;
+type Options = Extract<Awaited<ReturnType<typeof customerPayments.collectionFailureRecreditOptions>>, {state: 'ready'}>;
+type Receipt = Extract<Awaited<ReturnType<typeof customerPayments.lookupCollectionFailureRecredit>>, {state: 'committed'}>['receipt'];
 const title = 'Restore a failed payment';
 const emptyDeposit = {section: '', amount: '', start: '', channelId: '', namespace: '', transaction: '',
   statement: '', confirmation: '', reason: ''};
@@ -92,7 +92,7 @@ export function CollectionFailureRecredit({businessId, customerId, recoveryOnly=
     active.current = current;
     setBusy(true); setMessage(working);
     try {
-      const context = await financeAccounts.context(current.signal);
+      const context = await customerPayments.context(current.signal);
       if (current.signal.aborted) return;
       if (context.businessId !== businessId || !context.collectionFailureRecredits) {clearPrivate();
         setMessage('Failed payment recovery is unavailable.'); return;
@@ -109,7 +109,7 @@ export function CollectionFailureRecredit({businessId, customerId, recoveryOnly=
     void run(async (context, signal) => {
       const original = readPendingCollectionFailureRecredit();
       if (original) { setPending(true); setMessage('Check the original save first.'); return; }
-      const result = await financeAccounts.collectionFailureRecredits(context, customerId, signal);
+      const result = await customerPayments.collectionFailureRecredits(context, customerId, signal);
       if (signal.aborted) return;
       if (result.state === 'refused') { setMessage(refusalText[result.reason]); return; }
       if (result.state === 'absent') { setMessage('Crest could not open the saved customer.'); return; }
@@ -124,7 +124,7 @@ export function CollectionFailureRecredit({businessId, customerId, recoveryOnly=
     setReceipt(null); setOptions(null); setDeposit(emptyDeposit);
     void run(async (context, signal) => {
       if (context.writeState !== 'ready') { setMessage('Accounting changes are paused.'); return; }
-      const result = await financeAccounts.collectionFailureRecreditOptions(context, customerId, selected.failureId, date, signal);
+      const result = await customerPayments.collectionFailureRecreditOptions(context, customerId, selected.failureId, date, signal);
       if (signal.aborted) return;
       if (result.state === 'refused') { setMessage(refusalText[result.reason]); return; }
       if (result.state === 'absent') { setMessage('The selected failed payment is unavailable.'); return; }
@@ -159,7 +159,7 @@ export function CollectionFailureRecredit({businessId, customerId, recoveryOnly=
       } catch { setMessage(refusalText.input_required); return; }
       const saved = retainPendingCollectionFailureRecredit(context, customerId, reference);
       setPending(true); setOptions(null); setDeposit(emptyDeposit); setReceipt(null);
-      const result = await financeAccounts.recordCollectionFailureRecredit(context, input, signal);
+      const result = await customerPayments.recordCollectionFailureRecredit(context, input, signal);
       if (signal.aborted) return;
       if (result.state === 'conflict') { setMessage('Check the original save before starting another.'); return; }
       clearPendingCollectionFailureRecredit(saved); setPending(false);
@@ -177,8 +177,8 @@ export function CollectionFailureRecredit({businessId, customerId, recoveryOnly=
         setMessage('Open the original customer in the same sign-in to check this save.'); return;
       }
       const result = reason
-        ? await financeAccounts.retireCollectionFailureRecredit(context, saved.reference, reason, signal)
-        : await financeAccounts.lookupCollectionFailureRecredit(context, saved.reference, signal);
+        ? await customerPayments.retireCollectionFailureRecredit(context, saved.reference, reason, signal)
+        : await customerPayments.lookupCollectionFailureRecredit(context, saved.reference, signal);
       if (signal.aborted) return;
       if (result.state === 'committed' || result.state === 'retired') {
         if (result.state === 'committed' && result.receipt.customerId !== customerId) {

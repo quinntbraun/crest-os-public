@@ -254,8 +254,13 @@ for(const engine of [chromium,webkit]){
    await expect(embedded.getByText('From Dec 1, 2026 · Before Jan 1, 2027',{exact:true})).toBeVisible();
    await selectPurpose.selectOption('tips_revenue');
    await loadSettings.click();
-   await expect(editor.getByText('Add or activate an eligible account in the chart of accounts before approving this purpose.',
-    {exact:true})).toBeVisible();
+   const prerequisite = editor.getByText(
+    'Add or activate 4100 · Tip revenue in the chart of accounts before approving this purpose.',
+    {exact:true},
+   );
+   await expect(prerequisite).toBeVisible();
+   await expect(prerequisite.getByRole('link',{name:'chart of accounts',exact:true}))
+    .toHaveAttribute('href','/settings/accounts?view=accounts');
    await expect(approveButton).toHaveCount(0);
    await expect(editor.getByRole('button',{name:'Close mapping',exact:true})).toHaveCount(0);
    // Populate real retained versions with the fixture's approved command,

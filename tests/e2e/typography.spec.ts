@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,test} from '@playwright/test';
+import {waitForWorkspaceFonts} from '../support/workspace-fonts.mjs';
 
 // This matrix covers the actual closed/setup screens. Configured records and
 // browser zoom/physical-device acceptance require their separate workflow tests.
@@ -20,14 +21,18 @@ test('bundled workspace font responses preserve the original font bytes',async({
 for(const destination of destinations)test(destination.id+' setup typography reflows at normal and doubled text size',async({page,browserName},testInfo)=>{
  await page.goto(destination.path!);
  await expect(page.locator('h1')).toBeVisible();
- await page.evaluate(()=>document.fonts.ready);
  const originalStyle=await page.locator('html').getAttribute('style');
  try{
   for(const textSize of [16,32])for(const width of [320,390,768,1440,1920]){
    await page.setViewportSize({width,height:900});
    // Text-only resizing preserves the viewport. It is deliberately not labelled
    // browser zoom, pinch zoom, a keyboard check or physical iPhone acceptance.
-   await page.evaluate(async size=>{document.documentElement.style.fontSize=size+'px';await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);},textSize);
+   await page.evaluate(async size=>{
+    document.documentElement.style.fontSize=size+'px';
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+   },textSize);
+   await waitForWorkspaceFonts(page);
    const metrics=await page.evaluate(()=>({
     width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
     font:getComputedStyle(document.body).fontFamily,
