@@ -119,7 +119,7 @@ import {
 } from '../bookkeeping/finance-money-channel-contract';
 import type {MoneyChannelDraft,MoneyChannelKind,MoneyChannelReference,MoneyChannelScope} from '../bookkeeping/finance-money-channel-contract';
 
-import {parseInvoicePreparation} from '../bookkeeping/invoice-preparation-contract';
+import {readInvoicePreparation} from './invoice-preparation';
 import {parseInvoiceDraftInput,parseInvoiceDraftOperation,parseInvoiceDraftPage,parseInvoiceDraftRead,parseInvoiceDraftReference} from '../bookkeeping/invoice-draft-contract';
 import type {InvoiceDraftInput,InvoiceDraftReference} from '../bookkeeping/invoice-draft-contract';
 
@@ -1488,11 +1488,7 @@ export const financeAccounts={
   check(status===200||status===409);
   return parseAllocationUnapplicationResult(value,context.businessId,reference);
  },
- async invoicePreparation(context:FinanceAccountContext,jobId:string,signal:AbortSignal){
-  check(context.invoicePreparation&&customerUuid(jobId));
-  const {status,value}=await post('invoice-preparation',{jobId},signal,context.binding);
-  check(status===200);return parseInvoicePreparation(value,context.businessId,jobId);
- },
+ invoicePreparation:readInvoicePreparation,
  async reviewInvoiceIssueTax(context:FinanceAccountContext,draftId:string,revision:string,jurisdictions:InvoiceIssueJurisdictions,signal:AbortSignal){
   check(context.invoiceIssueTaxReview);
   const input=parseInvoiceIssueTaxRequest({draftId,revision,jurisdictions});

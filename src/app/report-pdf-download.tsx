@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 import type {ReportPdf} from '../client/report-pdf';
 import {prepareReportPdf} from '../client/report-handoff';
 import type {Progress} from '../client/report-handoff';
-import {financeAccounts} from '../client/finance-accounts';
+import {financeContext} from '../client/finance-context';
 import {ReportFileDownload} from './report-file-download';
 
 type Props = {
@@ -21,7 +21,7 @@ export function ReportPdfDownload({reportName, createReport, disabled = false, a
   useEffect(() => {
     if (available !== undefined) return;
     const controller = new AbortController();
-    void financeAccounts.context(controller.signal).then(context => {
+    void financeContext(controller.signal).then(context => {
       if (!controller.signal.aborted) setDiscovered(context.reportPdfDownloads === true);
     }).catch(() => {});
     return () => controller.abort();

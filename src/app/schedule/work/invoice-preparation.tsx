@@ -3,11 +3,13 @@ import {SignInLink} from '../../sign-in-link';
 
 import { useEffect, useRef, useState } from 'react';
 import { AuthenticationError } from '../../../client/authentication';
-import { downloadFinanceHistory, financeAccounts } from '../../../client/finance-accounts';
+import { financeContext } from '../../../client/finance-context';
+import { downloadFinanceHistory } from '../../../client/finance-history-csv';
+import { readInvoicePreparation } from '../../../client/invoice-preparation';
 import { invoicePreparationExportColumns } from '../../../bookkeeping/invoice-preparation-contract';
 import { quoteMoney } from '../../../commercial/quote-pricing';
 
-type Preparation = Awaited<ReturnType<typeof financeAccounts.invoicePreparation>>;
+type Preparation = Awaited<ReturnType<typeof readInvoicePreparation>>;
 
 export function InvoicePreparation({ businessId, jobId }: { businessId: string; jobId: string }) {
   const [result, setResult] = useState<Preparation | null>(null);
@@ -46,13 +48,13 @@ export function InvoicePreparation({ businessId, jobId }: { businessId: string; 
     setBusy(true);
     setMessage('Checking completed work…');
     try {
-      const context = await financeAccounts.context(signal);
+      const context = await financeContext(signal);
       if (signal.aborted) return;
       if (context.businessId !== businessId || !context.invoicePreparation) {
         setMessage('Invoice preparation is unavailable for this workspace.');
         return;
       }
-      const saved = await financeAccounts.invoicePreparation(context, jobId, signal);
+      const saved = await readInvoicePreparation(context, jobId, signal);
       if (signal.aborted) return;
       setResult(saved);
       setMessage(saved.state === 'ready' ? 'Completed work loaded.'

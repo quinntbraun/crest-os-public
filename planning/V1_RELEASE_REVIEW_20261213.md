@@ -6,7 +6,7 @@
 
 The engineering estimate for V1 coding is 100% of the documented P01–P20 scope in the canonical development checkout through registered schema 184. This estimate covers implemented workflows and local test evidence. It is separate from release approval, real-device acceptance and the owner's cutover decision.
 
-**Keep production activation blocked.** Only synthetic data has been used in these exercises. No deployment, public push, mailbox or Google consent, paid service, real import, posted Crest opening or migration of a live business is part of this work.
+**Keep production activation blocked.** These exercises use synthetic records. [Pull request 183](https://github.com/quinntbraun/crest-os-public/pull/183) contains public source for review. No deployment, mailbox or Google consent, paid service, real import, posted Crest opening or migration of a live business is part of these checks.
 
 This records implementation and local checks. It does not replace the approved rules, make business elections, certify live infrastructure or change historical evidence. Preserve the old books and operating system through acceptance. A local installation rehearsal cannot qualify a different image or the open pull request.
 
@@ -39,6 +39,18 @@ The last column points to repeatable examples under `tests/integration` unless o
 3. Use immutable source evidence. For mapped statements the file, provider, column positions, sign and date convention, normalized values, duplicate decisions and prior links identify a reviewed import. The server verifies the comparison under lock. Unknown saves keep their original operation identity. No posting is a side effect of importing a file. See [the statement mapping decision](STATEMENT_CSV184.md).
 4. Use versioned evidence for [book entries](REVIEWED_BOOKS181.md), [cash and checks](PHYSICAL_MONEY182.md) and [earlier payments](LEGACY_SETTLEMENTS183.md). Keep original payment, refund, account and closing evidence available through corrections, restore and portable export.
 5. Keep the install command, release compatibility, source inventory, backup, re-import and [accountant package](ACCOUNTANT_HANDOFF180.md) on the same edition. Check catalog definitions after a true dump and restore, including access grants. No live receipt is inferred from a synthetic successful run.
+
+### Field work and mileage
+
+The mileage download control reads the finance context directly. The completed-work panel and the accounting client use a single invoice-preparation reader. It still requires the capability, the session binding, a valid job and a response for that business and job. The field screens can now open without importing the accounting command catalog.
+
+Two isolated Vite builds used the same production settings, minification and per-entry gzip. The mileage entry went from 288,583 to 77,675 bytes and the field work entry from 320,483 to 102,826 bytes. These figures measure the two entry bundles. Use the full production build and mobile pilot to assess actual route loads and interaction time.
+
+Both cases in `tests/unit/field-finance-imports.test.ts` failed before the change on importing the accounting client and passed after it. The finance transport test covers absent permission, invalid job identity, the session binding, unfinished work, completed amounts and responses for the wrong business or job.
+
+### Browser test isolation
+
+On Windows, the real owner and original-download suites together produced intermittent access and export verification failures. More than 12,000 loopback connections were in TIME_WAIT during the overlap. The socket count alone does not establish a cause. With the same source, each suite passed separately on Chromium and WebKit, including all six original-download checks for versions 140 through 142. Run these suites serially on this host. Preserve the failed attempts and never replay a financial command to turn an uncertain response into a pass.
 
 ## Local evidence
 

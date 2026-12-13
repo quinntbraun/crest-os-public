@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { financeResponseLimit, postFinance } from '../../src/client/finance-transport';
 import { financeReports } from '../../src/client/finance-reports';
 import { financeAccounts } from '../../src/client/finance-accounts';
+import { readInvoicePreparation } from '../../src/client/invoice-preparation';
 import { bookPendingKey } from '../../src/client/reviewed-book-pending';
 
 const signal = () => new AbortController().signal;
@@ -49,6 +50,69 @@ it('keeps the report-only client and accounting workspace on the same verified r
     statementMatchReview: true,
     statementMatchDrafts: true,
   });
+});
+
+it('binds completed work to the same business, job and session as the accounting reader', async () => {
+  expect(financeAccounts.invoicePreparation).toBe(readInvoicePreparation);
+  const jobId = crypto.randomUUID();
+  const profile = { businessId: crypto.randomUUID(), writeState: 'ready', recoveryEpoch: crypto.randomUUID() };
+  const contextReply = reply(JSON.stringify(profile));
+  contextReply.headers.set('x-crest-invoice-preparation', '1');
+  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValueOnce(contextReply);
+  vi.stubGlobal('fetch', fetch);
+  const context = await financeReports.context(signal(), proof());
+  const disabled = { ...context, invoicePreparation: false };
+  await expect(readInvoicePreparation(disabled, jobId, signal())).rejects.toThrow();
+  await expect(readInvoicePreparation(context, 'invalid', signal())).rejects.toThrow();
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  const session = JSON.stringify({ csrfToken: 'a'.repeat(42) + 'A', expiresAt: Date.now() + 60000 });
+  function read(value: unknown) {
+    fetch.mockResolvedValueOnce(reply(session)).mockResolvedValueOnce(reply(JSON.stringify(value)));
+    return readInvoicePreparation(context, jobId, signal());
+  }
+  const incomplete = { state: 'work_not_completed' };
+  await expect(read(incomplete)).resolves.toEqual(incomplete);
+  expect(fetch).toHaveBeenLastCalledWith(
+    '/api/business/finance-accounts/invoice-preparation',
+    expect.objectContaining({
+      method: 'POST',
+      body: JSON.stringify({ jobId }),
+      headers: expect.objectContaining({ 'x-crest-edit-binding': context.binding }),
+    }),
+  );
+
+  const completed = {
+    schemaVersion: 1,
+    state: 'ready',
+    businessId: profile.businessId,
+    jobId,
+    customerId: crypto.randomUUID(),
+    completionOutcome: 'full',
+    completedAt: '2026-11-19T14:30:00.000000Z',
+    lines: [
+      {
+        outcomeId: crypto.randomUUID(),
+        completionPartId: crypto.randomUUID(),
+        partitionId: crypto.randomUUID(),
+        agreementId: crypto.randomUUID(),
+        entitlementVersionId: crypto.randomUUID(),
+        quoteItemId: crypto.randomUUID(),
+        vehicleId: null,
+        serviceId: null,
+        serviceVersionId: null,
+        description: 'Synthetic wash',
+        grossInclusiveCents: '12000',
+        discountInclusiveCents: '1500',
+        inclusiveCents: '10500',
+      },
+    ],
+  };
+  await expect(read(completed)).resolves.toMatchObject({ lines: completed.lines });
+  for (const key of ['jobId', 'businessId']) {
+    const mismatched = { ...completed, [key]: crypto.randomUUID() };
+    await expect(read(mismatched)).rejects.toThrow('INVOICE_PREPARATION_REVIEW_REQUIRED');
+  }
 });
 
 it('does not process unrelated capability headers on every ledger page', async () => {
