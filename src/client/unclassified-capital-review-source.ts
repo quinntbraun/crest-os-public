@@ -1,0 +1,11 @@
+import {customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract.ts';
+import {isFinanceCents} from '../bookkeeping/finance-inclusive-charge.ts';
+import {parseUnclassifiedCapitalRequest} from '../bookkeeping/unclassified-capital-contract.ts';
+export function parseUnclassifiedCapitalReviewSource(input:unknown,business:string,epoch:string,originId:string){
+ function fail():never{throw Error('UNCLASSIFIED_CAPITAL_REVIEW_SOURCE_REQUIRED');}
+ if(!customerUuid(business)||!customerUuid(epoch)||!customerUuid(originId)||!exact(input,['schemaVersion','businessId','recoveryEpoch','family','originId','sourceSha256','revision','origin','entries','basisCorrections','capacity','financialHistoryVerified','postingAuthorized','cleanCloseEligible'])||input.schemaVersion!==1||input.businessId!==business||input.recoveryEpoch!==epoch||input.family!=='capital_recognition'||input.originId!==originId||typeof input.sourceSha256!=='string'||!/^[a-f0-9]{64}$/.test(input.sourceSha256)||!customerVersion(input.revision,true)||!Array.isArray(input.entries)||input.entries.length>10000||input.revision!==String(input.entries.length)||!Array.isArray(input.basisCorrections)||input.basisCorrections.length>10000||input.financialHistoryVerified!==false||input.postingAuthorized!==false||input.cleanCloseEligible!==false)fail();
+ const origin=parseUnclassifiedCapitalRequest(input.origin,business),c=input.capacity;
+ if(origin.action!=='classify'||origin.reference.resolutionId!==originId||!exact(c,['basisCents','recognizedCents','residualCents','availableCents','recordedCarryingCents','verifiedCarryingValue'])||![c.basisCents,c.recognizedCents,c.residualCents,c.availableCents,c.recordedCarryingCents].every(isFinanceCents)||c.verifiedCarryingValue!==false)fail();
+ if(BigInt(c.recognizedCents as string)>BigInt(c.basisCents as string)||BigInt(c.availableCents as string)>BigInt(c.recordedCarryingCents as string)||BigInt(c.recordedCarryingCents as string)!==BigInt(c.basisCents as string)-BigInt(c.recognizedCents as string))fail();
+ return Object.freeze({origin,sourceSha256:input.sourceSha256 as string,availableCents:c.availableCents as string,basisCents:c.basisCents as string,recognizedCents:c.recognizedCents as string,verifiedCarryingValue:false as const,postingAuthorized:false as const});
+}

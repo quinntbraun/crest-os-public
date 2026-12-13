@@ -1,0 +1,23 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "baseSchemaVersion": 157,
+  "migrationSha256": "007614decb0eac0588cac2fe8a7fa2a5fc6f7c5ee6000cdd2d2451f58f90b4c5",
+  "restrictedReader": true,
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1707,
+    "sha256": "2b21522fc85817ffcf4bdcf610be573af2981c3c0c29b867459bb646778ccf73",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19181,
+    "sha256": "777befb1134e90eced70d5dda0d3cbf0bc9218c9f0a75ac6215354c00bf08466",
+    "completeBackup": false
+  },
+  "proposedRegistrySha256": "1d30f9f56e3105c66da0766588458d3ac59764f9897c972dc1e431f6c9fee2ad",
+  "runtimeGrantsApplied": true,
+  "nativeSession": 22034,
+  "artifact": ".local/owner-external-evidence158-049372e1-e4a4-4f75-a0ea-aa3f7bd62b2f"
+}

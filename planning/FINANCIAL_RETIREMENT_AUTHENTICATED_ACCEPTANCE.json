@@ -1,0 +1,177 @@
+{
+  "profile": "crest.prepared-financial-retirement-authenticated.v1",
+  "checkedAt": "2026-12-03T10:22:40.152Z",
+  "baseCommit": "cc8355de8d92a25db55ab52cbb0b6a9d49de40f2",
+  "baseArchiveSha256": "6538d179eef936f01727dd1f58efefb9346bb53218b48bdcc4ea600fc82edb02",
+  "trackedFilesCompared": 5519,
+  "trackedFileDifferences": [
+    "src/bookkeeping/finance-account-http.ts"
+  ],
+  "applicationCorrection": {
+    "baseCommit": "495202d9fa66c0ec1c13082c517fc310198eb1b6",
+    "existingFile": "src/bookkeeping/finance-account-http.ts",
+    "changedLines": 13,
+    "originalSha256": "c5e94be9134f64b876776006fd93b10f309cfca8c947d67b642ccf3f6e3e205a",
+    "preparedSha256": "9beb36b63daa9c101ff8e74251c05111f3c89255ecd88d105f9f4055945b14de",
+    "newTest": "tests/unit/financial-retirement-http-matrix.test.ts",
+    "patchSha256": "069f997dd7f8c2b263c43f7c353af22c579a33deee847855cfdf133117c4e9a0",
+    "approvalPending": true
+  },
+  "files": [
+    {
+      "path": "tests/support/financial-retirement-authenticated.mjs",
+      "sha256": "850780f7ffea4a5a67caae0b875631cd414adeba627b1a7e9783d899b580d2f6"
+    },
+    {
+      "path": "planning/proposals/financial_retirement_authenticated_test.patch",
+      "sha256": "a68d7c7b87c74f9cb1af087cf6ba5114b79721d525c2e15f724c1b18e9d9061b"
+    }
+  ],
+  "currentSourceOutcome": {
+    "profile": "crest.authenticated-financial-retirement-epochs.v1",
+    "outcomes": [
+      {
+        "route": "refund-transfer",
+        "status": 503
+      },
+      {
+        "route": "grouped-payment-recredit",
+        "status": 503
+      },
+      {
+        "route": "payment-recredit",
+        "status": 503
+      },
+      {
+        "route": "collection-failure",
+        "status": 503
+      },
+      {
+        "route": "tip-return",
+        "status": 503
+      },
+      {
+        "route": "excess-return",
+        "status": 503
+      },
+      {
+        "route": "service-refund",
+        "status": 503
+      },
+      {
+        "route": "invoice-credit",
+        "status": 503
+      },
+      {
+        "route": "held-tip",
+        "status": 503
+      },
+      {
+        "route": "expense-post",
+        "status": 503
+      },
+      {
+        "route": "receipt",
+        "status": 503
+      },
+      {
+        "route": "paid-invoice-credit",
+        "status": 503
+      },
+      {
+        "route": "invoice-issue",
+        "status": 503
+      }
+    ],
+    "genuineLocalMfa": true,
+    "ordinaryHttps": true,
+    "registeredSchemaVersion": 155,
+    "controlledEpochChanges": 1,
+    "operations": 13,
+    "audits": 13,
+    "retirementFactsUnchanged": true,
+    "financialFootprintUnchanged": true,
+    "invalidCsrfRefused": true,
+    "staleAuthorityRefused": true,
+    "operatorRecoveryDrill": false,
+    "productionActivation": false
+  },
+  "preparedSourceOutcome": {
+    "profile": "crest.authenticated-financial-retirement-epochs.v1",
+    "outcomes": [
+      {
+        "route": "refund-transfer",
+        "status": 200
+      },
+      {
+        "route": "grouped-payment-recredit",
+        "status": 200
+      },
+      {
+        "route": "payment-recredit",
+        "status": 200
+      },
+      {
+        "route": "collection-failure",
+        "status": 200
+      },
+      {
+        "route": "tip-return",
+        "status": 200
+      },
+      {
+        "route": "excess-return",
+        "status": 200
+      },
+      {
+        "route": "service-refund",
+        "status": 200
+      },
+      {
+        "route": "invoice-credit",
+        "status": 200
+      },
+      {
+        "route": "held-tip",
+        "status": 200
+      },
+      {
+        "route": "expense-post",
+        "status": 200
+      },
+      {
+        "route": "receipt",
+        "status": 200
+      },
+      {
+        "route": "paid-invoice-credit",
+        "status": 200
+      },
+      {
+        "route": "invoice-issue",
+        "status": 200
+      }
+    ],
+    "genuineLocalMfa": true,
+    "ordinaryHttps": true,
+    "registeredSchemaVersion": 155,
+    "controlledEpochChanges": 1,
+    "operations": 13,
+    "audits": 13,
+    "retirementFactsUnchanged": true,
+    "financialFootprintUnchanged": true,
+    "invalidCsrfRefused": true,
+    "staleAuthorityRefused": true,
+    "operatorRecoveryDrill": false,
+    "productionActivation": false
+  },
+  "preparedTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "sourceAdmissionBypassed": false,
+  "fixtureReusesRegisteredVersion": 155,
+  "globalRegisteredVersion": 172,
+  "productionActivation": false,
+  "realCustomersImported": 0,
+  "newSpending": 0,
+  "fullReleaseGateRun": false
+}

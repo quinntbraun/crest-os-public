@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "registeredSourceOnly": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": "blocked",
+  "openingBalancesApproved": false,
+  "openingJournalPosted": false,
+  "periodLocked": false,
+  "completePortableExport": false,
+  "completeBackup": false,
+  "previousRegistry": {
+    "file": "tests/support/registered145-migration-checksums.json",
+    "sha256": "28548f580f3b83fcaef68458870939039fff3a3b75a71cdbb4f430a8b17e19b8"
+  },
+  "previousCoverage": {
+    "file": "tests/support/registered145-security-export-coverage.json",
+    "sha256": "49b51111a063c67ccf4531fdc79ce4c47d11a7280b51affba73cc77c9f37bd27"
+  },
+  "previousCompatibility": {
+    "file": "tests/support/registered145-compatibility.json",
+    "sha256": "5edc0b02fe3c3c254a694a99379a92efe485c4f18b3e8ad380bec7eb83be73e4"
+  },
+  "migration": {
+    "file": "supabase/migrations/20270413185000_period_close_count_workspace.sql",
+    "version": "20270413185000",
+    "sha256": "deb32235731f33cc4ebab5e660bdb6081a781f0e72f375b14fad301e1e260cd5"
+  },
+  "migrationRegistrySha256": "e06157bfbdc4a4c1d747bd6d6fa582adec7b77538cb88ddcf9a7779bd70ee1cd",
+  "coverage": {
+    "migrationCount": 146,
+    "instanceSources": 212,
+    "businessSources": 190,
+    "sha256": "1f0abd90a1d7364d0ac96f11236f8313725c25ce85d084b073703c583767e2da"
+  },
+  "parts": [
+    {
+      "path": "planning/proposals/20270406180000_period_close_workflow_inventory.sql",
+      "offset": 196,
+      "bytes": 6335,
+      "sha256": "9266054e829976d09fda67a85450e9c51b1d5cf2f7e65218b01f12a8818f7965"
+    },
+    {
+      "path": "planning/proposals/20270407180000_period_close_reconciliation_inventory.sql",
+      "offset": 6737,
+      "bytes": 8164,
+      "sha256": "42355237616fa18ec5abd033a581208f7e85484719dc2ab99d5212ba730f00a7"
+    },
+    {
+      "path": "planning/proposals/20270408180000_period_close_balance_controls.sql",
+      "offset": 15105,
+      "bytes": 9465,
+      "sha256": "d2cd866c3be5f650a0f40cf7e5b3b65de6ac4c620472ce4b8680533ccbfe61bb"
+    },
+    {
+      "path": "planning/proposals/20270409180000_period_close_physical_counts.sql",
+      "offset": 24765,
+      "bytes": 27106,
+      "sha256": "b801ba4024b354221da01c8e29b6d4fe42054eb80fd09d9633daf8be9e56880d"
+    },
+    {
+      "path": "planning/proposals/20270410180000_period_close_physical_count_reads.sql",
+      "offset": 52070,
+      "bytes": 7676,
+      "sha256": "3d9df18a0337246361e1455ad188e4f800f8b05e8d0ab3f850f944fa400b7c9b"
+    },
+    {
+      "path": "planning/proposals/20270411180000_period_close_count_retirement.sql",
+      "offset": 59946,
+      "bytes": 11805,
+      "sha256": "8bc39b138df2df2bd480c0a3678ab98874d4e11775ef80f629889cfa40408a2e"
+    },
+    {
+      "path": "planning/proposals/20270412180000_period_close_business_sources.sql",
+      "offset": 71947,
+      "bytes": 7518,
+      "sha256": "7fa38bb5935e0dcc87e1e18de8106e7bfffeb0a2857c8d1b922f06fa0c2437cf"
+    },
+    {
+      "path": "planning/proposals/20270413180000_period_close_export_delivery.sql",
+      "offset": 79660,
+      "bytes": 26380,
+      "sha256": "35cdccbaffd8a722597e0c8832f2a80cd5223ff2c20e0438ad4e2a810fb64822"
+    }
+  ],
+  "preRegistrationEvidence": {
+    "sourceCommit": "1adac0bcb34ed63aa4b50b756f2c8d198b4d5086",
+    "native": ".local/period-close146-portability-m/result.json",
+    "genuineMfaSourceCommit": "16d55468de283de7fa149626e3d40b4f3bdde535",
+    "genuineMfa": ".local/period-close146-http-d/result.json"
+  },
+  "partLineEndings": "LF",
+  "postRegistrationEvidence": {
+    "sourceCommit": "3a46d8cb13661c380a55494088640b0fdde60030",
+    "build": ".local/registered146-build-a/result.json",
+    "normalCaptureAndOperatorCommand": ".local/registered146-portability-a/result.json",
+    "fullUnitCases": 10370,
+    "unitLog": ".local/registered146-unit-full.log",
+    "applicationImage": {
+      "result": ".local/registered146-browser-app-image/result.json",
+      "id": "sha256:861efd67005564f8d97226f947714c97b77fef4d2d79f8deaf9c402cbb8d090d",
+      "appReleaseId": "156f7f077de049c7249a7466f16b4102624dd699",
+      "archive": ".local/registered146-browser-app-image/crest-os-image.tar",
+      "buildManifest": ".local/registered146-browser-app-image/build-manifest.json"
+    },
+    "recoveryImage": {
+      "result": ".local/recovery146-browser-tool-image/result.json",
+      "id": "sha256:321432ed7b1d463e74c79bc24e6d63fc381a9e6bf72f85c51aec7731a0ca76ca",
+      "archive": ".local/recovery146-browser-tool-image/crest-recovery146.tar"
+    },
+    "combinedRecovery146": "required",
+    "actualApplicationReopen146": "required",
+    "ownerInstallation": false
+  }
+}

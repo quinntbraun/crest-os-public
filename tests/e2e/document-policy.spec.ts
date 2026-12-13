@@ -18,7 +18,14 @@ test('rendered scripts use a fresh server nonce, ignore forged headers and retai
   const asset=scripts.find(script=>script.src.includes('/_next/static/'))!;expect(asset).toBeDefined();
   const staticResponse=await request.get(asset.src);expect(staticResponse.status()).toBe(200);expect(staticResponse.headers()['cache-control']).toContain('immutable');
   expect(staticResponse.headers()['cache-control']).not.toContain('no-store');
-  const second=(await page.reload())!;expect(nonce(second.headers()['content-security-policy'])).not.toBe(firstNonce);expect(errors).toEqual([]);
+  // A reload during the initial session POST can surface a cancelled request
+  // as a WebKit page error. Check both complete documents, including hydration.
+  const workspace=page.getByRole('main');
+  await expect(workspace).toHaveAttribute('aria-busy','false');
+  const second=(await page.reload())!;
+  expect(nonce(second.headers()['content-security-policy'])).not.toBe(firstNonce);
+  await expect(workspace).toHaveAttribute('aria-busy','false');
+  expect(errors).toEqual([]);
 });
 
 test('browser enforces nonce, inline-handler and foreign-script restrictions while allowing an explicit matching nonce',async({page})=>{
@@ -50,6 +57,7 @@ test('error documents and caller prefetch hints cannot bypass policy or no-store
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   expect((await page.goto('/missing.csv'))!.status()).toBe(404);
   await expect(page.getByRole('heading',{name:'Page not found',exact:true})).toBeVisible();
-  await page.getByRole('link',{name:'Return to Crest OS',exact:true}).click();
+  await expect(page.getByRole('link',{name:'Back to Today',exact:true})).toHaveAttribute('href','/');
+  await page.getByRole('link',{name:'Back to Today',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Today',exact:true})).toBeVisible();expect(errors).toEqual([]);
 });

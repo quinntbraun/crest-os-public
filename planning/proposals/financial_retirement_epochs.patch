@@ -1,0 +1,117 @@
+diff --git a/src/bookkeeping/direct-receipt-fee-command.ts b/src/bookkeeping/direct-receipt-fee-command.ts
+index 8f1dbdfc..14d3151c 100644
+--- a/src/bookkeeping/direct-receipt-fee-command.ts
++++ b/src/bookkeeping/direct-receipt-fee-command.ts
+@@ -18,5 +18,5 @@ export async function saveDirectReceiptWithFeeIdentity(query:Query,args:unknown[
+ export async function recoverDirectReceiptWithFee(query:Query,args:unknown[],businessId:string,reviewEpoch:string,input:unknown,reason?:string){
+  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const reference=parseDirectReceiptReference(input),authority=Object.freeze([...args]);
+  const raw=reason===undefined?await query('SELECT crest_commands.lookup_direct_fictional_receipt($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::uuid) AS result',[...authority,reference.recoveryEpoch,reference.operationId,reference.paymentId]):await query('SELECT crest_commands.retire_direct_fictional_receipt($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...authority,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,reason]);
+- const result=parseDirectReceiptFeeResult(raw,businessId,reference).outcome;require(reason===undefined||result.state!=='absent');if(reason!==undefined&&result.state==='retired')require(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseDirectReceiptFeeResult(raw,businessId,reference).outcome;require(reason===undefined||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-custody-receipt-command.ts b/src/bookkeeping/owner-custody-receipt-command.ts
+index 2ce92f31..55dc49e0 100644
+--- a/src/bookkeeping/owner-custody-receipt-command.ts
++++ b/src/bookkeeping/owner-custody-receipt-command.ts
+@@ -15,7 +15,7 @@ export async function saveOwnerCustodyReceipt(query:Query,args:unknown[],busines
+ export async function recoverOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  require(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const reference=parseDirectReceiptReference(value),retiring=reason!==undefined,auth=[...args];
+  const raw=retiring?await query('SELECT crest_commands.retire_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.paymentId,reason]):await query('SELECT crest_commands.lookup_direct_fictional_receipt('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.paymentId]);
+- const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')require(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCustodyReceiptResult(raw,businessId,reference).outcome;require(!retiring||result.state!=='absent');return result;
+ }
+ // Read-only original lookup needs no current write epoch or fabricated settings.
+ export async function lookupOwnerCustodyReceipt(query:Query,args:unknown[],businessId:string,value:unknown){
+diff --git a/src/bookkeeping/owner-capital-return-command.ts b/src/bookkeeping/owner-capital-return-command.ts
+index 9017ab3c..1250ef3b 100644
+--- a/src/bookkeeping/owner-capital-return-command.ts
++++ b/src/bookkeeping/owner-capital-return-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerCapitalReturn(query:Query,args:unknown[],business
+ export async function recoverOwnerCapitalReturn(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerCapitalReturnReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_capital_return('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.settlementId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_capital_return('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.settlementId]);
+- const result=parseOwnerCapitalReturnResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCapitalReturnResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-capital-return-reversal-command.ts b/src/bookkeeping/owner-capital-return-reversal-command.ts
+index d2bb01e2..bb9d5430 100644
+--- a/src/bookkeeping/owner-capital-return-reversal-command.ts
++++ b/src/bookkeeping/owner-capital-return-reversal-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerCapitalReturnReversal(query:Query,args:unknown[],
+ export async function recoverOwnerCapitalReturnReversal(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerCapitalReturnReversalReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.reversalId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_capital_return_reversal('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.reversalId]);
+- const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerCapitalReturnReversalResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/owner-repayment-command.ts b/src/bookkeeping/owner-repayment-command.ts
+index 5627d405..e38ad955 100644
+--- a/src/bookkeeping/owner-repayment-command.ts
++++ b/src/bookkeeping/owner-repayment-command.ts
+@@ -14,5 +14,5 @@ export async function saveOwnerRepayment(query:Query,args:unknown[],businessId:s
+ export async function recoverOwnerRepayment(query:Query,args:unknown[],businessId:string,reviewEpoch:string,value:unknown,reason?:string){
+  check(args.length===8&&args[7]===businessId&&customerUuid(businessId)&&customerUuid(reviewEpoch)&&(reason===undefined||financeAccountReviewReason(reason)));const r=parseOwnerRepaymentReference(value),auth=[...args],retiring=reason!==undefined;
+  const raw=retiring?await query('SELECT crest_commands.retire_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',[...auth,reviewEpoch,r.operationId,r.recoveryEpoch,r.settlementId,reason]):await query('SELECT crest_commands.lookup_fictional_owner_repayment('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,r.recoveryEpoch,r.operationId,r.settlementId]);
+- const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ const result=parseOwnerRepaymentResult(raw,businessId,r);check(!retiring||result.state!=='absent');return result;
+ }
+diff --git a/src/bookkeeping/expenses/owner-custody-expense-command.ts b/src/bookkeeping/expenses/owner-custody-expense-command.ts
+index c266c29c..e0ed4fe5 100644
+--- a/src/bookkeeping/expenses/owner-custody-expense-command.ts
++++ b/src/bookkeeping/expenses/owner-custody-expense-command.ts
+@@ -24,5 +24,5 @@ export async function recoverOwnerCustodyExpense(query:Query,args:unknown[],busi
+   [...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,reason])
+   :await query('SELECT crest_commands.lookup_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.postedExpenseId]);
+  const result=parseOwnerCustodyExpenseResult(raw,businessId,reference);check(!retiring||result.state!=='absent');
+- if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ return result;
+ }
+diff --git a/src/bookkeeping/expenses/mixed-owner-expense-command.ts b/src/bookkeeping/expenses/mixed-owner-expense-command.ts
+index fdc06d94..0ad26c1c 100644
+--- a/src/bookkeeping/expenses/mixed-owner-expense-command.ts
++++ b/src/bookkeeping/expenses/mixed-owner-expense-command.ts
+@@ -21,5 +21,5 @@ export async function recoverMixedOwnerExpense(query:Query,args:unknown[],busine
+   [...auth,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.postedExpenseId,reason])
+   :await query('SELECT crest_commands.lookup_fictional_same_day_expense('+authority+',$9::uuid,$10::uuid,$11::uuid) AS result',[...auth,reference.recoveryEpoch,reference.operationId,reference.postedExpenseId]);
+  const result=parseMixedOwnerExpenseResult(raw,businessId,reference);check(!retiring||result.state!=='absent');
+- if(retiring&&result.state==='retired')check(result.receipt.reviewEpoch===reviewEpoch);return result;
++ return result;
+ }
+diff --git a/tests/unit/owner-capital-return-reversal.test.ts b/tests/unit/owner-capital-return-reversal.test.ts
+index 36aa089c..e32770d5 100644
+--- a/tests/unit/owner-capital-return-reversal.test.ts
++++ b/tests/unit/owner-capital-return-reversal.test.ts
+@@ -23,9 +23,9 @@ it('never retries an uncertain write and refuses stale recovery epochs before I/
+  const f=fixture(),transport=vi.fn(async()=>{throw Error('Unacknowledged transaction');});await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,f.reference.recoveryEpoch,f.input)).rejects.toThrow('Unacknowledged transaction');expect(transport).toHaveBeenCalledTimes(1);
+  transport.mockClear();await expect(saveOwnerCapitalReturnReversal(transport,f.args,f.business,id(16),f.input)).rejects.toThrow();expect(transport).not.toHaveBeenCalled();
+ });
+-it('keeps original and review epochs distinct and rejects false retirement acknowledgments',async()=>{
++it('keeps original and recorded epochs distinct and rejects malformed retirement acknowledgments',async()=>{
+  const f=fixture(),review=id(17),retired={state:'retired',receipt:{schemaVersion:1,businessId:f.business,operationId:f.reference.operationId,reversalId:f.reference.reversalId,originalEpoch:f.reference.recoveryEpoch,reviewEpoch:review,reason:'Reviewed absent original'}};
+  const result=await recoverOwnerCapitalReturnReversal(async(sql,args)=>{expect(sql).toContain('retire_fictional_owner_capital_return_reversal(');expect(args.slice(8,12)).toEqual([review,f.reference.operationId,f.reference.recoveryEpoch,f.reference.reversalId]);return retired;},f.args,f.business,review,f.reference,'Reviewed absent original');expect(result.state).toBe('retired');
+  await expect(recoverOwnerCapitalReturnReversal(async()=>({state:'absent'}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
+- await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:id(18)}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
++ await expect(recoverOwnerCapitalReturnReversal(async()=>({...retired,receipt:{...retired.receipt,reviewEpoch:'invalid'}}),f.args,f.business,review,f.reference,'Reviewed absent original')).rejects.toThrow();
+ });
+diff --git a/tests/unit/financial-retirement-epochs.test.ts b/tests/unit/financial-retirement-epochs.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/financial-retirement-epochs.test.ts
+@@ -0,0 +1,17 @@
++import {expect,it,vi} from 'vitest';
++vi.mock('server-only',()=>({}));
++import {id} from '../support/unclassified-money-fixture.ts';
++import {recoverDirectReceiptWithFee} from '../../src/bookkeeping/direct-receipt-fee-command.ts';
++import {recoverOwnerCustodyReceipt} from '../../src/bookkeeping/owner-custody-receipt-command.ts';
++import {recoverOwnerCapitalReturn} from '../../src/bookkeeping/owner-capital-return-command.ts';
++import {recoverOwnerCapitalReturnReversal} from '../../src/bookkeeping/owner-capital-return-reversal-command.ts';
++import {recoverOwnerRepayment} from '../../src/bookkeeping/owner-repayment-command.ts';
++import {recoverOwnerCustodyExpense} from '../../src/bookkeeping/expenses/owner-custody-expense-command.ts';
++import {recoverMixedOwnerExpense} from '../../src/bookkeeping/expenses/mixed-owner-expense-command.ts';
++const cases=[['receipt fee',recoverDirectReceiptWithFee,'paymentId'],['custody receipt',recoverOwnerCustodyReceipt,'paymentId'],['capital return',recoverOwnerCapitalReturn,'settlementId'],['capital return reversal',recoverOwnerCapitalReturnReversal,'reversalId'],['owner repayment',recoverOwnerRepayment,'settlementId'],['custody expense',recoverOwnerCustodyExpense,'postedExpenseId'],['mixed expense',recoverMixedOwnerExpense,'postedExpenseId']] as const;
++function setup(key:string){const business=id(),epoch=id(),recorded=id(),current=id(),reference={operationId:id(),recoveryEpoch:epoch,[key]:id()},args=[Buffer.alloc(32),id(),id(),'https://synthetic.invalid',id(),id(),'2026-02-01T00:00:00Z',business];return {business,current,recorded,reference,args,receipt:{schemaVersion:1,businessId:business,operationId:reference.operationId,[key]:reference[key],originalEpoch:epoch,reviewEpoch:recorded,reason:'Synthetic earlier explicit retirement review'}};}
++it.each(cases)('%s preserves an older retirement on duplicate review',async(_name,recover,key)=>{const f=setup(key),query=vi.fn(async(_sql:string,args:unknown[])=>{expect(args[8]).toBe(f.current);return {state:'retired',receipt:f.receipt};});const result=await recover(query,f.args,f.business,f.current,f.reference,'Synthetic current duplicate retirement review');expect(result.state).toBe('retired');if(result.state==='retired')expect(result.receipt.reviewEpoch).toBe(f.recorded);expect(query).toHaveBeenCalledOnce();});
++it.each(cases)('%s still rejects a malformed recorded epoch',async(_name,recover,key)=>{const f=setup(key);await expect(recover(async()=>({state:'retired',receipt:{...f.receipt,reviewEpoch:'invalid'}}),f.args,f.business,f.current,f.reference,'Synthetic current duplicate review')).rejects.toThrow();});
++it.each(cases)('%s still rejects the wrong original reference',async(_name,recover,key)=>{const f=setup(key);await expect(recover(async()=>({state:'retired',receipt:{...f.receipt,[key]:id()}}),f.args,f.business,f.current,f.reference,'Synthetic current duplicate review')).rejects.toThrow();});
++it.each(cases)('%s does not accept absence as completed retirement',async(_name,recover,key)=>{const f=setup(key);await expect(recover(async()=>({state:'absent'}),f.args,f.business,f.current,f.reference,'Synthetic current duplicate review')).rejects.toThrow();});
++it.each(cases)('%s does not retry a lost retirement response',async(_name,recover,key)=>{const f=setup(key),query=vi.fn(async()=>{throw Error('SYNTHETIC_LOST_FINANCIAL_RETIREMENT_REPLY');});await expect(recover(query,f.args,f.business,f.current,f.reference,'Synthetic current duplicate review')).rejects.toThrow('SYNTHETIC_LOST_FINANCIAL_RETIREMENT_REPLY');expect(query).toHaveBeenCalledOnce();});

@@ -1,0 +1,32 @@
+{
+  "acceptedScope": "Held SQL cutover boundary prerequisite only; not authoritative closing or normal167 adoption",
+  "date": "2026-11-28",
+  "candidateSha256": "bc19d64f44db1efc36f3f04a43a8bff58255cfc26e7dc756b1a32e20110aba26",
+  "baseSchemaVersion": 166,
+  "native": {
+    "session": 98158,
+    "exitCode": 0,
+    "durationMs": 147768.3543,
+    "directory": ".local/owner-fee161-runtime-01db6a97-c36d-43bb-bba4-9e6f73dc2a1c",
+    "proofFile": "held167-cutover-proof.json",
+    "sameDateGenuineFeePosting": true,
+    "openingStockUnchanged": true,
+    "existingDayEndIncludesFee": true,
+    "postingRolledBack": true,
+    "foreignAndExpiredAuthorityRefused": true,
+    "temporaryFunctionsRemovedAndRoutineDefinitionsOwnersAclsRestored": true
+  },
+  "adapter": {
+    "strictScopeDigestControlsLocalDateAndAuthorityChecks": true,
+    "unitCases": 10,
+    "unitFiles": 2,
+    "typecheckPassed": true,
+    "affectedLintPassed": true,
+    "nativeAdapterCompositionPending": true
+  },
+  "normalRegistryChanged": false,
+  "existingSavedReviewProtocolChanged": false,
+  "closingImplemented": false,
+  "realUseReady": false,
+  "spend": 0
+}

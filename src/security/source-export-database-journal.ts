@@ -1,3 +1,4 @@
+import {isVolumeEdition} from '../export/volume-edition.ts';
 import 'server-only';
 import {createHash} from 'node:crypto';
 import {sessionDatabase} from './session-database.ts';
@@ -38,12 +39,13 @@ export function createSourceExportDatabaseJournal(config:SessionDatabaseConfigur
  const database=sessionDatabase(config),sessions=createSessionLifecycle(config,provider,tokens);
  const expected=Object.freeze({formatVersion:1,profile:job.profile,businessId:job.business_id,actorId:job.actor_id,exportJobId:job.id,recoveryEpoch:job.recovery_epoch,leaseId:job.lease_id});
  function original(stage:Stage,input:unknown):{raw:string;digest:string;generationId:string|undefined}{
-  require(typeof input==='string'&&input.length>=1&&input.length<=limits[stage]&&Buffer.byteLength(input,'utf8')<=limits[stage]&&!input.includes('\0')&&Buffer.from(input,'utf8').toString('utf8')===input);
+  const maximum=isVolumeEdition(job.source_schema_version)&&stage==='snapshot'?10485760:limits[stage];
+  require(typeof input==='string'&&input.length>=1&&input.length<=maximum&&Buffer.byteLength(input,'utf8')<=maximum&&!input.includes('\0')&&Buffer.from(input,'utf8').toString('utf8')===input);
   const r:unknown=JSON.parse(input);let current:unknown;let generationId:string|undefined;
   if(stage==='authorize'){require(exact(r,claimKeys));current=r;}
   else if(stage==='snapshot'||stage==='ready'){
    require(exact(r,stage==='snapshot'?['plan','planSha256']:['plan','planSha256','parts'])&&r.plan!==null&&typeof r.plan==='object'&&!Array.isArray(r.plan));const plan=r.plan as Record<string,unknown>;
-   require(plan.sourceSchemaVersion===43&&plan.appReleaseId===job.app_release_id&&uuid(plan.generationId));current=plan.claim;generationId=plan.generationId;
+   require(plan.sourceSchemaVersion===job.source_schema_version&&plan.appReleaseId===job.app_release_id&&uuid(plan.generationId));current=plan.claim;generationId=plan.generationId;
   }else{require(exact(r,['claim','generationId','planSha256','partId','intent'])&&uuid(r.generationId));current=r.claim;generationId=r.generationId;}
   require(exact(current,claimKeys)&&claimKeys.every(k=>current[k]===expected[k as keyof typeof expected]));
   // SQL owns full closed-shape, duplicate-key, original inventory and authority

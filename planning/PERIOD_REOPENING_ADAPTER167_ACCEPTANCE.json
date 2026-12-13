@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "native": {
+    "session": 71133,
+    "passed": true,
+    "durationMs": 178773.5593,
+    "directory": ".local/owner-fee161-runtime-01f6596c-5deb-4019-86ba-56894ccfe00c",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "parts": [
+    {
+      "file": "planning/proposals/period_reopening_retirement167.sql",
+      "sha256": "b256ee048706aa620b547cf1a8921ef741a6879afbcb2e79b7b8ddec24312cd3"
+    },
+    {
+      "file": "src/bookkeeping/period-reopening-contract.ts",
+      "sha256": "d0e4c2691575f4e953e61d93d427918aeb15c921b40063a1222e6c5dcb549511"
+    },
+    {
+      "file": "src/bookkeeping/period-reopening-command.ts",
+      "sha256": "cf3da7d5503b8f2265b49deba5cace81ca0817503cf49d69210d850830b97c72"
+    },
+    {
+      "file": "tests/support/period-reopening167.mjs",
+      "sha256": "29273e3a5f0222ba1543d6bfe362d1201bef6a869e22b2f02b6f08fb53184b0b"
+    }
+  ],
+  "proof": {
+    "retirementCandidateSha256": "b256ee048706aa620b547cf1a8921ef741a6879afbcb2e79b7b8ddec24312cd3",
+    "strictApplicationAdapter": true,
+    "committedAbsentRetirement": true,
+    "retirementRecoveredAcrossConnections": true,
+    "committedOriginalCannotBeRetired": true,
+    "retiredIdentityReuseRefused": true,
+    "failedReuseRollsBackLocksDraftsOperationsAndAudits": true,
+    "candidateSha256": "c032059051922b7de1997c8b0565e7308f6d01f8586cc7cde209d4754e9845e7",
+    "registered": false,
+    "genuineInitialStatementApproval": {
+      "genuineStatementStaging": true,
+      "duplicateStatementFileRefused": true,
+      "genuineStatementDraftReplay": true,
+      "staleReconciliationPlanRefused": true,
+      "genuineInitialStatementReconciliationApproval": true,
+      "originalReconciliationLookupReplay": true,
+      "reconciliationCurrentVerified": true,
+      "openingTimingSourcesClearedExactly": true,
+      "reconciliationAddedFinancialEvents": false
+    },
+    "recentAuthenticationBoundBySharedFence": true,
+    "nativeStaleAuthenticationProof": false,
+    "committedAuditedReopening": true,
+    "originalLockEvidenceRetained": true,
+    "overlappingStatementNeedsReview": true,
+    "originalStatementApprovalUnchanged": true,
+    "staleDraftRefused": true,
+    "unchangedSelectionsCopied": true,
+    "freshConnectionOriginalRecovery": true,
+    "originalLookupIndependentOfDateStyle": true,
+    "originalLookupWhilePaused": true,
+    "newSaveWhilePausedRefused": true,
+    "originalLookupAfterEpochRotation": true,
+    "absentOlderEpochNeedsReview": true,
+    "bodyConflictRefused": true,
+    "concurrentConnectionsOneWinner": true,
+    "loserHasNoOperation": true,
+    "financialHistoryUnchanged": true,
+    "recursiveDescendantNativeProof": false,
+    "normalRuntimeAdmission": false,
+    "normalSourceExportAndRecoveryAdmission": false,
+    "authoritativeCloseCommand": false,
+    "physicalPhone": false,
+    "realUseReady": false
+  },
+  "checks": {
+    "focusedUnitFiles": 1,
+    "focusedUnits": 11,
+    "typecheck": true,
+    "affectedLint": true,
+    "wholeReleaseBuild": false,
+    "wholeReleaseAcceptance": false
+  },
+  "remaining": [
+    "Complete source vocabulary and verification for all reopening and retirement records",
+    "Normal exports and coordinated recovery of those records",
+    "Recursive statement descendants and genuinely aged-authentication native coverage",
+    "Authoritative close and complete exception inventory",
+    "Normal migration/runtime/operator/package admission and owner controls",
+    "Final release, installation, owner setup, independent recovery and physical iPhone acceptance"
+  ],
+  "realUseReady": false,
+  "spentUsd": 0
+}

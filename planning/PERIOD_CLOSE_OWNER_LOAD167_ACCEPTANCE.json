@@ -1,0 +1,58 @@
+{
+  "profile": "crest.period-close-owner-load167.v1",
+  "sourceParent": "3a6b882b",
+  "sqlChanged": false,
+  "focused": {
+    "handle": 51654,
+    "passed": true,
+    "durationMs": 41255.1715,
+    "totalMs": 42657.4418,
+    "directory": ".local/period-close-owner-load167-84250aba-8492-43a4-b0b0-8ba0284a9783",
+    "requestElapsedMs": [
+      1063,
+      1125
+    ],
+    "balanceReadsPerRequest": 1,
+    "physicalCountReadsPerRequest": 1,
+    "noCrossRequestCache": true,
+    "sourceMismatchRefused": true,
+    "ledgerUnchanged": true
+  },
+  "combined": {
+    "handle": 29938,
+    "passed": true,
+    "durationMs": 467949.4816,
+    "totalMs": 469523.7497,
+    "directory": ".local/owner-fee161-runtime-9e8bd545-9d85-4733-964f-bce3208f47d1",
+    "originalOwnerMatchingDeadlineMs": 5000,
+    "deadlineChanged": false,
+    "sourceReadsPerMatchingRequest": 22,
+    "sourceOnlyMs": [
+      4031,
+      3850
+    ],
+    "businessSources": 218,
+    "workbookSheets": 221,
+    "csvWorkbookNeutralSqlRowsExact": true,
+    "currentTaxSourcesPassed": true,
+    "pastMonthTaxClosingNative": false,
+    "realTaxProfilePositive": false,
+    "widths": [
+      390,
+      1440
+    ],
+    "axeViolations": 0
+  },
+  "units": {
+    "passed": true,
+    "cases": 35,
+    "files": 7
+  },
+  "types": true,
+  "affectedLint": true,
+  "normal167Adopted": false,
+  "coordinatedBackup": false,
+  "ownerInstalled": false,
+  "physicalIPhone": false,
+  "realUseReady": false
+}

@@ -1,0 +1,39 @@
+{
+  "registered": false,
+  "migrationFile": "20270405185000_opening_journal_commands.sql",
+  "migrationSha256": "20e78918fe554216222aa01eebca584ac4e8611037ecdc80981386a0bd5eaced",
+  "migrationRegistrySha256": "28548f580f3b83fcaef68458870939039fff3a3b75a71cdbb4f430a8b17e19b8",
+  "parts": [
+    {
+      "path": "planning/proposals/20270402180000_opening_journal_original_recovery.sql",
+      "offset": 184,
+      "bytes": 14948,
+      "sha256": "73b8c68355818f9ae16932c98922fa965259a7efa948fb149109c11baa6f7f52"
+    },
+    {
+      "path": "planning/proposals/20270403180000_opening_journal_status.sql",
+      "offset": 15325,
+      "bytes": 2236,
+      "sha256": "1f40403f60474b12e0dfa2f249c49a4bbddc3ba395b3a4cfceed3d807536a10b"
+    },
+    {
+      "path": "planning/proposals/20270404180000_opening_journal_workspace_delivery.sql",
+      "offset": 17755,
+      "bytes": 20599,
+      "sha256": "7b4e5917515d8d856c2e4ee42b64efe36d7dea945c883b154b66379a51939661"
+    },
+    {
+      "path": "planning/proposals/20270405180000_opening_journal_finance_delivery.sql",
+      "offset": 38558,
+      "bytes": 5633,
+      "sha256": "a2caa1005019bd71fce686e74633eff1a8a564920c15a41a06c1606e28d365e5"
+    }
+  ],
+  "routineCount": 1431,
+  "routineSha256": "71d499d646e7de7c34c10bad327c1df92ce382a2889ace1a1062228d180e7b8b",
+  "schemaObjectCount": 16841,
+  "schemaSha256": "e5cc0d4184ca46fc3f224af38e7524205a179183694d41941af9cdffad376d52",
+  "sourceSchemaVersion": 145,
+  "observedSource": "79629bab6312bf681170319f8fb0875082562b14",
+  "productionActivation": "blocked"
+}

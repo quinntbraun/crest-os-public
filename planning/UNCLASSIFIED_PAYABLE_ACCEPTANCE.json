@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-payable-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "sources": [
+    {
+      "path": "planning/proposals/unclassified_payable_capacity.sql",
+      "byteSize": 19311,
+      "sha256": "422d83e06b29c6ce3823a00e8152ec1956bf085281a35cb47a91a1402841847e"
+    },
+    {
+      "path": "planning/proposals/unclassified_payable_posting.sql",
+      "byteSize": 21284,
+      "sha256": "7eb22a71d611216a137d484a14da938869a5e5fa54c53c82b5f97630fd92080e"
+    }
+  ],
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "testSha256": "edf76f0e69a24d8cbf153480c597d314973a3421f4fcb471eaa46c39e08d91b4",
+    "passed": 1,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "caseMilliseconds": 67698.4822,
+    "totalMilliseconds": 68010.0311,
+    "genuineDraftWorkerAccrualOrigin": true,
+    "payableResolutionEvents": 4,
+    "netP34PaidCents": "16",
+    "distinctP15PaidCents": "25",
+    "remainingCents": "0",
+    "publicRegisterAndLedgerAgree": true,
+    "publicSettlementOptionsReflectP34": true,
+    "onlyTwoDistinctNewMoneyMovements": true,
+    "datedAndCurrentOverpaymentRefused": true,
+    "p15StaleRemainingRefused": true,
+    "installAndPostLateAbortRollback": true,
+    "originalReplayAndTypedLookup": true,
+    "typedV6HistoryAndBillCapacity": true,
+    "normalRuntimeExecutionUngrantedBeforeFixtureGrant": true,
+    "authenticationScope": "Disposable seeded authority, not genuine provider MFA/browser/device acceptance."
+  },
+  "focusedUnits": {
+    "passed": 8,
+    "failed": 0,
+    "files": 2
+  },
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "whitespacePassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "4058dba9790d8a0e627675d60e79235784da4be8b40c3836cf3ae41ff9c30d1e",
+  "builtIdentityMatches": true,
+  "openingPayableNativeAcceptance": false,
+  "compoundReplacementImplemented": false,
+  "allP34BranchesImplemented": false,
+  "p35PostingImplemented": false,
+  "p34AbsentAttemptRetirementImplemented": false,
+  "completeSourceReportExportRecoveryAccepted": false,
+  "maximumHistoryCapacityAccepted": false,
+  "closedPeriodAcceptance": false,
+  "ownerUiConnected": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

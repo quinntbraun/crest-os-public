@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 34000,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 91125.7647,
+  "artifactDirectory": ".local/owner-fee161-runtime-d2750c91-976a-4318-97dd-3e99567fb0de",
+  "rawProofSha256": "13abe016873dc02d2a48647b2ee7866dc6ee297ddca64a41b0423852d5602b44",
+  "baseSourceSchemaVersion": 162,
+  "registered": false,
+  "implementationFiles": [
+    {
+      "file": "src/bookkeeping/finance-account-http.ts",
+      "sha256": "4204f810ae824d38b7669963b6136b0f73140abb8d08779589652b5ff321d8e4"
+    },
+    {
+      "file": "src/bookkeeping/owner-custody-receipt-command.ts",
+      "sha256": "38f9bc2e77ad6bb685d43879e8a5a11ecacef68c4f6bd9a872eacbbaa4d6445e"
+    },
+    {
+      "file": "src/bookkeeping/custody-receipt-fee-capability.ts",
+      "sha256": "828e9ad1c82ef1731273a28e8ba507c00bc9f1c7585f2f68b55a893d2336d84b"
+    }
+  ],
+  "genuineMfaHttpSaveVerified": true,
+  "exactReplayWithoutDuplicatePosting": true,
+  "originalLookupVerified": true,
+  "absentRetirementBlocksDelayedSave": true,
+  "pausedAndRotatedEpochOriginalVerified": true,
+  "pausedSaveAndRetirementRefused": true,
+  "csrfOriginBindingAndStaleEpochRefused": true,
+  "normal162SourceConsistencyVerified": true,
+  "newFinancialEvents": 1,
+  "readOnlyLookupPostsNothing": true,
+  "responseLossTransportVerified": false,
+  "browserUiVerified": false,
+  "phoneVerified": false,
+  "productionRouteEnabled": false,
+  "normalEntryOptionsAvailable": false,
+  "registeredRecoveryAdmission": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false
+}

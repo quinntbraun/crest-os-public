@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 158,
+  "proposedSourceSchemaVersion": 159,
+  "file": "planning/proposals/owner_external_match159.sql",
+  "sha256": "5f70c27fe8c6f5c5821b3d71ba3239f6b9062c4c24f09beaddd74870d30d4107",
+  "newTables": [
+    "crest.owner_external_match_actions"
+  ],
+  "nativeSession": 48983,
+  "nativeArtifact": ".local/owner-external-match159-2f8b41f5-4609-4e6b-8405-5d0c94b5d6ff",
+  "nativeCasesPassed": 1,
+  "focusedUnitCasesPassed": 26,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "scope": "held159 proposed service permissions and normal-permission source catalog",
+  "feeBridgePending": true,
+  "receiptFeeBridgePending": false,
+  "remainingApprovedFeeFlowCoveragePending": true,
+  "completeFlowCoveragePending": true,
+  "sourceExportPending": true,
+  "independentRecoveryPending": true,
+  "normalRuntimeGrants": false,
+  "genuineHttpPending": true,
+  "ownerEditorPending": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": false,
+  "previousAcceptedStages": [
+    {
+      "sha256": "5ddbac4f09841f1c9003f78c2a6251e61270631c00ed31447da835d8b201fde3",
+      "nativeSession": 44555,
+      "nativeArtifact": ".local/owner-external-match159-39847cfd-d5ae-4922-8b0c-e9b4664eabea",
+      "scope": "two-source custody and personal funding matching with original recovery"
+    },
+    {
+      "sha256": "cffccba289047e8b4ef2c433912391f639969e4cc423c113b4bc68e597f9092c",
+      "nativeSession": 32631,
+      "nativeArtifact": ".local/owner-external-match159-0acd6c82-ad2c-480a-a943-2f8b4c4ad3c7",
+      "scope": "held custody and personal-funding matching plus net, gross/fee and separately identified receipt-fee entries with original recovery"
+    },
+    {
+      "sha256": "ec0446f7970de91ada0f9f6f2c90ae5798faa36eeed49415ed99bab3ae854d4b",
+      "nativeSession": 15987,
+      "nativeArtifact": ".local/owner-external-match159-1be19197-673f-4e25-a2cd-07b1f4d59c0f",
+      "scope": "held exact matching, net/gross/fee capacity, bounded protected workspace and paginated correction history"
+    },
+    {
+      "sha256": "0ebf98769fddb5e919a281ce49ae6881e14cf8684e1a8b146a643c78ba008245",
+      "nativeSession": 38781,
+      "nativeArtifact": ".local/owner-external-match159-b7fa5103-bf15-4480-9a98-5d7fbee75073",
+      "scope": "held matching workspace plus candidate business source formats and isolated encrypted recovery"
+    },
+    {
+      "sha256": "b83d92b91b74b6e9f902be2e12cb42a597416bbdd786c127a848b10c1a603239",
+      "nativeSession": 23028,
+      "nativeArtifact": ".local/owner-external-match159-522260cc-c9a8-4c96-b475-53bba5e227a2",
+      "scope": "held matching and source consistency, retired identity reservations and first-use zero history"
+    },
+    {
+      "sha256": "b83d92b91b74b6e9f902be2e12cb42a597416bbdd786c127a848b10c1a603239",
+      "nativeSession": 22312,
+      "nativeArtifact": ".local/owner-external-match159-107961e9-4b46-4725-b62c-ff529b055697",
+      "scope": "held matching with restricted backup-reader financial/original/schema controls and full source-reference recovery"
+    }
+  ],
+  "workspaceReadersAccepted": true,
+  "historyReadersAccepted": true,
+  "workspaceWriterWaitRefreshAccepted": true,
+  "parts": [
+    {
+      "file": "planning/proposals/owner_external_match159_core.sql",
+      "sha256": "cffccba289047e8b4ef2c433912391f639969e4cc423c113b4bc68e597f9092c"
+    },
+    {
+      "file": "planning/proposals/owner_external_match159_workspace.sql",
+      "sha256": "92d899af14ec7cea44e7050cf3682305845e334abc26f2df22f6a5ed1fb07b3a"
+    },
+    {
+      "file": "planning/proposals/owner_external_match159_source.sql",
+      "sha256": "6f63fcbc451b03e573950daf1b198bf5f71a8162671e5bc10a7e0501a285edca"
+    },
+    {
+      "file": "planning/proposals/owner_external_match159_runtime.sql",
+      "sha256": "4a8f8b0035f3c3e3d0d2a19a137654d6f457f2ca445044d4e95984b3fd709daf"
+    }
+  ],
+  "nativeAcceptancePending": false,
+  "businessSourceFormatsAccepted": true,
+  "neutralBusinessReimportAccepted": true,
+  "candidateIndependentEncryptedRestoreAccepted": true,
+  "businessSourceCount": 214,
+  "instanceSourceInventoryCount": 236,
+  "defaultInstanceExportPending": true,
+  "offlineMatchingConsistencyPending": false,
+  "offlineMatchingConsistencyAccepted": true,
+  "sourceIntegrityMutationCasesPassed": 26,
+  "retiredIdentityReservationAccepted": true,
+  "emptyMatchingWorkspaceAccepted": true,
+  "restrictedRecoveryControlsAccepted": true,
+  "olderDefaultCannotSkipMatching": true,
+  "matchingDeclaredForeignKeysVerified": 5,
+  "proposedRuntimeGrants": true,
+  "normalPermissionCatalogAccepted": true,
+  "baseRegistrySha256": "1d30f9f56e3105c66da0766588458d3ac59764f9897c972dc1e431f6c9fee2ad",
+  "runtimeAuditHttpPending": true,
+  "fixtureSeedGrantsRestored": true,
+  "sourceRegistrationReference": "planning/OWNER_EXTERNAL_MATCH159_ADOPTION.json"
+}

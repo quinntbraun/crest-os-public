@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 78640,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 82134.633,
+  "artifactDirectory": ".local/owner-fee161-runtime-74fa8450-1d36-465b-b116-24b8d66f6325",
+  "rawProofSha256": "9a2d22c84f3f5cab1b8019de23430a158b5902bcbddf54dad830b72b2bff4df4",
+  "baseSourceSchemaVersion": 162,
+  "registered": false,
+  "proposalFiles": [
+    {
+      "file": "planning/proposals/owner_custody_interval163_inventory.sql",
+      "sha256": "66b034d91842dbb2c28a95d41384a1f1ebcf96caeddb245be091811ee8e31ac3"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_boundaries.sql",
+      "sha256": "bd2d06e6945082fe9ffc61d04d61f11b3124b110c99c109953c170148bc6e4ee"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval163_matching.sql",
+      "sha256": "0ab883e6c6ded79f9f4a47c2ffef587386492054e8d2daba019febd8f9757e7b"
+    }
+  ],
+  "actualOriginalCapitalReturnAndOneCentCorrectionVerified": true,
+  "originalMatchReceiptPreserved": true,
+  "sameRevisionCorrectionChangesMatchingState": true,
+  "affectedRangeCents": "1",
+  "matchingStates": [
+    "source_changed",
+    "stale",
+    "unmatched"
+  ],
+  "actualTypedConsumerReplayVerified": true,
+  "fiveAlteredActualCapturesRefused": true,
+  "selectedDateBookLotJournalControlsVerified": true,
+  "start": {
+    "on": "2026-06-30",
+    "bookCents": "100",
+    "remainingLotCents": "100",
+    "controlBalanceCents": "100",
+    "lotCount": 1,
+    "rangeCount": 0,
+    "lotSourceSha256": "035ad87bce8ad77ff73c5d0517e22b6d6d66ea7d6e09abb21df000b35cd35e2f",
+    "journalSourceSha256": "ecc6927a2429337b50dc9ab10463a7cd3a3d9ac3fbf836f6648b726e30d47340",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "end": {
+    "on": "2026-07-31",
+    "bookCents": "98",
+    "remainingLotCents": "98",
+    "controlBalanceCents": "98",
+    "lotCount": 1,
+    "rangeCount": 6,
+    "lotSourceSha256": "70b0969d4c5666b5c90db7e21171ee04f4a757bf35f02e557e3374c60102a354",
+    "journalSourceSha256": "ece3fd05103b36c10db5fba3bca1a8ffdd18ac6c1e4e50f1c8b0d454c9351442",
+    "lotsAndControlTie": true,
+    "currentRangeHistoryVerified": true
+  },
+  "populatedRestoreRangeBranchVerified": true,
+  "populatedEmbeddedReceiptBranchVerified": false,
+  "pausedReadVerified": true,
+  "foreignExpiredAndInvalidWindowRefused": true,
+  "financialEventsUnchangedByReads": true,
+  "explicitTypedCorrectionPostedInFixture": true,
+  "fixtureGrantRevoked": true,
+  "sourceCompletenessVerified": false,
+  "fullFlowAliasFeeCoverageVerified": false,
+  "openingCompletenessVerified": false,
+  "externalCoverageVerified": false,
+  "closeAuthorized": false,
+  "normalApplicationRoute": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false
+}

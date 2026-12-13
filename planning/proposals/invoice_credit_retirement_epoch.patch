@@ -1,0 +1,68 @@
+diff --git a/src/bookkeeping/finance-account-http.ts b/src/bookkeeping/finance-account-http.ts
+--- a/src/bookkeeping/finance-account-http.ts
++++ b/src/bookkeeping/finance-account-http.ts
+@@ -2018,7 +2018,7 @@
+      const value=await query('SELECT crest_commands.retire_fictional_invoice_credit('+authority+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::text) AS result',
+       [...args,input.reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.invoiceCreditId,input.reason]);
+      const parsed=parseInvoiceCreditResult(value,businessId,reference);
+-     check(parsed.state!=='absent'&&(parsed.state!=='retired'||parsed.receipt.reviewEpoch===input.reviewEpoch));
++     check(parsed.state!=='absent');
+      return {value:value as object,state:parsed.state};
+     },signal);
+     return privateJsonResponse(result.value,result.state==='conflict'?409:200);
+diff --git a/tests/unit/invoice-credit-retirement-epoch-http.test.ts b/tests/unit/invoice-credit-retirement-epoch-http.test.ts
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/invoice-credit-retirement-epoch-http.test.ts
+@@ -0,0 +1,51 @@
++import {createHash,randomBytes,randomUUID} from 'node:crypto';
++import {beforeEach,expect,it,vi} from 'vitest';
++import {transportFixture} from '../support/transport';
++
++vi.mock('server-only',()=>({}));
++const calls=vi.hoisted(()=>({csrf:vi.fn(),admit:vi.fn(),verify:vi.fn(),context:vi.fn(),read:vi.fn(),write:vi.fn(),transaction:vi.fn()}));
++vi.mock('../../src/security/session-request-guard.ts',()=>({createSessionCsrfVerifier:()=>calls.csrf}));
++vi.mock('../../src/security/session-request-admission.ts',()=>({createSessionRequestAdmission:()=>calls.admit}));
++vi.mock('../../src/security/session-lifecycle.ts',()=>({createSessionLifecycle:()=>({verify:calls.verify})}));
++vi.mock('../../src/security/business-settings-context.ts',()=>({createBusinessSettingsContextReader:()=>calls.context}));
++vi.mock('../../src/security/session-database.ts',()=>({financePreviewDatabase:()=>Object.assign(calls.read,{commandTransaction:calls.transaction})}));
++import {createFinanceAccountHttp,financeAccountPrefix} from '../../src/bookkeeping/finance-account-http.ts';
++
++const origin='https://crest.example.com',businessId=randomUUID(),sessionId=randomUUID(),reviewEpoch=randomUUID();
++const reference={operationId:randomUUID(),recoveryEpoch:randomUUID(),invoiceCreditId:randomUUID()};
++const reason='Synthetic confirmed absent invoice credit';
++const retired={state:'retired',receipt:{schemaVersion:1,businessId,operationId:reference.operationId,
++ invoiceCreditId:reference.invoiceCreditId,originalEpoch:reference.recoveryEpoch,reviewEpoch:reference.recoveryEpoch,reason}};
++const config={origin,businessId,environment:'test' as const,ingress:{kind:'direct' as const},connectionString:'postgresql://owner@127.0.0.1/fixture'};
++const flags={fixedMappings:true,taxProfiles:true,categoryMappings:true,moneyChannels:true,invoicePreparation:true,
++ invoiceDrafts:true,invoiceIssueTaxReview:true,invoiceIssue:true,directReceipts:true,sameDayExpenses:true,trialBalance:true,
++ paymentCorrections:true,fundApplications:true,heldTips:true,invoiceCredits:true};
++const binding=createHash('sha256').update('crest.finance.account.edit.v1\0').update(businessId).update('\0').update(sessionId).digest('base64url');
++const cookie='__Host-crest_session='+randomBytes(32).toString('base64url');
++const run=()=>createFinanceAccountHttp(config,'postgresql://finance@127.0.0.1/fixture',{} as never,{} as never,flags)(
++ new Request(origin+financeAccountPrefix+'invoice-credit-retire',{method:'POST',headers:{origin,'content-type':'application/json',cookie,'X-Crest-Edit-Binding':binding},
++ body:JSON.stringify({reference,reviewEpoch,reason})}),transportFixture());
++
++beforeEach(()=>{
++ vi.resetAllMocks();calls.csrf.mockResolvedValue(sessionId);calls.admit.mockResolvedValue(true);
++ calls.verify.mockResolvedValue({sessionId,actorId:randomUUID(),provider:{issuer:'https://provider.example.com/auth/v1',subject:randomUUID(),sessionId:randomUUID(),expiresAt:Date.now()+60_000}});
++ calls.context.mockResolvedValue({forServer:()=>({recoveryEpoch:reviewEpoch,writeState:'ready'})});
++ calls.transaction.mockImplementation(work=>work(calls.write));calls.write.mockResolvedValue(retired);
++});
++
++it('preserves the original retirement receipt while authorizing the request with the current epoch',async()=>{
++ const response=await run();expect(response.status).toBe(200);expect(await response.json()).toEqual(retired);
++ expect(calls.transaction).toHaveBeenCalledOnce();expect(calls.write).toHaveBeenCalledOnce();
++ expect(calls.write.mock.calls[0]?.[1].slice(7)).toEqual([businessId,reviewEpoch,reference.operationId,reference.recoveryEpoch,reference.invoiceCreditId,reason]);
++ expect(calls.read).not.toHaveBeenCalled();
++});
++
++it.each(['businessId','operationId','invoiceCreditId','originalEpoch','reviewEpoch'] as const)('rejects a malformed or mismatched %s in the recorded receipt',async field=>{
++ calls.write.mockResolvedValue({...retired,receipt:{...retired.receipt,[field]:field==='reviewEpoch'?'not-an-epoch':randomUUID()}});
++ const response=await run();expect(response.status).toBe(503);expect(await response.json()).toEqual({error:'FINANCE_ACCOUNT_OUTCOME_UNKNOWN'});
++ expect(calls.write).toHaveBeenCalledOnce();
++});
++
++it('refuses an absent outcome after retirement without another attempt',async()=>{
++ calls.write.mockResolvedValue({state:'absent'});expect((await run()).status).toBe(503);expect(calls.write).toHaveBeenCalledOnce();
++});

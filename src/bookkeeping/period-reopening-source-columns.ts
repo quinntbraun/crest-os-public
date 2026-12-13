@@ -1,0 +1,3 @@
+import {ownerCustodyInitialReviewBusinessSourceInventory} from './owner-custody-initial-review-source-columns.ts';
+export const periodReopeningSource=Object.freeze({source:'crest.accounting_period_reopenings',columns:Object.freeze(["id","business_id","period_id","locked_generation","reopened_generation","prior_lock_id","new_lock_id","prior_lock_snapshot","prior_lock_sha256","period_scope","reconciliation_heads","invalidated_reconciliations","draft_copies","reason","operation_id","recovery_epoch","created_by","created_at"])});
+export const periodReopeningBusinessSourceInventory=Object.freeze([...ownerCustodyInitialReviewBusinessSourceInventory,periodReopeningSource]);

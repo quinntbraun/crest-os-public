@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 160,
+  "proposedSourceSchemaVersion": 161,
+  "proposalSha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789",
+  "sourceCount": 236,
+  "businessSourceCount": 214,
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1742,
+    "sha256": "d88157d83f57f4cae0cea0777b9800204d1d3a0e6f53c2cf11bd8a1510722365",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19300,
+    "sha256": "0fd246f6576a09f4acae693145f79be8f3e39e4bfb0f19946e31a0eae13b3f9c",
+    "completeBackup": false
+  },
+  "nativeSession": 73102,
+  "nativeArtifact": ".local/owner-custody-fee161-8c2b3aa8-528b-4931-97b0-5f06faad5b38",
+  "temporaryCommandGrantsRemoved": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": false
+}

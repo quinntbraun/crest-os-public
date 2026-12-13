@@ -1,0 +1,15 @@
+{
+  "source": "8a0eae25a7da631a6adcaed31f157ed825e272e1",
+  "sourceSchemaVersion": 176,
+  "candidateRevision": 4,
+  "migrationVersion": "20270531185600",
+  "migrationName": "unclassified_resolution_reference_recovery",
+  "sha256": "bf395be291a0b3ced440db82c4daf1c68737c35004ac9211635cb5c579cbe8b1",
+  "registered": false,
+  "productionActivation": false,
+  "registrySha256": "fc848e5a19b954b030d7f9147c4eeedc1c032cbc501d52daaa23698586a0fe6a",
+  "routineCount": 2098,
+  "routineSha256": "fcfbc19178c5e87f9b5ffa4954299d5d675feec278f16073656bc14eca266e09",
+  "rawRoutineSha256": "a1c79ce4b8159524e469df2e114727c4ced3f6e438d448a744752db06c7c3053",
+  "sourceSha256": "75d237efde6291fe0e79cc6c229cefff7c042aaa609e4f4a124a6954fff4dc4b"
+}

@@ -1,0 +1,17 @@
+{
+  "profile": "crest.current-period-closing171-assembly.v1",
+  "baseSourceSchemaVersion": 170,
+  "baseRegistrySha256": "13ae52c66954fdc7914c12b00113f98781e9da9abe6acce859aaac7d7e76368f",
+  "predecessorAssemblySha256": "62400838c0ec3539dd94b53ae9945cd3a087f662cbde7bc7406f3eb3c48a84b8",
+  "acceptedFragmentCount": 23,
+  "adaptedInstallationGuards": 8,
+  "proposal": "planning/proposals/20270528185400_period_closing_current.sql",
+  "migrationVersion": "20270528185400",
+  "migrationName": "period_closing_current",
+  "byteSize": 244160,
+  "sha256": "c23dcb79f03e588da4293d7a75afa538fc540e0930347c0fbda87794569b7828",
+  "registered": false,
+  "normalRuntimeAdmission": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

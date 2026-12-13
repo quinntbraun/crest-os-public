@@ -1,0 +1,116 @@
+{
+  "checkedAt": "2026-12-02T21:05:05.528Z",
+  "releaseBase": "35ca8583f5e89972bdc4eae3a3ab76e2011e769e",
+  "heldParent": "0bfc4a0db7b767e15eb47f54e7a5de9a82b3d696",
+  "status": "registered_in_isolated_candidate_not_release_accepted",
+  "sourceSchemaVersion": 171,
+  "migrationRegistrySha256": "46b3fb0e06eab12bbb0caf41b14bedb67204c15f8ed361f922e4014f4e6b086e",
+  "previous170MigrationBytesUnchanged": true,
+  "normalRestrictedSourceCapture": {
+    "sources": 243,
+    "csvFilesAndSidecars": 247,
+    "financialControls": true,
+    "originalInventory": true,
+    "databaseInventory": true,
+    "fullRelationshipChecks": true,
+    "neutralReimport": true
+  },
+  "normalPgDumpRestoredSchema": {
+    "objectCount": 19998,
+    "sha256": "a44ad6ea886a04079059ad7c793fb64baba639d1e8fa306a5e7fccaf1ae464a3",
+    "heldNormalizationOverride": false
+  },
+  "native": {
+    "pass": 6,
+    "fail": 0,
+    "logSha256": "b9af94fd697ffb55b128124e1aad2552b322bf692e0ca58fef89bd4c89495439"
+  },
+  "focusedUnits": {
+    "pass": 18,
+    "fail": 0
+  },
+  "fullTypecheck": true,
+  "affectedLint": true,
+  "canonicalBaselineAnd12Amendments": true,
+  "all171MigrationHashesVerified": true,
+  "fullUnits": true,
+  "fullHostedAcceptance": false,
+  "fullApplicationWorkerRecovery": false,
+  "productionActivation": "blocked",
+  "completeBackup": false,
+  "realCustomersImported": 0,
+  "remaining": [
+    "retain successful fresh combined native evidence before release",
+    "actual171 application and trusted worker recovery",
+    "normal owner closing workflow permissions and browser acceptance",
+    "remaining full V1 financial and operator requirements"
+  ],
+  "historical170FixturesFrozen": true,
+  "ciWiring": {
+    "requiredAccountingNativeFiles": 7,
+    "exactHistoricalDatabasePartitionCommandsPreserved": true,
+    "actualApplicationWorkerAccountingAssertionsRetained": true,
+    "actualPackageRecoveryRun": false
+  },
+  "combinedNative": {
+    "pass": 16,
+    "fail": 0,
+    "cancelled": 1,
+    "logSha256": "b976aa6f64979ec5fc7cfe9371109a4aad90f34d6e5554cb400ad7f97c6650a7",
+    "workflowTimeoutMs": 240000,
+    "observedWorkflowDurationMs": 1303351.8975,
+    "sleepEventLocal": "2026-12-02T16:19:32-05:00",
+    "wakeEventLocal": "2026-12-02T16:40:49-05:00",
+    "isolatedUnchangedDeadlineWorkflow": {
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "durationMs": 32010.1769,
+      "logSha256": "b7c4e48796e327d7ed228c06a7d59461039e889c945be8e6351aca7a93b2c4c6"
+    },
+    "combinedRunFullyPassed": false
+  },
+  "fullUnitDiagnostic": {
+    "total": 11782,
+    "pass": 11777,
+    "fail": 5,
+    "source": "73d0c6843ce76fa6b765f64ffd807822b6058cf6",
+    "snapshot": "C:/Users/quinn/.codex/worktrees/crest-hosting-acceptance/d169-74PIFm/.local/registered171/source",
+    "report": "C:/Users/quinn/.codex/worktrees/crest-hosting-acceptance/d169-74PIFm/.local/registered171/source/.local/registered171-all-units.json"
+  },
+  "rootFollowup": {
+    "specificExistingFilesApproved": 4,
+    "priorCoverage242RowsAndOrderPreserved": true,
+    "closingTableSoleAddition": true,
+    "focusedPass": 19,
+    "focusedFail": 0,
+    "affectedLint": true,
+    "fullUnitRerun": "passed at3cb1838e before this review/test integration",
+    "actualAppWorkerRecovery": "pending"
+  },
+  "fullUnitProof": {
+    "source": "3cb1838e7deb567448e121eb451c6d4241527e46",
+    "total": 11783,
+    "pass": 11783,
+    "fail": 0
+  },
+  "managed171AtomicInstallation": {
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "durationMs": 106403.684,
+    "ownerAndMfaPreserved": true,
+    "lateFailureRollsBack": true,
+    "maxConnections": 60,
+    "maxLocksPerTransaction": 64,
+    "maxPreparedTransactions": 0,
+    "productionDatabaseChanged": false
+  },
+  "reviewCssCorrection": {
+    "specificallyApproved": true,
+    "reviewPass": 31,
+    "chromiumWebkitPass": 2,
+    "privacyAndSizeBoundsPreserved": true,
+    "dependencyChanges": false
+  }
+}

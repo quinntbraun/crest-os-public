@@ -1,0 +1,27 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "baseSourceSchemaVersion": 158,
+  "proposedSourceSchemaVersion": 159,
+  "baseRegistrySha256": "1d30f9f56e3105c66da0766588458d3ac59764f9897c972dc1e431f6c9fee2ad",
+  "proposedRegistrySha256": "fea4f25ca03879bb4b3dc248e8f7ff02f2176e706075fa8333f06aa86364324e",
+  "migrationFile": "20270519185000_owner_external_matching.sql",
+  "migrationSha256": "5f70c27fe8c6f5c5821b3d71ba3239f6b9062c4c24f09beaddd74870d30d4107",
+  "runtimeGrantsApplied": true,
+  "fixtureSeedGrantsRestored": true,
+  "restrictedReader": true,
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1728,
+    "sha256": "6731c6a7f9fc5722a957c0c26819dd3af613dea3622c251357f797cf07d42e34",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19279,
+    "sha256": "8f7807dac9b8fc98fb5be2cf8bad8be74e38a40b9140423c5d6fee3a51a10258",
+    "completeBackup": false
+  },
+  "nativeSession": 48983,
+  "artifact": ".local/owner-external-match159-2f8b41f5-4609-4e6b-8405-5d0c94b5d6ff"
+}

@@ -1,0 +1,17 @@
+import 'server-only';
+import {customerUuid,exactCustomerObject as exact} from '../../customer/customer-contract.ts';
+import {financeAccountReviewReason as note} from '../finance-account-contract.ts';
+import {parseSupplierCancellationReference,parseSupplierCancellationInput,supplierCancellationInputMatches,parseSupplierCancellationOutcome,supplierCancellationInputBody} from './supplier-draft-cancellation-contract.ts';
+type Query=(sql:string,args:unknown[])=>Promise<unknown>;
+const auth='$1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid';
+function require(v:unknown):asserts v{if(!v)throw Error('SUPPLIER_CANCEL_REVIEW_REQUIRED');}
+function scope(args:readonly unknown[],business:string){require(args.length===8&&customerUuid(business)&&args[7]===business);}
+export async function recoverSupplierCancellation(query:Query,args:readonly unknown[],business:string,input:unknown){scope(args,business);const ref=parseSupplierCancellationReference(input);return parseSupplierCancellationOutcome(await query('SELECT crest_commands.lookup_fictional_supplier_draft_cancellation('+auth+',$9::uuid,$10::uuid,$11::uuid,$12::bigint) AS result',[...args,ref.recoveryEpoch,ref.operationId,ref.billId,ref.revision]),business,ref);}
+// The caller owns the transaction; acknowledge a result only after COMMIT succeeds.
+export async function saveSupplierCancellation(query:Query,args:readonly unknown[],business:string,epoch:string,input:unknown){
+ scope(args,business);require(customerUuid(epoch));const save=parseSupplierCancellationInput(input),ref=save.reference;require(ref.recoveryEpoch===epoch);
+ const locked=await query('SELECT crest_commands.lock_fictional_supplier_draft_cancellation('+auth+',$9::uuid) AS result',[...args,epoch]);require(exact(locked,['actorId','businessId','sessionId','recoveryEpoch','capability'])&&locked.actorId===args[2]&&locked.businessId===business&&locked.sessionId===args[1]&&locked.recoveryEpoch===epoch&&locked.capability==='finance.post');
+ const matches=(r:Extract<ReturnType<typeof parseSupplierCancellationOutcome>,{state:'committed'}>['receipt'])=>require(supplierCancellationInputMatches(r,save)),original=await recoverSupplierCancellation(query,args,business,ref);if(original.state==='committed'){matches(original.receipt);return original;}require(original.state==='absent');
+ const result=parseSupplierCancellationOutcome(await query('SELECT crest_commands.cancel_fictional_supplier_bill_draft('+auth+',$9::uuid,$10::uuid,$11::jsonb) AS result',[...args,epoch,ref.operationId,JSON.stringify(supplierCancellationInputBody(save))]),business,ref);require(result.state==='committed'||result.state==='conflict');if(result.state==='committed'){matches(result.receipt);require(result.receipt.actorId===args[2]);}return result;
+}
+export async function retireSupplierCancellation(query:Query,args:readonly unknown[],business:string,reviewEpoch:string,input:unknown,reason:string){scope(args,business);require(customerUuid(reviewEpoch)&&note(reason));const ref=parseSupplierCancellationReference(input),result=parseSupplierCancellationOutcome(await query('SELECT crest_commands.retire_fictional_supplier_draft_cancellation('+auth+',$9::uuid,$10::uuid,$11::uuid,$12::uuid,$13::bigint,$14::text) AS result',[...args,reviewEpoch,ref.recoveryEpoch,ref.operationId,ref.billId,ref.revision,reason]),business,ref);require(result.state==='committed'||result.state==='retired'||result.state==='review_required');return result;}

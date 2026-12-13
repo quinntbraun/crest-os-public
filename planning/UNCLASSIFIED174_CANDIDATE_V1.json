@@ -1,0 +1,18 @@
+{
+ "profile":"crest.unclassified174-historical-candidate.v1",
+ "source":"12b4293102b223a3abc68f8559b1d22d33a9304b",
+ "schemaVersion":174,
+ "registered":false,
+ "migrationSha256":"3c1c2b74a46d41dbfa602d6f25ef65c83177d4ad2aaaf5f81bb785a582421192",
+ "registrySha256":"186e0635c78a1291e9a784152ece798748b1bf11164d04b0f7476427eb7cd8f5",
+ "routineCount":2083,
+ "routineSha256":"6eed6dcb5bbdd469059bf7d6b6e5d46bf5e43a6e5e1822563e6dfa6db3ad7e17",
+ "schemaObjectCount":20813,
+ "schemaSha256":"5e39223fcf753b0f3842ea637669132d3dd18228ee349180416d9a3b31b23a45",
+ "retainedEvidence":".local/unclassified174-source-restoration-r1.log",
+ "amendmentReason":"Add a narrow version/name-only runtime reader instead of granting the finance connection access to migration SQL; repeat all candidate checks on the amended source",
+ "original19FinancialPartsUnchanged":true,
+ "evidenceTransferredToAmendedSource":false,
+ "normalRuntimeAdmission":false,
+ "productionActivation":false
+}

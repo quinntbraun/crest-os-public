@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "code": "5000",
+      "name": "Synthetic ordinary supplies cost",
+      "active": true,
+      "section": "expense",
+      "accountId": "951c847b-f741-452a-a6d3-e0d8ed548631",
+      "debitCents": "95",
+      "creditCents": "41",
+      "incomeCents": "-54"
+    },
+    {
+      "code": "5300",
+      "name": "Synthetic unknown-money 5300",
+      "active": true,
+      "section": "expense",
+      "accountId": "f6ab3399-696b-45d6-b786-5f243176d6e5",
+      "debitCents": "100",
+      "creditCents": "0",
+      "incomeCents": "-100"
+    },
+    {
+      "code": "6200",
+      "name": "Synthetic reviewed depreciation_expense",
+      "active": true,
+      "section": "expense",
+      "accountId": "7c79dcce-7d68-4e8b-a9ab-9d05b355653c",
+      "debitCents": "9",
+      "creditCents": "4",
+      "incomeCents": "-5"
+    }
+  ],
+  "fromOn": "2026-11-01",
+  "controls": {
+    "feeSourcesTie": true,
+    "taxPayableTie": true,
+    "ledgerBalanced": true,
+    "receivablesTie": true,
+    "ownerSourcesTie": true,
+    "customerFundsTie": true,
+    "moneyMovementsTie": true,
+    "openingSourcesTie": true,
+    "supplierPayablesTie": true,
+    "unclassifiedSourcesTie": true,
+    "capitalRecognitionSourcesTie": true
+  },
+  "coverage": {
+    "complete": false,
+    "templates": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10",
+      "P11",
+      "P12",
+      "P14",
+      "P15",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P21",
+      "P31",
+      "P25",
+      "P32",
+      "P33",
+      "P34",
+      "P27"
+    ],
+    "reconciliationVerified": false,
+    "openingBalancesIncluded": false
+  },
+  "currency": "USD",
+  "suspense": {
+    "unresolvedOutflowCents": "2",
+    "unresolvedOutflowCount": "1"
+  },
+  "timeZone": "UTC",
+  "throughOn": "2026-11-30",
+  "businessId": "629c846a-4afd-4a3d-a8d0-903431b3657e",
+  "observedAt": "2026-12-07T11:03:16.331310Z",
+  "coverageStart": "2026-11-01",
+  "schemaVersion": 7,
+  "netIncomeCents": "-159"
+}

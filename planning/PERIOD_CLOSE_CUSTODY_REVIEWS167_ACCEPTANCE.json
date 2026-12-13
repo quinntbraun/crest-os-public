@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-29",
+  "parentSource": "ae97b257",
+  "candidateFile": "planning/proposals/period_close_custody_reviews167.sql",
+  "candidateSha256": "4ac25f98b6929a1a8f4cd1fac6f86d1df6e3b0fbcd1b69f2b0fcb225bb064a84",
+  "native": {
+    "session": 83355,
+    "directory": ".local/owner-fee161-runtime-812fcb15-3559-4a4d-aee3-066d86931c58",
+    "status": "passed",
+    "durationMs": 400634.7887,
+    "totalDurationMs": 402157.3778,
+    "reviewCount": 1,
+    "nativeReviewFamilies": [
+      "interval"
+    ],
+    "nativeReviewCurrent": false,
+    "allRelevantChannelVersionsAndUnsupersededHeadsExact": true,
+    "ordinaryRoleDenials": true,
+    "foreignExpiredAndStaleGenerationRefused": true,
+    "timezoneAndDateStyleIndependent": true,
+    "noFinancialPosting": true,
+    "all218CsvSourcesAnd221WorkbookSheetsAndNeutralSqlExact": true
+  },
+  "focused": {
+    "tests": 19,
+    "files": 3,
+    "passed": true,
+    "typeCheckingPassed": true,
+    "affectedLintPassed": true,
+    "initialOriginalRecalculationAndPartialCoverage": true,
+    "ordinaryMatchedPositiveAndPredecessorInvalidation": true
+  },
+  "editor": {
+    "scopeBoundReadinessImplemented": true,
+    "realBrowserTargetSurvivesNextPaint": true,
+    "keeperAndTargetRemainSelected": true,
+    "realLostCommittedResponseAndOriginalRecovery": true,
+    "privateClearingAnd3901440AccessibilityRetained": true
+  },
+  "earlierFailure": {
+    "session": 97734,
+    "directory": ".local/owner-fee161-runtime-a3628571-16e6-40c2-91d6-0294be6f6da3",
+    "durationMs": 295278.3109,
+    "newReaderReached": false,
+    "failure": "Existing supplier editor target cleared while keeper remained selected; Compare original bills disabled",
+    "fix": "Bind editable readiness to current reset scope"
+  },
+  "limitations": {
+    "initialSqlBranchPositiveNativeAcceptance": false,
+    "nativeMatchedPositiveForNewReader": false,
+    "ownerCloseHttpOrUiConnected": false,
+    "allRelevantAccountsReconciled": false,
+    "sourceCompletenessVerified": false,
+    "historicalMembershipCompletenessVerified": false,
+    "lockAuthorized": false,
+    "normal167Registered": false,
+    "fullProductionBuildAccepted": false,
+    "ownerInstallation": false,
+    "realUseReady": false
+  }
+}

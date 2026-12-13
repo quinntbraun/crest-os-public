@@ -1,0 +1,121 @@
+{
+  "profile": "crest.customer-import160-rehearsal.v1",
+  "checkedAt": "2026-12-03T17:16:58.346Z",
+  "sourceSchemaVersion": 172,
+  "frozenRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+  "proof": {
+    "syntheticOnly": true,
+    "sourceSchemaVersion": 172,
+    "genuineProviderMfa": true,
+    "actualReactHttps": true,
+    "customers": 160,
+    "phones": 159,
+    "emails": 4,
+    "vehicles": 42,
+    "sourceNotes": 76,
+    "stableIdentities": 202,
+    "uiDecisionSample": 1,
+    "additionalDecisionsPreparedByVerifiedFixtureCommands": 159,
+    "approvalAndApplicationThroughUi": true,
+    "backgroundQueue": true,
+    "reloadDoesNotDuplicate": true,
+    "noInferredCustomerSince": true,
+    "noOwnershipInferred": true,
+    "noFinancialEvents": true,
+    "viewportWidths": [
+      390,
+      1440
+    ],
+    "axeViolations": 0,
+    "realCustomersImported": 0,
+    "productionActivation": false
+  },
+  "proofSha256": "c2aa5b10fbe9f8e5a3802b59f092d437237d424ba5f3ee7857dbd40e5c69cfd6",
+  "focusedCurrentCase": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 94707.1658
+  },
+  "unchangedExistingImportJourney": {
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 62083.7494
+  },
+  "source": [
+    {
+      "path": "tests/support/customer-import160-browser.mjs",
+      "sha256": "0de3a9257281689b7a7329b7c7cacb75ea34c53aa8f13b882f2490139d230751"
+    },
+    {
+      "path": "tests/support/source-export-browser-fixture.mjs",
+      "sha256": "d4e1eef85819c9f5747ea1367d3863be723bb219af40f4d8b2f41c572ae5ddb6"
+    },
+    {
+      "path": "tests/integration/legacy-contact-csv-review-browser.test.mjs",
+      "sha256": "7fd8c343e4a34649d387c435f17c21c470b09c8eaaa0d9ff27260b59891ca71c"
+    }
+  ],
+  "records": [
+    {
+      "path": ".local/customer-import160-crm.log",
+      "sha256": "70149a2f1119c354de4ae7d7085c9177a217adad9d2326d32bed7d89651c3e07"
+    },
+    {
+      "path": ".local/customer-import-existing-browser.log",
+      "sha256": "33215af70e6d124dbce9cb2c7e4811947188a23ed7bfdadca45570212228f075"
+    }
+  ],
+  "captures": [
+    {
+      "viewportWidth": 390,
+      "path": ".local/review/customer-import160-61cbad5b-35c0-4464-b3dd-9618cecd44d1/results-390.png",
+      "sha256": "898ed0a34421552745b0e9feaaa1462841ee460a1013be75c31fca44935d3a5c"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": ".local/review/customer-import160-61cbad5b-35c0-4464-b3dd-9618cecd44d1/results-1440.png",
+      "sha256": "3743d478aad46f8613536d14f733b0533d3443af03358ff3355b3ef658508254"
+    },
+    {
+      "viewportWidth": 390,
+      "path": ".local/review/customer-import160-61cbad5b-35c0-4464-b3dd-9618cecd44d1/crm-0-390.png",
+      "sha256": "8e0c48f67fc80584a0b7c837067c53ef1e5be720ada71004ea2b4d0544f7f860"
+    },
+    {
+      "viewportWidth": 390,
+      "path": ".local/review/customer-import160-61cbad5b-35c0-4464-b3dd-9618cecd44d1/crm-100-390.png",
+      "sha256": "a7eb0e37fb5ac15dc51f35a873d85f3c9350e973980f7735ce664d1c2caba367"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": ".local/review/customer-import160-61cbad5b-35c0-4464-b3dd-9618cecd44d1/crm-159-1440.png",
+      "sha256": "1b83e2b809e57f8b95921f5687303d343e17be5ad0018251ad53fbbc3addc0e3"
+    }
+  ],
+  "fullHostedAcceptance": false,
+  "physicalPhone": false,
+  "realUseReady": false,
+  "realCustomersImported": 0,
+  "newSpend": 0,
+  "crmRecordAcceptance": {
+    "sampledCustomers": 3,
+    "searchModes": [
+      "email",
+      "phone",
+      "name"
+    ],
+    "actualCustomerEditor": true,
+    "rawPhoneAndEmailPreserved": true,
+    "sourceNotesPreserved": true,
+    "unknownValuesRemainUnknown": true,
+    "customerRowsUnchangedByInspection": true,
+    "axeViolations": 0,
+    "viewportWidths": [
+      390,
+      1440
+    ],
+    "physicalPhone": false
+  }
+}

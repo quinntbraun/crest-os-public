@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "sourceSchemaVersion": 164,
+  "nativeSession": 17283,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 189696.1408,
+  "artifactDirectory": ".local/owner-fee161-runtime-eecabf5e-5814-4351-96f3-928c585912d2",
+  "rawProofSha256": "6a58f651f2e93b2164a76eca465f72a4bd5836ee0687bde494735e9aa444ee03",
+  "sourceCommit": "9df8f6ba58e9ae0e7c1452ce51f795c9ccf311b9",
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "309f7e603bf1c6e26ac3e1fdb3b7ad338d963170",
+    "sourceContentSha256": "309f7e603bf1c6e26ac3e1fdb3b7ad338d963170746193cdb60d1acbd3937c5f",
+    "migrationRegistrySha256": "1fa6e3bf19a7fc40999dc434a66a227dd0f39ecca32f6d0d521e8586b7041b57",
+    "sourceSchemaVersion": 164
+  },
+  "containerImageId": "sha256:53499c13b2b95065b58700b06654cdd4cf82172fb320fcb81263e438ab8ec0d1",
+  "distributionDirectory": ".local/registered164-9df8f6ba-distribution",
+  "imageArchive": {
+    "file": "crest-os-image.tar",
+    "byteSize": 247286272,
+    "sha256": "d336a06cd0d3d3c7d4f055fc77446cf850867328686506213f099ab2b00b2720"
+  },
+  "sourceArchive": {
+    "file": "crest-os-source.tar",
+    "byteSize": 65331200,
+    "sha256": "f1a8ea403f050f7a91384b1b6a968192c8d14a6d82ca2201fb83b3395afa1594"
+  },
+  "businessCsvSources": 215,
+  "excelSheets": 218,
+  "instanceSources": 237,
+  "allSourceRowsAndNeutralReimportExact": true,
+  "genuineMfaHttpFinanceDownloadVerified": true,
+  "independentDatabaseRestoreVerified": true,
+  "tableCount": 265,
+  "roleCount": 72,
+  "financialEventCount": 14,
+  "normalCoordinatedRecoveryVerified": true,
+  "actualImageIdentityVerified": true,
+  "applicationActivated": false,
+  "publishedObjectsRestored": 8,
+  "quarantineObjectsRetained": 2,
+  "existingDestinationsRefused": true,
+  "uncertainObjectWriteRetained": true,
+  "localWriteFence": {
+    "profile": "crest.restored-write-fence.v1",
+    "incidentId": "cca80b8d-03e6-48c8-b567-69a7005c3733",
+    "operationId": "cbd4d50a-af68-4527-8a89-eee3ad7b01ab",
+    "pointId": "e24f02ac-509e-4521-97f1-697b47f7095c",
+    "businessCount": 1,
+    "ownerCount": 1,
+    "revokedSessionCount": 1,
+    "localSessionsInvalidated": true,
+    "businessWritesDisabled": true,
+    "securityAndRecoveryEpochsRotated": true,
+    "providerSessionsRevoked": false,
+    "oldRuntimeCredentialsFenced": false,
+    "externalIncidentLogVerified": false,
+    "applicationStarted": false,
+    "reopenAuthorized": false
+  },
+  "localSmoke": {
+    "imageId": "sha256:53499c13b2b95065b58700b06654cdd4cf82172fb320fcb81263e438ab8ec0d1",
+    "appReleaseId": "309f7e603bf1c6e26ac3e1fdb3b7ad338d963170",
+    "readOnlyNonRootContainer": true,
+    "nonceProtectedShellAndClosedPrivateRoutes": true,
+    "localLoopbackOnly": true,
+    "containerRemovedAfterCheck": true,
+    "ownerDatabaseApplied": false,
+    "productionActivation": false
+  },
+  "linux": {
+    "artifactDirectory": ".local/registered164-linux-bb2139ff-589e-42c6-a850-0e06b0cfe1b2",
+    "nativeSession": 94727,
+    "sourceCommit": "9df8f6ba58e9ae0e7c1452ce51f795c9ccf311b9",
+    "checks": {
+      "formats": 10,
+      "isolation": 103
+    },
+    "sourceStable": true,
+    "exactApplicationImage": true,
+    "outerTrustedOperatorHasDockerSocket": true,
+    "decoderHasDockerSocket": false,
+    "workspaceMountedInDecoder": false
+  },
+  "unitTests": {
+    "passed": 11036,
+    "files": 640,
+    "nativeSession": 81220
+  },
+  "limitations": {
+    "syntheticData": true,
+    "sameHostLoopbackVault": true,
+    "windowsPublicationAndJournalFixtureSeams": true,
+    "linuxOperatorDurabilityVerified": false,
+    "independentHostVerified": false,
+    "productionVaultRetentionVerified": false,
+    "physicalIphoneVerified": false,
+    "providerSessionsRevoked": false,
+    "oldRuntimeCredentialsFenced": false,
+    "externalIncidentLogVerified": false,
+    "fullBusinessReconciliationVerified": false
+  },
+  "ownerDatabaseApplied": false,
+  "publicUpload": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "completeBackup": false
+}

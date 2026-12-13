@@ -1,0 +1,8 @@
+import type {financeAccounts} from '../../../client/finance-accounts';
+import styles from './unclassified-money.module.css';
+type Props={channels:Awaited<ReturnType<typeof financeAccounts.moneyChannels>>['rows'];sourceChannelId:string;more:boolean;busy:boolean;load:(more:boolean)=>void};
+export function UnclassifiedTransferFields({channels,sourceChannelId,more,busy,load}:Props){return <>
+ <div className={styles.wide}><button type="button" className="secondary" disabled={busy} onClick={()=>load(false)}>Load destination accounts</button><label htmlFor="transfer-destination">Transfer destination</label><select id="transfer-destination" name="transfer-destination" required defaultValue=""><option value="" disabled>Choose another business bank account or wallet</option>{channels.filter(channel=>channel.channelId!==sourceChannelId&&channel.ownershipScope==='dedicated_business'&&['bank','wallet'].includes(channel.kind)).map(channel=><option key={channel.channelId} value={channel.channelId}>{channel.label}</option>)}</select>{more&&<button type="button" className="secondary" disabled={busy} onClick={()=>load(true)}>Load more destination accounts</button>}</div>
+ <div><label htmlFor="transfer-fee">Expected transfer fee ($), if known</label><input id="transfer-fee" name="transfer-fee" inputMode="decimal" autoComplete="off"/><small>Leave blank when unknown. An expected fee does not record a fee or reduce the transfer principal.</small></div>
+ <p className={styles.wide}>This identifies the existing withdrawal as money in transit. Record its actual arrival or return separately in Business account transfers after the bank completes it.</p>
+ </>;}

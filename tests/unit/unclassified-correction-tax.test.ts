@@ -1,0 +1,5 @@
+import {expect,it} from 'vitest';
+import {reviewedUnclassifiedCorrectionTax as review,UnclassifiedCorrectionTaxError} from '../../src/client/unclassified-correction-tax';
+it('accepts a reviewed zero-tax correction smaller than original tax without proration',()=>{expect(review('10','1','0')).toEqual({purchaseTaxCents:'0',purchaseTaxTreatment:'none'});expect(review('10','209','10')).toEqual({purchaseTaxCents:'10',purchaseTaxTreatment:'verified_nonrecoverable'});});
+it('keeps exact bigint arithmetic above Number precision',()=>{expect(review('9007199254740993','9007199254740993','9007199254740993').purchaseTaxCents).toBe('9007199254740993');});
+it.each([['10','1',''],['10','1','2'],['10','20','11'],['0','20','1'],['10','0','0'],['10','20','-1'],['10','20','1.5'],['bad','20','0']])('refuses missing or out-of-range reviewed tax: %s/%s/%s',(original,cents,tax)=>{try{review(original,cents,tax);throw Error('UNSAFE_TAX_ACCEPTED');}catch(error){expect(error).toBeInstanceOf(UnclassifiedCorrectionTaxError);expect((error as UnclassifiedCorrectionTaxError).field).toBe('correction-purchase-tax');}});

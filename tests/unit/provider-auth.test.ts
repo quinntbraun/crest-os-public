@@ -111,6 +111,12 @@ beforeEach(()=>{sessions.clear();sessions.set(fixedSession,owner);challenges.cle
 afterAll(async()=>{server.closeAllConnections();await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve()));});
 
 describe('server provider evidence with actual SDK HTTP and JWT signatures',()=>{
+  it('limits test diagnostics to fixed metadata and ignores diagnostic hooks in production',async()=>{
+    const diagnostic=vi.fn(),access=await token(),gate=createProviderBoundary({...configuration(),testDiagnostic:diagnostic},async()=>{throw new Error('private connection string and token');});
+    await denied(gate.verifyAccess(access,binding));expect(diagnostic).toHaveBeenCalledWith({component:'provider-verification',stage:'live-provider-session',code:'REFUSED',status:null,elapsedMs:expect.any(Number),aborted:false});expect(JSON.stringify(diagnostic.mock.calls)).not.toMatch(/private|connection string|token|00000000/);
+    const broken=createProviderBoundary({...configuration(),testDiagnostic:()=>{throw new Error('diagnostic failure');}},async()=>false);await denied(broken.verifyAccess(access,binding));
+    diagnostic.mockClear();const production=createProviderBoundary({...configuration(),issuer:'https://example.com/auth/v1',environment:'production',testDiagnostic:diagnostic},async()=>false);await denied(production.verifyAccess('invalid',binding));expect(diagnostic).not.toHaveBeenCalled();
+  });
   it.each(['ES256','RS256'])('accepts %s only as provider evidence, with immutable identity',async algorithm=>{
     const identity=await boundary().verifyAccess(await token({},algorithm),binding);
     expect(identity).toMatchObject({state:'provider_verified',subject:owner,sessionId:fixedSession,localSessionAndTenantVerificationRequired:true});

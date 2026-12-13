@@ -19,18 +19,18 @@ class SettingsContext{
   toJSON():never{throw new BusinessSettingsContextError();}
 }
 export function createBusinessSettingsContextReader(config:SessionDatabaseConfiguration,
-  provider:ReturnType<typeof createProviderBoundary>,tokens:Awaited<ReturnType<typeof createProviderTokenStore>>){
+  provider:ReturnType<typeof createProviderBoundary>,tokens:Awaited<ReturnType<typeof createProviderTokenStore>>,diagnostic?:(detail:Readonly<{stage:'input'|'session'|'database'|'projection';aborted:boolean}>)=>void){
   const query=sessionDatabase(config),sessions=createSessionLifecycle(config,provider,tokens);
   return async(credential:string,businessId:string,external:AbortSignal)=>{
-    let hash:Buffer|undefined;
+    let hash:Buffer|undefined,stage:'input'|'session'|'database'|'projection'='input';
     try{
       if(typeof businessId!=='string'||!uuid.test(businessId)||external.aborted)throw new BusinessSettingsContextError();
       const requestedBusiness=businessId,signal=AbortSignal.any([external,AbortSignal.timeout(25000)]);
-      hash=sessionCredentialHash(credential);const verified=await sessions.verify(credential,signal,'background',false);
+      hash=sessionCredentialHash(credential);stage='session';const verified=await sessions.verify(credential,signal,'background',false);
       if(signal.aborted)throw new BusinessSettingsContextError();
-      const value=await query('SELECT crest_commands.read_business_settings_context($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid) AS result',
+      stage='database';const value=await query('SELECT crest_commands.read_business_settings_context($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid) AS result',
         [hash,verified.sessionId,verified.actorId,verified.provider.issuer,verified.provider.subject,verified.provider.sessionId,new Date(verified.provider.expiresAt),requestedBusiness],signal);
-      if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==6
+      stage='projection';if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==6
         ||!['schemaVersion','businessId','legalName','businessVersion','writeState','recoveryEpoch'].every(key=>Object.hasOwn(value,key)))throw new BusinessSettingsContextError();
       const current=value as Context;
       if(current.schemaVersion!==1||current.businessId!==requestedBusiness||typeof current.legalName!=='string'||!current.legalName.replace(/^ +| +$/g,'')
@@ -39,6 +39,6 @@ export function createBusinessSettingsContextReader(config:SessionDatabaseConfig
         ||!(current.writeState==='ready'&&typeof current.recoveryEpoch==='string'&&uuid.test(current.recoveryEpoch)
           ||current.writeState==='paused'&&current.recoveryEpoch===null)||signal.aborted)throw new BusinessSettingsContextError();
       return new SettingsContext(current);
-    }catch{throw new BusinessSettingsContextError();}finally{hash?.fill(0);}
+    }catch{if(config.environment==='test')try{diagnostic?.(Object.freeze({stage,aborted:external.aborted}));}catch{/* Diagnostics never change the access refusal. */}throw new BusinessSettingsContextError();}finally{hash?.fill(0);}
   };
 }

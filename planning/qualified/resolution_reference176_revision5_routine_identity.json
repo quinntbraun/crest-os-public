@@ -1,0 +1,12 @@
+{
+  "sourceSchemaVersion": 176,
+  "candidateRevision": 5,
+  "migrationRegistrySha256": "e41738e80578cfda65b08f83c6d104fb0bda00c88168f330cc679ed66ba6cae1",
+  "migrationSha256": "5f45fd8c39fe86d1a72577cd5f4086c46113331453f94964ef1190e22a156c3c",
+  "searchPath": "pg_catalog",
+  "routineCount": 2098,
+  "routineSqlSha256": "616d7ff21e744a2bdae890eee3b35029913ec3dd5e71b60e743901893108779a",
+  "evidence": "classification-source176-prototype-r1.log",
+  "registered": false,
+  "productionActivation": false
+}

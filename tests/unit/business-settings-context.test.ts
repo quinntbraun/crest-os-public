@@ -47,3 +47,18 @@ it.each([null,[],{...value(),extra:'secret'},{...value(),schemaVersion:2},{...va
   {...value(),writeState:'paused'},{...value(),recoveryEpoch:null},{...value(),writeState:'other'},{...value(),recoveryEpoch:'bad'}])('rejects malformed or mismatched projections',async current=>{
   mock.query.mockResolvedValue(current);await expect(read()(credential,business,signal())).rejects.toThrow('BUSINESS_SETTINGS_CONTEXT_FAILED');
 });
+
+it('test diagnostics contain only a fixed stage and abort flag and cannot change refusal',async()=>{
+  const diagnostic=vi.fn(()=>{throw Error('diagnostic delivery unavailable');});
+  mock.verify.mockRejectedValue(new Error('private provider token '+credential));
+  const reader=createBusinessSettingsContextReader({connectionString:'unused-by-mock',environment:'test'},{} as Parameters<typeof createBusinessSettingsContextReader>[1],{} as Parameters<typeof createBusinessSettingsContextReader>[2],diagnostic);
+  await expect(reader(credential,business,signal())).rejects.toThrow('BUSINESS_SETTINGS_CONTEXT_FAILED');
+  expect(diagnostic).toHaveBeenCalledExactlyOnceWith({stage:'session',aborted:false});
+  expect(JSON.stringify(diagnostic.mock.calls)).not.toContain(credential);
+  expect(mock.query).not.toHaveBeenCalled();
+});
+it('production refuses failures without calling the optional test diagnostic',async()=>{
+  const diagnostic=vi.fn();mock.query.mockRejectedValue(new Error('private SQL'));
+  const reader=createBusinessSettingsContextReader({connectionString:'unused-by-mock',environment:'production'},{} as Parameters<typeof createBusinessSettingsContextReader>[1],{} as Parameters<typeof createBusinessSettingsContextReader>[2],diagnostic);
+  await expect(reader(credential,business,signal())).rejects.toThrow('BUSINESS_SETTINGS_CONTEXT_FAILED');expect(diagnostic).not.toHaveBeenCalled();
+});

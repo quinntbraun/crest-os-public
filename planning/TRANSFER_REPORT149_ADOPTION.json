@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "registeredSourceOnly": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": "blocked",
+  "openingBalancesApproved": false,
+  "openingJournalPosted": false,
+  "periodLocked": false,
+  "completePortableExport": false,
+  "completeBackup": false,
+  "previousRegistry": {
+    "file": "tests/support/registered148-migration-checksums.json",
+    "sha256": "bbba3a9e05612a72c9b3ec6a7de85a187cb713464fae24df75ebda2148579ef3"
+  },
+  "previousCoverage": {
+    "file": "tests/support/registered148-security-export-coverage.json",
+    "sha256": "5cbeac35e45abb64b13e3dfaa974302a33fcd42f7121b26704f11982d9532223"
+  },
+  "previousCompatibility": {
+    "file": "tests/support/registered148-compatibility.json",
+    "sha256": "efaa89e5a11a4afc284231d4b3961797b3f171e158ab22187fa11d95eebfafd1"
+  },
+  "migration": {
+    "version": "20270502185000",
+    "file": "supabase/migrations/20270502185000_transfer_report_transit_controls.sql",
+    "sha256": "aa5d8526639ea217231e7a8d07455bdd9f18babdd15aa1e4fa59c012d93254f2"
+  },
+  "parts": [
+    {
+      "path": "planning/proposals/20270502170000_transfer_report_kernel.sql",
+      "offset": 88,
+      "bytes": 31667,
+      "sha256": "0f494c0ba4f90d9c491cf319e74f1364ef312856b536760070cd67641b784bf0"
+    },
+    {
+      "path": "planning/proposals/20270502180000_period_close_transit_balances.sql",
+      "offset": 31769,
+      "bytes": 12866,
+      "sha256": "a2d1a01abe5bcbdd25315253681838dfc00c1372e6d82ce5aebb780e60b19701"
+    },
+    {
+      "path": "planning/proposals/20270502183000_transfer_report_export_delivery.sql",
+      "offset": 44649,
+      "bytes": 26675,
+      "sha256": "d7ac0718adcbf1c31d44591ff8a130eb17db8922549b2ffac25bb9e4d1473fb0"
+    }
+  ],
+  "coverage": {
+    "file": "planning/SECURITY_EXPORT_COVERAGE.json",
+    "sha256": "e3959c15425ba3c789ffb29535bf9191c9d7d2eafdd1d53c8515125283313ecc"
+  },
+  "evidence": {
+    "recoverySourceCommit": "45b4ad4",
+    "recoveryDirectory": ".local/period-close149-transit-3ad67f3f-c9bb-4a53-b8a0-8c5325156ce4",
+    "recoveryPassed": true,
+    "syntheticOnly": true,
+    "genuineHttpSourceCommit": "fa81f6f",
+    "genuineHttpDirectory": ".local/opening-transfer-live/case-0kM2JW",
+    "genuineHttpPassed": true,
+    "encryptedExportObjects": 227,
+    "installed": false,
+    "registeredSourceCommit": "edd5964",
+    "registeredRecoveryAndUpgradePassed": true,
+    "upgradeDirectory": ".local/transit149-upgrade-d67a8e3f-1f73-4ecb-a1e4-c5d5f4d14c99",
+    "registeredRecoveryDirectory": ".local/period-close149-transit-3fe49606-0ee8-45ce-a375-e581860bcf98",
+    "productionBuild": {
+      "sourceCommit": "1912bfd",
+      "platform": "Windows",
+      "nextAndServerBuildPassed": true,
+      "identity": {
+        "schemaVersion": 1,
+        "appReleaseId": "f34b413932b07a430aa55712c2ab2c5658ecda5c",
+        "sourceContentSha256": "f34b413932b07a430aa55712c2ab2c5658ecda5c02776d0c2d3a2317c9adcb27",
+        "migrationRegistrySha256": "e563b3732fde07147445fa02b6616a0793b07a1314a9813539e7b00ada2bf7dc",
+        "sourceSchemaVersion": 149
+      },
+      "linuxImageAccepted": false,
+      "installed": false
+    },
+    "unitCases": 10421,
+    "unitFiles": 543,
+    "fullLintPassed": true,
+    "typesPassed": true
+  }
+}

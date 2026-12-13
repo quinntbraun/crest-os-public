@@ -1,0 +1,56 @@
+// Actual React controls with a controlled client boundary. Genuine Auth/SQL/HTTP
+// acceptance lives separately in opening-posted-finance24-auth.test.mjs.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {build} from 'vite';
+import {chromium,expect} from '@playwright/test';
+const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+test('opening controls recover a lost posting response without exposing a second posting',{timeout:60000},async()=>{
+ await mkdir('.local/opening-actions-browser',{recursive:true});const directory=await mkdtemp(resolve('.local/opening-actions-browser/case-'));
+ const context={businessId:id(1),recoveryEpoch:id(2),binding:'a'.repeat(42)+'A',writeState:'ready',invoiceIssue:true,openingJournalCommands:true};
+ const preparation={versions:{worksheet:'1',receivables:'0',funds:'0',payables:'0',allocations:'0',details:'1'},cutoverId:id(3),reviews:[]};
+ const hashes={sourceMaterialSha256:'a'.repeat(64),planSha256:'b'.repeat(64)};
+ const approval={schemaVersion:1,businessId:id(1),approvalId:id(4),cutoverId:id(3),worksheetRevisionId:id(5),recoveryEpoch:id(2),...hashes,auditEventId:id(6),approvedBy:id(7),approvedAt:'2026-11-26T08:00:00.000000Z',approvalRecorded:true,postingAuthorized:false,posted:false,completeOpening:false};
+ const posted={schemaVersion:1,businessId:id(1),cutoverId:id(3),approvalId:id(4),auditEventId:id(8),recoveryEpoch:id(2),groupId:id(9),eventId:id(10),cutoverOn:'2026-06-01',cutoverAt:'2026-06-01T04:00:00Z',timeZone:'America/Indiana/Indianapolis',postedBy:id(7),postedAt:'2026-11-26T08:01:00Z',...hashes,totalDebitCents:'10000',totalCreditCents:'10000',profitAndLossCents:'0',componentCount:2,posted:true,primaryCutoverRecorded:true,productionActivated:false,completeOpening:false};
+ const preview={schemaVersion:1,businessId:id(1),cutoverId:id(3),versions:preparation.versions,...hashes,componentsSha256:'c'.repeat(64),componentCount:2,totalDebitCents:'10000',totalCreditCents:'10000',zeroEffect:false,rows:[],negativeAccountIds:[]};
+ const mock=`export const financeAccounts={
+  openingJournalStatus:async()=>{if(window.failStatus)throw Error('synthetic status unavailable');return window.alreadyRecorded?{schemaVersion:1,businessId:'${id(1)}',state:'recorded',receipt:{...${JSON.stringify(posted)},operationId:'${id(13)}'}}:{schemaVersion:1,businessId:'${id(1)}',state:'not_recorded'};},
+  approveOpeningJournal:async(context,input)=>{window.approvalInput=input;if(window.loseApproval)throw Error('synthetic lost response');return {state:'committed',kind:'approval',receipt:{...${JSON.stringify(approval)},operationId:input.operation.reference.operationId,decision:input.decision}};},
+  readInvoiceSetup:async()=>({period:{id:'${id(11)}',openingBoundary:true,startsOn:'2026-06-01',state:'open',generation:'8'}}),
+  postOpeningJournal:async(context,input)=>{window.postingInput=input;throw Error('synthetic committed response lost');},
+  recoverOpeningJournal:async(context,operation,reason)=>{if(reason!==null)return {state:'retired',receipt:{schemaVersion:1,state:'retired',businessId:context.businessId,operation,reviewEpoch:context.recoveryEpoch,auditEventId:'${id(12)}'}};if(window.absent)return {state:'absent'};return {state:'committed',kind:'posting',receipt:{...${JSON.stringify(posted)},operationId:operation.reference.operationId}};}
+ };`;
+ await writeFile(join(directory,'entry.tsx'),`import React from 'react';import{createRoot}from'react-dom/client';import{OpeningJournalActions}from'${resolve('src/app/settings/accounts/opening-journal-actions').replaceAll('\\','/')}';createRoot(document.getElementById('root')).render(<OpeningJournalActions context={${JSON.stringify(context)}} preparation={${JSON.stringify(preparation)}} preview={${JSON.stringify(preview)}} cutoverOn="2026-06-01" onCutover={()=>{}}/>);`);
+ await build({configFile:false,logLevel:'error',define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{outDir:join(directory,'bundle'),lib:{entry:join(directory,'entry.tsx'),formats:['iife'],name:'OpeningActions',fileName:()=> 'app.js',cssFileName:'app'},minify:false},plugins:[{name:'controlled-client',enforce:'pre',resolveId(source){if(/client[\\/]finance-accounts(?:\.ts)?$/.test(source))return '\0opening-client';},load(source){if(source==='\0opening-client')return mock;}}]});
+ const server=createServer(async(req,res)=>{try{
+  if(req.url==='/app.js'||req.url==='/app.css'){res.setHeader('content-type',req.url.endsWith('.js')?'text/javascript':'text/css');res.end(await readFile(join(directory,'bundle',req.url.slice(1))));}
+  else{res.setHeader('content-type','text/html; charset=utf-8');res.end('<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Opening actions check</title><link rel="stylesheet" href="/app.css"><style>:root{--line:#daddd8;--muted:#626862;--text:#202720;--surface-subtle:#f5f5f1}body{font:16px system-ui;margin:24px auto;max-width:1000px;padding:0 16px}*{box-sizing:border-box}input,textarea,button{font:inherit;padding:8px;max-width:100%}button{border:1px solid var(--line);border-radius:6px;background:#214b3c;color:white;min-height:44px}button:disabled{opacity:.5}</style><main id="root"></main><script src="/app.js"></script></html>');}
+ }catch{res.statusCode=500;res.end();}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+ try{
+  browser=await chromium.launch({...process.env.CREST_TEST_BROWSER_EXECUTABLE?{executablePath:process.env.CREST_TEST_BROWSER_EXECUTABLE}:{},headless:true});const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',error=>errors.push(String(error)));
+  const origin='http://127.0.0.1:'+server.address().port;await page.goto(origin);
+  await page.getByLabel('I verified the accounts',{exact:false}).check();await page.getByLabel('I approve the exact cutover',{exact:false}).check();await page.getByText('Use an existing document fingerprint',{exact:true}).click();await page.getByLabel('Document reference',{exact:true}).fill('Synthetic independent approval');await page.getByLabel('Document SHA-256 checksum').fill('a'.repeat(64));await page.getByLabel('Approval note',{exact:true}).fill('Synthetic owner approval only');
+  await page.getByRole('button',{name:'Approve this opening plan',exact:true}).click();await expect(page.getByRole('button',{name:'Record opening balances',exact:true})).toBeVisible();
+  await page.getByLabel('I reviewed this exact journal',{exact:false}).check();await page.getByLabel('Posting note',{exact:true}).fill('Synthetic posting only');await page.getByRole('button',{name:'Record opening balances',exact:true}).click();
+  await expect(page.getByRole('status').first()).toContainText('Posting could not be confirmed');assert.equal(await page.evaluate(()=>window.postingInput.periodGeneration),'8');
+  await expect(page.getByRole('button',{name:'Record opening balances',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'Start a fresh review',exact:true})).toHaveCount(0);
+  const retained=await page.evaluate(()=>sessionStorage.getItem('crest.opening-journal.pending-reference.v1'));assert(retained);assert.equal(JSON.parse(retained).operation.kind,'posting');assert(!/Synthetic|amount|reason|planSha|10000/.test(retained));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:join(directory,'phone-unknown.png'),fullPage:true});
+  await page.reload();await expect(page.getByRole('button',{name:'Approve this opening plan',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Check original request',exact:true}).click();await expect(page.getByRole('status').first()).toContainText('Opening balances recorded');await expect(page.getByText('Debits $100.00 · Credits $100.00',{exact:true})).toBeVisible();
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem('crest.opening-journal.pending-reference.v1')),null);
+  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:join(directory,'desktop-recovered.png'),fullPage:true});
+  // A separate tab tests an absent approval. An absent lookup alone cannot
+  // unlock another approval; only the confirmed retirement clears the reference.
+  const other=await browser.newPage({viewport:{width:390,height:844}});await other.goto(origin);await other.evaluate(()=>{window.loseApproval=true;window.absent=true;});await other.getByLabel('I verified the accounts',{exact:false}).check();await other.getByLabel('I approve the exact cutover',{exact:false}).check();await other.getByText('Use an existing document fingerprint',{exact:true}).click();await other.getByLabel('Document reference',{exact:true}).fill('Synthetic original');await other.getByLabel('Document SHA-256 checksum').fill('a'.repeat(64));await other.getByLabel('Approval note',{exact:true}).fill('Synthetic request lost');await other.getByRole('button',{name:'Approve this opening plan',exact:true}).click();await other.getByRole('button',{name:'Check original request',exact:true}).click();await expect(other.getByRole('status').first()).toContainText('No completed request was confirmed');await expect(other.getByRole('button',{name:'Approve this opening plan',exact:true})).toHaveCount(0);
+  await other.getByLabel('Reason for cancelling the unconfirmed request').fill('Cancel the synthetic missing approval');await other.getByRole('button',{name:'Cancel this unconfirmed request',exact:true}).click();await expect(other.getByRole('status').first()).toContainText('was cancelled');assert.equal(await other.evaluate(()=>sessionStorage.getItem('crest.opening-journal.pending-reference.v1')),null);assert.deepEqual(errors,[]);
+  // A completely new tab has no reference, but current server status must
+  // suppress all new-write controls once the opening is already recorded.
+  const fresh=await browser.newPage({viewport:{width:390,height:844}});await fresh.addInitScript(()=>{window.alreadyRecorded=true;});await fresh.goto(origin);await expect(fresh.getByRole('status').first()).toContainText('already recorded');await expect(fresh.getByRole('button',{name:'Approve this opening plan',exact:true})).toHaveCount(0);assert.equal(await fresh.evaluate(()=>sessionStorage.length),0);
+  await other.evaluate(()=>{window.failStatus=true;});await other.getByRole('button',{name:'Refresh opening status',exact:true}).click();await expect(other.getByRole('status').first()).toContainText('could not be verified');await expect(other.getByRole('button',{name:'Approve this opening plan',exact:true})).toBeDisabled();
+  await writeFile(join(directory,'result.json'),JSON.stringify({passed:true,scope:'Actual React controls; controlled client responses; unknown posting locks all new-write/review controls, retained opaque reference survives reload, exact nonzero period generation, original receipt recovery, absent approval stays blocked until retirement; Chrome390/1440. Not genuine full populated HTTP posting or physical iPhone acceptance.'},null,2));console.log('Opening action browser evidence: '+directory);
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});

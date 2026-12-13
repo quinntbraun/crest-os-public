@@ -1,0 +1,14 @@
+import {createOwnerWorkspace167FinanceSourceCollector} from '../../src/security/business-foundation-collector';
+import {expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+import {postedFinanceProfileForSchema,postedFinanceIncludesWorkbook,isPostedFinanceExportProfile} from '../../src/security/posted-finance-owner-export-contract';
+import {createPostedFinanceOwnerExportHttp} from '../../src/security/posted-finance-owner-export-http';
+it('keeps the new finance data format distinct from legacy formats and unsupported future versions',()=>{
+ expect(postedFinanceProfileForSchema(167)).toBe('crest.posted-finance-source.v36');expect(postedFinanceProfileForSchema(166)).toBe('crest.posted-finance-source.v35');expect(isPostedFinanceExportProfile('crest.posted-finance-source.v36')).toBe(true);expect(postedFinanceIncludesWorkbook('crest.posted-finance-source.v36')).toBe(true);for(const profile of ['crest.posted-finance-source.v036','crest.posted-finance-source.v37'])expect(isPostedFinanceExportProfile(profile)).toBe(false);expect(()=>postedFinanceProfileForSchema(168)).toThrow('POSTED_FINANCE_EXPORT_CONFIGURATION_REQUIRED');
+});
+it('refuses staged167 HTTP configuration without an explicit migration identity',()=>{
+ const config={sourceSchemaVersion:167,businessId:'10000000-0000-4000-8000-000000000001',environment:'test' as const,appReleaseId:'a'.repeat(40),origin:'https://crest.example.com',ingress:{kind:'direct' as const},connectionString:'postgresql://web:synthetic@127.0.0.1/crest_migrate_0000000000000000',exportConnectionString:'postgresql://exporter:synthetic@127.0.0.1/crest_migrate_0000000000000000'};
+ expect(()=>createPostedFinanceOwnerExportHttp(config,undefined as never,undefined as never)).toThrow('POSTED_FINANCE_EXPORT_CONFIGURATION_REQUIRED');
+});
+
+it('selects registered167 collection while requiring its exact migration identity',()=>{const base={businessId:'10000000-0000-4000-8000-000000000001',environment:'test' as const,connectionString:'postgresql://exporter:synthetic@127.0.0.1/crest_migrate_0000000000000000'},migrations=Array.from({length:167},(_,i)=>({version:String(20260000000000+i),name:'source'}));migrations[166]={version:'20270527185000',name:'owner_workspace'};expect(typeof createOwnerWorkspace167FinanceSourceCollector({...base,migrationIdentity:migrations})).toBe('function');expect(typeof createOwnerWorkspace167FinanceSourceCollector({...base,environment:'production',migrationIdentity:migrations})).toBe('function');expect(()=>createOwnerWorkspace167FinanceSourceCollector({...base,migrationIdentity:migrations.slice(0,166)})).toThrow('BUSINESS_FOUNDATION_COLLECTION_REVIEW_REQUIRED');expect(()=>createOwnerWorkspace167FinanceSourceCollector({...base,migrationIdentity:[...migrations.slice(0,166),{version:'20270527185000',name:'wrong'}]})).toThrow('BUSINESS_FOUNDATION_COLLECTION_REVIEW_REQUIRED');});

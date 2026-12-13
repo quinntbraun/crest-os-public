@@ -1,0 +1,69 @@
+{
+  "profile": "crest.past-month-tax-review167.v1",
+  "sourceParent": "67d1d488",
+  "sqlUnchanged": true,
+  "acceptedTaxSqlSha256": "188c4a12b08724e45e38b4e23a7463de8a2a6d35639bbf455626d1f904c23b09",
+  "firstAttempt": {
+    "handle": 99329,
+    "passed": false,
+    "durationMs": 40210.7734,
+    "totalMs": 41653.5027,
+    "reason": "Fixture did not establish actual current invoice issue period; accounting guard correctly refused.",
+    "guardChanged": false
+  },
+  "initialElapsed": {
+    "handle": 41352,
+    "passed": true,
+    "durationMs": 60770.975,
+    "totalMs": 62207.2972
+  },
+  "final": {
+    "handle": 67164,
+    "passed": 2,
+    "total": 2,
+    "totalMs": 125843.0473,
+    "elapsed": {
+      "durationMs": 60542.528,
+      "directory": ".local/past-month-tax167-3a112bc0-1ba2-49bb-9cd5-55c8001fc4d6",
+      "profiles": 0,
+      "invoiceItems": "0",
+      "tips": "0",
+      "postedExpenses": "1",
+      "ordinarySupplierBills": "1",
+      "openingPayables": "2",
+      "openingIssues": 2,
+      "purchaseTaxCents": "3"
+    },
+    "current": {
+      "durationMs": 62412.2893,
+      "directory": ".local/tax-classifications167-4a5684a7-4276-467e-af5c-6155115deefa"
+    },
+    "negativeChecksUsePositiveSourceCohort": true,
+    "sourceMismatchAndForgedVerifiedStateRefused": true,
+    "ledgerUnchanged": true,
+    "eachNormalBusinessSourceCount": 216,
+    "eachWorkbookSheetCount": 219,
+    "allCsvWorkbookNeutralSqlRowsExact": true,
+    "auditedHttpDownloadsPerCase": 2,
+    "widths": [
+      390,
+      1440
+    ],
+    "axeViolations": 0,
+    "noOverflow": true,
+    "keyboard": true,
+    "privateClear": true,
+    "screenshotsInspected": true
+  },
+  "types": true,
+  "affectedLint": true,
+  "historicalInvoiceTipPositive": false,
+  "realTaxProfilePositive": false,
+  "actualTaxGuidanceChosen": false,
+  "authoritativeClose": false,
+  "normal167Adopted": false,
+  "coordinatedBackup": false,
+  "ownerInstalled": false,
+  "physicalIPhone": false,
+  "realUseReady": false
+}

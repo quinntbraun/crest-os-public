@@ -1,0 +1,21 @@
+import {customerDate,customerUuid,customerVersion,exactCustomerObject as exact} from '../customer/customer-contract.ts';
+import {parseDirectReceiptOptions} from './direct-receipt-contract.ts';
+import {parseMoneyAccountFeeOptions} from './money-account-fee-workspace-contract.ts';
+import {financeAccountReviewReason} from './finance-account-contract.ts';
+function require(value:unknown):asserts value{if(!value)throw Error('CUSTODY_RECEIPT_OPTIONS_REQUIRED');}
+export function parseCustodyReceiptOptionsRequest(value:unknown){require(exact(value,['customerId','actualOn'])&&customerUuid(value.customerId)&&(value.actualOn===null||customerDate(value.actualOn)));return Object.freeze({customerId:value.customerId,actualOn:value.actualOn as string|null});}
+export function parseCustodyReceiptOptions(value:unknown,businessId:string,request:ReturnType<typeof parseCustodyReceiptOptionsRequest>){
+ require(customerUuid(businessId));const sent=parseCustodyReceiptOptionsRequest(request);if(exact(value,['state'])&&value.state==='absent')return Object.freeze({state:'absent' as const});
+ require(exact(value,['schemaVersion','purpose','state','businessId','customerId','actualOn','core','feeOptions','channels','completeBooks'])&&value.schemaVersion===1&&value.purpose==='owner.custody.receipt.fee.options'&&value.state==='ready'&&value.businessId===businessId&&value.customerId===sent.customerId&&customerDate(value.actualOn)&&(sent.actualOn===null||sent.actualOn===value.actualOn)&&value.completeBooks===false&&Array.isArray(value.channels)&&value.channels.length<=180);
+ const core=parseDirectReceiptOptions(value.core,businessId,sent.customerId,value.actualOn,true);require(core.state==='ready');const fee=parseMoneyAccountFeeOptions(value.feeOptions,businessId,value.actualOn);require(fee.channels.length===0);
+ const ids=new Set<string>(),channels=value.channels.map(row=>{
+  require(exact(row,['channelId','channelVersionId','version','accountId','label','kind','ownerId','providerNamespace','maskedSuffix','accountCode'])&&[row.channelId,row.channelVersionId,row.accountId,row.ownerId].every(customerUuid)&&!ids.has(row.channelId as string)&&customerVersion(row.version)&&financeAccountReviewReason(row.label)&&[...row.label].length<=200&&(row.kind==='bank'||row.kind==='wallet')&&typeof row.providerNamespace==='string'&&/^[a-z][a-z0-9_-]{0,63}$/.test(row.providerNamespace)&&typeof row.maskedSuffix==='string'&&/^[A-Z0-9]{4}$/.test(row.maskedSuffix)&&typeof row.accountCode==='string'&&/^[0-9][A-Za-z0-9.-]{0,31}$/.test(row.accountCode));ids.add(row.channelId as string);
+  const plain=core.channels.find(channel=>channel.channelId===row.channelId);require(plain&&plain.channelVersionId===row.channelVersionId&&plain.version===row.version&&plain.accountId===row.accountId&&plain.label===row.label&&plain.kind===row.kind);
+  return Object.freeze({channelId:plain.channelId,channelVersionId:plain.channelVersionId,version:plain.version,accountId:plain.accountId,label:plain.label,kind:row.kind,ownerId:row.ownerId as string,providerNamespace:row.providerNamespace,maskedSuffix:row.maskedSuffix,accountCode:row.accountCode});
+ });require(channels.length===core.channels.length);
+ return Object.freeze({state:'ready' as const,businessId,customerId:sent.customerId,actualOn:core.actualOn,businessOn:fee.businessOn,timeZone:fee.timeZone,period:fee.period,channels:Object.freeze(channels),receivables:Object.freeze(core.receivables),fundsMappingId:core.fundsMappingId??null,feeMappingId:fee.feeMappingId,unattributedEmbeddedFees:fee.unattributedEmbeddedFees,completeBooks:false as const});
+}
+export async function readCustodyReceiptOptions(query:(sql:string,args:unknown[])=>Promise<unknown>,args:readonly unknown[],businessId:string,value:unknown){
+ require(args.length===8&&args[7]===businessId&&customerUuid(businessId));const request=parseCustodyReceiptOptionsRequest(value);
+ const result=await query('SELECT crest_commands.read_fictional_owner_custody_receipt_fee_options($1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid,$9::uuid,$10::date) AS result',[...args,request.customerId,request.actualOn]);parseCustodyReceiptOptions(result,businessId,request);return result as object;
+}

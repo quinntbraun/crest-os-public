@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash,randomUUID} from 'node:crypto';
+import {prepareOwnerFundingEdit} from '../../src/bookkeeping/owner-funding-edit-selection.ts';
+import {selectOwnerRepaymentSources} from '../../src/bookkeeping/owner-repayment-selection.ts';
+
+export async function exerciseOwnerMixedFeeMatching161({sandbox,admin,owner,post,savedFees,runtimeCandidate=false}){
+ const sql=await readFile('planning/proposals/owner_mixed_fee161_matching.sql','utf8'),plan=JSON.parse(await readFile('planning/OWNER_MIXED_FEE161_MATCHING_BASELINES.json','utf8'));assert.equal(createHash('sha256').update(sql).digest('hex'),plan.matchingProposalSha256);if(!runtimeCandidate)await sandbox.applyHeldSql(admin,sql);
+ const context=await post('context',{});assert.equal(context.status,200);const binding={'x-crest-edit-binding':context.headers['x-crest-edit-binding']};
+ async function request(route,body){const response=await post(route,body,binding);assert.equal(response.status,200,route);return response.json();}
+ const eventsBefore=(await admin.query('SELECT id FROM crest.financial_events WHERE business_id=$1 ORDER BY id',[owner.business])).rows;
+ let first,matchedPersonal=0n;const proof={reference:'Synthetic fee statement matching',sha256:'d'.repeat(64)};
+ for(const entry of savedFees){const {sent,saved}=entry,r=saved.receipt,allocationId=randomUUID(),envelopeId=randomUUID(),revisionId=randomUUID();
+  const evidence={reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,envelopeId,revisionId},channelId:sent.body.channelId,channelVersion:sent.body.channelVersion,identity:{namespace:sent.body.debitEvidence.namespace,id:sent.body.debitEvidence.id},previousRevisionId:null,content:{externalOn:sent.body.actualOn,signedCents:'-3',providerStatus:'confirmed',rawReference:'Synthetic actual mixed or personally funded fee',evidence:proof,reason:'Synthetic reviewed actual fee debit',allocations:[{id:allocationId,scope:'business',signedCents:'-3',reason:'Actual fee business portion',evidence:proof}]}};
+  assert.equal((await request('owner-external-evidence-save',{reviewEpoch:owner.epoch,save:evidence})).state,'committed');
+  const loaded=await request('owner-external-match-workspace',{envelopeId,fromOn:sent.body.actualOn,throughOn:sent.body.actualOn});assert.equal(loaded.state,'workspace');
+  const personal=loaded.inventory.components.find(row=>row.kind==='personal_funding'&&row.id===r.personalFunding.splitId);assert(personal);assert.equal(personal.signedCents,'-'+r.personalFunding.cents);assert.equal(personal.fundingElection,r.personalFunding.kind);
+  const slices=[];if(r.custody.movementId)slices.push({allocationId,allocationOffsetCents:'0',componentKind:'custody_movement',componentId:r.custody.movementId,componentOffsetCents:'0',cents:r.custody.cents});
+  slices.push({allocationId,allocationOffsetCents:r.custody.cents,componentKind:'personal_funding',componentId:r.personalFunding.splitId,componentOffsetCents:'0',cents:r.personalFunding.cents});
+  const save={reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,matchId:randomUUID()},envelopeId,revisionId,expectedFinanceSequence:loaded.inventory.financeSequence,reason:'Synthetic exact fee funding match',slices};
+  const result=await request('owner-external-match-save',{reviewEpoch:owner.epoch,save});assert.equal(result.state,'committed');assert.equal(result.receipt.totals.businessCents,'-3');assert.equal(result.receipt.totals.personalFundingExternalCents,'-'+r.personalFunding.cents);matchedPersonal+=BigInt(r.personalFunding.cents);
+  assert.deepEqual(await request('owner-external-match-save',{reviewEpoch:owner.epoch,save}),result);
+  const reference={kind:'match',operationId:save.reference.operationId,recoveryEpoch:owner.epoch,actionId:save.reference.matchId};assert.deepEqual(await request('owner-external-match-lookup',{reviewEpoch:owner.epoch,reference}),result);
+  if(!first)first={save,result,envelopeId};
+ }
+ const release={reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,releaseId:randomUUID()},matchId:first.save.reference.matchId,reason:'Synthetic explicit matching correction'};assert.equal((await request('owner-external-match-release',{reviewEpoch:owner.epoch,release})).state,'committed');
+ const renewed={...first.save,reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,matchId:randomUUID()}};assert.equal((await request('owner-external-match-save',{reviewEpoch:owner.epoch,save:renewed})).state,'committed');
+ assert.deepEqual((await admin.query('SELECT id FROM crest.financial_events WHERE business_id=$1 ORDER BY id',[owner.business])).rows,eventsBefore);
+ const feeOrigin=savedFees[0].saved.receipt.personalFunding.originId,options=await request('owner-money-options',{actualOn:'2026-07-01'});
+ const directory=await request('owner-money-directory',{kind:'contribution',actualOn:'2026-07-01',afterId:null}),root=directory.rows.find(row=>row.id===feeOrigin);assert(root);assert.equal(root.sourceKind,'owner_paid_fee');
+ const forward=prepareOwnerFundingEdit({direction:'contribution_to_obligation',root,cents:'1',actualOn:'2026-07-01',recoveryEpoch:owner.epoch,operationId:randomUUID(),correctionId:randomUUID(),resultId:randomUUID(),payableMappingId:options.payableMappingId,contributionMappingId:options.contributionMappingId,evidence:proof,reason:'Synthetic correction of fee funding election'});
+ const corrected=await request('owner-money-funding-edit-save',{reviewEpoch:owner.epoch,save:forward});assert.equal(corrected.state,'committed');
+ const debtDirectory=await request('owner-money-directory',{kind:'obligation',actualOn:'2026-07-01',afterId:null}),debt=debtDirectory.rows.find(row=>row.id===forward.save.reference.obligationId);assert(debt);
+ const inverse=prepareOwnerFundingEdit({direction:'obligation_to_contribution',root:debt,cents:'1',actualOn:'2026-07-01',recoveryEpoch:owner.epoch,operationId:randomUUID(),correctionId:randomUUID(),resultId:randomUUID(),payableMappingId:options.payableMappingId,contributionMappingId:options.contributionMappingId,evidence:proof,reason:'Synthetic restored original fee contribution'});
+ const restored=await request('owner-money-funding-edit-save',{reviewEpoch:owner.epoch,save:inverse});assert.equal(restored.state,'committed');assert.equal(restored.receipt.newContributionCents,'0');
+ const after=await request('owner-money-directory',{kind:'contribution',actualOn:'2026-07-01',afterId:null});assert.deepEqual(after.rows.find(row=>row.id===feeOrigin).slices,root.slices);
+ const owedId=savedFees[1].saved.receipt.personalFunding.originId,owed=(await request('owner-money-directory',{kind:'obligation',actualOn:'2026-07-01',afterId:null})).rows.find(row=>row.id===owedId),funds=await request('owner-money-directory',{kind:'custody',actualOn:'2026-07-01',afterId:null}),channel=options.channels.find(row=>row.id===savedFees[1].sent.body.channelId);assert(owed&&channel);assert.equal(owed.sourceKind,'owner_paid_fee');
+ const repayment={reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,settlementId:randomUUID()},channelId:channel.id,channelVersion:channel.version,actualOn:'2026-07-01',flow:'external',...selectOwnerRepaymentSources(owed,funds.rows,channel,'2'),evidence:proof,reason:'Synthetic actual repayment of personally funded fee',externalIdentity:{namespace:'SyntheticFeeReimbursement161',id:randomUUID(),rawReference:'Synthetic actual owner reimbursement'}};
+ const paid=await request('owner-money-repayment-save',{reviewEpoch:owner.epoch,save:repayment});assert.equal(paid.state,'committed');assert.equal(paid.receipt.cents,'2');assert.deepEqual(await request('owner-money-repayment-save',{reviewEpoch:owner.epoch,save:repayment}),paid);assert.deepEqual(await request('owner-money-repayment-lookup',{reviewEpoch:owner.epoch,reference:repayment.reference}),paid);
+ assert.equal((await request('owner-money-directory',{kind:'obligation',actualOn:'2026-07-01',afterId:null})).rows.find(row=>row.id===owedId).availableCents,'0');
+ const countBefore=(await admin.query('SELECT count(*)::int AS n FROM crest.financial_events WHERE business_id=$1',[owner.business])).rows[0].n;
+ const duplicate={...repayment,reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,settlementId:randomUUID()},externalIdentity:{...repayment.externalIdentity,id:randomUUID()}};assert.notEqual((await post('owner-money-repayment-save',{reviewEpoch:owner.epoch,save:duplicate},binding)).status,200);
+ assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.financial_events WHERE business_id=$1',[owner.business])).rows[0].n,countBefore);
+ return {matchingProposalSha256:plan.matchingProposalSha256,genuineOwnerHttp:true,matchedFees:4,matchedPersonalCents:matchedPersonal.toString(),matchingActions:6,matchingDoesNotPostFinancialEvents:true,matchingOriginalRecoveryAndRelease:true,feeOriginContributionConversionAndRestoration:true,feeOriginActualReimbursementAndOriginalRecovery:true,duplicateReimbursementRefusedWithoutPosting:true,sourceDirectoryLabelsPending:false,registered:false,productionActivation:false};
+}

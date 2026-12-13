@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_duplicate_groups167.sql",
+      "sha256": "10b14ca3cc2b284662f8dfc3bd687e0d09d80921cf64d4c44b9b907b9ca006e2"
+    }
+  ],
+  "native": {
+    "session": 9634,
+    "passed": true,
+    "durationMs": 189767.182,
+    "directory": ".local/owner-fee161-runtime-4c989ec6-1969-4c64-9a1c-09fb31c3da78",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "checks": {
+    "candidateSha256": "10b14ca3cc2b284662f8dfc3bd687e0d09d80921cf64d4c44b9b907b9ca006e2",
+    "actualAuthorizedProjectionMatchesBothCandidateFamilies": true,
+    "timeZoneAndDateStyleStable": true,
+    "staleForeignExpiredDirectEndpointRefused": true,
+    "scopeMismatchRefused": true,
+    "pureJsonFixturesMatchBrowserAlgorithm": {
+      "postedOriginalExpenseAndBillPreserved": true,
+      "sameExpenseCopiesExcluded": true,
+      "recordedCasePreserved": true
+    },
+    "nativePostedDuplicateResolution": false,
+    "reviewRecorded": false,
+    "ordinaryGrants": false,
+    "completeDuplicateInventory": false,
+    "completeExceptionInventory": false,
+    "normalRuntimeAdmission": false,
+    "realUseReady": false
+  },
+  "scope": "Actual authorized database read agrees with independent TypeScript candidate construction. Posted-original/change scenarios are supplied-JSON projection checks, not actual posted duplicate resolution.",
+  "focusedUnits": {
+    "passed": 38,
+    "files": 6
+  },
+  "typeCheck": true,
+  "affectedLint": true,
+  "portableSources": {
+    "count": 218,
+    "workbookSheets": 221,
+    "allRowsRoundTrip": true
+  },
+  "reviewPersistence": false,
+  "originalReviewRecovery": false,
+  "reviewRecorded": false,
+  "completeDuplicateInventory": false,
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "normalRuntimeAdmission": false,
+  "normalCoordinatedRecovery": false,
+  "fullBuild": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spentUsd": 0
+}

@@ -1,0 +1,7 @@
+# Scheduler process-loss acceptance
+
+The held scheduler's durable claim is now tested across actual operating-system processes. A first process enters the capture adapter only after the unchanged scheduler fsyncs its slot claim. The test kills that process with SIGKILL before a finish record can be written. A fresh process refuses to dispatch the claimed slot, leaves its exact claim bytes unchanged and creates no replay marker. A third process admits the next canonical slot with a distinct point ID while retaining the interrupted claim.
+
+The new case and all nineteen existing scheduler/service cases pass together: twenty tests, zero failures, cancellations or skips, in 18,384.246545 milliseconds. Focused lint and strict service type checking pass. Execution uses a nonroot Linux container with network disabled, read-only root/source mounts and a private temporary filesystem. Existing production scheduler/service modules are unchanged. Capture is a fictional adapter; no database connection, object-store account, monitor or customer record is used.
+
+This closes the specific process-interruption/restart behavior tested here. It does not establish survival of a Docker host loss, provider disk replacement, loss of the durable mount, actual capture/provider interruption, complete-marker publication, backup_runs persistence, completed-run heartbeat or independent full restore. The service remains held outside the active release and retains completeBackup:false. No source publication or deployment occurs in this acceptance step.

@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createConfirmedBookingFixture} from './confirmed-booking-fixture.mjs';
+import {seedPostedOpeningRecovery} from './posted-opening-recovery-fixture.mjs';
+import {reviewUnclassifiedMoney} from '../../src/bookkeeping/unclassified-money-source.ts';
+import {saveUnclassifiedOutflow} from '../../src/bookkeeping/unclassified-outflow-command.ts';
+const openingProofs=new WeakMap();
+async function openingSnapshot(admin,business){return(await admin.query("SELECT e.id,to_jsonb(e) AS event,to_jsonb(j) AS journal,to_jsonb(l) AS line FROM crest.financial_events e JOIN crest.journal_entries j ON(j.business_id,j.event_id)=(e.business_id,e.id) JOIN crest.journal_lines l ON(l.business_id,l.entry_id)=(j.business_id,j.id) WHERE e.business_id=$1 AND e.template='P27' ORDER BY e.id,j.id,l.id",[business])).rows;}
+export async function seedOpeningPayableWithdrawal176({admin,finance,web,owner:previous,withdrawalCents='31'}){
+ assert.equal(process.env.CREST_ENV,'test');assert(/^[1-9][0-9]{0,8}$/.test(withdrawalCents));
+ const bootstrap=(await admin.query("SELECT id FROM crest_private.actors WHERE system_key='security_bootstrap'")).rows[0].id;
+ await admin.query('BEGIN');let business,epoch;try{
+  business=(await admin.query("INSERT INTO crest.businesses(legal_name,timezone,created_by,updated_by,origin) VALUES('Synthetic opening supplier workspace','UTC',$1,$1,'manual') RETURNING id",[previous.actor])).rows[0].id;
+  await admin.query("INSERT INTO crest.memberships(business_id,actor_id,role,created_by,updated_by,origin) VALUES($1,$2,'owner',$2,$2,'manual')",[business,previous.actor]);
+  epoch=(await admin.query("INSERT INTO crest_private.business_recovery_authorities(business_id,writes_enabled,created_by,updated_by,origin) VALUES($1,true,$2,$2,'manual') RETURNING active_epoch",[business,previous.actor])).rows[0].active_epoch;await admin.query('COMMIT');
+ }catch(error){await admin.query('ROLLBACK');throw error;}
+ const owner=await createConfirmedBookingFixture({client:admin,web,bootstrap})({...previous,business,epoch});
+  await seedPostedOpeningRecovery({admin,finance,web,owner});
+  const tx=async work=>{await finance.query('BEGIN');try{const r=await work();await finance.query('COMMIT');return r;}catch(e){await finance.query('ROLLBACK');throw e;}},query=async(sql,args)=>(await finance.query(sql,args)).rows[0].result,run=(name,args)=>tx(()=>query('SELECT crest_commands.'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') AS result',args)),auth=()=>[...owner.auth(),owner.epoch];
+  const id=randomUUID();assert.equal((await run('save_finance_account',[...auth(),randomUUID(),1,id,'0',{identity:{code:'1190',accountType:'asset',normalSide:'debit',controlKind:'suspense_outflow',reportRole:'suspense_outflow'},name:'Synthetic opening application suspense',active:true,reason:null}])).state,'committed');assert.equal((await run('approve_fixed_finance_mapping',[...auth(),randomUUID(),'suspense_outflow','0',id,'2026-06-01','Synthetic reviewed suspense control'])).state,'committed');
+  const channel=(await admin.query("SELECT channel_id AS id FROM crest.money_channel_versions WHERE business_id=$1 AND kind='bank' AND ownership_scope='dedicated_business' AND provider_namespace='synthetic-bank' ORDER BY version DESC LIMIT 1",[owner.business])).rows[0]?.id;assert(channel);
+  const on='2026-06-02',evidence={reference:'Synthetic confirmed bank withdrawal',sha256:'a'.repeat(64)},draft={schemaVersion:1,businessId:owner.business,reference:{operationId:randomUUID(),recoveryEpoch:owner.epoch,itemId:randomUUID(),fundingOriginId:null},kind:'outflow',actualOn:on,channel:{channelId:channel,version:'1'},cents:withdrawalCents,externalEvidence:{envelopeId:randomUUID(),identity:{namespace:'SyntheticBankTransaction',id:randomUUID()},rawReference:'Synthetic actual opening supplier payment',confirmedOn:on,signedCents:'-'+withdrawalCents,providerStatus:'confirmed',evidence},approval:{actorId:owner.actor,evidence},resolutionTask:{taskId:randomUUID(),assignedActorId:owner.actor,dueOn:on,reason:'Synthetic owner identifies historical supplier obligation'},reason:'Synthetic separately observed payment after cutover'},plan=await tx(()=>reviewUnclassifiedMoney(query,owner.auth(),owner.business,owner.epoch,draft)),posted=await tx(()=>saveUnclassifiedOutflow(query,owner.auth(),owner.business,owner.epoch,{...draft,sourceSha256:plan.sourceSha256}));assert.equal(posted.state,'committed');
+ openingProofs.set(owner,await openingSnapshot(admin,owner.business));return owner;
+}
+export async function verifyOpeningPayableWithdrawal176({admin,owner}){
+ assert(openingProofs.has(owner));assert.deepEqual(await openingSnapshot(admin,owner.business),openingProofs.get(owner));
+ const totals=(await admin.query("SELECT count(*) FILTER(WHERE template='P27')::int AS openings,count(*) FILTER(WHERE template='P34')::int AS resolutions,count(*) FILTER(WHERE template IN('P14','P15'))::int AS purchases FROM crest.financial_events WHERE business_id=$1",[owner.business])).rows[0];assert.deepEqual(totals,{openings:1,resolutions:4,purchases:0});
+ const ledger=(await admin.query("SELECT sum(l.credit_cents-l.debit_cents)::text AS cents FROM crest.journal_lines l JOIN crest.accounts a ON(a.business_id,a.id)=(l.business_id,l.account_id) WHERE l.business_id=$1 AND a.code='2200'",[owner.business])).rows[0];assert.equal(ledger.cents,'5000');
+ const postings=(await admin.query("SELECT e.id,array_agg(DISTINCT a.code ORDER BY a.code) AS codes,sum(l.debit_cents)::text AS debits,sum(l.credit_cents)::text AS credits FROM crest.financial_events e JOIN crest.journal_entries j ON(j.business_id,j.event_id)=(e.business_id,e.id) JOIN crest.journal_lines l ON(l.business_id,l.entry_id)=(j.business_id,j.id) JOIN crest.accounts a ON(a.business_id,a.id)=(l.business_id,l.account_id) WHERE e.business_id=$1 AND e.template='P34' GROUP BY e.id ORDER BY e.id",[owner.business])).rows;assert.equal(postings.length,4);
+ for(const row of postings){assert.deepEqual(row.codes,['1190','2200']);assert.equal(row.debits,'41');assert.equal(row.credits,'41');await admin.query('SELECT crest_private.verify_finance_event_posting($1,$2)',[owner.business,row.id]);}
+ const payables=(await admin.query('SELECT id,gross_cents::text FROM crest.supplier_payables WHERE business_id=$1 AND opening_cutover_id IS NOT NULL ORDER BY id',[owner.business])).rows;assert.equal(payables.length,2);
+ for(const payable of payables){const context=(await admin.query('SELECT crest_private.supplier_payable_capacity_context($1,$2,NULL) AS result',[owner.business,payable.id])).rows[0].result;assert.equal(context.remainingCents,payable.gross_cents);}
+ return{openingJournalUnchanged:true,openingApplicationsAndCorrections:4,noRepeatedExpenseOrPayment:true,restoredPayableControlCents:'5000'};
+}

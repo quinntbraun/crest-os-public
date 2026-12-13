@@ -1,11 +1,15 @@
 import 'server-only';
 import {readFile} from 'node:fs/promises';
-import {networkInterfaces} from 'node:os';
+import {networkInterfaces,getPriority} from 'node:os';
+import {workerSeccompMarkerObserved} from './worker-seccomp-profile.ts';
 
 // Admission check, not a sandbox constructor. The orchestrator must apply the
 // actual container controls. Missing/unrecognised cgroup-v2 profiles fail closed.
 export async function assertImageSandbox(memoryLimit=512*1024*1024){
   if(process.platform!=='linux'||!process.getuid||process.getuid()===0)throw new Error('IMAGE_SANDBOX_REQUIRED');
+  let workerFilter=false;
+  try{getPriority(0);}catch(error){workerFilter=workerSeccompMarkerObserved(error);}
+  if(!workerFilter)throw new Error('IMAGE_SANDBOX_REQUIRED');
   const [status,mounts,memory,swap,pids,cpu]=await Promise.all([
     readFile('/proc/self/status','utf8'),readFile('/proc/self/mountinfo','utf8'),
     readFile('/sys/fs/cgroup/memory.max','utf8'),readFile('/sys/fs/cgroup/memory.swap.max','utf8'),

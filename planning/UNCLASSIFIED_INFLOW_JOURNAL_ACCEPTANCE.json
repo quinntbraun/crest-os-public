@@ -1,0 +1,52 @@
+{
+  "profile": "crest.unclassified-inflow-journal-acceptance.v1",
+  "checkedAt": "2026-12-03T10:40:15.288Z",
+  "baseCommit": "d6ecb49dac06572223c6d069eba62cc399b26cf2",
+  "files": [
+    {
+      "path": "src/tooling/recovery-unclassified-inflow-journal.ts",
+      "sha256": "48a0b9ffcc809b90e1b0bce83330ba8252811d752b243cb447e263e47df703f8"
+    },
+    {
+      "path": "tests/support/unclassified-inflow-journal.mjs",
+      "sha256": "68e00479cb5c70fe624bfd939f58be682cfc9924232f364762eef24791cfa188"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-journal.test.ts",
+      "sha256": "5eac2569e5dbd72a70d7eb7bc8fe407b4380bb09e69a9c0da9f1ced3a76911a5"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_JOURNAL.md",
+      "sha256": "22fcc5103931e4c7905746da88a346f6537f654c15de77c55fdc7357d517a5eb"
+    },
+    {
+      "path": "planning/proposals/unclassified_inflow_journal_test.patch",
+      "sha256": "a063d0ab25c6cf7c6afbd445377483db40602c7da1a189bd9feea2104681b8a4"
+    }
+  ],
+  "mainSourceFocusedUnitsPassed": 49,
+  "mainSourceTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "preparedNativeCasesPassed": 2,
+  "native": {
+    "events": 5,
+    "lines": 10,
+    "postingChecks": 26,
+    "actualRestrictedLogin": true,
+    "liveSnapshotVerified": true,
+    "actualPgDumpRestore": true,
+    "sameCluster": true,
+    "temporaryCopiesOnly": true,
+    "originalPostingPreserved": true,
+    "fullFinancialInterpretationVerified": false,
+    "completeBackup": false
+  },
+  "existingApplicationSourceUnchanged": true,
+  "preparedNativeCallbackApprovalPending": true,
+  "globalRegisteredVersion": 172,
+  "proposedInstalledVersion": 173,
+  "fullReleaseGateRun": false,
+  "productionActivation": false,
+  "realCustomersImported": 0,
+  "newSpending": 0
+}

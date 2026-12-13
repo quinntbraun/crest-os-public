@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "registered": true,
+  "registeredSourceOnly": true,
+  "baseSourceSchemaVersion": 164,
+  "sourceSchemaVersion": 165,
+  "migrationRegistrySha256": "b0313d03b653282bf6e9491187e235e103ea99f74a6b2a1b18b0067aa5203a83",
+  "migrationSha256": "bc2ff9fdcb12056af39764ecb2385777fae8da2d2d03e835239456163a697a88",
+  "migrationVersion": "20270525185000",
+  "migrationName": "owner_custody_interval_reviews",
+  "sourceCount": 238,
+  "businessSourceCount": 216,
+  "businessVocabularyVersion": 21,
+  "financeFormatVersion": 35,
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_interval_reviews165.sql",
+      "sha256": "4aa571a46afe2f87907c986ab1bca88862d7b3888a480fb623c7b57aa40e8f7d"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_retirement.sql",
+      "sha256": "a92608c20e44d083c3f520914e3e6b526422c290ea56bc87357ce7c341594902"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_sources.sql",
+      "sha256": "5febf71d313371a04f6e85e014d2b127870f371d9b15a8d8f22b8687ae9c8eae"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_backup.sql",
+      "sha256": "fd6d8f85d73aa46fb8701a2be647f5f1a9ba6bdd05bb27af24c6f4c000185953"
+    }
+  ],
+  "normalRuntimePermissionsRegistered": true,
+  "authoritativeCloseImplemented": false,
+  "catalogObservationPending": false,
+  "normalCompositionPending": false,
+  "registeredExportsPending": false,
+  "registeredRecoveryPending": true,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "routineCount": 1812,
+  "routineSha256": "c1c5b756f56adfb4178a543805e4e41b4e05adfc686ba023f413ded35cbe70bf",
+  "schemaObjectCount": 19556,
+  "schemaSha256": "c2d692b8a205160afbd231e6353145c9baeaad1175d950d5d91fbc1aa76da7d1",
+  "registeredCommandAcceptance": "OWNER_CUSTODY_INTERVAL165_CATALOG_ACCEPTANCE.json",
+  "normalSourceFormatsAccepted": true,
+  "sourceFormatAcceptance": "OWNER_CUSTODY_INTERVAL165_FORMAT_ACCEPTANCE.json",
+  "actualHttpDeliveryPending": false,
+  "normalExportCompositionVerified": true,
+  "httpExportAcceptance": "OWNER_CUSTODY_INTERVAL165_HTTP_EXPORT_ACCEPTANCE.json",
+  "fullApplicationReleaseAcceptancePending": true,
+  "normalFinancialRecoveryControlsAccepted": true,
+  "normalPinnedInstanceExportAccepted": true,
+  "registeredIndependentDatabaseRestoreAccepted": true,
+  "databaseRecoveryAcceptance": "OWNER_CUSTODY_INTERVAL165_DATABASE_RECOVERY_ACCEPTANCE.json",
+  "normalReleaseCoordinatorVerified": true,
+  "freshProcessDatabaseAndOriginalsRecoveryAccepted": true,
+  "localRestoredWriteFenceVerified": true,
+  "actualApplicationImageRecoveryPending": false,
+  "coordinatedRecoveryAcceptance": "OWNER_CUSTODY_INTERVAL165_COORDINATED_RECOVERY_ACCEPTANCE.json",
+  "actualApplicationImageRecoveryAcceptance": "CURRENT165_IMAGE_RECOVERY_ACCEPTANCE.json"
+}

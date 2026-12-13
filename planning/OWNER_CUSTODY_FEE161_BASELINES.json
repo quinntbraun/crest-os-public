@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 160,
+  "pins": [
+    {
+      "signature": "crest_private.verify_money_account_fee(uuid,uuid)",
+      "sha256": "8515c039ee814f2f60d357d652198c13a9a405faa99b1d0784605df79ed7b1c4"
+    },
+    {
+      "signature": "crest_private.verify_money_account_fee_history(uuid,uuid)",
+      "sha256": "62a6b29b46b9417ac9f89b53bb5526b39cd940d0ca2968424ddc78ed318791dd"
+    },
+    {
+      "signature": "crest_private.verify_owner_custody_sources(uuid)",
+      "sha256": "8d3bbeec8eee7c3a726614180d5016d29e685217ad18468d5ffda3e3398211a9"
+    }
+  ],
+  "proposalSha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789",
+  "productionActivation": false,
+  "acceptedCore": {
+    "nativeSession": 76692,
+    "nativeDurationMs": 38190.7677,
+    "nativeArtifact": ".local/owner-custody-fee161-a551cd5e-3ddb-4674-87c0-65969e8625f5",
+    "typedBridge": true,
+    "actualFeePosting": true,
+    "sourceHistorySqlVerified": true,
+    "exactSelectedCustody": true,
+    "noBankMovement": true,
+    "lookupReplayAndRetirement": true,
+    "spentRangesAndRetiredIdsRefused": true,
+    "focusedUnitChecks": 6,
+    "typecheckPassed": true,
+    "affectedLintPassed": true
+  },
+  "pending": {
+    "personalAndMixedFunding": true,
+    "concurrentLastRange": true,
+    "independentOfflineSourceProof": false,
+    "sourceFormatsAndIndependentRecovery": false,
+    "normalSourceRegistration": true,
+    "normalRuntimeGrants": true,
+    "ownerHttpAndUi": true,
+    "currentBuild": true,
+    "fullLinuxAndHostedRelease": true,
+    "actualOwnerInstallation": true,
+    "candidateSourceFormats": false,
+    "independentDatabaseRestore": false,
+    "restrictedBackupControls": false
+  },
+  "frozen160": {
+    "migration-checksums": "daac1f16b5b7b733de7fbf271c2a91cb211aa207f941c32cf7994e6ae1825d03",
+    "security-export-coverage": "532fc8bb5562a21831df982336455f2f1c9aa8c7a7a56b01c1abd915ee75e820",
+    "compatibility": "b5b2a039bf992206d60ffe98072c8ed80ed22c8b5990e29f5ccccb1901c7e234"
+  },
+  "acceptedSource": {
+    "nativeSession": 60457,
+    "nativeDurationMs": 40178.8947,
+    "nativeArtifact": ".local/owner-custody-fee161-a7f95b02-ad36-46fe-834b-d1ef1aa7b42d",
+    "businessSources": 214,
+    "workbookSheets": 217,
+    "allCsvAndWorkbookRowsExact": true,
+    "neutralReimportExact": true,
+    "originalOperationAndAuditReplay": true,
+    "globalCustodyRangesAndJournalControlsReplayed": true,
+    "alteredSourceCasesRefused": 4,
+    "olderFormatAndVerifierRefuse": true,
+    "fullUnitChecks": 10922,
+    "unitFiles": 615,
+    "typecheckPassed": true,
+    "affectedLintPassed": true
+  },
+  "custodyOnlyCore": {
+    "file": "planning/proposals/owner_custody_fee161_custody_only.sql",
+    "sha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789"
+  },
+  "acceptedRecovery": {
+    "nativeSession": 73102,
+    "nativeDurationMs": 106821.7638,
+    "nativeArtifact": ".local/owner-custody-fee161-8c2b3aa8-528b-4931-97b0-5f06faad5b38",
+    "restrictedBackupReader": true,
+    "normal160CannotOmitHeldFee": true,
+    "all214BusinessSourcesExact": true,
+    "originalFeeAndRetirementReceiptsExact": true,
+    "allFinancialOriginalForeignKeyRoutineAndSchemaControlsExact": true,
+    "independentCluster": true,
+    "restoredTables": 264,
+    "restoredRoles": 72,
+    "wrongKeyAndDamagedCiphertextRefused": true,
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1742,
+      "sha256": "d88157d83f57f4cae0cea0777b9800204d1d3a0e6f53c2cf11bd8a1510722365",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19300,
+      "sha256": "0fd246f6576a09f4acae693145f79be8f3e39e4bfb0f19946e31a0eae13b3f9c",
+      "completeBackup": false
+    },
+    "fullUnitChecks": 10922,
+    "unitFiles": 615,
+    "typecheckPassed": true,
+    "affectedLintPassed": true,
+    "offLaptop": false,
+    "coordinatedImageAndObjects": false,
+    "productionReopenAccepted": false
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 160,
+  "candidateSha256": "afcbb84426e661f3a686f1e86603d949f6a983ae96d6fdc8ec811771ca30b411",
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_fee161_custody_only.sql",
+      "sha256": "6e630a80b7d02fae5e9ee0c1ef2cefb0497cfaaa558a266509be580727c12789"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161.sql",
+      "sha256": "a0b026630e2a2bcb7d692ba131c245e91f2bdffa829dbe924fe47d2ed1bad467"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161_matching.sql",
+      "sha256": "a7e7707c38d85bb404bec6fd1d14a24abf68243cc2ad96fedc16fbf746a3f619"
+    },
+    {
+      "file": "planning/proposals/owner_mixed_fee161_sources.sql",
+      "sha256": "1d85b1f1cf7b2a5b3d22f39d059578c12ed85cd839069d8ef1ce01ffe2b2650d"
+    },
+    {
+      "file": "planning/proposals/owner_fee161_runtime.sql",
+      "sha256": "93797298053590dd33b12b702fdf4b232fa5101ac227dd4fc54d837edb0f9dbf"
+    }
+  ],
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1756,
+    "sha256": "2b6e9a48990ca6d5921a0832237e19550bb20f679db23259e2b51f3d58896750",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19338,
+    "sha256": "164149e66662de76ec86bd2f6066d8ce8f2d8012d1354ea82f43c6e4612368bf",
+    "completeBackup": false
+  },
+  "normalFeeCommandGrants": true,
+  "normalVocabulary19ReaderGrant": true,
+  "normalFormatRegistration": false,
+  "productionActivation": false
+}

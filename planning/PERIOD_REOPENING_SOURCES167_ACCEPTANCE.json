@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "businessVocabulary": 23,
+  "businessSourceCount": 218,
+  "native": {
+    "session": 98922,
+    "passed": true,
+    "durationMs": 179797.86,
+    "directory": ".local/owner-fee161-runtime-1715b8f8-da1d-4f47-8164-b2209409ffc1",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "parts": [
+    {
+      "file": "planning/proposals/period_reopening_sources167.sql",
+      "sha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba"
+    },
+    {
+      "file": "src/bookkeeping/period-reopening-source-columns.ts",
+      "sha256": "6e6accb0141bff1f274a0e09c92cc7b243cfb1a3408529bb48350d0b148abafe"
+    },
+    {
+      "file": "src/bookkeeping/period-reopening-source.ts",
+      "sha256": "cbf90ff0d27eda152cc14993c3ee09a2eb877226e5eb9b0a47ae2d87166867f6"
+    },
+    {
+      "file": "src/bookkeeping/held-owner-source.ts",
+      "sha256": "af24a53afdc9b6d74bc053d350bf44c9642a2aabc06eb6da158e56cf416b8f6a"
+    },
+    {
+      "file": "src/security/current-business-source.ts",
+      "sha256": "eb4c6ea03538f9cb5803662db2f70e099f1f62b3dfaa384a6bde0d66263e9e7a"
+    },
+    {
+      "file": "tests/support/period-reopening-source167.mjs",
+      "sha256": "9cebfa5f64e02e4786d8cc07af991e15358bb7bd514e8219bb98bd56d4357f69"
+    },
+    {
+      "file": "tests/support/period-reopening167.mjs",
+      "sha256": "2930a287ad5de3ea26a58e2f0557a0361c90a34b2d1445ea8e609d5ceaa2970d"
+    }
+  ],
+  "proof": {
+    "candidateSha256": "dc7233d916ccb9bf92a42f09fb0fe67688ee2cf27c9e9c2ce99204c52a2571ba",
+    "verified": {
+      "profile": "crest.supplied-period-reopening-records.v1",
+      "reopenings": 2,
+      "retirements": 1,
+      "draftCopies": 2,
+      "priorInitialReviews": 2,
+      "all218DeclaredBusinessSourcesRetained": true,
+      "originalLockDraftPayloadAndAuditVerified": true,
+      "normalRecoveryAdmission": false,
+      "historicalAuthorizationVerified": false,
+      "completeBackup": false,
+      "realUseReady": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true,
+    "missingReopeningAndDraftCopyRefused": true,
+    "alteredOriginalLockAndRetirementRefused": true,
+    "normal166FormatAdmissionRefused": true,
+    "registered": false,
+    "normalRuntimeAdmission": false,
+    "normalCoordinatedRecovery": false,
+    "realUseReady": false
+  },
+  "checks": {
+    "typecheck": true,
+    "affectedLint": true,
+    "wholeReleaseBuild": false,
+    "normalRuntimeAdmission": false,
+    "normalCoordinatedRecovery": false
+  },
+  "remaining": [
+    "Complete authoritative close and exception inventory",
+    "Normal migration/catalog/runtime/export/recovery adoption of held167 as one coherent release",
+    "Independent current-image database and private-file recovery plus provider/old-runtime fencing",
+    "Operator/document-worker packaging and installation",
+    "Owner HTTP/UI controls and physical iPhone acceptance",
+    "Genuine recursive statement descendants and aged-authentication native coverage",
+    "Source-volume maxima and final matching release gates",
+    "Live Calendar acceptance and actual owner business setup"
+  ],
+  "realUseReady": false,
+  "spentUsd": 0
+}

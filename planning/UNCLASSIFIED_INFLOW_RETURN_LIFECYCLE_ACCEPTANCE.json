@@ -1,0 +1,115 @@
+{
+  "profile": "crest.held-inflow-return-lifecycle-acceptance.v1",
+  "checkedAt": "2026-12-03T09:28:53.701Z",
+  "baseCommit": "542ad3a2c0da27e951077954ed9c5317bb696717",
+  "files": [
+    {
+      "path": "planning/proposals/unclassified_inflow_return_retirement.sql",
+      "sha256": "0982fcac97221ce097724e3e38bf7cfcaf04357fbfa2e191ca28b67e3275251a"
+    },
+    {
+      "path": "scripts/assemble-unclassified-inflow-return-lifecycle.mjs",
+      "sha256": "e2cc5c325a65a857bb8e6e5e2d14b4fd0bc330a7a5e6f1ac34bcac382940c78b"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-return-attempt.ts",
+      "sha256": "eaf69014411d95746844967054e9751b81721748fc216ebe2c5c58ad334fa1a7"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-return-attempt.test.ts",
+      "sha256": "cc80db591883c6cb9f2c77ab5ce3be95444edf38451be47aa38c15243f75c079"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-return-retirement-schema.test.mjs",
+      "sha256": "0b9299295fcdfeb243de2022f903b4aaa235dcc542b95cca3149461f21f27b7c"
+    },
+    {
+      "path": "tests/support/unclassified-inflow-return-retirement-workflow.mjs",
+      "sha256": "924c95ac81a68f77c9e5f9b6c977cc0ec819d75bbd20794cd493bf34b9a695f7"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_RETURN_LIFECYCLE.md",
+      "sha256": "ef754e1473d0608fa50513290ece4d185dfba60ac5c48f9388b5fdc635666de9"
+    }
+  ],
+  "assemblySha256": "35312f9d787a8642ac1d1c1aff146654654c5d75e7a38298ac1855da7ee64a9b",
+  "baseReturnAssemblySha256": "bdd9d275e50ee90a3a4d468dcbfae195f74c04a5356c977248f240d92ed4270a",
+  "retirementSha256": "0982fcac97221ce097724e3e38bf7cfcaf04357fbfa2e191ca28b67e3275251a",
+  "unitCases": 155,
+  "newUnitCases": 22,
+  "unitFailures": 0,
+  "unitReportSha256": "1c96194ce110b48b16c265ad34cff0c2dc990412e4c9aa1d49bd3ec16ad30ad2",
+  "fullTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "mainNativeSchema": {
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 25158.9398,
+    "atomicRollback": true,
+    "normalRoleExecutionDenied": true,
+    "malformedReferencesRefused": 8,
+    "financialEventsCreated": 0,
+    "logSha256": "bd57158b66223e95a37e63d8b4f2e0c876a825c3ab0f2f9b6bf2b10d7c876f37"
+  },
+  "preparedNativeLifecycle": {
+    "profile": "crest.held-return-attempt-retirement.v1",
+    "assemblySha256": "35312f9d787a8642ac1d1c1aff146654654c5d75e7a38298ac1855da7ee64a9b",
+    "retirementSha256": "0982fcac97221ce097724e3e38bf7cfcaf04357fbfa2e191ca28b67e3275251a",
+    "opaqueOriginalLookup": true,
+    "postedOriginalsReviewed": 4,
+    "postedOriginalNeverRetired": true,
+    "absentAttemptRetired": true,
+    "duplicateRetirementImmutable": true,
+    "latePostingRefused": true,
+    "wrongReferencesRefused": true,
+    "lateRetirementRollback": true,
+    "forgedTombstoneRefused": true,
+    "retirementWinsRace": true,
+    "postingWinsRace": true,
+    "expiredProviderRefused": true,
+    "pausedOriginalRead": true,
+    "pausedRetirementRefused": true,
+    "staleReviewEpochRefused": true,
+    "controlledEpochRotations": 2,
+    "immutableRetirementEpochPreserved": true,
+    "oldAbsenceRequiresReview": true,
+    "financialEvents": 6,
+    "actualMoneyCents": "290",
+    "operatorRecoveryDrill": false,
+    "normalRuntimeEnabled": false,
+    "completeBackup": false,
+    "passed": 1,
+    "failed": 0,
+    "milliseconds": 29994.6786,
+    "logSha256": "18508010fca2e78d44802190902c3c09fc3ee5cfd1f77a0f20ff9807435badf1"
+  },
+  "reviewCopy": {
+    "path": ".local/inflow-return-prepared-68714c46-fa1a-47b5-9577-4addfff06b82",
+    "archiveBaseCommit": "884ca02b67bffff096b807c0b5641509fb508325",
+    "parentGitHeadAtRehearsal": "542ad3a2c0da27e951077954ed9c5317bb696717",
+    "canonicalGitReleaseIdentity": false,
+    "fixture": "tests/integration/unclassified-inflow-return.test.mjs",
+    "originalSha256": "0ae21e9d3e178f9a7b97f370e1ccccf12eaafab345a916ac3d4ae144be365c0d",
+    "preparedPath": ".local/unclassified-inflow-return.reusable.prepared.mjs",
+    "preparedSha256": "ffb1e1af4b7c2ae7dd692169c919061e9e004c7f98292902f1ef85a682c7bfb9",
+    "fixtureEditApprovalPending": true,
+    "otherPreparedSchemaOverridesPresentButUnused": true
+  },
+  "originalExistingFilesChanged": false,
+  "mainPopulatedLifecycleExecuted": false,
+  "controlledEpochChanges": 2,
+  "operatorRecoveryDrill": false,
+  "genuineProviderMfaAcceptance": false,
+  "ownerScreenImplemented": false,
+  "neutralReimportAccepted": false,
+  "retirementAwareCompleteRestoreAccepted": false,
+  "fullUnitSuiteRun": false,
+  "fullReleaseRun": false,
+  "registered": false,
+  "normalRuntimeEnabled": false,
+  "normalRecoveryAdmission": false,
+  "completeBackup": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0,
+  "newSpendUsd": 0
+}

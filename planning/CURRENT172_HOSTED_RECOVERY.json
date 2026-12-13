@@ -1,0 +1,33 @@
+{
+  "profile": "crest.current172-hosted-recovery.v1",
+  "checkedAt": "2026-12-03T18:27:14.7399984Z",
+  "publicHead": "c877623c9d4b96c319b7924970f1bef655a66c35",
+  "testedMerge": "2e4d4ab5221405fa616d59f02bc410fd16f28f6a",
+  "sourceTree": "c3088e7fb9671a1f88de520d5ea9249e2f6575ee",
+  "run": 47170216744,
+  "job": 144481190559,
+  "sourceSchemaVersion": 172,
+  "buildIdentity": {
+    "schemaVersion": 1,
+    "appReleaseId": "955f49fd7809464071f6aafd539420e2dc5e360b",
+    "sourceContentSha256": "955f49fd7809464071f6aafd539420e2dc5e360bf2833dfe9d1dd0ed694cc3be",
+    "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+    "sourceSchemaVersion": 172
+  },
+  "imageId": "sha256:a09ab8659dce96f1df0fccca1d0e4ef41bcf7ff9867c3f5e2265b4b636ec23ec",
+  "workerImageId": "sha256:91fc2fab0fc241526844a426bc75fc326118768d99f2cecfea370f7f4e4b9da9",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0,
+  "durationMs": 254770.566421,
+  "artifactId": 15759298227,
+  "artifactSha256": "964ac8e79636284c31b2dea84785bce98f1a687f83952fa9c792b25149b51ec8",
+  "linuxCaptureController": true,
+  "actualApplicationAndWorker": true,
+  "ownerAccountingAndOriginalAssertionsPreserved": true,
+  "fullHostedAcceptance": false,
+  "realUseReady": false,
+  "productionActivated": false,
+  "realCustomersImported": 0,
+  "newSpend": 0
+}

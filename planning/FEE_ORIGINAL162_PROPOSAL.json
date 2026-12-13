@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 161,
+  "file": "planning/proposals/fee_original162.sql",
+  "sha256": "c6d42c0c9b5e23dadd76d0fd8f827dbf78057ea3dd54f98124f54a50d31c405b",
+  "nativeSession": 30279,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 77285.6336,
+  "proof": {
+    "proposalSha256": "c6d42c0c9b5e23dadd76d0fd8f827dbf78057ea3dd54f98124f54a50d31c405b",
+    "registered": false,
+    "baseSourceSchemaVersion": 161,
+    "derivedCurrentReadContext": true,
+    "allThreeFeeKindsPreserveOriginalReceipts": true,
+    "pausedSettingsContextKeepsWriteEpochNull": true,
+    "retainedOldEpochBrowserOriginalRecovered": true,
+    "absentOldReferenceRemainsPending": true,
+    "noRetirementOfferedWhilePaused": true,
+    "clientSuppliedReviewEpochRefused": true,
+    "expiredProviderRefused": true,
+    "financialEventCountUnchanged": true,
+    "productionActivation": false
+  },
+  "artifactDirectory": ".local/owner-fee161-runtime-9682db0d-b61f-4d95-8b44-b5b6496a9a40",
+  "productionActivation": false
+}

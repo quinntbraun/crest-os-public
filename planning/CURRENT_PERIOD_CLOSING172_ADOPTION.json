@@ -1,0 +1,62 @@
+{
+  "checkedAt": "2026-12-03T01:52:01.838Z",
+  "baseSource": "0c38b0d64e4605cb0a976eb9b94ffef76616f8a9",
+  "status": "registered_in_isolated_candidate_not_release_accepted",
+  "sourceSchemaVersion": 172,
+  "migrationVersion": "20270528185500",
+  "migrationName": "period_closing_runtime_permissions",
+  "migrationSha256": "dca544c7218c1918506018743f9e45733ec8d55b7574d47e8177f7ff55d1e328",
+  "migrationRegistrySha256": "e757dbd703f4da5fa1aede861d9beb417113e4a13d15b861a3f1429ecf15b7ff",
+  "all171MigrationEntriesAndBytesUnchanged": true,
+  "coverageTableEntriesUnchanged": true,
+  "coverageMigrationCount": 172,
+  "normalRestrictedSourceCapture": {
+    "sources": 243,
+    "csvFilesAndSidecars": 247,
+    "fullRelationshipChecks": true,
+    "financialControls": true,
+    "originalInventory": true,
+    "databaseInventory": true,
+    "neutralReimport": true,
+    "normalPgDumpRestore": true,
+    "registeredNativeCasesPassed": 8,
+    "registeredNativeCasesFailed": 0,
+    "logSha256": "0641ea94d94ce7cd3441df90d68d14eb1410e90b1d086373a79b5b69442b6e73"
+  },
+  "atomicManagedInstaller": {
+    "passed": 1,
+    "failed": 0,
+    "originalOwnerAndVerifiedTotpPreserved": true,
+    "providerAuthBridgeVerified": true,
+    "restrictedReaderDenialsPreserved": true,
+    "lateFailureRollbackVerified": true,
+    "maxConnections": 60,
+    "maxLocksPerTransaction": 64,
+    "maxPreparedTransactions": 0,
+    "logSha256": "45a93c747dd7bb695a230001e5f057458aee673cbf84e34c1e5babf03368aa1a"
+  },
+  "focusedUnits": {
+    "passed": 177,
+    "failed": 0
+  },
+  "typecheck": true,
+  "affectedLint": true,
+  "migrationRegistryVerified": true,
+  "canonicalBaselineAnd12AmendmentsVerified": true,
+  "fullRegistered172UnitSuite": "pending",
+  "fullApplicationWorkerRecovery": false,
+  "fullHostedAcceptance": false,
+  "normalClosingBrowserAcceptance": false,
+  "productionActivation": "blocked",
+  "completeBackup": false,
+  "realCustomersImported": 0,
+  "remaining": [
+    "full registered172 unit gate",
+    "actual172 application/worker build and coordinated recovery",
+    "normal server startup and financial command availability",
+    "normal owner closing browser workflow",
+    "normal business-export delivery",
+    "full hosted release acceptance",
+    "all remaining V1 operational and launch gates"
+  ]
+}

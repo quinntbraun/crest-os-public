@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 163,
+  "baseRegistrySha256": "5da726e4620ada48f8d7c769eb6ecd186382b01efa042e106f9110e789568368",
+  "file": "planning/proposals/owner_custody_fee_report164.sql",
+  "sha256": "05c6fd5574edf1da05e471653b41bfe26b0f963dce0b52d8c3ccd19d55448314",
+  "baselineDirectReceiptHistorySha256": "13acb8c99427f82c3d339c7080243e064fc5cf618f4fe188ffdf21b81ac3d66d",
+  "baselineOwnerReceiptFeeSha256": "0147259d2a990521c468579b631d1750d01a06249ef7c9d0c0925a6679d9b857",
+  "productionActivation": false,
+  "recordedFinancialPeriodValidationPreserved": true
+}

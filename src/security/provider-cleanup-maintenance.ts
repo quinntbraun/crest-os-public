@@ -217,3 +217,31 @@ export async function dispatchProviderCleanup(requestIds:readonly string[],execu
   }finally{clearTimeout(timer);}
   return Object.freeze({results:Object.freeze(results),telemetry:Object.freeze({selected:ids.length,started,confirmed:removed+absentObserved,removed,absentObserved,unknown,notStarted:ids.length-started})});
 }
+
+/**
+ * One explicitly configured owner and one bounded batch. An interrupted
+ * request is discovered again through persisted request/outcome IDs.
+ * Only the separate execute login may reduce provider access.
+ */
+export function createDeviceMaintenance(
+  config: Omit<Configuration,'connectionString'> & {inventoryUrl:string;executionUrl:string},
+){
+  const {environment,actorId,issuer,inventoryUrl,executionUrl}=config;
+  const list=connection({environment,actorId,issuer,connectionString:inventoryUrl},'read');
+  const execute=createProviderCleanupExecutor({environment,actorId,issuer,connectionString:executionUrl});
+  const inventory=new URL(inventoryUrl),execution=new URL(executionUrl);
+  if(inventory.host!==execution.host||inventory.pathname!==execution.pathname||
+    decodeURIComponent(inventory.username)===decodeURIComponent(execution.username))throw new CleanupMaintenanceError();
+  return async(signal:AbortSignal)=>{
+    const ids=await list(signal,async(client,actor,provider)=>{
+      const result=await client.query<{ids:unknown}>(
+        'SELECT crest_commands.pending_owner_revocations180($1::uuid,$2::text,10) AS ids',[actor,provider]);
+      const values=result.rows[0]?.ids;
+      if(result.rows.length!==1||!Array.isArray(values)||values.length>10||!values.every(validId))
+        throw new CleanupMaintenanceError();
+      return values as string[];
+    });
+    if(!ids.length)return {selected:0,started:0,confirmed:0,removed:0,absentObserved:0,unknown:0,notStarted:0};
+    return (await dispatchProviderCleanup(ids,execute,signal)).telemetry;
+  };
+}

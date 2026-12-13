@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.period-closing-assembly.v1",
+  "baseSourceSchemaVersion": 167,
+  "baseRegistrySha256": "5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34",
+  "migrationVersion": "20270528185000",
+  "migrationName": "period_closing",
+  "candidateFile": "planning/proposals/20270528185000_period_closing.sql",
+  "candidateByteSize": 228821,
+  "candidateSha256": "479739a7a79b87338552f02a36e4953fb02e9c94a331b5cb898699e2e1a43a5b",
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_sources168_v2.sql",
+      "byteSize": 7696,
+      "sha256": "4c5f71b2c1cbda188dcf651077cc10f3a15c23d8d7bdde4ca29031f4625017a6"
+    },
+    {
+      "file": "planning/proposals/period_close_evidence168.sql",
+      "byteSize": 17385,
+      "sha256": "fa3e5c7c102d73a38a1427e3a4106be8b50bd39390bf5691a92bd0d609c4f98f"
+    },
+    {
+      "file": "planning/proposals/period_close_policy168.sql",
+      "byteSize": 23363,
+      "sha256": "910218c07d90528baac0c6d92339f43cfc637daf5c85f3ab8e00598b62584106"
+    },
+    {
+      "file": "planning/proposals/period_close_command168.sql",
+      "byteSize": 15378,
+      "sha256": "8cd67e6cb57059c6e844f1b1304d974b5baaa510722fdf98781b0e79d437cfe3"
+    },
+    {
+      "file": "planning/proposals/period_close_lookup168.sql",
+      "byteSize": 3348,
+      "sha256": "9679e0d230e6596a756de03b41f07c9c77c758a13b81131378cee8ab23da2729"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_math168.sql",
+      "byteSize": 16205,
+      "sha256": "ada9df1a2a80b315b941b24966b0790084f8a1076d63f039228383752224ad90"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_math_access168.sql",
+      "byteSize": 368,
+      "sha256": "e262999d8898fe3b49959f23f593a77b400dfde9f2cc7013381d1227095c476c"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_components168.sql",
+      "byteSize": 12937,
+      "sha256": "43595fee3c11f807ff80bfa63153a016e4a1db235c170b8c4e3fc3207c5d1b70"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_aliases168.sql",
+      "byteSize": 9797,
+      "sha256": "17c41c73bf7206b7f51513e6c97658daa8e6fd49c779f81e1ce8cc5ea49f1b34"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_graph168.sql",
+      "byteSize": 18734,
+      "sha256": "edf546a78a159e46d03dc56b94524cf696a9a7358afd3a07a41b6b64ebce40fe"
+    },
+    {
+      "file": "planning/proposals/period_close_custody_saved_review168.sql",
+      "byteSize": 10331,
+      "sha256": "2391c70f96a982f3415085b8d9d08be82caaa204377039b88e1c849e0e74398b"
+    },
+    {
+      "file": "planning/proposals/period_close_policy168_v2.sql",
+      "byteSize": 17227,
+      "sha256": "821dc7cfc29f171d98f39dcaed84410154dd7c9bc319b0bcee8f66a476ebfc4b"
+    },
+    {
+      "file": "planning/proposals/period_close_report_binding168.sql",
+      "byteSize": 1653,
+      "sha256": "1f47269eb97320538ae20177a7606cc0662a25a8255cc7472b2a8dc738d9b052"
+    },
+    {
+      "file": "planning/proposals/period_close_report_evidence168.sql",
+      "byteSize": 10880,
+      "sha256": "26d479eda6959661ae22e9e59da0657c484c3cc1ef05c78e5fbe2f856c5cb207"
+    },
+    {
+      "file": "planning/proposals/period_close_report_evidence168_v2.sql",
+      "byteSize": 10931,
+      "sha256": "41b6fb217f2f6d1d669239d24f3ccd91a79fd74c9be8b58aa3859f2516a78352"
+    },
+    {
+      "file": "planning/proposals/period_close_command168_v2.sql",
+      "byteSize": 10592,
+      "sha256": "13f033b480869534955d4ec65904d8e5e93be2f80fe5691139d89bcb8d7a4c91"
+    },
+    {
+      "file": "planning/proposals/period_close_command168_v3.sql",
+      "byteSize": 11025,
+      "sha256": "2b05d98351562d66c1f13a94bcdc084895fa87ffed63ddf704ffbf26d918024c"
+    },
+    {
+      "file": "planning/proposals/period_close_retirement168.sql",
+      "byteSize": 14178,
+      "sha256": "44d197fa17c910b122e31595c804a5b7ae379a992de5510207e0b9c41fa0e07d"
+    },
+    {
+      "file": "planning/proposals/period_close_save_fence168_v2.sql",
+      "byteSize": 1646,
+      "sha256": "f93dbba20b9decfafde74f3a5e71881b8d88c3bb989cb96a72dabe40c54e4575"
+    },
+    {
+      "file": "planning/proposals/period_close_source_bootstrap168.sql",
+      "byteSize": 1989,
+      "sha256": "35483a2b1359c1fd977f283d718882fd4bed47069d7ec7ba4d1037c83d0dd7d5"
+    },
+    {
+      "file": "planning/proposals/period_close_sources_export168.sql",
+      "byteSize": 7645,
+      "sha256": "f741c2f95bc9bb0ad573390f9a6020149f6a91609bfab828827353c9b5571e6d"
+    },
+    {
+      "file": "planning/proposals/period_close_backup168.sql",
+      "byteSize": 680,
+      "sha256": "99d5924acaa5667c5e328dc5b98799fc85127389eaaeec9c5579074980ed3052"
+    }
+  ],
+  "registered": false,
+  "normalRuntimeAdmission": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-29",
+  "feature": "confirmed personal observations and retained personal date corrections",
+  "baseCommit": "3b64f821",
+  "newSql": false,
+  "unchangedSql": {
+    "file": "planning/proposals/period_close_owner_matching167.sql",
+    "sha256": "9749cca8e82f11a2f546947d649fd1ffc700bae6d9af50c94c6fe83df314898b"
+  },
+  "native": {
+    "session": "49165",
+    "state": "PASS",
+    "directory": ".local/owner-fee161-runtime-5aeb36ac-156f-4a19-9d15-e78876fbcd71",
+    "caseDurationMs": 477403.0091,
+    "totalDurationMs": 478963.0615,
+    "proof": {
+      "candidateSha256": "9749cca8e82f11a2f546947d649fd1ffc700bae6d9af50c94c6fe83df314898b",
+      "genuineCurrentSources": true,
+      "confirmedPersonalGraphAndCoverageNeedNoFinancialMatch": true,
+      "pendingAndUnknownStillUnresolvedInGraph": true,
+      "personalDateCorrectionBoundToFullHistory": true,
+      "unknownHistoryNotWaived": true,
+      "staleMissingAndUnnegotiatedPersonalProofRefused": true,
+      "zeroNetUnknownBlocks": true,
+      "confirmedPersonalNeedsNoFinancialMatch": true,
+      "pendingPersonalStillBlocks": true,
+      "futureOnlySourceExcluded": true,
+      "movedDateCannotHide": true,
+      "unknownExceptionNotDuplicated": true,
+      "nonwaivableMatchingExceptions": true,
+      "checklistRecomputed": true,
+      "missingUnexpectedAndForgedSourceRefused": true,
+      "foreignExpiredStaleGenerationRefused": true,
+      "timezoneAndDateStyleIndependent": true,
+      "actualHttpCapability": true,
+      "browser": {
+        "actualOwnerHttpReact": true,
+        "widths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "noOverflow": true,
+        "keyboard": true,
+        "reducedMotion": true,
+        "privatePagehide": true,
+        "physicalPhone": false
+      },
+      "externalCoverageVerified": false,
+      "sourceCompletenessVerified": false,
+      "normal167": false,
+      "lockAuthorized": false,
+      "realUseReady": false
+    },
+    "ledgerUnchanged": true,
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 52,
+    "files": 11,
+    "typeCheck": "PASS",
+    "affectedLint": "PASS",
+    "screenshotsInspected": [
+      390,
+      1440
+    ]
+  },
+  "businessBoundaryApproval": false,
+  "externalCoverageVerified": false,
+  "normal167Runtime": false,
+  "fullProductionBuild": false,
+  "ownerInstalled": false,
+  "physicalIPhone": false,
+  "independentProductionRestore": false,
+  "realUseReady": false
+}

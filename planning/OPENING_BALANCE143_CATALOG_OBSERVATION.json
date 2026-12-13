@@ -1,0 +1,67 @@
+{
+  "registered": false,
+  "observedSchemaVersion": 143,
+  "migrationFile": "20270227185000_opening_balance_details_workspace.sql",
+  "migrationSha256": "bcbc0f885ba11480eb1450d55e0e6d00e30edad1897e54165330cb34f36a8db6",
+  "migrationRegistrySha256": "8ec16eed3608061baa7c51fd880f2fd6b0eb4eb25d0a1b7aa4a9dd53971caa44",
+  "parts": [
+    {
+      "path": "planning/proposals/20270219180000_opening_balance_details_storage.sql",
+      "offset": 190,
+      "bytes": 7473,
+      "sha256": "f723109f773737b58e6f066d5e9ac3f867c4dc691bd1c4ceccb80eb4bfe41118"
+    },
+    {
+      "path": "planning/proposals/20270220180000_opening_balance_details_integrity.sql",
+      "offset": 7865,
+      "bytes": 15086,
+      "sha256": "5ad90b797a50c163ce5df03afe68607a247f74816aab6059eb7686937f7b8d0c"
+    },
+    {
+      "path": "planning/proposals/20270221180000_opening_balance_details_validation.sql",
+      "offset": 23156,
+      "bytes": 14659,
+      "sha256": "75e29ea99d758ff7d57e283afdb1a0025b5978290494d04dde8961012a6df5ef"
+    },
+    {
+      "path": "planning/proposals/20270222180000_opening_balance_details_context.sql",
+      "offset": 38018,
+      "bytes": 7087,
+      "sha256": "22ae2aade100d38d53791d855392580edccf731a96975a96fd829f17a322e614"
+    },
+    {
+      "path": "planning/proposals/20270223180000_opening_balance_details_commands.sql",
+      "offset": 45306,
+      "bytes": 29015,
+      "sha256": "e7065a338b4f08f2b3f6b1bddb24cf7165cce4ee7268184581444ca479d1a1fe"
+    },
+    {
+      "path": "planning/proposals/20270224180000_opening_balance_details_export.sql",
+      "offset": 74521,
+      "bytes": 10036,
+      "sha256": "204d01f7b1767b1656c45763d02f4d303934a79dbc77769069545ba787e88688"
+    },
+    {
+      "path": "planning/proposals/20270225180000_opening_balance_details_recovery_read.sql",
+      "offset": 84762,
+      "bytes": 402,
+      "sha256": "aed5d0dd49dcd12b2a344796d0f9c8e8da0b846108db40a0602c2a50a9fc2866"
+    },
+    {
+      "path": "planning/proposals/20270226180000_opening_balance_details_workspace_source.sql",
+      "offset": 85379,
+      "bytes": 7627,
+      "sha256": "6e845d61381efa1703b813cd17c33beaf91a14083980fb84a52c02b6d38827ea"
+    },
+    {
+      "path": "planning/proposals/20270227180000_opening_balance_details_workspace_jobs.sql",
+      "offset": 93222,
+      "bytes": 20371,
+      "sha256": "dc48c8bb6be97135e687cbc54b77dc4143996e1d9e88ada7e2eb4b05d1277a96"
+    }
+  ],
+  "routineCount": 1358,
+  "routineSha256": "5f477562bffbd508ad8a7fc939991f79aa1d957813d167829ef8cf1f333469cb",
+  "schemaObjectCount": 16244,
+  "schemaSha256": "d08972f8f0c00c002a3e022618d43d95d2c7e5ebb1e12fab6b6884c337d483b1"
+}

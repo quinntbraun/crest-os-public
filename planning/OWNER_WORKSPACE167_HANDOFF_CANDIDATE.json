@@ -1,0 +1,328 @@
+{
+  "profile": "crest.owner-workspace167-handoff-candidate.v1",
+  "sourceParent": "8ed1d9b6",
+  "baseSourceSchemaVersion": 166,
+  "coreFile": "planning/proposals/owner_workspace167.sql",
+  "coreSha256": "4c396114a35de8e3b4f369ab1ba6ffb75d9c8de4125a36fdcf2e9eb5a2352a78",
+  "coreOffset": 74,
+  "coreByteSize": 465023,
+  "handoffFile": "planning/proposals/owner_workspace167_normal_handoff.sql",
+  "handoffSha256": "c1fbeeed398a1dd97d848b4c876f936d6744130f7239a1e1ecf00ed5bb606253",
+  "handoffOffset": 465160,
+  "handoffByteSize": 23848,
+  "candidateFile": "planning/proposals/owner_workspace167_release.sql",
+  "candidateSha256": "f5124845b52a965d2055a4106166af56e8f90886608baac6c51eb87088041b01",
+  "candidateByteSize": 489008,
+  "commands": [
+    {
+      "name": "read_fictional_owner_custody_cutover_boundary",
+      "signature": "crest_commands.read_fictional_owner_custody_cutover_boundary(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/owner_custody_cutover167.sql"
+    },
+    {
+      "name": "read_fictional_owner_custody_initial_interval_v2",
+      "signature": "crest_commands.read_fictional_owner_custody_initial_interval_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,date)",
+      "component": "planning/proposals/owner_custody_initial_interval167_v2.sql"
+    },
+    {
+      "name": "record_fictional_owner_custody_initial_review",
+      "signature": "crest_commands.record_fictional_owner_custody_initial_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "component": "planning/proposals/owner_custody_initial_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_owner_custody_initial_review_status",
+      "signature": "crest_commands.read_fictional_owner_custody_initial_review_status(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/owner_custody_initial_reviews167.sql"
+    },
+    {
+      "name": "lookup_fictional_owner_custody_initial_review_current",
+      "signature": "crest_commands.lookup_fictional_owner_custody_initial_review_current(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "component": "planning/proposals/owner_custody_initial_retirement167.sql"
+    },
+    {
+      "name": "retire_fictional_owner_custody_initial_review",
+      "signature": "crest_commands.retire_fictional_owner_custody_initial_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "component": "planning/proposals/owner_custody_initial_retirement167.sql"
+    },
+    {
+      "name": "lock_fictional_owner_custody_initial_review_save",
+      "signature": "crest_commands.lock_fictional_owner_custody_initial_review_save(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/owner_custody_initial_save_fence167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_cost_inventory",
+      "signature": "crest_commands.read_fictional_period_close_cost_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_cost_inventory167.sql"
+    },
+    {
+      "name": "lock_fictional_close_cost_review_save",
+      "signature": "crest_commands.lock_fictional_close_cost_review_save(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/period_close_cost_reviews167.sql"
+    },
+    {
+      "name": "lookup_fictional_close_cost_review",
+      "signature": "crest_commands.lookup_fictional_close_cost_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,text,uuid)",
+      "component": "planning/proposals/period_close_cost_reviews167.sql"
+    },
+    {
+      "name": "save_fictional_close_cost_review",
+      "signature": "crest_commands.save_fictional_close_cost_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/period_close_cost_reviews167.sql"
+    },
+    {
+      "name": "retire_fictional_close_cost_review",
+      "signature": "crest_commands.retire_fictional_close_cost_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,uuid,text)",
+      "component": "planning/proposals/period_close_cost_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_close_cost_reviews",
+      "signature": "crest_commands.read_fictional_close_cost_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_cost_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_cost_inventory_v2",
+      "signature": "crest_commands.read_fictional_period_close_cost_inventory_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_cost_cutover167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_suspense_inventory",
+      "signature": "crest_commands.read_fictional_period_close_suspense_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_suspense167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_cost_duplicates",
+      "signature": "crest_commands.read_fictional_period_close_cost_duplicates(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_cost_duplicates167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_cost_duplicate_groups",
+      "signature": "crest_commands.read_fictional_period_close_cost_duplicate_groups(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_duplicate_groups167.sql"
+    },
+    {
+      "name": "lock_fictional_close_duplicate_review_save",
+      "signature": "crest_commands.lock_fictional_close_duplicate_review_save(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/period_close_duplicate_reviews167.sql"
+    },
+    {
+      "name": "lookup_fictional_close_duplicate_review",
+      "signature": "crest_commands.lookup_fictional_close_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+      "component": "planning/proposals/period_close_duplicate_reviews167.sql"
+    },
+    {
+      "name": "save_fictional_close_duplicate_review",
+      "signature": "crest_commands.save_fictional_close_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/period_close_duplicate_reviews167.sql"
+    },
+    {
+      "name": "retire_fictional_close_duplicate_review",
+      "signature": "crest_commands.retire_fictional_close_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "component": "planning/proposals/period_close_duplicate_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_close_duplicate_reviews",
+      "signature": "crest_commands.read_fictional_close_duplicate_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_duplicate_reviews167.sql"
+    },
+    {
+      "name": "lock_fictional_supplier_draft_cancellation",
+      "signature": "crest_commands.lock_fictional_supplier_draft_cancellation(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/supplier_draft_cancellation167.sql"
+    },
+    {
+      "name": "lookup_fictional_supplier_draft_cancellation",
+      "signature": "crest_commands.lookup_fictional_supplier_draft_cancellation(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,bigint)",
+      "component": "planning/proposals/supplier_draft_cancellation167.sql"
+    },
+    {
+      "name": "cancel_fictional_supplier_bill_draft",
+      "signature": "crest_commands.cancel_fictional_supplier_bill_draft(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/supplier_draft_cancellation167.sql"
+    },
+    {
+      "name": "retire_fictional_supplier_draft_cancellation",
+      "signature": "crest_commands.retire_fictional_supplier_draft_cancellation(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,bigint,text)",
+      "component": "planning/proposals/supplier_draft_cancellation167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_cost_inventory_v3",
+      "signature": "crest_commands.read_fictional_period_close_cost_inventory_v3(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_cancelled_costs167.sql"
+    },
+    {
+      "name": "read_fictional_supplier_draft_cancellation_states",
+      "signature": "crest_commands.read_fictional_supplier_draft_cancellation_states(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid[])",
+      "component": "planning/proposals/owner_supplier_cancellation_controls167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_document_duplicates",
+      "signature": "crest_commands.read_fictional_period_close_document_duplicates(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_document_duplicates167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_document_duplicate_groups",
+      "signature": "crest_commands.read_fictional_period_close_document_duplicate_groups(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "lock_fictional_close_document_duplicate_review_save",
+      "signature": "crest_commands.lock_fictional_close_document_duplicate_review_save(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "lookup_fictional_close_document_duplicate_review",
+      "signature": "crest_commands.lookup_fictional_close_document_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "save_fictional_close_document_duplicate_review",
+      "signature": "crest_commands.save_fictional_close_document_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "retire_fictional_close_document_duplicate_review",
+      "signature": "crest_commands.retire_fictional_close_document_duplicate_review(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_close_document_duplicate_reviews",
+      "signature": "crest_commands.read_fictional_close_document_duplicate_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_document_reviews167.sql"
+    },
+    {
+      "name": "cancel_fictional_supplier_bill_duplicate_expense",
+      "signature": "crest_commands.cancel_fictional_supplier_bill_duplicate_expense(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/supplier_expense_cancellation167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_owner_ownership_inventory",
+      "signature": "crest_commands.read_fictional_period_close_owner_ownership_inventory(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_ownership167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_custody_reviews",
+      "signature": "crest_commands.read_fictional_period_close_custody_reviews(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_custody_reviews167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_balance_controls_v6",
+      "signature": "crest_commands.read_fictional_period_close_balance_controls_v6(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "save_fictional_period_close_physical_count_v167",
+      "signature": "crest_commands.save_fictional_period_close_physical_count_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_physical_counts_v167",
+      "signature": "crest_commands.read_fictional_period_close_physical_counts_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_physical_count_history_v167",
+      "signature": "crest_commands.read_fictional_period_close_physical_count_history_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "save_fictional_period_close_work_review_v167",
+      "signature": "crest_commands.save_fictional_period_close_work_review_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_work_review_history_v167",
+      "signature": "crest_commands.read_fictional_period_close_work_review_history_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_balance_reviews_v167",
+      "signature": "crest_commands.read_fictional_period_close_balance_reviews_v167(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_balances167.sql"
+    },
+    {
+      "name": "read_fictional_owner_custody_initial_review_history",
+      "signature": "crest_commands.read_fictional_owner_custody_initial_review_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/owner_custody_initial_history167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_owner_matching",
+      "signature": "crest_commands.read_fictional_period_close_owner_matching(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_owner_matching167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_tax_classifications",
+      "signature": "crest_commands.read_fictional_period_close_tax_classifications(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_tax_classifications167.sql"
+    },
+    {
+      "name": "read_fictional_period_close_custody_reviews_v2",
+      "signature": "crest_commands.read_fictional_period_close_custody_reviews_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "component": "planning/proposals/period_close_ordered_custody167.sql"
+    },
+    {
+      "name": "reopen_fictional_accounting_period",
+      "signature": "crest_commands.reopen_fictional_accounting_period(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "component": "planning/proposals/period_reopening167.sql"
+    },
+    {
+      "name": "lock_fictional_period_reopening_save",
+      "signature": "crest_commands.lock_fictional_period_reopening_save(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid)",
+      "component": "planning/proposals/period_reopening_retirement167.sql"
+    },
+    {
+      "name": "lookup_fictional_period_reopening_current",
+      "signature": "crest_commands.lookup_fictional_period_reopening_current(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid)",
+      "component": "planning/proposals/period_reopening_retirement167.sql"
+    },
+    {
+      "name": "retire_fictional_period_reopening",
+      "signature": "crest_commands.retire_fictional_period_reopening(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "component": "planning/proposals/period_reopening_retirement167.sql"
+    }
+  ],
+  "excludedUnusedCommands": [
+    "read_fictional_owner_custody_initial_interval",
+    "lookup_fictional_owner_custody_initial_review",
+    "read_fictional_supplier_draft_cancellation",
+    "read_fictional_ordered_custody_review",
+    "lookup_fictional_period_reopening"
+  ],
+  "backupTables": [
+    "crest.owner_custody_initial_reviews",
+    "crest.owner_external_evidence_order_heads",
+    "crest.owner_external_evidence_order_entries",
+    "crest.accounting_period_reopenings"
+  ],
+  "businessVocabularyVersion": 25,
+  "businessSourceCount": 220,
+  "instanceSourceCount": 242,
+  "financeExportHandoffImplemented": false,
+  "registered": false,
+  "normalRuntimeCompositionImplemented": false,
+  "normalSourceCompositionImplemented": false,
+  "normalRecoveryAdmission": false,
+  "nativeAccepted": true,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false,
+  "databaseRuntimePermissionsImplemented": true,
+  "databaseDictionaryV25Implemented": true,
+  "databaseBackupTableGrantsImplemented": true,
+  "nativeObservation": {
+    "session": 4774,
+    "directory": ".local/owner-workspace167-handoff-f5c6795c-34dc-4e42-80ba-766101dd20d7",
+    "elapsedMs": 45974.163,
+    "totalFileMs": 88252.7619,
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1929,
+      "sha256": "90fee7e3b72c5842cf2506e8998a667d6e7a13a8e597c37939816c4776998ab0",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "29bbbade98f86afea18ffce9250ef9ba2e89b54adcb0500be1e11aab63337681",
+      "completeBackup": false
+    }
+  }
+}

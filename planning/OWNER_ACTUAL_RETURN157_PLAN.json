@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "productionActivation": false,
+  "file": "planning/proposals/20270517185000_owner_actual_capital_return.sql",
+  "sha256": "78849e9f489e0b021150cab8b3f76bcadcdf75bb54d7a01c53de9b66ce142f6f",
+  "baseRegistrySha256": "208e6d0294e2475a58b463c462eef0f0f9991ba9467b36a0641b4f434a3e74ba",
+  "pins": [
+    {
+      "signature": "crest_private.embedded_fee_line(uuid,uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "ff7e4ea8bc25be61f5db9b2e24b67c6648808f13d24f6dbeb051267e81c54257",
+      "definer": true
+    },
+    {
+      "signature": "crest_private.owner_return_review(uuid,uuid,date)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "52c3ae84abd1bcc90c55e35317ff513a5e2fa6767139eb68ca946cd4b6150f9b",
+      "definer": true
+    },
+    {
+      "signature": "crest_private.verify_finance_event_posting(uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "7fb551cf6c985836c6fe29f445f169f2dc9498194591bbd7cb9d37741678b14c",
+      "definer": true
+    },
+    {
+      "signature": "crest_private.verify_owner_capital_return_reversal(uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "89c81614bc342f166a9d454549cfd58dcd4c84603a5d8b10ac060528cba8d355",
+      "definer": false
+    },
+    {
+      "signature": "crest_private.verify_owner_custody_sources(uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "b4c1567a1a834e35124e8c121571a23ec79e33e769f2e9d6f973546a692118b0",
+      "definer": true
+    },
+    {
+      "signature": "crest_private.verify_owner_funding_row()",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "4ebb7d2b37aa3e0a78525b9fe44685111d85d2744f87b652cf1446072684d796",
+      "definer": true
+    },
+    {
+      "signature": "crest_private.verify_owner_return_restoration_ranges(uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "sha256": "ad6bdbb8728dc54696e6c273654c3964f9ddd1c8054f9145eb1936fc047ca065",
+      "definer": false
+    }
+  ],
+  "additionalPinnedModifications": [
+    {
+      "signature": "crest_private.owner_contribution_original_mapping(uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": false,
+      "sha256": "aad691b769ee157fdc9d034e0b2cddabad433c2c5acd4448aa515985c6570645"
+    },
+    {
+      "signature": "crest_private.owner_money_directory(uuid,text,date,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "sha256": "9d9a41f86fac16c5ff0375bc8548435ed96a7877bc0df0c11eaad791eb9da3c2"
+    },
+    {
+      "signature": "crest_private.owner_money_history(uuid,text,uuid,date,bigint,bigint)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "sha256": "f1273725cd9b72ac1630e3a2fd54e03ddb02d0c795d97d7eb384a8a9fd6be75a"
+    }
+  ],
+  "newSignatures": [
+    "crest_private.owner_actual_return_selections(uuid,text)",
+    "crest_private.owner_actual_return_resolved_ranges(uuid,text,uuid)",
+    "crest_private.verify_owner_actual_return_ranges(uuid)",
+    "crest_private.owner_actual_return_snapshot(crest.owner_actual_capital_returns)",
+    "crest_private.owner_actual_return_payload(crest.owner_actual_capital_returns,uuid)",
+    "crest_private.verify_owner_actual_capital_return(uuid,uuid)",
+    "crest_private.check_owner_actual_capital_return()",
+    "crest_private.validate_owner_actual_return_input(jsonb)",
+    "crest_commands.record_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+    "crest_commands.lookup_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+    "crest_commands.retire_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+    "crest_private.business_source_dictionary_v15()",
+    "crest_commands.business_source_page_v15(uuid,text,text,text[],integer)",
+    "crest_private.verify_owner_actual_return_report_sources(uuid,date)",
+    "crest_private.owner_actual_return_report_context(uuid,date,text)",
+    "crest_commands.read_fictional_trial_balance_v15(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_recorded_income_statement_v6(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+    "crest_private.fictional_journal_body_v20(uuid,date,uuid,uuid,integer,text)",
+    "crest_commands.read_fictional_journal_v20(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+    "crest_commands.read_fictional_receivable_aging_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_customer_funds_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+    "crest_commands.read_fictional_period_close_balance_controls_v5(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.save_fictional_period_close_physical_count_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+    "crest_commands.read_fictional_period_close_physical_counts_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_physical_count_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+    "crest_commands.save_fictional_period_close_work_review_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+    "crest_commands.read_fictional_period_close_work_review_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+    "crest_commands.read_fictional_period_close_balance_reviews_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+    "crest_private.owner_money_directory_v2(uuid,text,date,uuid)",
+    "crest_commands.read_fictional_owner_money_directory_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+    "crest_private.owner_money_history_v2(uuid,text,uuid,date,bigint,bigint)",
+    "crest_commands.read_fictional_owner_money_history_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+    "crest_commands.record_posted_finance_export_access_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)"
+  ],
+  "runtimeGrants": [
+    {
+      "signature": "crest_commands.record_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_trial_balance_v15(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_recorded_income_statement_v6(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_journal_v20(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_receivable_aging_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_customer_funds_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_controls_v5(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_physical_count_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_counts_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_count_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_work_review_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_work_review_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_reviews_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_directory_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_history_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.business_source_page_v15(uuid,text,text,text[],integer)",
+      "role": "crest_export"
+    },
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "role": "crest_web"
+    }
+  ],
+  "modifiedSignatures": [
+    "crest_private.embedded_fee_line(uuid,uuid,uuid)",
+    "crest_private.owner_return_review(uuid,uuid,date)",
+    "crest_private.verify_finance_event_posting(uuid,uuid)",
+    "crest_private.verify_owner_capital_return_reversal(uuid,uuid)",
+    "crest_private.verify_owner_custody_sources(uuid)",
+    "crest_private.verify_owner_funding_row()",
+    "crest_private.verify_owner_return_restoration_ranges(uuid)",
+    "crest_private.owner_contribution_original_mapping(uuid,uuid)",
+    "crest_private.owner_money_directory(uuid,text,date,uuid)",
+    "crest_private.owner_money_history(uuid,text,uuid,date,bigint,bigint)"
+  ],
+  "fragments": [
+    "planning/proposals/owner_actual_return157_core.sql",
+    "planning/proposals/owner_actual_return157_commands.sql",
+    "planning/proposals/owner_actual_return157_source.sql",
+    "planning/proposals/owner_actual_return157_reports.sql",
+    "planning/proposals/owner_actual_return157_workspace.sql",
+    "planning/proposals/owner_actual_return157_runtime.sql"
+  ],
+  "nativeAcceptancePending": true,
+  "focusedMixedRuntimeAndRestoreAcceptance": {
+    "sourceCommit": "bb8dc285",
+    "session": 48271,
+    "passed": 2,
+    "failed": 0,
+    "catalogDurationMs": 16120.0819,
+    "sourceDurationMs": 75507.0034,
+    "candidateSha256": "78849e9f489e0b021150cab8b3f76bcadcdf75bb54d7a01c53de9b66ce142f6f",
+    "sourceArtifactDirectory": ".local/owner-actual-return157-source-d582d0ce-b25e-495d-a4cd-50ed82456997",
+    "catalogArtifactDirectory": ".local/owner-actual-return157-catalog-37a8a698-8aa4-4f0c-9dbe-f059120211e4",
+    "catalog": "planning/OWNER_ACTUAL_RETURN157_RUNTIME_CATALOG.json",
+    "mixedReceiptFeesBeforeAndAfterUpgrade": true,
+    "zeroNetReceiptTransferAndSeparateFeeSources": true,
+    "historicalEmbeddedFeeFingerprintUnchanged": true,
+    "temporaryRuntimeGrants": false,
+    "declaredFinanceCommands": 17,
+    "newRoutines": 33,
+    "routineCount": 1695,
+    "schemaObjectCount": 19048,
+    "independentEncryptedDatabaseRestoreAccepted": true,
+    "normalApplicationAdmitted": false,
+    "normalExportAndRecoveryPending": true,
+    "productionActivation": false
+  },
+  "exportsAndRecoveryPending": true,
+  "runtimeAdmissionPending": true
+}

@@ -1,0 +1,14 @@
+// Posted opening owner already exists; retain counts without new financial events.
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {command} from './invoice-outstanding-fixture.mjs';
+async function transaction(client,work){await client.query('BEGIN');try{const result=await work();await client.query('COMMIT');return result;}catch(error){await client.query('ROLLBACK');throw error;}}
+export async function seedPeriodClose146RecoveryCounts({admin,finance,owner}){
+ const events=(await admin.query('SELECT count(*)::int AS n FROM crest.financial_events')).rows[0].n,run=(name,args)=>transaction(finance,()=>command(finance,name,args)),setup=await run('read_fictional_invoice_setup',[...owner.auth(),'2026-06-30']),p=setup.period,inventory=await run('read_fictional_period_close_balance_controls',[...owner.auth(),p.id,p.generation]);
+ const cash=inventory.rows.find(row=>row.controlKind==='cash'),checks=inventory.rows.find(row=>row.controlKind==='checks');assert(cash&&checks);assert(BigInt(cash.bookCents)>0n&&BigInt(checks.bookCents)>0n);
+ const evidence={reference:'Synthetic count sheet retained outside Crest',sha256:createHash('sha256').update('Synthetic independently retained count sheet').digest('hex')},body=account=>({schemaVersion:1,businessId:owner.business,periodId:p.id,periodGeneration:p.generation,accountId:account.accountId,sourceSha256:inventory.sourceSha256,asOfOn:'2026-06-30',observedAt:'2026-06-30T14:00:00.000000Z',reason:'Synthetic coordinated recovery count',evidence}),save=(revision,count)=>run('save_fictional_period_close_physical_count',[...owner.auth(),owner.epoch,randomUUID(),revision,count]);
+ const count={...body(cash),detail:{kind:'cash_count',locations:[{itemId:randomUUID(),location:'Synthetic cash box',amountCents:cash.bookCents}]}};assert.equal((await save('0',count)).receipt.reviewState,'review_ready');const mismatch=structuredClone(count);mismatch.detail.locations[0].amountCents=(BigInt(cash.bookCents)+1n).toString();assert.equal((await save('1',mismatch)).receipt.differenceCents,'1');
+ const check={...body(checks),detail:{kind:'check_inventory',checks:[{itemId:randomUUID(),sourceNamespace:'synthetic.recovery',externalId:'RECOVERED-CHECK',payer:'Synthetic count payer',receivedOn:'2026-06-29',datedOn:'2026-06-30',amountCents:checks.bookCents,evidence}]}};assert.equal((await save('0',check)).receipt.reviewState,'review_ready');
+ assert.equal((await run('retire_fictional_period_close_physical_count',[...owner.auth(),owner.epoch,randomUUID(),owner.epoch,p.id,cash.accountId,'Synthetic retired unconfirmed count for recovery'])).state,'retired');assert.equal((await admin.query('SELECT count(*)::int AS n FROM crest.financial_events')).rows[0].n,events);
+ return {records:3,businessId:owner.business,postedFinancialEventCountUnchanged:true};
+}

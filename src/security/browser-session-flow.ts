@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import 'server-only';
 import {createSessionCsrfVerifier} from './session-request-guard.ts';
 import {randomUUID} from 'node:crypto';
@@ -16,6 +17,16 @@ type RequestShape=Pick<Request,'method'|'headers'>;
 type LoginInput={email:string;password:string;code:string;trusted:boolean};
 export class BrowserSessionError extends Error{
   constructor(){super('BROWSER_SESSION_FAILED');this.name='BrowserSessionError';}
+}
+// Measure the provider database's remaining bootstrap budget against its
+// own clock. The browser expires at the earlier of the absolute cutoff and
+// that budget counted from before the round trip. A small clock difference
+// can shorten the cookie but can never lengthen it or the DB authorization.
+export function loginContextDeadline(start:number,observed:number,expires:number){
+  const remaining=expires-observed;
+  if(![start,observed,expires].every(Number.isSafeInteger)||start<0||observed<0||remaining<=0||remaining>600000)
+    throw new BrowserSessionError();
+  return Math.min(expires,start+remaining);
 }
 class LoginContext{
   #credential:ReturnType<typeof createSessionCredential>;#csrf:ReturnType<typeof createCsrfToken>;
@@ -66,10 +77,13 @@ export function createBrowserSessionFlow(config:SessionDatabaseConfiguration&{or
       try{
         protect.requireOrigin(request);if(signal.aborted)throw new BrowserSessionError();
         values=fingerprint('login-context',address).parametersForDatabase();const id=randomUUID(),credential=createSessionCredential(),csrf=createCsrfToken(id,'login');hash=credential.hashForDatabase();
-        const result=await query('SELECT crest_commands.create_login_context($1::uuid,$2::bytea,$3::bytea,$4::bytea,$5::bytea,$6::bytea) AS result',
-          [id,hash,values[1],csrf.hashForDatabase(),values[2],old],signal) as {id?:string;expiresAt?:number}|null;
-        if(!result||result.id!==id||!Number.isSafeInteger(result.expiresAt))throw new BrowserSessionError();
-        return new LoginContext(credential,csrf,result.expiresAt!);
+        const start=Date.now();
+        const result=await query(`SELECT issued.context || jsonb_build_object(
+          'observedAt',floor(extract(epoch FROM clock_timestamp())*1000)::bigint) AS result
+          FROM crest_commands.create_login_context($1::uuid,$2::bytea,$3::bytea,$4::bytea,$5::bytea,$6::bytea) AS issued(context)`,
+          [id,hash,values[1],csrf.hashForDatabase(),values[2],old],signal) as {id?:string;expiresAt?:number;observedAt?:number}|null;
+        if(!result||result.id!==id||typeof result.expiresAt!=='number'||typeof result.observedAt!=='number')throw new BrowserSessionError();
+        return new LoginContext(credential,csrf,loginContextDeadline(start,result.observedAt,result.expiresAt));
       }catch{throw new BrowserSessionError();}finally{hash?.fill(0);old?.fill(0);for(const value of values)value.fill(0);}
     },
     async login(request:RequestShape,address:string,pendingCredential:string,input:LoginInput,external:AbortSignal,previous?:string):Promise<BrowserSession>{
@@ -101,13 +115,13 @@ export function createBrowserSessionFlow(config:SessionDatabaseConfiguration&{or
       }catch{throw new BrowserSessionError();}
     },
     async session(request:RequestShape,credential:string,external:AbortSignal):Promise<BrowserSession>{
-      const signal=clock(external);
+      const signal=clock(external);let stage='origin';
       try{
         protect.requireOrigin(request);
-        if(await admitSession(credential,'ordinary',signal)!==true)throw new BrowserSessionError();
-        const first=await lifecycle.verify(credential,signal),csrf=createCsrfToken(first.sessionId);await bind(credential,csrf,undefined,signal);
-        return new BrowserSession(credential,csrf,await lifecycle.verify(credential,signal));
-      }catch{throw new BrowserSessionError();}
+        stage='admission';if(await admitSession(credential,'ordinary',signal)!==true){stage='admission-refused';throw new BrowserSessionError();}
+        stage='verify-before-bind';const first=await lifecycle.verify(credential,signal),csrf=createCsrfToken(first.sessionId);stage='bind-csrf';await bind(credential,csrf,undefined,signal);
+        stage='verify-after-bind';return new BrowserSession(credential,csrf,await lifecycle.verify(credential,signal));
+      }catch(error){if(config.environment==='test')try{config.testDiagnostic?.(Object.freeze({component:'browser-session',stage,code:'REFUSED',aborted:signal.aborted}));}catch{/* Diagnostics cannot alter the authentication refusal. */}if(error instanceof SessionAvailabilityError)throw error;throw new BrowserSessionError();}
     },
     async logout(request:RequestShape,credential:string,external:AbortSignal){
       const signal=clock(external);

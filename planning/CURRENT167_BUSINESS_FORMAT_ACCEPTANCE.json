@@ -1,0 +1,47 @@
+{
+  "profile": "crest.current167-business-format-acceptance.v1",
+  "sourceParent": "274364b1",
+  "rowProfile": "crest.current-business-rows.v25",
+  "stagedFormatSchemaVersion": 167,
+  "productionSourceBindingMaximum": 166,
+  "normalRegistryAdopted": false,
+  "native": {
+    "session": 7637,
+    "cases": 2,
+    "passed": 2,
+    "totalMs": 91419.3831,
+    "coreElapsedMs": 41893.8386,
+    "formatAndHandoffElapsedMs": 48078.4206,
+    "directory": ".local/owner-workspace167-handoff-22e4df5e-bed2-482c-990e-5d3c30f77ddc"
+  },
+  "sourceCount": 220,
+  "workbookSheets": 223,
+  "normalV25RpcUsedDirectly": true,
+  "allCsvWorkbookAndNeutralRowsExact": true,
+  "independentCsvDecodeEqualsCapture": true,
+  "rehashedBindingAndRecomputedCsvChecksumsRefused": true,
+  "omittedOrderRefused": true,
+  "wrongSchemaAndCandidateRelabelRefused": true,
+  "recordFamilyCoverage": {
+    "legacyIntervalReviews": 1,
+    "orderedIntervalReviews": 1,
+    "initialReviews": 0,
+    "reopenings": 0
+  },
+  "existingPopulatedCandidateProofDoesNotTransferAutomatically": true,
+  "actualHeldOwnerHttpCapabilities": true,
+  "restrictedBackupReaderPrivilegeGuard": true,
+  "ledgerUnchanged": true,
+  "localChecks": {
+    "unitCases": 32,
+    "unitFiles": 5,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "normalTypeScriptRuntimeConfigured": false,
+  "financeExportFormat36": false,
+  "coordinatedRecovery": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spend": 0
+}

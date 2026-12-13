@@ -1,6 +1,6 @@
 import {customerUuid as uuid,customerVersion as version,customerInstant as instant,exactCustomerObject as exact,requireCustomer as check} from './customer-contract.ts';
 import {parseLeadConversion} from './lead-conversion-contract.ts';
-import type {LeadConversion} from './lead-conversion-contract.ts';
+import type {LeadConversion, ConversionAddress, ConversionVehicle} from './lead-conversion-contract.ts';
 
 export const leadConversionColumns=['id','business_id','lead_id','customer_id','expected_lead_version','lead_version','customer_version','lead_before_audit_id','lead_audit_id','customer_audit_id','lead_child_operation_id','customer_child_operation_id','request','converted_at','version','created_at','updated_at','created_by','updated_by','origin','operation_id','import_row_id'] as const;
 export const conversionLinkColumns=['id','business_id','conversion_id','lead_id','lead_vehicle_id','vehicle_id','lead_address_id','address_id','source_version','target_version','source_audit_id','target_audit_id','target_child_operation_id','version','created_at','updated_at','created_by','updated_by','origin','operation_id','import_row_id'] as const;
@@ -47,38 +47,92 @@ export function parseLeadConversionRecord(value:unknown,businessId:string,leadId
   :value.customer_version===request.customer.expectedVersion&&value.customer_child_operation_id===null);
  return Object.freeze({...value,request}) as LeadConversionRecord;
 }
-export function parseConversionLink(value:unknown,businessId:string,parent?:LeadConversionRecord):ConversionLink{
- check(exact(value,conversionLinkColumns));retained(value,businessId);
- check(uuid(value.conversion_id)&&uuid(value.lead_id)&&version(value.source_version)&&version(value.target_version)
-  &&uuid(value.source_audit_id)&&uuid(value.target_audit_id)
-  &&(value.target_child_operation_id===null||uuid(value.target_child_operation_id)&&value.target_version==='1'));
- const vehicle=uuid(value.lead_vehicle_id)&&uuid(value.vehicle_id)&&value.lead_address_id===null&&value.address_id===null;
- const address=uuid(value.lead_address_id)&&uuid(value.address_id)&&value.lead_vehicle_id===null&&value.vehicle_id===null;
- check(vehicle||address);
- if(parent!==undefined){
-  const p=parseLeadConversionRecord(parent,businessId);
-  check(value.conversion_id===p.id&&value.lead_id===p.lead_id&&value.operation_id===p.operation_id&&value.created_by===p.created_by);
-  const mapping=vehicle?p.request.vehicles.find(m=>m.linkId===value.id):p.request.addresses.find(m=>m.linkId===value.id);
-  check(mapping!==undefined);
-  const source='leadVehicleId' in mapping?mapping.leadVehicleId:mapping.leadAddressId;
-  const sourceVersion='expectedLeadVehicleVersion' in mapping?mapping.expectedLeadVehicleVersion:mapping.expectedLeadAddressVersion;
-  check(source===(vehicle?value.lead_vehicle_id:value.lead_address_id)&&sourceVersion===value.source_version
-   &&mapping.target.id===(vehicle?value.vehicle_id:value.address_id));
-  check(mapping.target.kind==='new'?value.target_version==='1'&&value.target_child_operation_id!==null
-   :value.target_version===mapping.target.expectedVersion&&value.target_child_operation_id===null);
- }
- return Object.freeze({...value}) as ConversionLink;
+type Mapping = ConversionVehicle | ConversionAddress;
+
+function parseLinkFields(value: unknown, businessId: string): ConversionLink {
+  check(exact(value, conversionLinkColumns));
+  retained(value, businessId);
+  check(uuid(value.conversion_id) && uuid(value.lead_id)
+    && version(value.source_version) && version(value.target_version)
+    && uuid(value.source_audit_id) && uuid(value.target_audit_id)
+    && (value.target_child_operation_id === null
+      || uuid(value.target_child_operation_id) && value.target_version === '1'));
+
+  const vehicle = uuid(value.lead_vehicle_id) && uuid(value.vehicle_id)
+    && value.lead_address_id === null && value.address_id === null;
+  const address = uuid(value.lead_address_id) && uuid(value.address_id)
+    && value.lead_vehicle_id === null && value.vehicle_id === null;
+  check(vehicle || address);
+  return Object.freeze({...value}) as ConversionLink;
 }
-// A complete bounded partial-source collection, never a paginated subset or
-// complete Crest export. UUID coincidences across the two tables are legitimate.
-export function parseLeadConversionCollection(conversions:readonly unknown[],links:readonly unknown[],businessId:string){
- check(uuid(businessId)&&Array.isArray(conversions)&&Array.isArray(links)&&conversions.length<=1000&&links.length<=1000);
- const parents=Array.from(conversions,c=>parseLeadConversionRecord(c,businessId));
- check(new Set(parents.map(c=>c.id)).size===parents.length&&new Set(parents.map(c=>c.lead_id)).size===parents.length
-  &&new Set(parents.map(c=>c.operation_id)).size===parents.length);
- const byId=new Map(parents.map(p=>[p.id,p]));
- const children=Array.from(links,l=>{check(l&&typeof l==='object'&&!Array.isArray(l));const parent=byId.get((l as ConversionLink).conversion_id);check(parent!==undefined);return parseConversionLink(l,businessId,parent);});
- check(new Set(children.map(c=>c.id)).size===children.length);
- for(const parent of parents)check(children.filter(c=>c.conversion_id===parent.id).length===parent.request.vehicles.length+parent.request.addresses.length);
- return Object.freeze({conversions:Object.freeze(parents.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)),links:Object.freeze(children.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0))});
+
+function checkMapping(link: ConversionLink, parent: LeadConversionRecord, mapping: Mapping) {
+  check(link.conversion_id === parent.id && link.lead_id === parent.lead_id
+    && link.operation_id === parent.operation_id && link.created_by === parent.created_by);
+
+  if ('leadVehicleId' in mapping) {
+    check(link.lead_vehicle_id === mapping.leadVehicleId && link.vehicle_id === mapping.target.id
+      && link.source_version === mapping.expectedLeadVehicleVersion);
+  } else {
+    check(link.lead_address_id === mapping.leadAddressId && link.address_id === mapping.target.id
+      && link.source_version === mapping.expectedLeadAddressVersion);
+  }
+  check(mapping.target.kind === 'new'
+    ? link.target_version === '1' && link.target_child_operation_id !== null
+    : link.target_version === mapping.target.expectedVersion && link.target_child_operation_id === null);
+}
+
+export function parseConversionLink(value: unknown, businessId: string, parent?: LeadConversionRecord): ConversionLink {
+  const link = parseLinkFields(value, businessId);
+  if (parent !== undefined) {
+    const parsed = parseLeadConversionRecord(parent, businessId);
+    const mappings = link.vehicle_id === null ? parsed.request.addresses : parsed.request.vehicles;
+    const mapping = mappings.find(item => item.linkId === link.id);
+    check(mapping !== undefined);
+    checkMapping(link, parsed, mapping);
+  }
+  return link;
+}
+
+function compareId(a: Retained, b: Retained) {
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+// A bounded, complete collection of this source only. A conversion and a link
+// can share a UUID because their identities belong to different tables.
+export function parseLeadConversionCollection(conversions: readonly unknown[], links: readonly unknown[], businessId: string) {
+  check(uuid(businessId) && Array.isArray(conversions) && Array.isArray(links)
+    && conversions.length <= 1000 && links.length <= 1000);
+
+  // Index each validated selection once. Consuming an ID requires both the
+  // exact parent and the original source/target pair, even for shared targets.
+  const pending = new Map<string, {parent: LeadConversionRecord; mapping: Mapping}>();
+  const parents = Array.from(conversions, value => {
+    const parent = parseLeadConversionRecord(value, businessId);
+    const {vehicles, addresses} = parent.request;
+    check(pending.size + vehicles.length + addresses.length <= links.length);
+    for (const mapping of [...vehicles, ...addresses]) {
+      check(!pending.has(mapping.linkId));
+      pending.set(mapping.linkId, {parent, mapping});
+    }
+    return parent;
+  });
+  for (const key of ['id', 'lead_id', 'operation_id'] as const) {
+    check(new Set(parents.map(parent => parent[key])).size === parents.length);
+  }
+
+  const children = Array.from(links, value => {
+    const link = parseLinkFields(value, businessId);
+    const expected = pending.get(link.id);
+    check(expected !== undefined);
+    checkMapping(link, expected.parent, expected.mapping);
+    pending.delete(link.id);
+    return link;
+  });
+  check(pending.size === 0);
+
+  return Object.freeze({
+    conversions: Object.freeze(parents.sort(compareId)),
+    links: Object.freeze(children.sort(compareId)),
+  });
 }

@@ -1,4 +1,5 @@
 import 'server-only';
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import {randomUUID} from 'node:crypto';
 import {decodeJwt} from 'jose';
 import {sessionDatabase} from './session-database.ts';
@@ -23,6 +24,17 @@ class IssuedSession{
   readonly evidence:Verified;
   constructor(credential:ReturnType<typeof createSessionCredential>,evidence:Verified){this.#credential=credential;this.evidence=evidence;Object.freeze(this);}
   cookieValueForResponse(){return this.#credential.cookieValueForResponse();}
+  toJSON():never{throw new SessionLifecycleError();}
+}
+class PrivateExportStorageAccess{
+  #access:string|undefined;#evidence:Verified;#signal:AbortSignal;
+  constructor(access:string,evidence:Verified,signal:AbortSignal){this.#access=access;this.#evidence=evidence;this.#signal=signal;Object.freeze(this);}
+  evidenceForServer(){return this.#evidence;}
+  takeTokenForStorageRequest(){
+    const access=this.#access;this.#access=undefined;
+    if(!access||this.#signal.aborted||Date.now()>=Math.min(this.#evidence.expiresAt,this.#evidence.provider.expiresAt))throw new SessionLifecycleError();
+    return access;
+  }
   toJSON():never{throw new SessionLifecycleError();}
 }
 function snapshot(value:unknown):Snapshot{
@@ -74,30 +86,31 @@ export function createSessionLifecycle(config:SessionDatabaseConfiguration,
       throw new SessionLifecycleError();
     }
   }
-  async function verify(credential:string,signal:AbortSignal,interaction:'foreground'|'background',recent:boolean,allowRefresh=true):Promise<Verified>{
-    const hash=sessionCredentialHash(credential);
+  async function verify(credential:string,signal:AbortSignal,interaction:'foreground'|'background',recent:boolean,allowRefresh=true,handoff?:(evidence:Verified,accessToken:string)=>void):Promise<Verified>{
+    const hash=sessionCredentialHash(credential);let stage='first-snapshot';
     try{
       let first=await read(hash,signal),material=await tokens.decrypt({keyId:first.keyId,ciphertext:Buffer.from(first.ciphertext,'base64')},first.binding);
       // Decoded expiry is only a scheduling hint, never authentication evidence.
       // Both the historical reference and replacement are signature verified.
-      const expiry=decodeJwt(material.tokensForProvider().accessToken).exp;
+      stage='expiry-hint';const expiry=decodeJwt(material.tokensForProvider().accessToken).exp;
       if(typeof expiry!=='number'||!Number.isSafeInteger(expiry*1000))throw new SessionLifecycleError();
       if(allowRefresh&&expiry*1000<=Math.max(first.now,Date.now())+60000){
-        await rotate(credential,hash,first,signal);first=await read(hash,signal);
+        stage='token-rotation';await rotate(credential,hash,first,signal);first=await read(hash,signal);
         material=await tokens.decrypt({keyId:first.keyId,ciphertext:Buffer.from(first.ciphertext,'base64')},first.binding);
       }
-      const identity=await provider.verifyAccess(material.tokensForProvider().accessToken,{subject:first.binding.subject,sessionId:first.binding.providerSessionId},signal);
+      stage='provider-verification';const identity=await provider.verifyAccess(material.tokensForProvider().accessToken,{subject:first.binding.subject,sessionId:first.binding.providerSessionId},signal);
       if(identity.issuer!==first.binding.issuer)throw new SessionLifecycleError();
       // No cross-request cache. Reread after provider I/O so concurrent local
       // revoke/epoch/disable/rotation cannot produce evidence from the old row.
-      const last=await read(hash,signal);
+      stage='last-snapshot';const last=await read(hash,signal);stage='stable-session-binding';
       if(last.id!==first.id||last.version!==first.version||JSON.stringify(last.binding)!==JSON.stringify(first.binding)
         ||identity.expiresAt<=Math.max(last.now,Date.now()))throw new SessionLifecycleError();
-      const eligible=localSessionEligibility(last.session,last.actor,last.now,interaction,recent);
+      stage='local-eligibility';const eligible=localSessionEligibility(last.session,last.actor,last.now,interaction,recent);
       if(eligible.state!=='locally_eligible'||signal.aborted)throw new SessionLifecycleError();
-      return Object.freeze({state:'session_verified',sessionId:last.id,actorId:last.actor.id,expiresAt:last.session.expiresAt,provider:identity,
+      const evidence:Verified=Object.freeze({state:'session_verified',sessionId:last.id,actorId:last.actor.id,expiresAt:last.session.expiresAt,provider:identity,
         tenantAndRequestVerificationRequired:true,foregroundActivityAt:eligible.foregroundActivityAt});
-    }finally{hash.fill(0);}
+      handoff?.(evidence,material.tokensForProvider().accessToken);return evidence;
+    }catch(error){if(config.environment==='test')try{config.testDiagnostic?.(Object.freeze({component:'session-lifecycle',stage,code:'REFUSED',aborted:signal.aborted}));}catch{/* Diagnostics never change session verification. */}throw error;}finally{hash.fill(0);}
   }
   return Object.freeze({
     async logout(credential:string,external:AbortSignal):Promise<Readonly<{localRevoked:true;providerSignedOut:boolean}>>{
@@ -176,8 +189,18 @@ export function createSessionLifecycle(config:SessionDatabaseConfiguration,
         throw new SessionLifecycleError();
       }
     },
+    // One server-only handoff after the same live provider verification and
+    // stable local-session fence. Tenant/job/download authorization is separate;
+    // the returned object is neither serializable nor reusable across requests.
+    async privateExportStorageAccess(credential:string,external:AbortSignal):Promise<PrivateExportStorageAccess>{
+      const signal=AbortSignal.any([external,AbortSignal.timeout(20000)]);let access:PrivateExportStorageAccess|undefined;
+      try{
+        await verify(credential,signal,'background',true,true,(evidence,token)=>{access=new PrivateExportStorageAccess(token,evidence,signal);});
+        if(!access||signal.aborted)throw new SessionLifecycleError();return access;
+      }catch(error){if(!external.aborted&&error instanceof SessionAvailabilityError)throw error;throw new SessionLifecycleError();}
+    },
     async verify(credential:string,external:AbortSignal,interaction:'foreground'|'background'='background',requireRecentAuth=false):Promise<Verified>{
-      try{return await verify(credential,AbortSignal.any([external,AbortSignal.timeout(20000)]),interaction,requireRecentAuth);}catch{throw new SessionLifecycleError();}
+      try{return await verify(credential,AbortSignal.any([external,AbortSignal.timeout(20000)]),interaction,requireRecentAuth);}catch(error){if(!external.aborted&&error instanceof SessionAvailabilityError)throw error;throw new SessionLifecycleError();}
     }
   });
 }

@@ -1,0 +1,29 @@
+# Current accounting export integration
+
+The registered172 operator export captures243 instance sources, while normal owner exports still use the older170 selection. Backup authority must never substitute for a normal owner export account. This candidate reuses the complete221-business-source closing verifier, existing scoped identity/session/provider readers, attachment inventory, and the existing immutable encrypted storage and SQL journal engine.
+
+## Exact candidate and provenance
+
+The proposed forward cohort is current_closing_private_exports, version20270528185600, ordinal173. Its migration SHA-256 is02ef0e0311a7932fcb0255d6938b1f594520fe482874011db310756117349477; proposed registry SHA-256 is e4592ee4a612bdc9d3ba64df3c14d03a5e17f19abd08d04087fea95bfbbca777. Every registered172 migration stays byte-identical. The assembler checks the full frozen predecessor and routine/owner/effective-ACL digest, preserves v16, creates request v17 fixed to173, and adds only the reviewed closed protocol choices and restricted closing read grant.
+
+The portable native authority adds no business table and requires no Storage schema at installation. It binds provider SQL helpers without granting Auth namespace access or exposing session credentials/TOTP secrets. The real hosted administrator's non-secret MFA column grant permissions were inspected read-only. Existing auth.jwt() execution is checked rather than regranted by an administrator lacking grant authority. The provider-specific object-policy adapter separately verifies exact173 history,1964 routines and their full SQL/owner/ACL digest, closed role boundaries, private16MiB bucket configuration and required provider helpers. Altered routine grants are refused.
+
+The earlier unregistered unclassified_money_current proposal also used173. It remains unchanged historical work on frozen172. Its existing immutable fragments, financial assertions, customer-attribution and unidentified-inflow requirements remain required and need an explicit successor rebase. These differently named cohorts never share acceptance by ordinal.
+
+## Executed local acceptance
+
+The full closing collector passes actual posted activity, two retained closes, neutral reimport and component/original metadata under a genuine restricted export login. Missing or revoked permission fails closed. The owner journey uses genuine MFA, request v17, journal, immutable encryption, scoped downloads, replay, foreign-job refusal and revoked-sign-in refusal.
+
+The v2 physical-packing format coalesces preverified v1 parts into bounded4MiB physical objects, preserving every logical file, slice, byte count and hash. The parser checks complete nonoverlapping physical coverage, every descriptor and selected file, then reuses the v1 verifier. No encoding/compression dependency or relaxed size limit is introduced. It copies shared Buffer slices before wiping temporary bytes; sequential-read and Unicode regressions pass. The original90-second ready and180-second case deadlines remain.
+
+Real Storage API qualification covers genuine provider and Crest sessions, immutable writes, anonymous/signed-link refusal, stale JWT refusal after provider-session deletion, actual provider-created capacity bytes, advisory-lock contention and fresh post-lock refusal. Cleanup uses the API only. Expiry is a separate synthetic completion-time fixture after the genuine workflow; all triggers are restored before deletion and no financial history changes. The pinned vendor test image retains1566 compiled files unchanged, compatible patched dependencies and upstream attribution; a reproducible pinned Trivy scan refuses any HIGH/CRITICAL finding and currently reports zero. No production service is provisioned from this test image.
+
+The actual independent database restore preserves all243 source projections, all database table rows, original migration history, exact1964-routine/20008-object catalogs, and posted closing/reopening/relocking/retirement behavior. The restricted backup login retains mutation and role-escalation denials, complete CSV/neutral reimport and altered/unknown-version refusal. The nonsuperuser managed atomic installer preserves the existing fictional owner/authenticator, provider capacity limits and all catalog protections; a forced late failure rolls back roles, schemas, history and both Auth policies.
+
+All12,344 local units across829 files, full type checking, full lint and the actual application/server build pass on the grouped integration. The final combined exact-source native/database run passes12/12, zero skips,336149.4602ms. Its own hosted release and packaged recovery remain required. Private logs retain earlier failed fixture and setup attempts; no failed observation is relabeled as passing and no accepted migration, assertion, financial rule or deadline is removed.
+
+## Remaining admission and launch gates
+
+The global register remains172 and173 is unregistered. Production constructors, normal operator exports, accounting build recognition and recovery profile selection require the exact registered tuple; test-only composition never authorizes production. Required CI includes the new core/source/restore/atomic installer checks and separately qualified native storage service, retaining every previous required command and deadline.
+
+Before registration: finish the coherent exact-source gate, packaged actual application/isolated-worker/original-file recovery, managed provider policy installation/recovery qualification, and review all normal runtime/version paths. Before real use: qualified no-spend hosting, complete independent backups/retention within capacity, production installation, reviewed160-customer import and physical-phone acceptance. Full V1 also retains unfinished accounting/inflow/customer-attribution and Calendar requirements. Complete source CSVs are not a complete backup. Real import remains0/160 and spend remains$0.

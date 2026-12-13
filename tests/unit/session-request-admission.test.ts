@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from '../../src/security/session-availability-error';
 import {randomBytes} from 'node:crypto';
 import {describe,it,expect,vi,beforeEach} from 'vitest';
 vi.mock('server-only',()=>({}));
@@ -38,3 +39,5 @@ describe('per-session work reservation boundary',()=>{
     const c=new AbortController();c.abort();await expect(createSessionRequestAdmission(config)(credential,'ordinary',c.signal)).rejects.toThrow(SessionAdmissionError);expect(query).not.toHaveBeenCalled();
   });
 });
+
+it('preserves a fixed temporary-unavailable result without retrying admission',async()=>{query.mockRejectedValue(new SessionAvailabilityError());await expect(createSessionRequestAdmission(config)(credential,'ordinary',signal())).rejects.toThrow(SessionAvailabilityError);expect(query).toHaveBeenCalledOnce();});

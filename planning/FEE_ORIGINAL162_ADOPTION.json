@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "registered": true,
+  "registeredSourceOnly": true,
+  "sourceSchemaVersion": 162,
+  "baseSourceSchemaVersion": 161,
+  "migrationFile": "20270522185000_fee_original_current.sql",
+  "migrationVersion": "20270522185000",
+  "migrationName": "fee_original_current",
+  "migrationSha256": "ca0b907d71f241d4ff308d95905c10f4da47ddc4e994d969b530fc2effa0ab09",
+  "migrationRegistrySha256": "c9082944aff8fa5b1aee5702e94d8b8d354e7a78b926972fefa18d5d1b61a7e9",
+  "businessVocabularyVersion": 19,
+  "financeFormatVersion": 33,
+  "sourceColumnsUnchanged": true,
+  "catalogAdmissionPending": false,
+  "normalCompositionPending": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "normalCompositionAcceptance": "CURRENT162_RELEASE_RECOVERY_ACCEPTANCE.json"
+}

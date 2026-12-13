@@ -1,0 +1,57 @@
+{
+  "profile": "crest.owner-workspace167-composition-acceptance.v1",
+  "sourceParent": "09201114",
+  "native": {
+    "session": 80927,
+    "elapsedMs": 41342.8723,
+    "totalMs": 42740.1717,
+    "directory": ".local/owner-workspace167-composition-ed077aed-6f87-4450-9bfe-d974f708ebc8"
+  },
+  "candidateSha256": "4c396114a35de8e3b4f369ab1ba6ffb75d9c8de4125a36fdcf2e9eb5a2352a78",
+  "componentCount": 37,
+  "exactComponentBytes": true,
+  "base": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1814,
+      "sha256": "d0154758cdc36d364de64632c134b1dac6d2c277c7ae2b632a2fe6a02d4a36a1",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19556,
+      "sha256": "c2d692b8a205160afbd231e6353145c9baeaad1175d950d5d91fbc1aa76da7d1",
+      "completeBackup": false
+    }
+  },
+  "observed": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1927,
+      "sha256": "00ceaa81bb3696ad3830553e22704f82aeee51488a7e5b764e3ccb2ea9e62444",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "bc79b0e993539d1a90b6d148fa5b83ebaa74d5346d1f42cc6b81f90be6bb3720",
+      "completeBackup": false
+    }
+  },
+  "instanceSourceCount": 242,
+  "businessSourceCount": 220,
+  "originalReviewAndUnorderedBaselinePreserved": true,
+  "newProspectiveReviewOrdinal": "1",
+  "ledgerUnchanged": true,
+  "newPublicExecutePrivileges": false,
+  "newTablesForcedRls": true,
+  "duplicateApplyRefusedWithoutChanges": true,
+  "registered": false,
+  "normalRuntimeHandoff": false,
+  "normalSourceDictionary": false,
+  "normalRecoveryAdmission": false,
+  "realUseReady": false,
+  "normalCatalogObserved": false,
+  "operatorAdoption": false,
+  "ownerDatabaseApplied": false
+}

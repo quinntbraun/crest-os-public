@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-28",
+  "session": 5181,
+  "durationMs": 142355.1521,
+  "evidenceDirectory": ".local/owner-fee161-runtime-a0d70e06-1f7b-4eb1-938e-0d9440464851",
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "precedingFinancialIntegrationRun": {
+    "session": 92752,
+    "durationMs": 142814.586,
+    "evidenceDirectory": ".local/owner-fee161-runtime-490cbaf9-0999-4705-a741-7d3d9e6b44c9",
+    "passed": true,
+    "scope": "Combined financial controls plus review-source proofs before final strict standalone graph parsing"
+  },
+  "financial": {
+    "profile": "crest.private-financial-recovery-controls.v1",
+    "journalBalanced": true,
+    "fullBusinessReconciliationVerified": false,
+    "businesses": 1,
+    "proofs": [
+      {
+        "businessId": "75dd6ecf-6ae7-4994-8316-cd1babbf5ab5",
+        "reviews": 5,
+        "retirements": 2,
+        "fullHistoricalSnapshotSourceVerified": true,
+        "historicalAuthorizationVerified": false,
+        "sourceCompletenessVerified": false,
+        "closeAuthorized": false,
+        "normalRecoveryAdmission": false
+      }
+    ]
+  },
+  "finalDirectHelperCheck": {
+    "retainedSnapshotsPassed": 5,
+    "malformedSnapshotsRefused": 4,
+    "selfHashCheckedBeforeWholeSnapshotClaim": true,
+    "metadataCheckedEvenWithRecomputedHash": true,
+    "normalRecoveryAdmission": false
+  },
+  "finalHelperChange": "The helper now also checks its own snapshot hash. The parent review verifier already enforced the same hash before native5181. Final direct retained/malformed checks, types and affected lint run after this redundant standalone precondition.",
+  "encryptedSnapshotDump": true,
+  "authenticatedDecryptAndCorruptionRefusal": true,
+  "dumpSha256": "7d0c8268bfef6cae1617c74ae906b1f689a5bfd65b4f869d30a22424c23cf116",
+  "encryptedDumpSha256": "efdaf72a0303f198da3bdb97537c666708aa8014474a4ce6221355afada7741a",
+  "independentDatabaseClusterRestored": true,
+  "restoredDatabaseTables": 266,
+  "restoredNonloginRoles": 72,
+  "allTableContentsAndReviewedInstanceSourcesExact": true,
+  "declaredReferencesRoutineAndSchemaCatalogsExact": true,
+  "financialSourcesFundingRangesAndBalancedJournalVerified": true,
+  "reviewSourceProofIncludedInFinancialRecoveryControls": true,
+  "fullHistoricalReviewSnapshotContentsVerified": true,
+  "originalReviewAndRetirementReceiptsExact": true,
+  "currentAndDependentReviewStatusesExact": true,
+  "historyMutationRefusedAfterRestore": true,
+  "reviewCount": 5,
+  "retirementCount": 2,
+  "freshProcessVerification": false,
+  "applicationImageRestoreVerified": false,
+  "productionWriteFenceVerified": false,
+  "completeBackup": false,
+  "productionActivation": false
+}

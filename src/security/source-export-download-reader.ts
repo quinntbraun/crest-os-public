@@ -8,6 +8,12 @@ import type {createSourceExportOwnerAccess} from './source-export-owner-access.t
 import type {createEncryptedExportPartStore} from '../files/export-part-store.ts';
 
 type Permit=ReturnType<typeof parseSourceExportDownloadPermit>;
+type PartStore=Pick<Awaited<ReturnType<typeof createEncryptedExportPartStore>>,'readVerified'>;
+export type SourceExportDownloadStore=PartStore|Readonly<{readVerifiedForSession(credential:string,currentActorId:string,...args:Parameters<PartStore['readVerified']>):ReturnType<PartStore['readVerified']>}>;
+export function sourceExportDownloadStoreConfigured(value:unknown):value is SourceExportDownloadStore{
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ const store=value as Record<string,unknown>;return (typeof store.readVerified==='function')!==(typeof store.readVerifiedForSession==='function');
+}
 export type SourceExportDelivery=Readonly<{header:Permit['header'];file:Permit['file'];bytes:Uint8Array}>;
 export class SourceExportDeliveryError extends Error{constructor(){super('SOURCE_EXPORT_DOWNLOAD_UNAVAILABLE');this.name='SourceExportDeliveryError';}}
 function require(v:unknown):asserts v{if(!v)throw new SourceExportDeliveryError();}
@@ -19,9 +25,12 @@ async function bounded<T>(work:Promise<T>,signal:AbortSignal,late?:(value:T)=>vo
  });
 }
 const bindingKeys=['businessId','actorId','exportJobId','generationId','recoveryEpoch','partId','fileName','contentType'] as const;
-export function createSourceExportDownloadReader(businessId:string,access:Pick<ReturnType<typeof createSourceExportOwnerAccess>,'downloadPart'|'recordDownloadAccess'>,store:Pick<Awaited<ReturnType<typeof createEncryptedExportPartStore>>,'readVerified'>,timeoutMs=60000){
- require(uuid(businessId)&&typeof access?.downloadPart==='function'&&typeof access?.recordDownloadAccess==='function'&&typeof store?.readVerified==='function'&&Number.isSafeInteger(timeoutMs)&&timeoutMs>=1&&timeoutMs<=60000);
- const scope=businessId,authorize=access.downloadPart.bind(access),record=access.recordDownloadAccess.bind(access),read=store.readVerified.bind(store);let active=0;
+export function createSourceExportDownloadReader(businessId:string,access:Pick<ReturnType<typeof createSourceExportOwnerAccess>,'downloadPart'|'recordDownloadAccess'>,store:SourceExportDownloadStore,timeoutMs=60000){
+ require(uuid(businessId)&&typeof access?.downloadPart==='function'&&typeof access?.recordDownloadAccess==='function'&&sourceExportDownloadStoreConfigured(store)&&Number.isSafeInteger(timeoutMs)&&timeoutMs>=1&&timeoutMs<=60000);
+ const ordinary='readVerified' in store&&typeof store.readVerified==='function'?store.readVerified.bind(store):undefined,scoped='readVerifiedForSession' in store&&typeof store.readVerifiedForSession==='function'?store.readVerifiedForSession.bind(store):undefined;
+ require(Boolean(ordinary)!==Boolean(scoped));
+ const read=(credential:string,actorId:string,...args:Parameters<PartStore['readVerified']>)=>scoped?scoped(credential,actorId,...args):ordinary!(...args);
+ const scope=businessId,authorize=access.downloadPart.bind(access),record=access.recordDownloadAccess.bind(access);let active=0;
  function permit(input:unknown,request:ReturnType<typeof parseSourceExportDownloadPartRequest>){
   const p=downloadObject(input,['header','currentActorId','originalActorId','recoveryEpoch','planSha256','file','binding','intent']);require(typeof p.currentActorId==='string');
   return parseSourceExportDownloadHandoff(p,scope,p.currentActorId,request);
@@ -33,7 +42,7 @@ export function createSourceExportDownloadReader(businessId:string,access:Pick<R
    try{
     const request=parseSourceExportDownloadPartRequest(input),signal=AbortSignal.any([external,AbortSignal.timeout(timeoutMs)]);require(typeof credential==='string'&&typeof consume==='function'&&!signal.aborted&&active<2);active++;entered=true;
     const first=permit((await bounded(authorize(credential,request,signal),signal)).forServer(),request);require(!signal.aborted);
-    opened=await bounded(read(first.intent,first.binding,signal),signal,value=>value.dispose());metadata(opened.metadataForServer(),first);require(!signal.aborted);
+    opened=await bounded(read(credential,first.currentActorId,first.intent,first.binding,signal),signal,value=>value.dispose());metadata(opened.metadataForServer(),first);require(!signal.aborted);
     const last=permit((await bounded(authorize(credential,request,signal),signal)).forServer(),request);require(!signal.aborted&&JSON.stringify(first)===JSON.stringify(last));
     const copy=downloadObject(opened.forServer(),['binding','byteSize','sha256','bytes']);if(copy.bytes instanceof Uint8Array)owned=copy.bytes;metadata({binding:copy.binding,byteSize:copy.byteSize,sha256:copy.sha256},last);
     require(owned&&owned.byteLength===last.file.bytes&&owned.byteLength<=maximumExportPartBytes&&createHash('sha256').update(owned).digest('hex')===last.file.sha256&&!signal.aborted&&Date.parse(last.header.expiresAt)>Date.now());

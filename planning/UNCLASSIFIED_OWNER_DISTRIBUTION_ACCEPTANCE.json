@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-owner-distribution-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "sources": [
+    {"path":"planning/proposals/unclassified_outflow_resolution_capacity.sql","byteSize":6514,"sha256":"28872f7afb9264674ac7379a31ee46afe7ea795cd30ef388764804490e186051"},
+    {"path":"planning/proposals/unclassified_owner_distribution.sql","byteSize":48582,"sha256":"9dc2d12090e760e85dac587ceba3e6fafdea1f8d52bb69fd79d2a89b6b0b6d38"}
+  ],
+  "native": {
+    "test":"tests/integration/unclassified-money-source.test.mjs",
+    "testSha256":"abf527bd0177f18e61cb865200321818cae3e37626b2ff829c6380aa652d3a81",
+    "passed":1,"failed":0,"skipped":0,"cancelled":0,
+    "caseMilliseconds":28759.9917,"totalMilliseconds":29001.2662,
+    "classifications":4,"reversals":2,"originalOutflows":2,
+    "originalCentsEach":"31","remainingCents":"0",
+    "netOwnerDistributionDebitCents":"62","netClearingCents":"0",
+    "cashAndExternalEvidenceCountsUnchanged":true,
+    "partialReversalVerified":true,"datedCapacityRefused":true,
+    "staleHistoryRefused":true,"changedOperationConflicts":true,
+    "installAndPostLateAbortRollbackVerified":true,
+    "originalReceiptReplayAndLookupVerified":true,
+    "absentOldEpochReferenceRequiresReview":true,
+    "independentTypedHistoryReplayVerified":true,
+    "existingP33AndHistoricalReceiptProofPreserved":true,
+    "normalExecutionUngrantedBeforeFixtureGrant":true,
+    "authenticationScope":"Disposable seeded authority, not actual provider MFA/browser/device acceptance."
+  },
+  "focusedUnits":{"passed":17,"failed":0,"files":3},
+  "typeCheckPassed":true,"affectedLintPassed":true,"whitespacePassed":true,
+  "optimizedApplicationAndServerBuildPassed":true,
+  "sourceContentSha256":"0de0953200c5cda559ec3268c7567c97e1e4a0fad843dc295abded456c41ec81",
+  "builtIdentityMatches":true,
+  "ownerDistributionPostingImplemented":true,
+  "allP34BranchesImplemented":false,"compoundReplacementImplemented":false,
+  "p35PostingImplemented":false,"p34AbsentAttemptRetirementImplemented":false,
+  "maximumHistoryCapacityAccepted":false,
+  "completeSourceExportRecoveryAccepted":false,"closedPeriodAcceptance":false,
+  "ownerUiConnected":false,"registered":false,"productionActivation":false,"realUseReady":false
+}

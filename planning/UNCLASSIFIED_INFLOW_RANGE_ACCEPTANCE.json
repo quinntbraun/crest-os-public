@@ -1,0 +1,67 @@
+{
+  "profile": "crest.unclassified-inflow-range-acceptance.v1",
+  "baseCommit": "ab3a25c8749b1093b28a21cdb560c78ea2927216",
+  "files": [
+    {
+      "path": "src/bookkeeping/unclassified-inflow-ranges.ts",
+      "sha256": "2d52d4194d8400bbbab34fb861470fb706de660dc1f1ef4a98c6a43e453d1409"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-ranges.test.ts",
+      "sha256": "692b1bd90330ad9eb02814ad1a39d44b9b8357654c1c332c268944836cc46852"
+    },
+    {
+      "path": "planning/proposals/unclassified_inflow_ranges.sql",
+      "sha256": "15df5b6c3bf2f8282058544be63c19975cf61b83e1db1de5d398561d0254d4c3"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-range-arithmetic.test.mjs",
+      "sha256": "49e78f3af674d4e3c7a2d22ab0462976e965ad9126f0360268b6790b83a9b74c"
+    }
+  ],
+  "newUnitCases": 35,
+  "combinedUnitCases": 74,
+  "unitFailures": 0,
+  "fullTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "native": {
+    "passed": 1,
+    "milliseconds": 17481.8759,
+    "checks": 21,
+    "fragmentedPortions": 5000,
+    "fragmentedMilliseconds": 17,
+    "maximumInt64Preserved": true,
+    "invokerOnly": true,
+    "normalRoleExecutionDenied": true,
+    "rollbackVerified": true,
+    "financialEventsCreated": 0
+  },
+  "suppliedHistoryCapacity": {
+    "profile": "crest.synthetic-unclassified-inflow-range-capacity.v1",
+    "entries": 10000,
+    "corrections": 5000,
+    "selectedRanges": 5000,
+    "replayMilliseconds": 2047,
+    "planIncludingReplayMilliseconds": 1984,
+    "laterReleasedCentsExcluded": true,
+    "pureSuppliedSourceOnly": true,
+    "actualReturnPosting": false,
+    "completeBackup": false
+  },
+  "rangeLineageVerified": true,
+  "partialCorrectionsVerified": true,
+  "backdatedReuseRefused": true,
+  "returnPlanDateBound": true,
+  "sourceAuthorizationVerified": false,
+  "actualCashEvidenceVerified": false,
+  "actualReturnPosting": false,
+  "returnOriginalRecovery": false,
+  "screenImplemented": false,
+  "completeFinancialInterpretation": false,
+  "normalRuntimeAdmission": false,
+  "normalExportRecoveryAdmission": false,
+  "registered": false,
+  "completeBackup": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0
+}

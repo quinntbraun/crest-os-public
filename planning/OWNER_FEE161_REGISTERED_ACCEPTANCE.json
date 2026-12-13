@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 21232,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 62492.8602,
+  "artifactDirectory": ".local/owner-fee161-runtime-7ea0e59c-501c-481f-9e61-47fbbac3a5e0",
+  "registeredProof": {
+    "registered161": true,
+    "normalBusinessSources": 214,
+    "workbookSheets": 217,
+    "allCsvWorkbookAndNeutralReimportRowsExact": true,
+    "normalFinance33Verified": true,
+    "finance33SqlHandoffAndWrongVersionRefusal": true,
+    "registeredDefaultFinancialAndTypedFkControls": true,
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1757,
+      "sha256": "d55060c7b37ed674a653c87bae8b2f1e7abb830c206aa5a9c451a3c29fbc31b2",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19338,
+      "sha256": "164149e66662de76ec86bd2f6066d8ce8f2d8012d1354ea82f43c6e4612368bf",
+      "completeBackup": false
+    },
+    "registeredInstanceProof": {
+      "sources": 236,
+      "allCsvAndNeutralReimportRowsExact": true,
+      "typedFeeFkRetained": true
+    },
+    "normalOperatorCompositionPending": true,
+    "genuineFinance33HttpDownloadPending": false,
+    "genuineMfaFinance33HttpDownloadVerified": true,
+    "productionActivation": false
+  },
+  "candidateSha256": "afcbb84426e661f3a686f1e86603d949f6a983ae96d6fdc8ec811771ca30b411",
+  "registered": true,
+  "intendedFeeAndSourceReaderPermissions": true,
+  "noFixtureCommandGrants": true,
+  "pausedCommittedAndAbsentOriginalLookup": true,
+  "pausedSaveAndRetirementRefused": true,
+  "historicalOriginalAfterEpochRotation": true,
+  "staleEpochWriteRefused": true,
+  "currentEpochExplicitAbsentRetirement": true,
+  "expiredProviderOriginalReadRefused": true,
+  "oneWinnerOnSameCustodyRange": true,
+  "competingConnectionsShareOneAuthenticatedSession": true,
+  "completeOwnerSourceAndCapacityProof": true,
+  "normalFormatRegistrationPending": false,
+  "independentRuntimeGrantRestorePending": true,
+  "feeEntryHttpAndUiPending": true,
+  "productionActivation": false,
+  "registeredSourceOnly": true,
+  "normalOperatorCaptureAndNeutralReimportVerified": true,
+  "operatorCliDeliveryVerified": false,
+  "registered161EncryptedRestoreVerified": false,
+  "coordinatedOffLaptopRestoreVerified": false,
+  "physicalPhoneVerified": false,
+  "fullLinuxReleaseVerified": false,
+  "ownerDatabaseApplied": false
+}

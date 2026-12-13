@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "priorHead": "cc0961db",
+  "registeredBase": 166,
+  "registered": false,
+  "sql": "planning/proposals/period_close_document_reviews167.sql",
+  "sqlSha256": "408b19b50459ea66462781303f7830827a09b96349027ee62949cb306c9803fb",
+  "native": {
+    "session": 11052,
+    "result": "pass",
+    "durationMs": 354374.6696,
+    "directory": ".local/owner-fee161-runtime-a8299b46-6a98-4291-b34f-b4d0f11ab80b",
+    "proof": {
+      "candidateSha256": "408b19b50459ea66462781303f7830827a09b96349027ee62949cb306c9803fb",
+      "actualSupplierAndMixedReviewReceipts": true,
+      "onlyCurrentApprovedCandidateCleared": true,
+      "concurrentReplacementOneWinner": true,
+      "loserAndStaleRequestsCreateNoOperation": true,
+      "sourceChangeInvalidatesEveryPriorApproval": true,
+      "oldOriginalStillRecoverable": true,
+      "missingRegisterAndUndisclosedGroupRefused": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "realCommittedLostResponseRecovered": true,
+        "exactOriginalReferencePreserved": true,
+        "absentAttemptExplicitlyRetired": true,
+        "noAutomaticResend": true,
+        "opaqueSessionReferenceOnly": true,
+        "pagehideClearsPrivateDraft": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "reducedMotion": true,
+        "keyboardConfirmation": true,
+        "noHorizontalOverflow": true,
+        "axeViolations": 0,
+        "physicalIPhone": false
+      },
+      "completeDuplicateInventory": false,
+      "normalRuntimeAdmission": false,
+      "realUseReady": false
+    },
+    "documentReviews": {
+      "reviews": 3,
+      "retirements": 1,
+      "reviewChains": 2,
+      "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+      "historicalAuthorizationVerified": false,
+      "historicalWholeProjectionReconstructed": false,
+      "completeDuplicateInventory": false,
+      "lockAuthorized": false
+    },
+    "legacyDuplicateReviews": {
+      "reviews": 6,
+      "retirements": 2,
+      "reviewChains": 3,
+      "originalGroupsSourcesPayloadsAndAuditsVerified": true,
+      "historicalAuthorizationVerified": false,
+      "historicalWholeProjectionReconstructed": false,
+      "completeDuplicateInventory": false,
+      "lockAuthorized": false
+    },
+    "supplierCancellations": {
+      "cancellations": 3,
+      "retirements": 2,
+      "originalDraftsPayloadsAndAuditsVerified": true,
+      "noPostedTargetOrLaterRevision": true,
+      "acyclicRetainedBillReferences": true,
+      "historicalAuthorizationVerified": false,
+      "historicalCurrentHeadsReconstructed": false,
+      "closingInventoryIntegrated": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 31,
+    "files": 7,
+    "result": "pass"
+  },
+  "typecheck": "pass",
+  "affectedLint": "pass",
+  "gitDiffCheck": "pass",
+  "imagesInspected": [
+    ".local/owner-fee161-runtime-a8299b46-6a98-4291-b34f-b4d0f11ab80b/document-decision-confirm-390.png",
+    ".local/owner-fee161-runtime-a8299b46-6a98-4291-b34f-b4d0f11ab80b/document-decision-confirm-1440.png"
+  ],
+  "historicalAuthorizationVerified": false,
+  "historicalWholeProjectionReconstructed": false,
+  "newFamilyOldEpochBrowserJourney": false,
+  "actualDuplicateCorrectionPathsComplete": false,
+  "completeDuplicateInventory": false,
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "fullProductionBuild": false,
+  "physicalIPhone": false,
+  "actualPrivateByteRecovery": false,
+  "normal167Adoption": false,
+  "ownerInstallation": false,
+  "realUseReady": false
+}

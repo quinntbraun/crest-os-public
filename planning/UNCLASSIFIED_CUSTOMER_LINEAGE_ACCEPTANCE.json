@@ -1,0 +1,56 @@
+{
+  "profile": "crest.unclassified-customer-lineage-foundation.v1",
+  "checkedAt": "2026-12-03T10:53:55.566Z",
+  "baseCommit": "e1bc28f596fabdfb89b9b48277a3305ebf924af3",
+  "files": [
+    {
+      "path": "src/bookkeeping/unclassified-inflow-customer-lineage.ts",
+      "sha256": "1d32b72319ae92977ae4467583f61bbd8fcccc72b35b2421a6bb1dbe2ba21065"
+    },
+    {
+      "path": "planning/proposals/unclassified_customer_origin_ranges.sql",
+      "sha256": "d4f1f62e4d6cf747cf40445b3060772b5f3f50d1609ff9c8fc17436964abdb53"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-customer-lineage.test.ts",
+      "sha256": "de68590078b3fd1a846f7d9d4258b412a17ce2f329570d7ba21d55d441fd02d2"
+    },
+    {
+      "path": "tests/integration/unclassified-customer-origin-ranges.test.mjs",
+      "sha256": "4b5598b464f6fb7df782a25f723124052e45ac59f7685c908c72752103e13795"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_CUSTOMER_LINEAGE.md",
+      "sha256": "7dc9a015a568549e22d0854235f68eb42ac1440efd1fe1d08a08ed94b36f7c65"
+    }
+  ],
+  "mainSourceUnitsPassed": 64,
+  "mainSourceTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "nativeCasesPassed": 1,
+  "native": {
+    "nativeMappingChecks": 61,
+    "rootIdentityPreserved": true,
+    "maximumInt64Preserved": true,
+    "fragmentedPortions": 5000,
+    "fragmentedMilliseconds": 53,
+    "normalRoleExecutionDenied": true,
+    "definer": false,
+    "rollbackVerified": true,
+    "financialEventsCreated": 0,
+    "customerPostingImplemented": false,
+    "normalRuntimeEnabled": false,
+    "completeBackup": false
+  },
+  "existingSourceUnchanged": true,
+  "globalRegisteredVersion": 172,
+  "proposedPredecessorVersion": 173,
+  "customerPostingImplemented": false,
+  "customerUiImplemented": false,
+  "authoritativeDescendantAvailabilityImplemented": false,
+  "normalRuntimeEnabled": false,
+  "fullReleaseGateRun": false,
+  "productionActivation": false,
+  "realCustomersImported": 0,
+  "newSpending": 0
+}

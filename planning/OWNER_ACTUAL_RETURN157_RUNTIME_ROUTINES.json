@@ -1,0 +1,91 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "normalApplicationAdmitted": false,
+  "requiresExact157ApplicationBuild": true,
+  "sha256": "c9cb3bb329a60a2b7ffab6ef8baff90a32d9fee77b8af004a6fa6ae0ef27d8fb",
+  "functions": [
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "owner": "crest_command_owner"
+    }
+  ],
+  "grants": [
+    {
+      "signature": "crest_commands.record_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_actual_capital_return(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_trial_balance_v15(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_recorded_income_statement_v6(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_journal_v20(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,uuid,uuid,integer,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_receivable_aging_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_customer_funds_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_controls_v5(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_physical_count_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,bigint,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_counts_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_physical_count_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,uuid,bigint,integer)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.save_fictional_period_close_work_review_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_work_review_history_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint,text,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_period_close_balance_reviews_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_directory_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_history_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.business_source_page_v15(uuid,text,text,text[],integer)",
+      "role": "crest_export"
+    },
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v157(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "role": "crest_web"
+    }
+  ]
+}

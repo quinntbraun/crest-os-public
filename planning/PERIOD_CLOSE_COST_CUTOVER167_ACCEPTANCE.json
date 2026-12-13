@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "parts": [
+    {
+      "file": "planning/proposals/period_close_cost_cutover167.sql",
+      "sha256": "9fa04c6fa27e5822457f0db26996e152f424b621c387b403a1484303f0366df5"
+    }
+  ],
+  "native": {
+    "session": 78418,
+    "passed": true,
+    "durationMs": 177338.5858,
+    "directory": ".local/owner-fee161-runtime-6e746f3f-1acb-455b-9923-b84e3d97d2fc",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "checks": {
+    "candidateSha256": "9fa04c6fa27e5822457f0db26996e152f424b621c387b403a1484303f0366df5",
+    "approvedCutover": {
+      "cutoverId": "02d30375-9290-47a9-871e-d24e2d8e670a",
+      "approvalId": "2abbb01f-cfc4-42d4-8479-10d7283aa2fd",
+      "cutoverOn": "2026-06-01",
+      "timeZone": "UTC"
+    },
+    "laterMonthPreCutoverExpenseAndBillSeparated": true,
+    "preCutoverReviewsRefusedWithoutOperation": true,
+    "upgradeInvalidatesCurrentApproval": true,
+    "priorOriginalReceiptsUnchanged": true,
+    "upgradedWriterAndDeferredChecksPassInRollback": true,
+    "ownerWorkspaceOpeningExceptionsNotDisclosed": true,
+    "staleGenerationAndForeignScopeRefused": true,
+    "ledgerUnchanged": true,
+    "registered": false,
+    "realUseReady": false
+  },
+  "retainedSourceFormats": {
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focusedUnits": {
+    "passed": 24,
+    "files": 4
+  },
+  "typeCheck": true,
+  "affectedLint": true,
+  "priorFailures": [
+    {
+      "session": 72357,
+      "durationMs": 171777.4398,
+      "directory": ".local/owner-fee161-runtime-ffe6c619-29d6-4fe8-8435-bb54fc853dec",
+      "reason": "Opening status cleared operation context; valid upgraded save correctly failed operations RLS. Restore enclosing context, retain RLS."
+    },
+    {
+      "session": 38954,
+      "durationMs": 165519.4577,
+      "directory": ".local/owner-fee161-runtime-b1de5fe8-9b14-4141-af97-9f9bafddc284",
+      "reason": "Fixture dereferenced null disclosure after all approvals correctly became stale. Require null explicitly; positive save and deferred checks already passed."
+    }
+  ],
+  "normalRuntimeAdmission": false,
+  "normalRecoveryAdmission": false,
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "completeBackup": false,
+  "ownerInstalled": false,
+  "realUseReady": false,
+  "spentUsd": 0
+}

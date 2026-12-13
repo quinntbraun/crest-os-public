@@ -1,3 +1,4 @@
+import { verifyLockedOverrides } from "./locked-overrides.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -10,15 +11,9 @@ for (const kind of ["dependencies", "devDependencies"]) {
     assert.match(version, /^\d+\.\d+\.\d+$/, `Exact stable pin required: ${name}`);
   }
 }
-// A security override must be an exact reviewed version in every locked copy,
-// never an audit exception or an unbounded transitive upgrade.
-for (const [name, version] of Object.entries(pkg.overrides ?? {})) {
-  assert.match(name, /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/);
-  assert.match(version, /^\d+\.\d+\.\d+$/);
-  const copies = Object.entries(lock.packages).filter(([path]) => path === `node_modules/${name}` || path.endsWith(`/node_modules/${name}`));
-  assert(copies.length > 0, `Unused dependency override: ${name}`);
-  for (const [path, entry] of copies) assert.equal(entry.version, version, `Override differs from locked artifact: ${path}`);
-}
+// Every selected copy must have the exact reviewed version, including
+// transitive overrides scoped to one package.
+verifyLockedOverrides(pkg.overrides ?? {}, lock.packages);
 const licenses = new Set(["MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "CC0-1.0", "CC-BY-4.0", "Python-2.0", "BlueOak-1.0.0", "MPL-2.0", "(MIT OR CC0-1.0)", "(MIT OR Apache-2.0)", "(MIT AND Zlib)"]);
 for (const [path, entry] of Object.entries(lock.packages)) {
   if (!path) continue;
@@ -28,6 +23,9 @@ for (const [path, entry] of Object.entries(lock.packages)) {
   const reviewedLibvips = path.startsWith("node_modules/@img/sharp-") && new Set([
     "LGPL-3.0-or-later", "Apache-2.0 AND LGPL-3.0-or-later", "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
   ]).has(entry.license);
-  assert(licenses.has(entry.license) || reviewedLibvips, `Unreviewed dependency license: ${path}: ${entry.license}`);
+  // ExcelJS includes JSZip. Use the MIT option in the bundled LICENSE.markdown.
+  const reviewedJSZip = path === "node_modules/jszip" && entry.version === "3.10.2" &&
+    entry.license === "(MIT OR GPL-3.0-or-later)";
+  assert(licenses.has(entry.license) || reviewedLibvips || reviewedJSZip, `Unreviewed dependency license: ${path}: ${entry.license}`);
 }
 console.log(`Exact direct pins, registry integrity and licenses verified: ${Object.keys(lock.packages).length - 1} locked packages`);

@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-outflow-resolution-source-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "source": {
+    "path": "planning/proposals/unclassified_outflow_resolution_source.sql",
+    "byteSize": 8459,
+    "sha256": "32c11b7c20f060dd0960f93c405b5366c09c643900b148069504d6f6eb3619c5"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "caseMilliseconds": 26814.1161,
+    "totalMilliseconds": 27068.874,
+    "sourceDdlLateFailureCatalogRollbackVerified": true,
+    "normalAndInternalCommandRoleSourceWritesDenied": true,
+    "normalRuntimeReaderAccessDeniedBeforeTestOnlyGrant": true,
+    "verifiedOriginalItems": 2,
+    "eachUnresolvedCents": "31",
+    "historicalOriginalVerificationAfterArchive": true,
+    "wrongItemScopeDenied": true,
+    "unsupportedUnbackedResolutionClaimRefused": true,
+    "adversarialClaimRolledBack": true,
+    "resolutionRowsPersisted": 0,
+    "authenticationScope": "Disposable seeded authority fixture, not genuine provider MFA or browser login."
+  },
+  "focusedUnits": {"passed": 11, "failed": 0, "files": 2},
+  "typeCheckPassed": true,
+  "affectedLintPassed": true,
+  "optimizedApplicationAndServerBuildPassed": true,
+  "sourceContentSha256": "c3aa2a4d67b2a06ecd6b8003cf2301eca5c5e994366c7d3eddbb5006175a6976",
+  "builtIdentityMatches": true,
+  "resolutionPostingImplemented": false,
+  "nonemptyTypedResolutionHistoryAccepted": false,
+  "completeSourceClosureAndRecoveryAccepted": false,
+  "ownerUiConnected": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

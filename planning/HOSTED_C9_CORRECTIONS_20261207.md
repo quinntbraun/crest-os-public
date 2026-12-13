@@ -1,0 +1,9 @@
+# Hosted c9 corrections, December7
+
+Exact publicc9ac1157/tested merge9fd6fb18 main47810956070 reproduced two failures. Both remain in hosted evidence; the source has not passed the full gate.
+
+Recovery job146600892124 stopped in opening-journal-source-closure.test.mjs with ERR_MODULE_NOT_FOUND before its database assertions. The CSV helper imported the new report-warning module without .ts; that module had two more extensionless imports. All three now use explicit .ts. The exact native Node import fails before and passes afterward. A new subprocess regression loads the actual helper using Node's native resolver. The complete original source-closure/authority/export/backup/recovery test now passes1/1 in127052.0955ms; no assertion was changed.
+
+Accounting job146600892116 reached200 replies for trial, journal and income, then failed in income.json() at the report observer. This matches the disposable browser-body-cache failure already covered by Crest's buffered observer. All three reads now reuse clickBufferedJsonResponse: exactly one original POST, maxRetries0, no redirects, bounded original bytes and the same status/version assertions. Its seven original regressions pass, including real Chromium/WebKit cookies, binding and request/reply preservation. The full genuine MFA/HTTPS phone/desktop report journey now passes1/1 in208835.0919ms, retaining financial counts, warnings, all interrupted-save/recovery checks and zero Axe/overflow. This corrects test observation, not the application report result.
+
+The focused native-import/parser/warning group passes25/25. These corrections change no SQL, migration/register, accounting policy, financial data or access grants. The remaining c9 jobs should finish so their results are retained; a successor still needs its own complete exact-source gate. Production stays blocked, real import0/160 and spend0.

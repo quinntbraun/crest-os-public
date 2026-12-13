@@ -1,0 +1,43 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "sha256": "4c15799e4ab3e376d23e49fff1617e2ccd0f49391630a204b0f20b7f710c9a26",
+  "modified": [
+    {
+      "signature": "crest_private.owner_contribution_original_mapping(uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": false,
+      "sha256": "aad691b769ee157fdc9d034e0b2cddabad433c2c5acd4448aa515985c6570645"
+    },
+    {
+      "signature": "crest_private.owner_money_directory(uuid,text,date,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "sha256": "9d9a41f86fac16c5ff0375bc8548435ed96a7877bc0df0c11eaad791eb9da3c2"
+    },
+    {
+      "signature": "crest_private.owner_money_history(uuid,text,uuid,date,bigint,bigint)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "sha256": "f1273725cd9b72ac1630e3a2fd54e03ddb02d0c795d97d7eb384a8a9fd6be75a"
+    }
+  ],
+  "functions": [
+    {
+      "signature": "crest_private.owner_money_directory_v2(uuid,text,date,uuid)",
+      "owner": "crest_finance_integrity_owner"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_directory_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_private.owner_money_history_v2(uuid,text,uuid,date,bigint,bigint)",
+      "owner": "crest_finance_integrity_owner"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_money_history_v2(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,date,text,uuid,bigint,bigint)",
+      "owner": "crest_finance_account_owner"
+    }
+  ]
+}

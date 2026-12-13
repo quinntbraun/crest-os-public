@@ -1,0 +1,24 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "sourceSchemaVersion": 156,
+  "heldCandidate": 157,
+  "candidateSha256": "9c811856dd7dd2d80ac26867b0a70e8d5b18e581a3a52f9dde613238011380fe",
+  "routines": {
+    "profile": "crest.application-routine-catalog.v1",
+    "routineCount": 1694,
+    "sha256": "aeb91aee5d76309b250b7854224c64ad792316340b4ffd0fc6a65f0f5516e352",
+    "completeBackup": false
+  },
+  "schema": {
+    "profile": "crest.application-schema-catalog.v1",
+    "objectCount": 19048,
+    "sha256": "aceee12b3e7b5e672223df862f833f983db79fc35f3cb523b90eaee7447908e3",
+    "completeBackup": false
+  },
+  "restrictedBackupReader": true,
+  "runtimeGrantsApplied": false,
+  "exactNewReasonNormalization": true,
+  "renamedAndWeakenedConstraintRefused": true,
+  "olderCatalogModeUnchanged": true
+}

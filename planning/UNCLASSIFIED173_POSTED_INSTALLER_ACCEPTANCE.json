@@ -1,0 +1,69 @@
+{
+  "profile": "crest.proposed-unclassified173-posted-installer-acceptance.v1",
+  "ownerApproval": "call_d3595723d7374c3e91d9d29d95efccfd",
+  "files": [
+    {
+      "path": "tests/support/unclassified-money-workflow.mjs",
+      "sha256": "c1e60f6098eb6369d34bd028b089efa55e06101cb259f7ef8362d15af0461679"
+    },
+    {
+      "path": "src/tooling/recovery-unclassified-journal.ts",
+      "sha256": "9448de9864b5a72b02cd780e0375c8e25c82b68bf8adac8f398129ab8b6c70ce"
+    },
+    {
+      "path": "tests/integration/unclassified173-posted-cli.test.mjs",
+      "sha256": "1e3618470344c61c277ef3a044b1fabe7070fa80fa895ec7b2e47c465fc02845"
+    },
+    {
+      "path": "tests/integration/unclassified173-journal.test.mjs",
+      "sha256": "1ef3a9d5444d3f1db20e574113900cfe9be8baf9bf6ad5283b80d7749aacd4b8"
+    }
+  ],
+  "registeredSourceVersion": 172,
+  "proposedInstalledVersion": 173,
+  "originalDirectAssertionsRetained": 353,
+  "appliedNativePassed": 3,
+  "relatedUnitsPassed": 56,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "installedProof": {
+    "posted": 51,
+    "foreignKeys": 1085,
+    "items": 2,
+    "resolutionEntries": 34,
+    "journalEvents": 42,
+    "journalLines": 84,
+    "realCli173": true,
+    "actualRestrictedLogin": true,
+    "financialScenarioAssertionsRetained": true,
+    "actualPopulatedRestore": true,
+    "allTableFingerprintsPreserved": true,
+    "routinesOwnersGrantsAndProtectionsPreserved": true,
+    "sameCluster": true,
+    "independentHost": false,
+    "closedRoleRecreation": false,
+    "fragmentDdlProbesExecuted": false,
+    "sourceFormatRehearsalExecuted": false,
+    "normalApplicationAdmission": false,
+    "fullFinancialInterpretationVerified": false,
+    "completeBackup": false
+  },
+  "journalProof": {
+    "events": 42,
+    "lines": 84,
+    "postingChecks": 15,
+    "balancedWrongAmountRefused": true,
+    "typedPostingLinesVerified": true,
+    "restrictedRoleSelect": true,
+    "fullFinancialInterpretationVerified": false,
+    "completeBackup": false
+  },
+  "normalExportIntegrated": false,
+  "normalApplicationAdmission": false,
+  "independentHostVerified": false,
+  "closedRoleRecreationVerified": false,
+  "fullFinancialInterpretationVerified": false,
+  "completeBackup": false,
+  "productionActivation": false,
+  "realCustomerImport": false
+}

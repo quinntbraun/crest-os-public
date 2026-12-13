@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 159,
+  "proposalSha256": "c35c018ba89f8f75686a0f0cf29794496e62b5e994e0d8655b1e00610ebfe5b7",
+  "nativeSession": 40157,
+  "nativeArtifact": ".local/owner-matching-http159-96141871-3dc8-40ff-b22b-d9fa735a74d5",
+  "sourceArtifact": ".local/owner-matching-correction-sources160-500a3fe0-5e1a-49e0-9a95-46ebab0b478e",
+  "restrictedBackupReader": true,
+  "olderDefaultRefusesNewCommands": true,
+  "all214BusinessSourcesExact": true,
+  "originalMatchingReceiptsCompared": 8,
+  "financialOriginalRoutineSchemaAndForeignKeysExact": true,
+  "restored": {
+    "profile": "crest.held-owner-external-match-corrections-database-restore-rehearsal.v1",
+    "proposals": [
+      {
+        "name": "owner_external_match160.sql",
+        "bytes": 36257,
+        "sha256": "c35c018ba89f8f75686a0f0cf29794496e62b5e994e0d8655b1e00610ebfe5b7"
+      }
+    ],
+    "candidateSha256": "c35c018ba89f8f75686a0f0cf29794496e62b5e994e0d8655b1e00610ebfe5b7",
+    "tableCount": 264,
+    "schemaSha256": "e3f65f44d2f4c21996d97213128b53f5ce4c0b22fe05f1e62b91e728efcca077",
+    "dumpSha256": "2fe144eac33fe9f6da91b48ba725bd5313eaa4034510b9f82833bf65c8835e7c",
+    "encryptedDumpBytes": 13882999,
+    "rolesRecreated": 72,
+    "independentCluster": true,
+    "registered": false,
+    "completeBackup": false,
+    "productionReopenAccepted": false
+  },
+  "coordinatedApplicationAndObjectsPending": true,
+  "offLaptopRestorePending": true,
+  "normalRecoveryAdmission": false,
+  "productionActivation": false,
+  "previousAcceptance": {
+    "nativeSession": 96585,
+    "nativeArtifact": ".local/owner-matching-http159-79b4cc38-c609-48a3-a378-edcb14cd514f",
+    "sourceArtifact": ".local/owner-matching-correction-sources160-3c4a5f4d-df81-46ba-bbf4-40aaf4cbad77",
+    "originalMatchingReceiptsCompared": 6
+  }
+}

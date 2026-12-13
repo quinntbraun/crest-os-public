@@ -1,0 +1,37 @@
+{
+  "profile": "crest.file-worker-matched-distribution.v1",
+  "physicalApplicationBuildCommit": "18eeb6cc",
+  "sourceContentSha256": "356aaa87bf21407e1f18f239e6da889715b76d98b804c43e6299699205bec709",
+  "applicationImageId": "sha256:663cd1eb5dfd4a2b9d19c98d155bf2a2fa8be89a910bc2a25d6fc27400c76124",
+  "applicationDirectory": ".local/registered167-18eeb6cc-distribution-6cb64608-c718-4830-9b3b-5d32480914bc",
+  "applicationArchiveBytes": 249722880,
+  "applicationSourceBytes": 71833600,
+  "applicationProductionBuildVerified": true,
+  "applicationStartupVerified": true,
+  "workerImageId": "sha256:08d975cf54630b2e9d33fbf1d3b00a3240d26e4191656ee3dab6759c0d9ccd8c",
+  "workerDirectory": ".local/file-worker-runtime-9de203cc-8af7-4c54-8b59-5f17ac5d46b9",
+  "workerPackageVersion": 2,
+  "workerImageArchive": {
+    "byteSize": 289197568,
+    "sha256": "fbf0100fd009035815b57455fd731c4e10a1d75cb20fe697ce591f7f2ad833cc"
+  },
+  "workerSourceArchive": {
+    "byteSize": 40960,
+    "sha256": "13eb7142792496417043fc17ed441066d47e5d40b7ddc4592d77f5930863a25a"
+  },
+  "workerBindingAndHashesVerified": true,
+  "workerRuntimeNative": {
+    "chunk": "475fc9",
+    "cases": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "totalMs": 3569.0748
+  },
+  "hostBuildCurrent": false,
+  "fullCoordinatedWorkerRestoreVerified": false,
+  "ownerInstalled": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "spend": 0
+}

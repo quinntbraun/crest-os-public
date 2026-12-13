@@ -1,0 +1,16 @@
+import {prepareOwnerCustodyIntervalAliasGraph} from '../bookkeeping/owner-custody-interval-aliases';
+import {postgresJsonb} from '../bookkeeping/postgres-jsonb';
+import {prepareOwnerCustodyInitialIntervalWire,reviewOwnerCustodyInitialIntervalSourcesWire} from '../bookkeeping/owner-custody-initial-interval-contract';
+import {parseCustodyInitialReviewResultWire} from '../bookkeeping/owner-custody-initial-review-contract';
+import type {parseCustodyIntervalReviewReference} from '../bookkeeping/owner-custody-interval-review-contract';
+function require(value:unknown):asserts value{if(!value)throw Error('CUSTODY_INITIAL_SOURCE_REQUIRED');}
+async function verifySource(value:unknown){
+ require(value!==null&&typeof value==='object'&&!Array.isArray(value));const root=value as Record<string,unknown>;
+ const objects=[root,root.cutoverBoundary,root.intervalSource];
+ // Serialize the sealed copy before the first await. Callers cannot swap a
+ // business, boundary or source while Web Crypto is checking the original bytes.
+ const parts=objects.map((part,index)=>{require(part!==null&&typeof part==='object'&&!Array.isArray(part));const row=part as Record<string,unknown>,field=index===1?'sourceSha256':'sourceInventorySha256';require(!Object.hasOwn(row,index===1?'sourceInventorySha256':'sourceSha256'));const expected=row[field],body=Object.fromEntries(Object.entries(row).filter(([key])=>key!==field));require(typeof expected==='string'&&/^[a-f0-9]{64}$/.test(expected));return {expected,bytes:new TextEncoder().encode(postgresJsonb(body))};});
+ try{const hashes=await Promise.all(parts.map(async part=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',part.bytes)),n=>n.toString(16).padStart(2,'0')).join('')));require(parts.every((part,index)=>part.expected===hashes[index]));}finally{for(const part of parts)part.bytes.fill(0);}
+}
+export async function parseCustodyInitialInventory(value:unknown,businessId:string,input:unknown){const source=structuredClone(value);await verifySource(source);const plan=prepareOwnerCustodyInitialIntervalWire(source,businessId,input),graph=prepareOwnerCustodyIntervalAliasGraph((source as {intervalSource:unknown}).intervalSource,businessId,{channelId:plan.channelId,fromExclusiveOn:plan.cutover.cutoverOn,throughOn:plan.throughOn},'initial_cutover_source');return Object.freeze({source,plan,displayPlan:Object.freeze({...plan,start:plan.cutover.boundary,end:graph.end,unresolvedEnvelopeIds:Object.freeze([...new Set([...graph.unresolvedEnvelopeIds,...plan.coverage.unresolvedEnvelopeIds])])})});}
+export async function parseCustodyInitialResult(value:unknown,businessId:string,reference:ReturnType<typeof parseCustodyIntervalReviewReference>){const sealed=structuredClone(value),result=parseCustodyInitialReviewResultWire(sealed,businessId,reference);if(result.state==='committed'){await verifySource(result.receipt.sourceSnapshot);const calculated=reviewOwnerCustodyInitialIntervalSourcesWire(result.receipt.sourceSnapshot,businessId,result.receipt.body.interval,result.receipt.body.decisions);return Object.freeze({...result,initialDecisionCalculationVerified:calculated.decisionCalculationVerified,initialCutoverOn:(result.receipt.sourceSnapshot as {cutoverBoundary:{cutoverOn:string}}).cutoverBoundary.cutoverOn});}return result;}

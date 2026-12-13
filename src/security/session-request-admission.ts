@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import 'server-only';
 import {sessionCredentialHash} from './session-credential.ts';
 import {sessionDatabase} from './session-database.ts';
@@ -18,6 +19,6 @@ export function createSessionRequestAdmission(config:SessionDatabaseConfiguratio
       const result=await query('SELECT crest_commands.admit_session_request($1::bytea,$2::text) AS result',[hash,bucket],signal);
       if(typeof result!=='boolean')throw new SessionAdmissionError();
       return result;
-    }catch{throw new SessionAdmissionError();}finally{hash?.fill(0);}
+    }catch(error){if(error instanceof SessionAvailabilityError)throw error;throw new SessionAdmissionError();}finally{hash?.fill(0);}
   };
 }

@@ -1,0 +1,3 @@
+import {ownerExternalAliasBusinessSourceInventory} from './owner-external-alias-source-columns.ts';
+export const ownerCustodyIntervalReviewSource=Object.freeze({source:'crest.owner_custody_interval_reviews',columns:Object.freeze(['id','business_id','sequence','channel_id','owner_actor_id','account_id','from_exclusive_on','through_on','prior_review_id','predecessor_review_id','body','source_snapshot','source_sha256','operation_id','recovery_epoch','created_by','created_at'])});
+export const ownerCustodyIntervalReviewBusinessSourceInventory=Object.freeze([...ownerExternalAliasBusinessSourceInventory,ownerCustodyIntervalReviewSource]);

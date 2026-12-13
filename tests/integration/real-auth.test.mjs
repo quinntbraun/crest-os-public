@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from '../../src/security/session-availability-error.ts';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import { createHash,randomBytes,randomUUID } from 'node:crypto';
@@ -460,12 +461,12 @@ test('issuance waiting on an actor root rereads a newly committed security epoch
   }finally{await locker.query('ROLLBACK');}
   assert.equal((await client.query('SELECT count(*)::int AS n FROM crest_private.app_sessions WHERE actor_id=$1',[actor.id])).rows[0].n,0);
 });
-test('retrieval cancellation and database failure return generic errors and retain no lifecycle connection',async()=>{
+test('retrieval cancellation stays denied while database startup failure is unavailable, with no retained lifecycle connection',async()=>{
   const f=await provision();await linkActor(f);const issued=await issue(f),locker=await sandbox.connect(target),controller=new AbortController();
   await locker.query('BEGIN');await locker.query('LOCK TABLE crest_private.app_sessions IN ACCESS EXCLUSIVE MODE');
   const pending=lifecycle.verify(issued.cookieValueForResponse(),controller.signal),result=lifecycleDenied(pending);let blocked=false;
   try{const deadline=Date.now()+2000;while(!blocked&&Date.now()<deadline){blocked=(await sandbox.admin.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE application_name='crest_session_lifecycle' AND wait_event_type='Lock'")).rows[0].n>0;if(!blocked)await delay(10);}assert(blocked);controller.abort();await result;}finally{await locker.query('ROLLBACK');}
-  const url=new URL(runtimeUrl);url.port='1';await lifecycleDenied(createSessionLifecycle({connectionString:url.toString(),environment:'test'},boundary,store).verify(issued.cookieValueForResponse(),signal()));
+  const url=new URL(runtimeUrl);url.port='1';await assert.rejects(createSessionLifecycle({connectionString:url.toString(),environment:'test'},boundary,store).verify(issued.cookieValueForResponse(),signal()),error=>error instanceof SessionAvailabilityError&&error.message==='SESSION_TEMPORARILY_UNAVAILABLE'&&error.cause===undefined);
   await lifecycleDenied(createSessionLifecycle({connectionString:target,environment:'test'},boundary,store).verify(issued.cookieValueForResponse(),signal()));
   assert.equal((await lifecycle.verify(issued.cookieValueForResponse(),signal())).sessionId,issued.evidence.sessionId);
   assert.equal((await sandbox.admin.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE application_name='crest_session_lifecycle'")).rows[0].n,0);
@@ -654,13 +655,25 @@ async function browserLogin(flow,f,address=browserIp(),previous){
 }
 async function browserContext(cookie){
   const hash=createHash('sha256').update(cookie).digest();
-  try{return (await client.query('SELECT * FROM crest_private.login_contexts WHERE credential_hash=$1',[hash])).rows[0];}finally{hash.fill(0);}
+  try{
+    return (await client.query('SELECT *,clock_timestamp() AS checked_at FROM crest_private.login_contexts WHERE credential_hash=$1',[hash])).rows[0];
+  }finally{hash.fill(0);}
 }
 
 test('anonymous context stores only hashes, expires after ten minutes and retires the previously presented context',async()=>{
-  const f=await provision(),flow=browserFlow(f),address=browserIp(),context=await flow.beginLogin(browserRequest(),address,signal());
-  assert.throws(()=>JSON.stringify(context),BrowserSessionError);const row=await browserContext(context.cookieValueForResponse());
-  assert.equal(row.expires_at.getTime()-row.created_at.getTime(),600000);assert.equal(context.expiresAt,row.expires_at.getTime());
+  const f=await provision(),flow=browserFlow(f),address=browserIp();
+  const start=Date.now();
+  const context=await flow.beginLogin(browserRequest(),address,signal());
+  const end=Date.now();
+  assert.throws(()=>JSON.stringify(context),BrowserSessionError);
+  const row=await browserContext(context.cookieValueForResponse());
+  const expiry=row.expires_at.getTime();
+  assert.equal(expiry-row.created_at.getTime(),600000);
+  // Bound the cookie with independent observations. Issuance consumes a portion
+  // of the database lifetime, and the two clocks need not agree.
+  const remainingAtCheck=expiry-row.checked_at.getTime();
+  assert(context.expiresAt>=Math.min(expiry,start+remainingAtCheck));
+  assert(context.expiresAt<=Math.min(expiry,end+600000));
   assert(!row.credential_hash.includes(Buffer.from(context.cookieValueForResponse())));assert(!row.csrf_hash.includes(Buffer.from(context.csrfTokenForResponse())));
   await flow.beginLogin(browserRequest(),address,signal(),context.cookieValueForResponse());const retired=await browserContext(context.cookieValueForResponse());assert(retired.consumed_at);assert.equal(retired.csrf_hash,null);
   await browserDenied(flow.login(browserRequest(context.csrfTokenForResponse()),address,context.cookieValueForResponse(),browserInput(f),signal()));
@@ -955,7 +968,7 @@ test('session admission cancellation, database locks and overprivileged connecti
   await assert.rejects(sessionAdmit(issued,'ordinary',undefined,controller.signal),SessionAdmissionError);
   await assert.rejects(sessionAdmit(issued,'ordinary',{connectionString:target,environment:'test'}),SessionAdmissionError);
   const locker=await sandbox.connect(target);await locker.query('BEGIN');await locker.query('SELECT id FROM crest_private.app_sessions WHERE id=$1 FOR UPDATE',[issued.evidence.sessionId]);
-  try{await assert.rejects(sessionAdmit(issued),error=>error instanceof SessionAdmissionError&&error.message==='SESSION_ADMISSION_FAILED'&&error.cause===undefined);}finally{await locker.query('ROLLBACK');}
+  try{await assert.rejects(sessionAdmit(issued),error=>error instanceof SessionAvailabilityError&&error.message==='SESSION_TEMPORARILY_UNAVAILABLE'&&error.cause===undefined);}finally{await locker.query('ROLLBACK');}
   assert.equal(await admissionCount(issued),0);assert.equal((await sessionRow(issued)).version,before.version);assert.equal(await sessionAdmit(issued),true);
 });
 

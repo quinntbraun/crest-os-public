@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "nativeSession": 55697,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 126643.6798,
+  "artifactDirectory": ".local/owner-fee161-runtime-d08de284-9381-4a0c-bd05-9583e3d7d0de",
+  "ownerFeeBrowserProof": {
+    "realReactOwnerFundedFeeReviewAndSave": true,
+    "explicitFundingChoiceAndSaveConfirmation": true,
+    "recordVisibleInExistingFeeHistory": true,
+    "phoneWidth": 390,
+    "desktopWidth": 1440,
+    "noHorizontalOverflow": true,
+    "axeWcagViolations": 0,
+    "physicalIphoneVerified": false,
+    "productionActivation": false
+  },
+  "ownerFeeHttpProof": {
+    "genuineMfaHttpSaveAndOriginalLookup": true,
+    "pausedMixedCustodyAndDedicatedOriginalReads": true,
+    "pausedSaveAndStaleReviewRefused": true,
+    "entirelyPersonalFeeDoesNotInventCustody": true,
+    "httpAbsentReviewAndRetirement": true,
+    "existingDirectoryIncludesOwnerFundedFees": true
+  },
+  "registeredIndependentDatabaseRestore": {
+    "restored": {
+      "profile": "crest.registered161-database-restore-rehearsal.v1",
+      "proposals": [],
+      "tableCount": 264,
+      "schemaSha256": "0896cd30b4bae8667a6fb40c4158c1a6bcf66e6797f9af7cbb9d2ba78756e911",
+      "dumpSha256": "d41e21f4a1c339e62bbda392ab5a794351d20b399728a6b98693df9cf24b0faf",
+      "encryptedDumpBytes": 14069820,
+      "rolesRecreated": 72,
+      "independentCluster": true,
+      "registered": true,
+      "completeBackup": false,
+      "productionReopenAccepted": false
+    },
+    "registeredSourceSchemaVersion": 161,
+    "all214BusinessSourcesExact": true,
+    "all236InstanceSourcesAndNeutralReimportExact": true,
+    "originalFeeReceiptsExact": true,
+    "restrictedFinancialOriginalForeignKeyRoutineAndSchemaControlsExact": true,
+    "wrongKeyAndDamagedCiphertextRefused": true,
+    "normalPreparedRecoveryPipelineVerified": false,
+    "coordinatedImageAndObjectsPending": true,
+    "offLaptopDrillPending": true,
+    "completeBackup": false,
+    "productionActivation": false
+  },
+  "phoneAndDesktopScreenshotsVisuallyInspected": true,
+  "pausedReadUsesExplicitCurrentEpoch": true,
+  "pausedAfterEpochRotationUiContextPending": true,
+  "sourceVersion": 161,
+  "productionActivation": false,
+  "ownerDatabaseApplied": false,
+  "localWindowsOptimizedBuild": {
+    "session": 34472,
+    "exitCode": 0,
+    "identity": {
+      "schemaVersion": 1,
+      "appReleaseId": "12958fd436f41cdd4cf55c9bdf1dd73a23141585",
+      "sourceContentSha256": "12958fd436f41cdd4cf55c9bdf1dd73a23141585c92f8388c38c6d965e72eef4",
+      "migrationRegistrySha256": "ffa3d06efc1db40a13674d95724c0b17edd93d2d8416d64c1ef58670013be536",
+      "sourceSchemaVersion": 161
+    }
+  },
+  "regressionChecks": {
+    "session": 60351,
+    "passed": 10941,
+    "files": 618,
+    "failed": 0
+  },
+  "typeCheckPassed": true,
+  "affectedLintFiles": 21,
+  "physicalIphoneVerified": false,
+  "linuxImageVerified": false
+}

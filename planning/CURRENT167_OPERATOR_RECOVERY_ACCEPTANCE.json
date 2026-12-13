@@ -1,0 +1,126 @@
+{
+  "profile": "crest.current167-operator-and-recovery-metadata-acceptance.v1",
+  "sourceParent": "55db6a56",
+  "native": {
+    "session": 30183,
+    "cases": 1,
+    "passed": 1,
+    "elapsedMs": 98032.8536,
+    "totalMs": 99724.5698,
+    "directory": ".local/owner-workspace167-registered-e6433100-06ea-4c70-92b3-ccd0cda91297"
+  },
+  "candidateSha256": "96191f24dc2bb9ffd3d71c21300c98b6d9b1c057b79c9179df1ea4706e16c120",
+  "registrySha256": "5a1c098db0daea56283a9849c26b8ae595b2a8d5e6ef147aca9df2e3bd2d1c34",
+  "ordinaryCli167RegisteredInDisposableTarget": true,
+  "ordinaryCliLateFailureRollsBackAllSchemaMetadataGrantsAndLedger": true,
+  "rollbackCatalog": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1814,
+      "sha256": "d0154758cdc36d364de64632c134b1dac6d2c277c7ae2b632a2fe6a02d4a36a1",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19556,
+      "sha256": "c2d692b8a205160afbd231e6353145c9baeaad1175d950d5d91fbc1aa76da7d1",
+      "completeBackup": false
+    }
+  },
+  "old166HistoryAndNoOpPreserved": true,
+  "observed": {
+    "routines": {
+      "profile": "crest.application-routine-catalog.v1",
+      "routineCount": 1930,
+      "sha256": "e126de0867409b7cf04216e867c4145437decbc9c4a349c8f1b43fcec895e451",
+      "completeBackup": false
+    },
+    "schema": {
+      "profile": "crest.application-schema-catalog.v1",
+      "objectCount": 19894,
+      "sha256": "29bbbade98f86afea18ffce9250ef9ba2e89b54adcb0500be1e11aab63337681",
+      "completeBackup": false
+    }
+  },
+  "metadataColumnOnlyRead": {
+    "usage": true,
+    "create": false,
+    "version": true,
+    "name": true,
+    "statements": false,
+    "writes": false
+  },
+  "sourceSchema167AndFinance36Verified": true,
+  "archiveDigestAndBytesExact": true,
+  "receiptOperationAuditPayloadExact": true,
+  "wrongSchemaExpiredAndForeignActorRefused": true,
+  "noRefusedAccessOrFinancialRows": true,
+  "postHandoffSourceProofVerified": true,
+  "ledgerUnchanged": true,
+  "rootRegistryAdopted": false,
+  "normalHttpConfigured": true,
+  "actualHttpsSessionCsrfContextAndDownload": true,
+  "actualRestrictedExportCollector": true,
+  "actualHttpArchiveAuditDigestExact": true,
+  "productionAdmission": false,
+  "fullApplicationRuntime167": false,
+  "normalFinanceWorkspace167Configured": true,
+  "normalWorkspaceWithoutHeldFlags": true,
+  "internalSupplierExpenseCommandClosed": true,
+  "normalWorkspaceHeaders": [
+    "x-crest-held-tax-classifications-167",
+    "x-crest-held-duplicate-reviews-167",
+    "x-crest-held-initial-custody-reviews-167",
+    "x-crest-held-owner-balances-167",
+    "x-crest-held-owner-ownership-167",
+    "x-crest-held-owner-matching-167",
+    "x-crest-held-custody-reviews-167",
+    "x-crest-held-ordered-custody-reviews-167",
+    "x-crest-held-cancelled-costs-167",
+    "x-crest-held-document-duplicates-167",
+    "x-crest-held-document-reviews-167",
+    "x-crest-held-supplier-cancellation-167",
+    "x-crest-held-supplier-expense-cancellation-167"
+  ],
+  "normalMonthWorkspaceHttp200": true,
+  "normalHttpsEvidenceSaveAndOrderedReview": true,
+  "orderedReviewOrdinal": "1",
+  "instanceSummary": {
+    "sources": 242,
+    "records": 524,
+    "foreignKeys": 1041,
+    "journalBalanced": true,
+    "all220BusinessSourceSemanticsVerified": true,
+    "actualRestrictedSnapshotDumpEncrypted": true,
+    "actualDecryptionDigestVerified": true,
+    "freshDatabaseRestoreAndAll242SourcesExact": true,
+    "restoredCatalogReferencesFullTableFingerprintsAndFinancialControlsExact": true,
+    "sameClusterRolesOnly": true,
+    "all242PrivateCsvRowsExact": true,
+    "neutralReimportAll242SourcesExact": true,
+    "forgedAndLegacyCaptureLabelsRefused": true,
+    "originalMetadataObjects": 8,
+    "pendingOriginalReservations": 1,
+    "allThreeOriginalDomainsInventoried": true,
+    "encryptedOriginalInventoryAndFinancialMetadataExact": true,
+    "originalFileBytesArchived": false,
+    "offLaptopOrProviderRecovery": false,
+    "newFamilyRowCounts": {
+      "crest.accounting_period_reopenings": 0,
+      "crest.owner_custody_initial_reviews": 0,
+      "crest.owner_external_evidence_order_entries": 1,
+      "crest.owner_external_evidence_order_heads": 1
+    },
+    "coordinatedRecovery": false
+  },
+  "coordinatedRecovery": false,
+  "ownerDatabaseApplied": false,
+  "realUseReady": false,
+  "localChecks": {
+    "unitCases": 32,
+    "unitFiles": 4,
+    "typecheck": true,
+    "affectedLint": true
+  },
+  "spend": 0
+}

@@ -1,0 +1,98 @@
+{
+  "profile": "crest.read-socket-availability167.v1",
+  "sourceParent": "8966d284",
+  "implemented": {
+    "singleReadOnlyPreQueryAddressCollisionReplacement": true,
+    "failedClientClosedBeforeReplacement": true,
+    "unchangedRoleTlsGuardAndDeadlines": true,
+    "callerCancellationPreserved": true,
+    "noTransactionOrQueryReplay": true,
+    "safeMigrationProcessAndFailureCategories": true
+  },
+  "focusedNative": {
+    "session": 50267,
+    "elapsedMs": 16507.0429,
+    "totalMs": 16750.8517,
+    "directory": ".local/migration-startup167-d9a1a3dd-45bf-475f-a804-874d5935977e",
+    "realPgSocketFaultInjectedBeforeConnect": true,
+    "connects": 2,
+    "queriesIncludingRoleGuard": 2,
+    "noSqlOnFailedClient": true,
+    "restrictedRealLoginGuardVerified": true,
+    "registered161And162EarlierHistoryAndNoOpExact": true
+  },
+  "combinedNative": {
+    "session": 72157,
+    "elapsedMs": 482346.7392,
+    "totalMs": 483907.6284,
+    "directory": ".local/owner-fee161-runtime-d2d6e7f4-c1f9-40c2-8bfd-9c18ca5ca700",
+    "passed": true,
+    "legacyMonthBrowser": {
+      "actualAuthenticatedHttp": true,
+      "expectedMembershipStates": [
+        "legacy"
+      ],
+      "displayedStatus": null,
+      "unavailableSourcesRemainVisible": false,
+      "retainedReviewReference": true,
+      "keyboard": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "axeViolations": 0,
+      "noHorizontalOverflow": true,
+      "reducedMotion": true,
+      "pagehideClearsPrivateReview": true,
+      "physicalIPhone": false
+    },
+    "verifiedMonthBrowser": {
+      "actualAuthenticatedHttp": true,
+      "expectedMembershipStates": [
+        "verified"
+      ],
+      "displayedStatus": null,
+      "unavailableSourcesRemainVisible": false,
+      "retainedReviewReference": true,
+      "keyboard": true,
+      "viewportWidths": [
+        390,
+        1440
+      ],
+      "axeViolations": 0,
+      "noHorizontalOverflow": true,
+      "reducedMotion": true,
+      "pagehideClearsPrivateReview": true,
+      "physicalIPhone": false
+    },
+    "allFourScreenshotsInspected": true,
+    "originalLegacyReviewsRetained": 4,
+    "orderedReviews": 1,
+    "reopenings": 2,
+    "retirements": 1,
+    "draftCopies": 2,
+    "sourceCount": 220,
+    "workbookSheetCount": 223,
+    "csvWorkbookNeutralSqlAllRowsExact": true,
+    "ledgerUnchanged": true,
+    "originalDeadlineMs": 600000
+  },
+  "localChecks": {
+    "unitCases": 105,
+    "unitFiles": 9,
+    "typecheck": true,
+    "affectedLint": true,
+    "diffCheck": true
+  },
+  "limits": {
+    "oldOsCauseDiagnosed": false,
+    "oldMigrationCliCauseDiagnosed": false,
+    "normal167Adopted": false,
+    "coordinatedRecoveryAccepted": false,
+    "productionBuildAccepted": false,
+    "physicalIPhoneAccepted": false,
+    "ownerInstalled": false,
+    "realUseReady": false,
+    "spend": 0
+  }
+}

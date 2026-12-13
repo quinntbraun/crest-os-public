@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-28",
+  "nativeSession": 48338,
+  "nativeExitCode": 0,
+  "nativeDurationMs": 111146.2579,
+  "artifactDirectory": ".local/owner-fee161-runtime-c307440a-ec78-4efd-9c4b-7520173a5067",
+  "environment": "test",
+  "genuineExistingMfaSession": true,
+  "ordinaryHttpsApplication": true,
+  "restrictedNormalExportCollector": true,
+  "freshCsrfAndPrivateNoStoreZipResponses": true,
+  "typesPassed": true,
+  "affectedLintPassed": true,
+  "focusedRuntimeUnits": {
+    "files": 2,
+    "tests": 10,
+    "passed": true
+  },
+  "previous164BindingRetained": true,
+  "exact165RuntimeBuildAndUnknownIdentityRefusalVerified": true,
+  "priorFailure": {
+    "session": 58508,
+    "durationMs": 112171.9046,
+    "reason": "Both delivered archives verify, but final audit assertion queries receipt.profile rather than receipt.scope.profile. Correct test enumeration/comparison to the actual nested receipt; additionally assert prior receipt is present in the second download and scope payload/audit hashes match. No product permission or audit rule changes."
+  },
+  "compiledApplicationImageVerified": false,
+  "physicalDeviceVerified": false,
+  "registeredRecoveryVerified": false,
+  "sourceSchemaVersion": 165,
+  "rowVocabularyVersion": 21,
+  "financeFormatVersion": 35,
+  "businessSources": 216,
+  "workbookSheets": 219,
+  "csvSourceRoundTripExact": true,
+  "businessAndFinanceWorkbookCellsExact": true,
+  "allNormalBusinessAndFinanceCsvValuesEqual": true,
+  "neutralReimportAllRowsExact": true,
+  "priorAndUnknownBindingsRefused": true,
+  "finance35CannotRelabel164": true,
+  "actualHttpDownloadVerified": true,
+  "consecutiveDownloadsIncludePriorDeliveryHistory": true,
+  "auditedArchiveAndManifestDigestsExact": true,
+  "delivered": [
+    {
+      "archiveSha256": "6493ad3bdc022cd1b436a54db38917a001e527783de2d8008efb668d8b57cdd4",
+      "manifestSha256": "9f7df57b832e3e55e1fd422c7abda779becb0c6628dd325baea323f325f52004",
+      "archiveBytes": 632555
+    },
+    {
+      "archiveSha256": "935b2acff99867571823dc91310d017bce582d8267b5baf5a8ad3b82edfc359a",
+      "manifestSha256": "2eab49d36245f15cd61997fc145b655645a7eb30a58f26cb0c21010a02a9df44",
+      "archiveBytes": 634053
+    }
+  ],
+  "completePortableExport": false,
+  "completeBackup": false,
+  "productionActivation": false
+}

@@ -1,0 +1,29 @@
+{
+  "sourceProfile": {
+    "sourceSchemaVersion": 176,
+    "candidateRevision": 1,
+    "registered": false,
+    "migrationSha256": "c82dc091e19b7d41b1e5ff18978a4012e2eaca8495d08da818efe5dfb93dd304",
+    "migrationRegistrySha256": "67841ee61302bfbf0e61fea9e86b23da5194a9c810bf536d06e380c6b9587107"
+  },
+  "catalog": {
+    "sourceSchemaVersion": 176,
+    "migrationRegistrySha256": "67841ee61302bfbf0e61fea9e86b23da5194a9c810bf536d06e380c6b9587107",
+    "migrationSha256": "c82dc091e19b7d41b1e5ff18978a4012e2eaca8495d08da818efe5dfb93dd304",
+    "migrationVersion": "20270531185600",
+    "migrationName": "unclassified_resolution_reference_recovery",
+    "sourceCount": 252,
+    "registered": false,
+    "routineCount": 2090,
+    "routineSha256": "2a9185e3cd17e1dd18db9ac11b6279169e3598202f15f85c7ec9776da408a22e",
+    "schemaObjectCount": 20813,
+    "schemaSha256": "659e90549aff2adc57998a60dd502d16f06b6da41cc49e2a6b18a8140a007c47",
+    "normalRecoveryAdmission": false,
+    "completeBackup": false,
+    "schemaNormalizationRequired": true
+  },
+  "sqlRoutineSha256": "a2f5a013619905f8cff4ce99ac9f34b6cb3865d61563a944f1ab456230a2a291",
+  "canonicalCommit": "6d4a5d9c",
+  "registered": false,
+  "productionActivation": false
+}

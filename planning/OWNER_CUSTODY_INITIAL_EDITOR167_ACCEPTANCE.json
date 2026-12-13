@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-29",
+  "feature": "held167 opening-period owner review UI and original recovery",
+  "candidate": {
+    "file": "planning/proposals/owner_custody_initial_history167.sql",
+    "sha256": "084349a489c4124dc259eb84e76da064322003ba26f241948d92ac22bad55a5c"
+  },
+  "native": {
+    "session": "15430",
+    "directory": ".local/owner-fee161-runtime-f6a646ef-d2dd-412e-a2d4-28c7d264e02b",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs",
+    "state": "PASS",
+    "caseDurationMs": 464908.3796,
+    "totalDurationMs": 466461.2309,
+    "proof": {
+      "candidateSha256": "084349a489c4124dc259eb84e76da064322003ba26f241948d92ac22bad55a5c",
+      "metadataHistory": true,
+      "originalIndependentlyVerified": true,
+      "descendingCursor": true,
+      "foreignAndExpiredDenied": true,
+      "ordinaryRolesDenied": true,
+      "capabilityBeforeAfter": true,
+      "browser": {
+        "actualOpeningHistoryAndOriginal": true,
+        "inclusiveOpeningDay": true,
+        "replacementOriginalPreserved": true,
+        "actualCommitResponseLost": true,
+        "initialFamilyRecovery": true,
+        "noAutomaticResend": true,
+        "unresolvedReviewNotCloseVerified": true,
+        "opaquePendingOnly": true,
+        "phoneWidth": 390,
+        "desktopWidth": 1440,
+        "axeViolations": 0,
+        "noOverflow": true,
+        "keyboard": true,
+        "reducedMotion": true,
+        "privatePagehide": true,
+        "physicalPhone": false,
+        "realUseReady": false
+      },
+      "initialReviews": 3,
+      "normal167Admission": false,
+      "realUseReady": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "initialTests": 31,
+    "initialFiles": 8,
+    "providerTests": 105,
+    "providerFiles": 1,
+    "typeCheck": "PASS",
+    "affectedLint": "PASS",
+    "screenshotsInspected": [
+      390,
+      1440
+    ]
+  },
+  "priorAttempts": {
+    "17235": "Deliberately interrupted: discovered history wire/display format mismatch; no acceptance",
+    "88045": {
+      "state": "FAIL",
+      "caseDurationMs": 268316.3808,
+      "stage": "existing supplier month reload before new feature",
+      "failure": "auth/session400 at provider-verification, exact cause unresolved",
+      "directory": ".local/owner-fee161-runtime-29e6822b-1589-4114-8ef2-0eb44f5e997f"
+    },
+    "94223": "Deliberately interrupted: discovered initial-response byte-limit mismatch and tightened routine admission; no acceptance"
+  },
+  "registered": false,
+  "normal167Runtime": false,
+  "fullProductionBuild": false,
+  "physicalIPhone": false,
+  "ownerInstalled": false,
+  "independentProductionRestore": false,
+  "realUseReady": false
+}

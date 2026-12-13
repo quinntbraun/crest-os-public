@@ -1,0 +1,80 @@
+{
+  "profile": "crest.unclassified-inflow-held-predecessor.v1",
+  "observedSource": "e451bf35667f71ee81accd9e593943774a9d796c",
+  "predecessorAssemblySha256": "515409ee81ce9a1768be366b235fede740d2d765033527e9d91dcfb62b2ef1d8",
+  "historyCount": 173,
+  "historySha256": "5257a48f79c88d1e7cb4dc6e549b7be389c43312b5e15c78c0dd614e71993439",
+  "routines": [
+    {
+      "signature": "crest_private.verify_direct_receipt_rows()",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "configuration": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "bodySha256": "2ba002c3a2ee7a55b8c702ae02de9b1ee15c99d8d92f13b9900d3a25c7aaef7f"
+    },
+    {
+      "signature": "crest_private.verify_unclassified_outflow_item()",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "configuration": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "bodySha256": "686e78aadba7d928ccda873cc8856bdceabe3a435da62d242e924b31c2ab5da6"
+    },
+    {
+      "signature": "crest_private.verify_finance_event_posting(uuid,uuid)",
+      "owner": "crest_finance_integrity_owner",
+      "definer": true,
+      "configuration": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "bodySha256": "079535fa10e7500ae9d59331d00b1a84282450d0d72b8c5133efb3dbe141ea39"
+    },
+    {
+      "signature": "crest_private.unclassified_money_source_context(uuid,uuid,uuid,text,uuid,date,text)",
+      "owner": "crest_finance_account_owner",
+      "definer": false,
+      "configuration": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on",
+        "TimeZone=UTC",
+        "DateStyle=ISO, YMD"
+      ],
+      "bodySha256": "ae1175cf105f04c212e5eb4da602770c44a513dd52d8a3aedbeac9a31d65fb04"
+    }
+  ],
+  "constraints": [
+    {
+      "source": "crest.funding_origins",
+      "name": "funding_one_typed_origin",
+      "definitionSha256": "eff0a608668996aa5b654bc1eaacba96e02a6bb633b7b609777f83716a259424"
+    },
+    {
+      "source": "crest.financial_events",
+      "name": "finance_event_typed_source",
+      "definitionSha256": "6e427e3f80efae6b40ea47dc431afc2d4a4f6c5683f084ce9a0d6f6662418d3f"
+    },
+    {
+      "source": "crest.journal_lines",
+      "name": "finance_journal_line_typed_source",
+      "definitionSha256": "b70edf4c2e1d2924005380a11b9c263b79dcab3565ce3e321d1a44604f3b51a7"
+    }
+  ],
+  "registered": false,
+  "normalRuntimeAdmission": false,
+  "routineIdentity": {
+    "routine_count": 2079,
+    "sha256": "2b21ccb3b6a23b4f01ff4876514ea87084fd54a6ea1e12fd2b7482417c80ac1b"
+  },
+  "comparisonSearchPath": "pg_catalog",
+  "comparisonRoutineIdentity": {
+    "routine_count": 2079,
+    "sha256": "4e12570de3ae191516682b96a213a9d30aa95cf1ccf5a37b736a959e0c67bc3b"
+  },
+  "comparisonEvidence": "Same database, unchanged functions and grants; explicit search_path changes pg_get_functiondef representation. Both observations retained; default-path identity is unchanged."
+}

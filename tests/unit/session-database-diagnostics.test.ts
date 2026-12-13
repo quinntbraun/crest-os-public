@@ -1,0 +1,34 @@
+import {beforeEach,expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+const mock=vi.hoisted(()=>({connect:vi.fn(),query:vi.fn(),end:vi.fn()}));
+vi.mock('pg',async()=>{const {EventEmitter}=await import('node:events');return {default:{Client:class extends EventEmitter{connect=mock.connect;query=mock.query;async end(){await mock.end();this.emit('end');}}}};});
+import {sessionDatabase} from '../../src/security/session-database';
+const config={connectionString:'postgresql://u:p@127.0.0.1/crest_migrate_0000000000000000',environment:'test' as const};
+beforeEach(()=>{vi.clearAllMocks();mock.end.mockResolvedValue(undefined);});
+it.each(['ECONNRESET','ECONNREFUSED','EADDRNOTAVAIL','EACCES','EINVAL','ECONNABORTED','ERR_SOCKET_CLOSED_BEFORE_CONNECTION','53300'])('records only a stable startup code %s before any query',async code=>{mock.connect.mockRejectedValue(Object.assign(new Error('private connection string and credential'),{code}));const diagnostic=vi.fn();await expect(sessionDatabase({...config,testDiagnostic:diagnostic})('SELECT private_query($1)', ['private argument'],new AbortController().signal)).rejects.toThrow('SESSION_TEMPORARILY_UNAVAILABLE');expect(mock.query).not.toHaveBeenCalled();expect(diagnostic.mock.calls[0]?.[0]).toMatchObject({component:'session-database',stage:'connect',code,aborted:false});expect(JSON.stringify(diagnostic.mock.calls)).not.toMatch(/private|credential|postgresql/);});
+it('never emits a raw message or arbitrary code and ignores diagnostic delivery failure',async()=>{mock.connect.mockRejectedValue(Object.assign(new Error('private raw cause'),{code:'private-secret-code'}));const diagnostic=vi.fn((detail:unknown)=>{void detail;throw Error('diagnostic delivery failed');});await expect(sessionDatabase({...config,testDiagnostic:diagnostic})('SELECT private_query()',[],new AbortController().signal)).rejects.toThrow('SESSION_TEMPORARILY_UNAVAILABLE');expect(diagnostic.mock.calls[0]?.[0]).toMatchObject({code:'INTERNAL_FAILURE'});});
+
+it('distinguishes autocommit lock contention from an authentication denial without exposing its cause',async()=>{mock.connect.mockResolvedValue(undefined);mock.query.mockResolvedValueOnce({rows:[{allowed:true}]}).mockRejectedValueOnce(Object.assign(new Error('private lock holder and SQL'),{code:'55P03'}));await expect(sessionDatabase(config)('SELECT private_query()',[],new AbortController().signal)).rejects.toThrow('SESSION_TEMPORARILY_UNAVAILABLE');expect(mock.query).toHaveBeenCalledTimes(2);});
+
+it('extracts only an allowlisted nested transport code, never nested private messages',async()=>{mock.connect.mockRejectedValue(new AggregateError([Object.assign(new Error('private socket address and password'),{code:'EACCES'})],'private outer cause'));const diagnostic=vi.fn();await expect(sessionDatabase({...config,testDiagnostic:diagnostic})('SELECT true AS result',[],new AbortController().signal)).rejects.toThrow('SESSION_TEMPORARILY_UNAVAILABLE');expect(diagnostic.mock.calls[0]?.[0].code).toBe('EACCES');expect(JSON.stringify(diagnostic.mock.calls)).not.toContain('private');});
+
+it('keeps command startup failure conservative and never invokes or retries its work',async()=>{mock.connect.mockRejectedValue(Object.assign(new Error('private command connection cause'),{code:'ECONNREFUSED'}));const work=vi.fn(async()=>true);await expect(sessionDatabase(config).commandTransaction(work,new AbortController().signal)).rejects.toThrow('SESSION_DATABASE_FAILED');expect(work).not.toHaveBeenCalled();expect(mock.query).not.toHaveBeenCalled();expect(mock.connect).toHaveBeenCalledOnce();});
+
+it('replaces one read-only address collision before SQL and repeats the complete role guard',async()=>{
+ mock.connect.mockRejectedValueOnce(Object.assign(new Error('private local address'),{code:'EADDRINUSE'})).mockResolvedValueOnce(undefined);mock.query.mockResolvedValueOnce({rows:[{allowed:true}]}).mockResolvedValueOnce({rows:[{result:true}]});const diagnostic=vi.fn();expect(await sessionDatabase({...config,testDiagnostic:diagnostic})('SELECT true AS result',[],new AbortController().signal)).toBe(true);expect(mock.connect).toHaveBeenCalledTimes(2);expect(mock.end).toHaveBeenCalledTimes(2);expect(mock.query).toHaveBeenCalledTimes(2);expect(mock.query.mock.calls[0]?.[0]).toContain('current_user=');expect(diagnostic.mock.calls[0]?.[0]).toMatchObject({stage:'connect_replacement',code:'EADDRINUSE'});expect(JSON.stringify(diagnostic.mock.calls)).not.toContain('private');
+});
+it('a second address collision ends startup without SQL or another replacement',async()=>{
+ mock.connect.mockRejectedValue(Object.assign(new Error('private socket'),{code:'EADDRINUSE'}));await expect(sessionDatabase(config)('SELECT true AS result',[],new AbortController().signal)).rejects.toThrow('SESSION_TEMPORARILY_UNAVAILABLE');expect(mock.connect).toHaveBeenCalledTimes(2);expect(mock.query).not.toHaveBeenCalled();expect(mock.end).toHaveBeenCalledTimes(2);
+});
+it.each(['transaction','commandTransaction','admissionTransaction'] as const)('never replaces a failed %s connection',async method=>{
+ mock.connect.mockRejectedValue(Object.assign(new Error('private socket'),{code:'EADDRINUSE'}));const work=vi.fn(async()=>true);await expect(sessionDatabase(config)[method](work,new AbortController().signal)).rejects.toThrow('SESSION_DATABASE_FAILED');expect(mock.connect).toHaveBeenCalledOnce();expect(mock.query).not.toHaveBeenCalled();expect(work).not.toHaveBeenCalled();
+});
+it('never replays SQL when an already connected read fails with that same code',async()=>{
+ mock.connect.mockResolvedValue(undefined);mock.query.mockResolvedValueOnce({rows:[{allowed:true}]}).mockRejectedValueOnce(Object.assign(new Error('private query failure'),{code:'EADDRINUSE'}));await expect(sessionDatabase(config)('SELECT true AS result',[],new AbortController().signal)).rejects.toThrow('SESSION_DATABASE_FAILED');expect(mock.connect).toHaveBeenCalledOnce();expect(mock.query).toHaveBeenCalledTimes(2);
+});
+it('caller cancellation while closing the failed socket prevents replacement',async()=>{
+ const controller=new AbortController();mock.connect.mockRejectedValue(Object.assign(new Error('private socket'),{code:'EADDRINUSE'}));mock.end.mockImplementation(async()=>controller.abort());await expect(sessionDatabase(config)('SELECT true AS result',[],controller.signal)).rejects.toThrow();expect(mock.connect).toHaveBeenCalledOnce();expect(mock.query).not.toHaveBeenCalled();
+});
+it('replacement cannot bypass a rejected role guard',async()=>{
+ mock.connect.mockRejectedValueOnce(Object.assign(new Error('private socket'),{code:'EADDRINUSE'})).mockResolvedValueOnce(undefined);mock.query.mockResolvedValueOnce({rows:[{allowed:false}]});await expect(sessionDatabase(config)('SELECT true AS result',[],new AbortController().signal)).rejects.toThrow('SESSION_DATABASE_FAILED');expect(mock.connect).toHaveBeenCalledTimes(2);expect(mock.query).toHaveBeenCalledOnce();
+});

@@ -1,0 +1,13 @@
+# Managed169 recovery verification follow-up
+
+The published installer/import package exposed two stale test-metadata dependencies in hosted verification. This correction changes recovery coverage and fixture packaging; the approved application source, installation SQL and all169 migrations retain their bytes. Production activation remains blocked.
+
+The general recovery coverage manifest still declared migration count167. The current fixture correctly refused to label its actual169 database with that manifest, causing the expense, amendment-integrity and database-foundation recovery checks to fail before capture. The current manifest now declares169, with every table/column/exclusion entry identical to the separately preserved167 manifest. No record source is omitted or newly inferred.
+
+The synthetic full-database restore also needs the169 predefined read-role membership. It now reconstructs that exact non-admin, inheritable, non-SET link for the exact registered169 profile. Source and restored role checks reject any additional outgoing membership or altered predefined role authority. Versions168/169 receive explicit backup-reader admission; unknown170 remains refused. The existing authenticated schema-presentation comparison recognizes the same unchanged constraints for these two explicit versions, preserving its original-source digest and all nonpresentation bytes.
+
+The historical opening-funds139 fixture refused the new root registry before creating its frozen139 database. Its allowlist now includes only the exact168 and169 registry hashes. It still constructs the original138 prefix plus the original139 candidate, never labels current data as139, and never admits an arbitrary future or changed registry.
+
+The isolated correction passes39 full recovery/expense checks and the genuine fictional-owner opening139 workflow1/1. Four focused unit regressions cover coverage/history alignment, identical167 column inventory, known backup versions, and changed169/future170 packaging refusal before any prefix dispatch. Additional real-database cases verify refusal of ADMIN, SET, noninheriting, missing and foreign backup-role links, then prove rollback restores the original boundary. Final combined source checks pass46/46, all11,741 units pass, and full type/lint/migration/canonical checks pass. A fresh complete hosted run remains required.
+
+The failed predecessor's logs are retained privately. Its remaining obsolete work was stopped after confirmed failures; cancellation does not count as acceptance. The replacement source must pass the normal full hosted workflow. No production customer import or live deployment is established by these corrections.

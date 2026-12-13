@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "profile": "crest.held-unclassified-money-source-acceptance.v1",
+  "observedOn": "2026-11-30",
+  "baseRegisteredSchema": 167,
+  "requiresExactHeldClosing168": true,
+  "source": {
+    "path": "planning/proposals/unclassified_money_source.sql",
+    "byteSize": 5069,
+    "sha256": "a286343453ed22e013cf3e5e750c5472a1a3ace8d63d3a99c46d62138f155526"
+  },
+  "native": {
+    "test": "tests/integration/unclassified-money-source.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "caseMilliseconds": 15982.5503,
+    "totalMilliseconds": 16216.3998,
+    "lateFailureCatalogRollbackVerified": true,
+    "forcedRowSecurityVerified": true,
+    "normalRuntimeWritesDenied": true,
+    "webReadDenied": true,
+    "retainedMutationTriggersVerified": true,
+    "registeredMigrationCountUnchanged": true
+  },
+  "observedPostingBaselines": {
+    "finance_event_typed_source": "fcf501ade5e5f27d76fe4f792e44650a6b572b976bafa43612118550a261a6e2",
+    "finance_journal_line_typed_source": "a471a357668de6a8a1245a5c755e5867b69860d4ee8fa553419984920ef13ded",
+    "verify_finance_event_posting": "78bba020293033486b1f620dd870b4229856a3825f5f419268f8549977987bd2"
+  },
+  "scope": "Held source DDL only; no item inserted and no financial posting accepted.",
+  "postingImplemented": false,
+  "resolutionImplemented": false,
+  "normalExportRecoveryAdmission": false,
+  "registered": false,
+  "productionActivation": false,
+  "realUseReady": false
+}

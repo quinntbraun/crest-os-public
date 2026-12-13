@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFile} from 'node:fs/promises';
+import {randomUUID,randomBytes} from 'node:crypto';
+import {assembleCurrentAccounting175} from '../../scripts/assemble-current-accounting175.mjs';
+import {closingMigrationCatalogFingerprint} from '../../tests/support/period-closing-assembly168.mjs';
+import {unclassifiedOutflowSignatures} from '../../src/bookkeeping/unclassified-outflow-capability.ts';
+import {unclassified173RoutineIdentitySql} from '../../scripts/unclassified173-predecessor.mjs';
+import {withRecoveryBackupLease} from '../../src/tooling/recovery-backup-lease.ts';
+import {captureRecoveryRoutineCatalog} from '../../src/tooling/recovery-routine-catalog.ts';
+import {captureRecoverySchemaCatalog} from '../../src/tooling/recovery-schema-catalog.ts';
+import {currentAccounting175RecoveryCatalog} from '../../src/tooling/current-accounting175-catalog.ts';
+import {createCandidateAccounting175BusinessSourceCollector} from '../../src/security/business-foundation-collector.ts';
+assert.equal(process.env.CREST_ENV,'test');process.env.CREST_TEST_UNCLASSIFIED_FORWARD='174';
+const {exerciseUnclassifiedMoneyWorkflow}=await import('../../tests/support/unclassified-money-workflow.mjs');
+test('held175 adoption preserves posted synthetic data and atomic rollback',{timeout:300000},async()=>{
+ const assembly=await assembleCurrentAccounting175();let baseline,stage='workflow';
+ const permissionsSql="SELECT p.oid::regprocedure::text AS signature,has_function_privilege('crest_finance_preview',p.oid,'EXECUTE') AS allowed FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN('crest','crest_private','crest_commands') ORDER BY p.oid::regprocedure::text COLLATE \"C\"";
+ try{await exerciseUnclassifiedMoneyWorkflow({installed174:true,afterBaseInstalled:async({admin})=>{baseline=new Map((await admin.query(permissionsSql)).rows.map(row=>[row.signature,row.allowed]));},afterWorkflow:async({admin,sandbox,target,owner})=>{
+  stage='restore-fixture-grants';const permissions=(await admin.query(permissionsSql)).rows;assert.equal(permissions.length,baseline.size);for(const row of permissions){assert(baseline.has(row.signature));if(!baseline.get(row.signature)&&row.allowed)await admin.query('REVOKE EXECUTE ON FUNCTION '+row.signature+' FROM crest_finance_preview');}
+  stage='predecessor-observation';const frozen=JSON.parse(await readFile(new URL('../../tests/support/registered173-migration-checksums.json',import.meta.url)));const expectedHistory=[...frozen.migrations.map(row=>({version:row.version,name:row.file.slice(15,-4)})),{version:'20270529185600',name:'unclassified_money_current_successor'}];const historyRows=(await admin.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows;console.log(JSON.stringify({historyLength:historyRows.length,exactHistory:JSON.stringify(historyRows)===JSON.stringify(expectedHistory),observedPredecessor:(await admin.query(unclassified173RoutineIdentitySql)).rows}));await admin.query('BEGIN');try{await admin.query('SET LOCAL search_path=pg_catalog');console.log(JSON.stringify({pgCatalogPredecessor:(await admin.query(unclassified173RoutineIdentitySql)).rows}));}finally{await admin.query('ROLLBACK');}
+  stage='rollback';const before=await closingMigrationCatalogFingerprint(admin);await assert.rejects(async()=>{try{await sandbox.applyHeldSql(admin,assembly.sql+"\nDO $abort$ BEGIN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='CURRENT175_ATOMIC_ABORT';END $abort$;");}catch(error){console.log(JSON.stringify({rollbackCode:error.code??null,knownPredecessorFailure:error.message==='CURRENT_ACCOUNTING174_PREDECESSOR_REQUIRED',sourceFrames:[...String(error.where??'').matchAll(/PL\/pgSQL function ([a-z_][a-z0-9_.]*)\([^)]*\) line ([0-9]+)/g)].map(m=>({routine:m[1],line:Number(m[2])}))}));throw error;}},{code:'P0001',message:'CURRENT175_ATOMIC_ABORT'});assert.deepEqual(await closingMigrationCatalogFingerprint(admin),before);
+  stage='tampered-predecessors';
+  const mutations=["UPDATE supabase_migrations.schema_migrations SET name=name||'_altered' WHERE version='20270529185600';",'GRANT EXECUTE ON FUNCTION '+unclassifiedOutflowSignatures[1]+' TO crest_web;','ALTER FUNCTION '+unclassifiedOutflowSignatures[1]+' SET row_security=off;',"INSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('20270601185600','unknown_successor');"];
+  for(const mutation of mutations){await assert.rejects(sandbox.applyHeldSql(admin,mutation+'\n'+assembly.sql),{code:'42501',message:'CURRENT_ACCOUNTING174_PREDECESSOR_REQUIRED'});assert.deepEqual(await closingMigrationCatalogFingerprint(admin),before);}
+  stage='adopt';const history="\nINSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('"+assembly.migrationVersion+"','"+assembly.migrationName+"');";await sandbox.applyHeldSql(admin,assembly.sql+history);
+  stage='verify';assert.equal((await admin.query('SELECT count(*)::integer AS n FROM supabase_migrations.schema_migrations')).rows[0].n,175);assert.equal((await admin.query('SELECT count(*)::integer AS n FROM crest.financial_events')).rows[0].n,51);
+  for(const signature of unclassifiedOutflowSignatures.slice(1))assert.equal((await admin.query("SELECT has_function_privilege('crest_finance_preview',$1,'EXECUTE') AS ok",[signature])).rows[0].ok,true);
+  assert.equal((await admin.query("SELECT has_schema_privilege('crest_native_export_owner','crest_private','CREATE') AS allowed")).rows[0].allowed,false);
+  assert.equal((await admin.query("SELECT has_function_privilege('crest_export','crest_commands.business_source_page_unclassified(uuid,text,text,text[],integer)','EXECUTE') AS ok")).rows[0].ok,true);
+  stage='bounded-report-history';const report="SELECT crest_commands.record_financial_report_download_access(NULL::bytea,NULL::uuid,NULL::uuid,NULL::text,NULL::uuid,NULL::uuid,NULL::timestamptz,NULL::uuid,NULL::uuid,NULL::jsonb)";
+  await assert.rejects(admin.query(report),{code:'22023',message:'REPORT_DOWNLOAD_INPUT_REQUIRED'});
+  await assert.rejects(sandbox.applyHeldSql(admin,"INSERT INTO supabase_migrations.schema_migrations(version,name) VALUES('20270601185600','unknown_successor');\n"+report),{code:'42501',message:'REPORT_DOWNLOAD_SOURCE_REQUIRED'});
+  stage='catalog';const client=await sandbox.connect(target);const catalog=(await withRecoveryBackupLease(client,randomUUID(),AbortSignal.timeout(60000),lease=>lease.capture(async(snapshot,signal)=>({routines:await captureRecoveryRoutineCatalog(snapshot,signal),schema:await captureRecoverySchemaCatalog(snapshot,signal),routineSql:(await snapshot.query(unclassified173RoutineIdentitySql)).rows[0]})))).value;
+  assert.equal(catalog.routines.routineCount,currentAccounting175RecoveryCatalog.routineCount);assert.equal(catalog.routines.sha256,currentAccounting175RecoveryCatalog.routineSha256);assert.equal(catalog.schema.objectCount,currentAccounting175RecoveryCatalog.schemaObjectCount);assert.equal(catalog.schema.sha256,currentAccounting175RecoveryCatalog.schemaSha256);
+  stage='populated-business-export';const login='business175_'+randomBytes(8).toString('hex'),password=randomBytes(32).toString('hex');await admin.query('CREATE ROLE "'+login+'" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD \''+password+'\'');await admin.query('GRANT crest_export TO "'+login+'" WITH ADMIN FALSE,INHERIT FALSE,SET TRUE');
+  try{
+   const url=new URL(target);assert.equal(url.hostname,'127.0.0.1');assert.match(url.pathname,/^\/crest_migrate_[a-f0-9]{16}$/);url.username=login;url.password=password;
+   const collector=createCandidateAccounting175BusinessSourceCollector({environment:'test',businessId:owner.business,appReleaseId:'a'.repeat(40),connectionString:url.toString(),migrationIdentity:(await admin.query('SELECT version,name FROM supabase_migrations.schema_migrations ORDER BY version')).rows});
+   const capture=await collector(AbortSignal.timeout(120000)),source=capture.forUnclassifiedBusinessServer(),manifest=JSON.parse(source.manifest);assert.equal(source.sourceSchemaVersion,175);assert.equal(manifest.sourceSchemaVersion,175);assert.equal(manifest.businessSourceCount,230);assert.equal(manifest.normalRuntimeAdmission,false);assert.equal(source.proof.eventClosure.events,42);assert.equal(source.proof.eventClosure.lines,84);assert.equal(source.proof.originals.items,2);assert.equal(source.proof.classifications.classifications,30);
+   assert.equal((await admin.query('SELECT count(*)::integer AS n FROM pg_stat_activity WHERE usename=$1',[login])).rows[0].n,0);
+  }finally{await admin.query('DROP ROLE "'+login+'"');}
+  console.log(JSON.stringify({current175MigrationSha256:assembly.sha256,history:175,events:51,atomicRollback:true,tamperedPredecessorsRefused:mutations.length,unknownReportSuccessorRefused:true,temporaryCreateRevoked:true,catalog,productionActivation:false}));
+ // eslint-disable-next-line preserve-caught-error -- The retained workflow may include SQL rows or connection details; emit only the fixed stage and database code.
+ }});}catch(error){console.log(JSON.stringify({current175Stage:stage,code:/^[A-Z0-9]{5}$/.test(error.code??'')?error.code:null}));throw Error('CURRENT175_ADOPTION_REVIEW_REQUIRED');}
+});

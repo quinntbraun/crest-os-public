@@ -1,0 +1,97 @@
+.backup-status {
+  max-width: 48rem;
+}
+.backup-status :is(h1, h2, p, dt, dd, summary, time) {
+  overflow-wrap: anywhere;
+}
+.backup-status h1 {
+  margin-bottom: 0.25rem;
+}
+.protection-refresh,
+.protection-history dl div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+}
+.protection-refresh {
+  margin-bottom: 1.25rem;
+}
+.protection-refresh button {
+  margin: 0;
+  width: auto;
+}
+.protection-summary {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--gold);
+  border-radius: 0.875rem;
+}
+.protection-summary[data-level='critical'],
+.protection-summary[data-level='breach'] {
+  border-top-color: #9d311f;
+}
+.protection-summary[data-level='current'] {
+  border-top-color: #316247;
+}
+.protection-summary h2 {
+  font-size: clamp(1.375rem, 4vw, 1.625rem);
+  line-height: 1.2;
+  margin: 0.5rem 0;
+  letter-spacing: -0.025em;
+}
+.protection-summary p:last-child {
+  margin-bottom: 0;
+}
+.protection-history h2 {
+  margin: 2rem 0 0.5rem;
+}
+.protection-history dl {
+  margin: 0.5rem 0;
+}
+.protection-history dl div {
+  border-bottom: 1px solid var(--line);
+  padding: 0.875rem 0;
+}
+.protection-history dt {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.protection-history dd {
+  font-weight: 600;
+  margin: 0;
+}
+.protection-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(.375rem,2vw,1rem);
+}
+.protection-history .protection-counts div {
+  display: grid;
+  align-items: start;
+  grid-template-rows: 1fr auto;
+}
+.protection-counts dd {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+.protection-history details {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.protection-history summary {
+  min-height: 48px;
+  padding: 0.875rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 30rem) {
+  .backup-status {
+    padding: 1rem;
+  }
+  .protection-history dl:not(.protection-counts) div {
+    align-items: baseline;
+  }
+}

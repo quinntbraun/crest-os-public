@@ -1,0 +1,9 @@
+import {afterEach,it,expect,vi} from 'vitest';
+import {financeAccounts} from '../../src/client/finance-accounts';
+const auth=vi.hoisted(()=>vi.fn());vi.mock('../../src/client/authentication',()=>({authentication:{session:auth}}));
+const businessId='10000000-0000-4000-8000-000000000001',epoch='10000000-0000-4000-8000-000000000002',binding='a'.repeat(43);
+const features=['x-crest-custody-receipt-fees','x-crest-owner-money','x-crest-fee-reports','x-crest-opening-posted-reports','x-crest-recorded-income-statement','x-crest-business-transfers','x-crest-opening-transfer-settlements','x-crest-finance-money-channels','x-crest-invoice-issue','x-crest-direct-receipts','x-crest-direct-receipt-tips'];
+async function context(omit?:string,paused=false){auth.mockResolvedValue({csrfToken:binding,expiresAt:Date.now()+60000});vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({businessId,recoveryEpoch:paused?null:epoch,writeState:paused?'paused':'ready'}),{headers:{'content-type':'application/json','cache-control':'private, no-store','x-crest-edit-binding':binding,...Object.fromEntries(features.filter(name=>name!==omit).map(name=>[name,'1']))}})));return financeAccounts.context(new AbortController().signal);}
+afterEach(()=>{vi.unstubAllGlobals();vi.resetAllMocks();});
+it('preserves the coherent custody capability in ready and paused browser contexts',async()=>{expect((await context()).custodyReceiptFees).toBe(true);const paused=await context(undefined,true);expect(paused.custodyReceiptFees).toBe(true);expect(paused.recoveryEpoch).toBe(null);});
+it.each(['x-crest-custody-receipt-fees','x-crest-owner-money','x-crest-fee-reports','x-crest-direct-receipt-tips','x-crest-direct-receipts'])('does not fabricate custody capability without %s',async header=>{expect((await context(header)).custodyReceiptFees).toBeUndefined();});

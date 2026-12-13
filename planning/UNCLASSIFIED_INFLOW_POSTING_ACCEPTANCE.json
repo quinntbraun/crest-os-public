@@ -1,0 +1,70 @@
+{
+  "profile": "crest.held-unclassified-inflow-posting-acceptance.v1",
+  "baseCommit": "e451bf35667f71ee81accd9e593943774a9d796c",
+  "files": [
+    {
+      "path": "scripts/assemble-unclassified-inflow.mjs",
+      "sha256": "71d84f3ed7b3b4162e0f933a54823fa9ad222e6f23b5cdb877c83cb4065af6df"
+    },
+    {
+      "path": "planning/proposals/unclassified_inflow_support.sql",
+      "sha256": "c122a41dee43a988c180dc3e4cc116f0a03824a4f27a1f3d471b536602a910f7"
+    },
+    {
+      "path": "planning/UNCLASSIFIED_INFLOW_PREDECESSOR.json",
+      "sha256": "3904cc57eb892e2581b9a06a7cc2b85f115bad59831adf91ed8239830aa31c13"
+    },
+    {
+      "path": "tests/integration/unclassified-inflow-posting.test.mjs",
+      "sha256": "6870049f6d250de3b30c7e90ce357e95cf17485d0154d57412c9dd176039fc4b"
+    },
+    {
+      "path": "tests/unit/unclassified-inflow-assembly.test.ts",
+      "sha256": "756c97cbd345801baa6bf53a9ef0b75383dab879423730ef1454b3f3e5ea3de0"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-command.ts",
+      "sha256": "bbe2d683b986bb4327a43876370648a92ef98037af1959cf50ac4c6857f39816"
+    },
+    {
+      "path": "src/bookkeeping/unclassified-inflow-contract.ts",
+      "sha256": "28e64f82495fc3b9d80e89dabc3c035b9d2fd7cc78ac2c3138bf16fc5a6511bc"
+    }
+  ],
+  "assemblySha256": "7024e880aa970abba968938e0a9a2f4f7c86f28a88a0e51c1ea212c1dc2d129b",
+  "originalPostingSha256": "bd3f5adc637b2eb154e8d39b3ca630223b99cfdb5024882a3e9a2d921daf4c96",
+  "native": {
+    "passed": 1,
+    "milliseconds": 22631.0962,
+    "realPostgres": true,
+    "realPinnedCliPredecessor": true,
+    "log": ".local/unclassified-inflow-posting-native-r9.log"
+  },
+  "focusedUnitsPassed": 39,
+  "fullTypecheckPassed": true,
+  "affectedLintPassed": true,
+  "unsafeRoleRefused": true,
+  "broaderFunctionGrantRefused": true,
+  "lateFailureFullyRolledBack": true,
+  "ordinaryReceiptAndFeePreserved": true,
+  "newOrdinaryReceiptStillPosts": true,
+  "oneActualMoneyMovement": true,
+  "oneStableUnidentifiedOrigin": true,
+  "duplicateCreatesNoPosting": true,
+  "orphanOriginRefused": true,
+  "originalLookupVerified": true,
+  "absentRetirementVerified": true,
+  "retiredOperationReuseRefused": true,
+  "postedSourceNotRetired": true,
+  "epochRotationAccepted": false,
+  "allInflowResolutionsImplemented": false,
+  "normalRuntimeAdmission": false,
+  "normalExportAdmission": false,
+  "completeFinancialInterpretation": false,
+  "actualAppWorkerAcceptance": false,
+  "independentRestoration": false,
+  "completeBackup": false,
+  "registered": false,
+  "productionActivation": false,
+  "realCustomerImportCount": 0
+}

@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistration": "registered",
+  "registeredSourceOnly": true,
+  "ownerDatabaseApplied": false,
+  "productionDatabaseApplied": false,
+  "productionActivation": "blocked",
+  "openingBalancesApproved": false,
+  "openingJournalPosted": false,
+  "periodLocked": false,
+  "completePortableExport": false,
+  "completeBackup": false,
+  "previousRegistry": {
+    "file": "tests/support/registered146-migration-checksums.json",
+    "sha256": "e06157bfbdc4a4c1d747bd6d6fa582adec7b77538cb88ddcf9a7779bd70ee1cd"
+  },
+  "previousCoverage": {
+    "file": "tests/support/registered146-security-export-coverage.json",
+    "sha256": "1f0abd90a1d7364d0ac96f11236f8313725c25ce85d084b073703c583767e2da"
+  },
+  "previousCompatibility": {
+    "file": "tests/support/registered146-compatibility.json",
+    "sha256": "a7407e8c8646416a87fd8d1c76a14dc2e204fd04c762f15859935c571a744606"
+  },
+  "migration": {
+    "version": "20270419185000",
+    "file": "supabase/migrations/20270419185000_business_money_transfers.sql",
+    "sha256": "f0892a8c54af77efd687ca93badef2dbd0eae3c0ccbb5daa4e63ec40802a449e"
+  },
+  "parts": [
+    {
+      "path": "planning/proposals/20270414180000_business_money_transfers.sql",
+      "offset": 74,
+      "bytes": 35114,
+      "sha256": "ce1c62894044b1b50c4edf6a492ae22d5ba199f24038356fd99610d676e2eaf6"
+    },
+    {
+      "path": "planning/proposals/20270415180000_business_transfer_posting.sql",
+      "offset": 35202,
+      "bytes": 12568,
+      "sha256": "ce3a58fba2a0a20d2f66133721323b5b4cd11e9e33f62c7b2d9d87e015cb6d45"
+    },
+    {
+      "path": "planning/proposals/20270416180000_business_transfer_commands.sql",
+      "offset": 47784,
+      "bytes": 17558,
+      "sha256": "1c7c7cfd93d9dea7449aab889aae1f0a57d36b9801bb101463acc55ac7b08333"
+    },
+    {
+      "path": "planning/proposals/20270417180000_business_transfer_dispatch.sql",
+      "offset": 65356,
+      "bytes": 2295,
+      "sha256": "3f13d6ea247ec5882c286ea016a0234f9d264d8f36bc6976d3496b4933317bbb"
+    },
+    {
+      "path": "planning/proposals/20270418180000_business_transfer_history.sql",
+      "offset": 67665,
+      "bytes": 6717,
+      "sha256": "e25f22b409a9de107575b6e63ddf1d94e45907e2f9233cc03116aebd7e533f7e"
+    },
+    {
+      "path": "planning/proposals/20270419180000_business_transfer_sources.sql",
+      "offset": 74396,
+      "bytes": 7762,
+      "sha256": "270619a95ff97fe9efaeb2713db227fd437228c5c6566639d35a0979c0c4e50b"
+    },
+    {
+      "path": "planning/proposals/20270420180000_business_transfer_retirement.sql",
+      "offset": 82172,
+      "bytes": 11951,
+      "sha256": "f4d3c8689d42d27e0af0cf2f657510253cc93a3c0d32de460199fc089953bdb9"
+    },
+    {
+      "path": "planning/proposals/20270421180000_business_transfer_workspace.sql",
+      "offset": 94137,
+      "bytes": 7761,
+      "sha256": "153e08cb2d81f079f14ebd9f9e9f0413c02523434e03e4b2669ed484d1bc38ce"
+    },
+    {
+      "path": "planning/proposals/20270422180000_business_transfer_export_delivery.sql",
+      "offset": 101912,
+      "bytes": 26475,
+      "sha256": "d6e4c2070dbaa26e93596d924a01a41229d63ca2e24ee667c9078b1704180c92"
+    },
+    {
+      "path": "planning/proposals/20270423180000_business_transfer_runtime_grants.sql",
+      "offset": 128401,
+      "bytes": 1028,
+      "sha256": "ab839ac85a7158610b6338e4d82956ddc85a0971fe4d192d2559c752d247a63d"
+    }
+  ],
+  "partLineEndings": "LF",
+  "coverage": {
+    "file": "planning/SECURITY_EXPORT_COVERAGE.json",
+    "sha256": "4d6a9f6a7cf33048fee9a920dae96635d2d90cdd26bebea4bd2cd6c991f9bcf0"
+  },
+  "evidence": {
+    "nativeSourceCommit": "981d4a1",
+    "nativeDirectory": ".local/business-transfer147-102f943b-2b30-4c45-8882-1ade560d12b0/",
+    "genuineDirectory": ".local/business-transfer-live/case-K2BGTl/",
+    "registeredUpgrade": "required",
+    "normalPrivateCapture": "required",
+    "productionBuild": "required",
+    "ownerInstallation": false
+  },
+  "postRegistrationEvidence": {
+    "upgrade": {
+      "sourceCommit": "7c75047",
+      "result": ".local/business-transfer147-upgrade-7cde6ea1-fb7f-4519-859b-d579f338119e/result.json",
+      "priorTables": 239,
+      "priorRows": 407,
+      "priorColumnValuesPreserved": true,
+      "normalOperatorSourceCount": 214,
+      "normalOperatorFileCount": 218
+    },
+    "normalCaptureAndIndependentRestore": {
+      "sourceCommit": "67efae6",
+      "result": ".local/business-transfer147-a44ba638-8093-4960-a56b-bfc37db612b8/result.json",
+      "privateProof": ".local/business-transfer147-a44ba638-8093-4960-a56b-bfc37db612b8/private-source-proof.json"
+    },
+    "genuineTransferAndExport": {
+      "sourceCommit": "67efae6",
+      "result": ".local/business-transfer-live/case-WQzT9m/export-http-result.json"
+    },
+    "productionBuild": {
+      "sourceCommit": "7c75047",
+      "identity": {
+        "schemaVersion": 1,
+        "appReleaseId": "2573c98b18816d3ca5074f2383613f2511497e23",
+        "sourceContentSha256": "2573c98b18816d3ca5074f2383613f2511497e23ff7ce372984430574aacafbe",
+        "migrationRegistrySha256": "d3dcd772f2fdbfe517e39b3704b10ee89f99ab9092d2d15b37fca8f84e210f6f",
+        "sourceSchemaVersion": 147
+      },
+      "platform": "Windows",
+      "nextAndServerBuildPassed": true,
+      "linuxImageAcceptance": false,
+      "installed": false
+    },
+    "unitSourceCommit": "67efae6",
+    "unitCases": 10403,
+    "unitFiles": 540,
+    "fullLintSourceCommit": "7c75047",
+    "fullLintPassed": true,
+    "ownerInstallation": false,
+    "productionActivation": "blocked"
+  }
+}

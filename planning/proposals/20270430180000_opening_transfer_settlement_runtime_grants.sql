@@ -1,0 +1,3 @@
+-- Held148 exact opening settlement command grants. Application activation remains separate.
+RESET ROLE;
+GRANT EXECUTE ON FUNCTION crest_commands.record_fictional_opening_transfer_settlement(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,jsonb),crest_commands.lookup_fictional_opening_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid),crest_commands.retire_fictional_opening_transfer_original(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,uuid,text),crest_commands.read_fictional_opening_transfer_lots(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,text,bigint),crest_commands.read_fictional_opening_transfer_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint) TO crest_finance_preview;

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-28",
+  "registeredBase": 166,
+  "registered": false,
+  "native": {
+    "session": 46841,
+    "passed": true,
+    "durationMs": 168262.9834,
+    "directory": ".local/owner-fee161-runtime-0ddf2f0f-a5a6-4d91-9201-a7d87b7bad34",
+    "test": "tests/integration/owner-custody-initial-reviews167.test.mjs"
+  },
+  "parts": [
+    {
+      "file": "planning/proposals/period_reopening167.sql",
+      "sha256": "c032059051922b7de1997c8b0565e7308f6d01f8586cc7cde209d4754e9845e7"
+    },
+    {
+      "file": "planning/proposals/statement_report_context167.sql",
+      "sha256": "e1f606eece0986b39c56cde4ea84fbff291f1aa0cf4e9fbc09be6b4a9dce45d2"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_save_fence167.sql",
+      "sha256": "1d737729754465d0c2a3679a6dc2fbfd6f8b1c65d7394a192bfeb391ffe259a8"
+    }
+  ],
+  "proof": {
+    "candidateSha256": "c032059051922b7de1997c8b0565e7308f6d01f8586cc7cde209d4754e9845e7",
+    "registered": false,
+    "genuineInitialStatementApproval": {
+      "genuineStatementStaging": true,
+      "duplicateStatementFileRefused": true,
+      "genuineStatementDraftReplay": true,
+      "staleReconciliationPlanRefused": true,
+      "genuineInitialStatementReconciliationApproval": true,
+      "originalReconciliationLookupReplay": true,
+      "reconciliationCurrentVerified": true,
+      "openingTimingSourcesClearedExactly": true,
+      "reconciliationAddedFinancialEvents": false
+    },
+    "recentAuthenticationBoundBySharedFence": true,
+    "nativeStaleAuthenticationProof": false,
+    "committedAuditedReopening": true,
+    "originalLockEvidenceRetained": true,
+    "overlappingStatementNeedsReview": true,
+    "originalStatementApprovalUnchanged": true,
+    "staleDraftRefused": true,
+    "unchangedSelectionsCopied": true,
+    "freshConnectionOriginalRecovery": true,
+    "originalLookupIndependentOfDateStyle": true,
+    "originalLookupWhilePaused": true,
+    "newSaveWhilePausedRefused": true,
+    "originalLookupAfterEpochRotation": true,
+    "absentOlderEpochNeedsReview": true,
+    "bodyConflictRefused": true,
+    "concurrentConnectionsOneWinner": true,
+    "loserHasNoOperation": true,
+    "financialHistoryUnchanged": true,
+    "recursiveDescendantNativeProof": false,
+    "normalRuntimeAdmission": false,
+    "normalSourceExportAndRecoveryAdmission": false,
+    "authoritativeCloseCommand": false,
+    "physicalPhone": false,
+    "realUseReady": false
+  },
+  "checks": {
+    "focusedUnits": 10,
+    "unitFiles": 2,
+    "typecheck": true,
+    "affectedLint": true,
+    "fullReleaseBuild": false,
+    "installedOwnerWorkspace": false
+  },
+  "priorFailures": [
+    {
+      "session": 88699,
+      "reason": "Missing test context before reopening seed"
+    },
+    {
+      "session": 67436,
+      "reason": "Statement matching generic HTTP400 before reopening"
+    },
+    {
+      "session": 67832,
+      "reason": "Confirmed old report context rejects supported newer accounting templates"
+    },
+    {
+      "session": 26645,
+      "reason": "Reopening policy spacing error WHEREo after successful genuine statement approval"
+    },
+    {
+      "session": 28575,
+      "reason": "Synthetic prior lock missing business context; guard retained"
+    },
+    {
+      "session": 92884,
+      "reason": "Concurrent initial save shared-session lock upgrade deadlock"
+    },
+    {
+      "session": 12588,
+      "reason": "Earlier existing finance export HTTP503; root cause unresolved, later pass does not diagnose it"
+    },
+    {
+      "session": 23490,
+      "reason": "Invalid test attempt to change immutable authentication time; removed without loosening guard"
+    },
+    {
+      "session": 60924,
+      "reason": "Restricted audit verifier attempted SELECT all operation columns"
+    },
+    {
+      "session": 78680,
+      "reason": "Audit operation result column ambiguous with local result variable"
+    },
+    {
+      "session": 39583,
+      "reason": "Child save uses operation schema1 and result schema2, not schema2 for both"
+    },
+    {
+      "session": 87829,
+      "reason": "Stale review generic HTTP400 after successful reopening commit and original lookup"
+    },
+    {
+      "session": 88197,
+      "reason": "Confirmed exact SQL40001 is masked by missing fixed review-query refusal entry"
+    },
+    {
+      "session": 17429,
+      "reason": "Earlier saved-history browser view cleared private state; root cause unresolved, later pass does not diagnose it"
+    }
+  ],
+  "remaining": [
+    "Genuine aged-authentication and recursive-descendant native coverage",
+    "Strict owner command/receipt adapter and absent-original retirement",
+    "Full reopening source vocabulary, export verification and coordinated recovery",
+    "Authoritative close and complete exception inventory",
+    "All dependent close/report consumers",
+    "Normal migration/runtime/operator/package admission",
+    "Final matching release gates, installation, owner setup and physical iPhone acceptance"
+  ],
+  "realUseReady": false,
+  "spentUsd": 0
+}

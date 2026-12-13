@@ -1,0 +1,33 @@
+{
+  "registered": false,
+  "baseSchemaVersion": 166,
+  "decision": "Use a separate immutable initial-review table rather than changing existing exclusive-date review records, constraints or saved-source protocols.",
+  "reason": "ACCOUNTING section12 opening-before-activity boundary and same-day initial period cannot be represented by the registered165 table. Preserve historical contracts and make the initial boundary explicit.",
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_initial_reviews167.sql",
+      "sha256": "10189bd4656987aeefe1c71ce2310c1546b7fbdd60cf59d33fb07ee8652e80b7"
+    },
+    {
+      "file": "planning/proposals/owner_custody_initial_retirement167.sql",
+      "sha256": "8ee1019912465a66292fdac7f7ae580b5aa0c7b35062848737cafdfca0101b58"
+    }
+  ],
+  "predecessorPolicy": "An initial review has no preceding interval. Its replacements retain the same approved cutover and requested end date; later ordinary reviews remain independently source-bound.",
+  "existingMigrationBytesChanged": false,
+  "nativeAccepted": true,
+  "normalRuntimeAdmission": false,
+  "sourceExportRecoveryAdoptionPending": true,
+  "commitAcrossConnectionDurabilityPending": false,
+  "remaining": [
+    "Normal migration/catalog/export/recovery admission",
+    "Initial review user workflow",
+    "Full close exception inventory and lock/reopen"
+  ],
+  "closeAuthorized": false,
+  "realUseReady": false,
+  "nativeScope": "Held transaction only; schema/records/operations/audits all rolled back",
+  "nativeEvidence": "planning/OWNER_CUSTODY_INITIAL_PERSISTENCE167_ACCEPTANCE.json",
+  "committedNativeEvidence": "planning/OWNER_CUSTODY_INITIAL_SOURCES167_ACCEPTANCE.json",
+  "candidatePortableSourceAccepted": true
+}

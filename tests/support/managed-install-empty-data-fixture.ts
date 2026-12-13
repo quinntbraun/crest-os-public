@@ -1,0 +1,14 @@
+const actor='11111111-1111-4111-8111-111111111111',epoch='22222222-2222-4222-8222-222222222222',date='2026-12-07 00:00:00+00',nil='\\N';
+export function managedInstallEmptyDataFixture(){
+ const tables=[['crest.businesses',['id'],[]],['crest_private.actors',['id','kind','display_label','system_key','auth_provider_issuer','auth_user_id','current_security_epoch','disabled_at','version','created_at','updated_at','created_by','updated_by','origin','operation_id','import_row_id'],[[actor,'system','Crest security bootstrap','security_bootstrap',nil,nil,epoch,nil,'1',date,date,actor,actor,'system',nil,nil]]],['crest_private.role_capabilities',['id','role','capability','created_at','created_by','origin','operation_id','import_row_id'],['identity.read','identity.manage','crm.manage','finance.post','export.bulk'].map((capability,index)=>['33333333-3333-4333-8333-'+String(index+1).padStart(12,'0'),'owner',capability,date,actor,'system',nil,nil])],['crest_private.google_calendar_request_budget',['singleton'],[['t']]],['crest_private.identity_events',['id'],[]]] as [string,string[],string[][]][];
+ tables.push(['crest_private.login_limit_state',['singleton','key_fingerprint'],[['t',nil]]]);
+ const audit=tables.find(row=>row[0]==='crest_private.identity_events')!;audit[1]=['id','business_id','created_at','created_by','origin','operation_id','import_row_id','entity_kind','entity_id','entity_version','action','database_principal','payload','event_hash'];
+ let index=0;for(const[table,columns,rows]of tables.filter(row=>['crest_private.actors','crest_private.role_capabilities'].includes(row[0])))for(const row of rows){
+  const id='44444444-4444-4444-8444-'+String(++index).padStart(12,'0'),after=Object.fromEntries(columns.map((column,i)=>[column,row[i]===nil?null:column==='version'?1:column==='created_at'||column==='updated_at'?row[i]!.replace(' ','T').replace(/\+00$/,'+00:00'):row[i]]));
+  const body={schemaVersion:1,id,businessId:null,createdBy:actor,recordedAt:date.replace(' ','T').replace(/\+00$/,'+00:00'),operationId:null,entityKind:table.split('.')[1],entityId:row[0],entityVersion:1,action:'INSERT',databasePrincipal:'supabase_admin',before:null,after},payload=postgresJsonb(body);
+  audit[2].push([id,nil,date,actor,'system',nil,nil,table.split('.')[1]!,row[0]!,'1','INSERT','supabase_admin',payload,createHash('sha256').update(payload).digest('hex')]);
+ }
+ return{tables,sql:tables.map(([table,columns,rows])=>'COPY '+table+' ('+columns.join(', ')+') FROM stdin;\n'+rows.map(row=>row.join('\t')+'\n').join('')+'\\.\n').join('\n'),listing:tables.map(([table],i)=>String(i+1)+'; 0 '+String(i+1)+' TABLE DATA '+table.replace('.', ' ')+' crest_schema_owner').join('\n')+'\n'};
+}
+import {createHash} from 'node:crypto';
+import {postgresJsonb} from '../../src/bookkeeping/postgres-jsonb.ts';

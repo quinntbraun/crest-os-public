@@ -1,3 +1,4 @@
+import {SessionAvailabilityError} from './session-availability-error.ts';
 import 'server-only';
 import {createBrowserSessionFlow} from './browser-session-flow.ts';
 import {browserFailureResponse,createBrowserBodyReader,readBrowserCookies,loginContextResponse,loginResponse,sessionResponse,logoutResponse} from './browser-http.ts';
@@ -47,11 +48,11 @@ export function createAuthenticationHttp(config:Configuration,provider:Parameter
       if(signal.aborted)throw new Error();
       if(issued){const session=issued;deliveryCleanup.set(response,()=>flow.discardUnexposedLogin(session));}
       return response;
-    }catch{
+    }catch(error){
       // Only a newly issued login may be discarded. A failed proof response must
       // never revoke an existing device's session. Cleanup has its own deadline.
       if(issued)try{await flow.discardUnexposedLogin(issued);}catch{/* fixed failure, never hand off its credential */}
-      return browserFailureResponse();
+      return browserFailureResponse(!issued&&new URL(request.url).pathname==='/api/auth/session'&&error instanceof SessionAvailabilityError?503:400);
     }
   };
 }

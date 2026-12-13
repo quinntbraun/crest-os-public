@@ -1,0 +1,25 @@
+# Signed-in financial retirement recovery — prepared-source acceptance
+
+Base source: cc8355de, verified against all 5,519 tracked archive files. The fresh private review copy differs in exactly one tracked file: src/bookkeeping/finance-account-http.ts, containing the previously prepared thirteen-line correction. The new authenticated fixture and helper are separate additions. Existing development application source remains unchanged, and its specific-file approval is still pending.
+
+The test reuses the established registered155 genuine-auth fixture: pinned local Supabase Auth, an actual synthetic password/TOTP enrollment and sign-in, the normal provider/session boundary, restricted web/export/finance login roles, original migration-provided function permissions, a real HTTPS application server, genuine CSRF protection and the ordinary edit-binding header. It creates no additional function grant or synthetic provider token. The existing source-admission checks remain active. It uses a disposable synthetic database; no owner credentials, customer records or production services are involved.
+
+Current application source reproduces HTTP 503 FINANCE_ACCOUNT_OUTCOME_UNKNOWN for all thirteen valid original retirement receipts after one controlled business-authority epoch change. Before that change, all thirteen initial retirements succeed. Invalid CSRF and stale-authority requests are refused. All thirteen operation/audit records and the complete financial-event, journal-entry, journal-line, money-movement, funding-origin and funding-partition fingerprints remain unchanged. This is a real transport/provider reproduction, not a mocked web response.
+
+The identical signed-in journey passes against the prepared application correction. Each of the thirteen routes returns HTTP 200 and its exact original retirement receipt. The final fresh-current-source run passes in 30.227 seconds. Full type checking and affected source/fixture lint also pass in that fresh copy. A preliminary lint failure required the existing privacy-preserving diagnostic-catch comment; it changes no assertion or application behavior. An earlier private-copy run also passed, but the final evidence uses the fresh current archive with only the single tracked-file difference.
+
+Retained evidence:
+
+- .local/financial-retirement-authenticated-red.log — current-source genuine MFA/HTTPS reproduction, thirteen HTTP 503 outcomes.
+- .local/financial-retirement-auth-only-root.txt — fresh current-archive review directory; its .local/financial-retirement-authenticated-current-green.log contains thirteen HTTP 200 outcomes and the passing test summary.
+- FINANCIAL_RETIREMENT_AUTHENTICATED_ACCEPTANCE.json — archive identity, all-file comparison, exact application correction hashes and both outcome lists.
+- tests/support/financial-retirement-authenticated.mjs — reusable real-request assertions.
+- proposals/financial_retirement_authenticated_test.patch — new integration test launcher, reusing the original registered155 setup; it applies cleanly and must be integrated with the separately prepared application correction.
+
+The pinned dependencies were reused; none was added or upgraded. The [Supabase MFA API](https://supabase.com/docs/reference/javascript/auth-mfa-challengeandverify) and [changelog](https://supabase.com/changelog.md) were reviewed before reusing the existing integration. No version-sensitive API change was introduced.
+
+Boundaries: registered155 supplies the existing genuine-MFA runtime fixture. This verifies the shared current web-handler source against that retained schema contract. The separate installed173 native matrix covers the seventeen current proposed database command contracts; neither proof alone establishes genuine-MFA acceptance on the full current172/held173 release. Browser rendering, real application/worker packaging, independent-host recovery, a physical phone and production remain unverified by this test. A controlled authority change is not an actual restore drill. The four stricter configuration handlers remain unchanged, as established in FINANCIAL_RETIREMENT_HTTP_EPOCHS.md.
+
+Fresh hosted inspection confirms public PR #178 remains draft/unmerged at 18460fab3a5fbc1a6f5ec48cf92c25df5b60aa51. Owner expense run 47026141338 and commercial run 47026141350 passed; main run 47026141489 remains failed. No unchanged rerun, publication or installation was requested. Its failure and the separate pending diagnostic-publication approval remain on the critical path.
+
+Next: obtain the already-requested specific approval for the thirteen-handler application correction, integrate its prepared unit and authenticated integration tests, and verify on the development source. Retain all other release requirements and pending source approvals. Full V1 coding remains roughly 75%, low confidence; actual Crest use is not ready, real import remains 0/160 and new spending is $0. Repository and live CI evidence are sufficient to continue; no completion or production-readiness claim is made.

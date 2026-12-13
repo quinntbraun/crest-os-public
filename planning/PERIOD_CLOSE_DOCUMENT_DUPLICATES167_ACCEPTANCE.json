@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "priorHead": "e610025d",
+  "registeredBase": 166,
+  "registered": false,
+  "sql": "planning/proposals/period_close_document_duplicates167.sql",
+  "sqlSha256": "712782d32728072348d6bf1484baec1c302730bffac355fa1c7a5498a4518145",
+  "native": {
+    "session": 40002,
+    "result": "pass",
+    "durationMs": 303100.7817,
+    "directory": ".local/owner-fee161-runtime-4e9fc389-cd1a-431e-8908-700584e9448e",
+    "proof": {
+      "candidateSha256": "712782d32728072348d6bf1484baec1c302730bffac355fa1c7a5498a4518145",
+      "supplierAndExpenseFileSourcesRead": true,
+      "independentPostgresAndTypeScriptGroups": true,
+      "differentDocumentReferencesStillMatch": true,
+      "multipleCopiesOnOneBillAreOneMember": true,
+      "postedOriginalPreserved": true,
+      "mixedExpenseAndSupplierFileMatch": true,
+      "futureOnlyOriginalLeavesPeriodFingerprintUnchanged": true,
+      "cancelledOriginalMetadataRetainedAndCandidateRemoved": true,
+      "sourceOmissionAndUndisclosedGroupRefused": true,
+      "foreignBusinessRefused": true,
+      "actualContextHttp": true,
+      "browser": {
+        "actualAuthenticatedHttp": true,
+        "supplierAndMixedMatchesVisible": true,
+        "typedOriginalReferences": true,
+        "keyboardDisclosure": true,
+        "reload": true,
+        "privatePagehideClearing": true,
+        "viewportWidths": [
+          390,
+          1440
+        ],
+        "axeViolations": 0,
+        "physicalIPhone": false
+      },
+      "completeDuplicateInventory": false,
+      "normalRuntimeAdmission": false,
+      "realUseReady": false
+    },
+    "sourceCount": 218,
+    "workbookSheets": 221,
+    "cancellations": 3,
+    "retirements": 2,
+    "allCsvWorkbookAndNeutralSqlRowsExact": true
+  },
+  "focused": {
+    "tests": 48,
+    "files": 7,
+    "result": "pass"
+  },
+  "typecheck": "pass",
+  "affectedLint": "pass",
+  "gitDiffCheck": "pass",
+  "imagesInspected": [
+    ".local/owner-fee161-runtime-4e9fc389-cd1a-431e-8908-700584e9448e/document-duplicates-390.png",
+    ".local/owner-fee161-runtime-4e9fc389-cd1a-431e-8908-700584e9448e/document-duplicates-1440.png"
+  ],
+  "failuresRetained": [
+    {
+      "session": 80323,
+      "durationMs": 272931.3021,
+      "directory": ".local/owner-fee161-runtime-77f75cf3-7bef-410f-a247-5c0eb75a7962",
+      "reason": "new SQL not reached; existing committed-save browser branch lacked the explicit requestfailed wait; both branches now observe their own completed failed transport"
+    },
+    {
+      "session": 41195,
+      "durationMs": 274878.1853,
+      "directory": ".local/owner-fee161-runtime-40c3f71f-7785-4514-8138-10df1e17e6a3",
+      "reason": "new SQL/groups passed; future-only file fixture also attempted posting review for an unconfigured period; use document-only upload while retaining actual earlier posting-plan checks"
+    }
+  ],
+  "distinctFileReviewWorkflow": false,
+  "completeDuplicateInventory": false,
+  "completeExceptionInventory": false,
+  "authoritativeClose": false,
+  "fullProductionBuild": false,
+  "physicalIPhone": false,
+  "privateByteRecovery": false,
+  "normal167Adoption": false,
+  "ownerInstallation": false,
+  "realUseReady": false
+}

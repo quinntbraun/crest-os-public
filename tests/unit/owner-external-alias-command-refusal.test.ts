@@ -1,0 +1,4 @@
+import {expect,it} from 'vitest';
+import {knownOwnerExternalAliasCommandRefusal} from '../../src/security/owner-external-alias-command-refusal';
+const auth='$1::bytea,$2::uuid,$3::uuid,$4::text,$5::uuid,$6::uuid,$7::timestamptz,$8::uuid',sql='SELECT crest_commands.record_fictional_owner_external_alias('+auth+',$9::uuid,$10::jsonb) AS result';
+it('keeps safe conflicts bound to an exact failed statement/code and rejects integrity or callback errors',()=>{const error=Object.assign(new Error('OWNER_EXTERNAL_ALIAS_SOURCE_CHANGED'),{code:'40001'});expect(knownOwnerExternalAliasCommandRefusal(sql,error)).toBe(true);for(const [statement,failure] of [[sql+' ',error],[sql,new Error(error.message)],[sql,Object.assign(new Error(error.message),{code:'23502'})],[sql,Object.assign(new Error('OWNER_EXTERNAL_ALIAS_AUDIT_REQUIRED'),{code:'23514'})],[sql,{message:error.message,code:'40001'}]] as const)expect(knownOwnerExternalAliasCommandRefusal(statement,failure)).toBe(false);});

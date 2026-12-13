@@ -1,0 +1,40 @@
+{
+  "profile": "crest.trusted-file-worker-runtime-acceptance.v1",
+  "sourceParent": "657e1bcd3c134ec8f8bbcf0d1f72868af9a32e03",
+  "sourceSchemaVersion": 167,
+  "applicationSourceSha256": "6abbf20a1a7f35ddda9dca1ade2911990b7aa2094a60668b6059354ad35884fc",
+  "applicationImageId": "sha256:a1adb4ea0e8b08c3478b240d9f6dfa3693d931d7a7942cf4dd3a96efe8766a58",
+  "workerImageId": "sha256:eed1c8462a59558a5135c38042be23c924225c973b98b18ab8005ca6607aaffc",
+  "directory": ".local/file-worker-runtime-9f038096-d015-48f0-b9c7-b2d4fc21cf29",
+  "archive": {
+    "byteSize": 289200128,
+    "sha256": "d22ee0892fb5819b96b0bf1166ffa38c908bcf73d7953bba78c9720bb3f18515"
+  },
+  "native": {
+    "toolChunk": "60f032",
+    "cases": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "totalMs": 3430.9637
+  },
+  "productionEntrypointRefusals": 4,
+  "unsafeInputRefusals": 5,
+  "nonrootOperatorVerified": true,
+  "actualLinuxSocketDispatch": true,
+  "actualSameReleasePngDecoder": true,
+  "exactDecoderCleanupVerified": true,
+  "cliChecksumAndVersionVerified": true,
+  "retainedPackageAndSourceNotices": true,
+  "mainApplicationImageUnchanged": true,
+  "composeConfigurationValidated": true,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "productionProfileStorageAcceptance": false,
+  "coordinatedRecoveryInventoryIntegrated": false,
+  "productionRecoveryAccepted": false,
+  "ownerInstallation": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "spend": 0
+}

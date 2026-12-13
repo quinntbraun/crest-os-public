@@ -1,0 +1,62 @@
+{
+  "profile": "crest.candidate168-period-close-source-snapshot.v1",
+  "sourceParent": "75714f22",
+  "baseRegisteredSchema": 167,
+  "candidateRegistered": false,
+  "sqlFile": "planning/proposals/period_close_sources168_v2.sql",
+  "sqlSha256": "4c5f71b2c1cbda188dcf651077cc10f3a15c23d8d7bdde4ca29031f4625017a6",
+  "predecessor": {
+    "file": "planning/proposals/period_close_sources168.sql",
+    "sha256": "a7f66f927dc02febe81107328ce3671a5b3c256cb7088a8c5fe61010b4af2621",
+    "nativeSession": 45273
+  },
+  "native": {
+    "session": 57981,
+    "cases": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "elapsedMs": 47819.8733,
+    "totalMs": 49274.6159,
+    "directory": ".local/period-close-source-snapshot168-c715d8e8-4a7c-478b-aa50-d38e44b4f9db"
+  },
+  "precedingPostedSourceProof": {
+    "session": 22155,
+    "passed": 1,
+    "postAcceptanceGuardsAdded": true,
+    "finalGuardsIncludedIn57981": true
+  },
+  "firstFailedFixture": {
+    "session": 40868,
+    "directory": ".local/period-close-source-snapshot168-98b1d734-b553-461f-a258-9a793806435f",
+    "cause": "missing callback return after SQL assertions",
+    "acceptance": false
+  },
+  "knownComponentCount": 18,
+  "postedEventCount": 8,
+  "actualHistoricalCostPosting": true,
+  "actualDomainParsers": true,
+  "financeFenceHeld": true,
+  "stableEconomicHash": true,
+  "exactPostedEventAndJournalFingerprints": true,
+  "staleGenerationRefused": true,
+  "foreignPeriodRefused": true,
+  "missingOrForeignComponentRefused": true,
+  "duplicateEventIdsRefused": true,
+  "forgedAuthorityRefused": true,
+  "callerMutationSealed": true,
+  "journalAndLockHistoryUnchanged": true,
+  "typecheckPassed": true,
+  "affectedLintPassed": true,
+  "completeExceptionInventory": false,
+  "externalSourceCompletenessVerified": false,
+  "closeCommandImplemented": false,
+  "lockAuthorized": false,
+  "lockPerformed": false,
+  "defaultRuntimeActivated": false,
+  "currentProductionBuildVerified": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "realUseReady": false,
+  "spend": 0
+}

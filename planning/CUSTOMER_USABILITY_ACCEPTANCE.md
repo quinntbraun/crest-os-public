@@ -1,0 +1,13 @@
+# Customer contact and validation follow-through
+
+The customer directory now selects a record when its visible contact text is clicked. Eligible saved phone numbers expose native Phone and Messages links; opted-out contacts, missing or ambiguous numbers, busy editors and unsaved drafts retain their existing restrictions. Links do not send messages or record an outreach event. Original contact text and imported outreach exclusions remain unchanged.
+
+Draft errors now identify the affected field, link to its input, and expose the same existing length, Unicode, date and archive-reason rules through accessible descriptions. Activating the error summary opens the appropriate disclosure and focuses that field. No database, financial or import rule changed.
+
+Executed on December 4, 2026: all 12,329 unit cases across 828 files, type checking, affected lint and the actual Next/trusted-server production build pass. The genuine-MFA, actual-product 160-fictional-customer import and customer inspection journey passes one case with no skips, including contact-area selection, opted-out suppression, invalid name/notes, disclosure/focus recovery, no-write comparisons, accessibility checks and 390/1440-pixel viewport captures. The seven added units cover field guidance and conservative native contact links. The root DESIGN.md indexes the existing design system rather than introducing a new direction.
+
+Private evidence: `.local/customer-usability-full-units.log`, `.local/customer-usability-build.log`, `.local/customer-usability160-browser-r3.log`, and `.local/review/customer-import160-a18e9019-045e-4569-89d5-add611432016`. Compiled application input is d0d18a1a11021352bd100246fa8c3f0ab3c563a6d0ef465192adb1561a3b5d5a; registry 172 remains unchanged. Focused phone captures are scrolled to the validated input and do not establish whole-page top composition or physical-phone acceptance.
+
+Earlier retained attempts include a stale product build and an incorrect test expectation that an opted-out import would show contact actions. The final test respects the existing exclusion; no policy was loosened. An initial full-suite invocation used a nonexistent script, and the corrected invocation required the existing shared dependency directory's normal execution permissions. Neither startup failure is counted as a test pass.
+
+This slice is local acceptance only. Exact-source hosted release checks, complete current-version exports/storage, retention and independent recovery, production installation/import and physical-phone acceptance remain separate gates. Real customer import remains 0/160 and new spend remains $0.

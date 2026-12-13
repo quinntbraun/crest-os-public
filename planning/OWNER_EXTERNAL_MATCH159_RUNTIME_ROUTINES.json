@@ -1,0 +1,75 @@
+{
+  "registered": false,
+  "productionActivation": false,
+  "normalApplicationAdmitted": false,
+  "requiresExact159ApplicationBuild": true,
+  "sha256": "4a8f8b0035f3c3e3d0d2a19a137654d6f457f2ca445044d4e95984b3fd709daf",
+  "functions": [
+    {
+      "signature": "crest_commands.save_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.release_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,text)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_external_match_workspace(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,date,date)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_external_match_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "owner": "crest_finance_account_owner"
+    },
+    {
+      "signature": "crest_commands.business_source_page_v17(uuid,text,text,text[],integer)",
+      "owner": "crest_business_source_owner"
+    },
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v159(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "owner": "crest_command_owner"
+    }
+  ],
+  "grants": [
+    {
+      "signature": "crest_commands.save_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.release_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,jsonb)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.lookup_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.retire_fictional_owner_external_match(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,uuid,uuid,uuid,text,text)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_external_match_workspace(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,date,date)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.read_fictional_owner_external_match_history(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,bigint)",
+      "role": "crest_finance_preview"
+    },
+    {
+      "signature": "crest_commands.business_source_page_v17(uuid,text,text,text[],integer)",
+      "role": "crest_export"
+    },
+    {
+      "signature": "crest_commands.record_posted_finance_export_access_v159(bytea,uuid,uuid,text,uuid,uuid,timestamptz,uuid,uuid,integer,text,text,text,text,integer)",
+      "role": "crest_web"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "registered": false,
+  "baseSourceSchemaVersion": 164,
+  "baseMigrationRegistrySha256": "1fa6e3bf19a7fc40999dc434a66a227dd0f39ecca32f6d0d521e8586b7041b57",
+  "file": "planning/proposals/owner_custody_interval_reviews165.sql",
+  "sha256": "4aa571a46afe2f87907c986ab1bca88862d7b3888a480fb623c7b57aa40e8f7d",
+  "newTable": "crest.owner_custody_interval_reviews",
+  "newTableColumns": 17,
+  "reviewFactsOnly": true,
+  "authoritativeCloseImplemented": false,
+  "normalRuntimeGrants": false,
+  "completeExportsAndIndependentRestorePending": true,
+  "absentAttemptRetirementPending": false,
+  "ownerDatabaseApplied": false,
+  "productionActivation": false,
+  "parts": [
+    {
+      "file": "planning/proposals/owner_custody_interval_reviews165.sql",
+      "sha256": "4aa571a46afe2f87907c986ab1bca88862d7b3888a480fb623c7b57aa40e8f7d"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_retirement.sql",
+      "sha256": "a92608c20e44d083c3f520914e3e6b526422c290ea56bc87357ce7c341594902"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_sources.sql",
+      "sha256": "5febf71d313371a04f6e85e014d2b127870f371d9b15a8d8f22b8687ae9c8eae"
+    },
+    {
+      "file": "planning/proposals/owner_custody_interval165_backup.sql",
+      "sha256": "fd6d8f85d73aa46fb8701a2be647f5f1a9ba6bdd05bb27af24c6f4c000185953"
+    }
+  ],
+  "retirementAcceptance": "OWNER_CUSTODY_INTERVAL_RETIREMENT_ACCEPTANCE.json",
+  "businessExportCandidateAccepted": true,
+  "historicalMatchingCorrectionSourceProofPending": false,
+  "independentApplicationRestorePending": true,
+  "sourceExportAcceptance": "OWNER_CUSTODY_INTERVAL_SOURCES_ACCEPTANCE.json",
+  "matchingSourceAcceptance": "OWNER_CUSTODY_INTERVAL_MATCHING_SOURCE_ACCEPTANCE.json",
+  "fullHistoricalSnapshotAdmissionPending": false,
+  "privateInstanceProjectionAccepted": true,
+  "instanceSourceAcceptance": "OWNER_CUSTODY_INTERVAL_INSTANCE_ACCEPTANCE.json",
+  "independentDatabaseRestoreAccepted": true,
+  "databaseRestoreAcceptance": "OWNER_CUSTODY_INTERVAL_DATABASE_RESTORE_ACCEPTANCE.json",
+  "combinedFinancialAndReviewRecoveryAccepted": true,
+  "normalRecoveryAdmissionPending": true,
+  "financialRecoveryAcceptance": "OWNER_CUSTODY_INTERVAL_FINANCIAL_RECOVERY_ACCEPTANCE.json"
+}
