@@ -28,11 +28,12 @@ export type MileageView=Readonly<{
  jobContext:Readonly<{customerName:string;vehicleLabels:readonly string[]}>|null;
  phase:'loading'|'ready'|'pending'|'review'|'signed-out'|'unavailable';busy:boolean;message:string;selectionNeeded?:boolean;
  trips:readonly MileageTrip[];hasMore:boolean;selected:MileageTrip|null;history:MileageHistoryPage|null;
+ financeAccountsAvailable:boolean;
  canSave:boolean;timezone:string;reference:string;departure:LoadedMobileDeparture|null;pendingKind:SaveKind|null;
 }>;
 export const initialMileageView: MileageView=Object.freeze({
  phase:'loading',busy:true,message:'Checking access to saved trips…',trips:[],hasMore:false,selected:null,jobContext:null,
- history:null,canSave:false,timezone:'',reference:'',departure:null,pendingKind:null
+ history:null,financeAccountsAvailable:false,canSave:false,timezone:'',reference:'',departure:null,pendingKind:null
 });
 
 export function createMileageController(deps:{jobId:string;legId?:string;initialTrip?:SupportTripCursor;store:Store;departureStore:Store;blockers:readonly Store[];change:(view:MileageView)=>void}){
@@ -133,7 +134,7 @@ export function createMileageController(deps:{jobId:string;legId?:string;initial
     message='Saved mileage history loaded. Reload before correcting the departure time.';
    }
   }
-  update({selected:trip,history:result,departure,message});
+  update({selected:trip,history:result,departure,message,financeAccountsAvailable:workspace?.financeAccountsAvailable===true});
  }
  const load=()=>run(async signal=>{
   workspace=null;pending=null;

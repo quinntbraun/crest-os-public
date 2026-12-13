@@ -523,7 +523,10 @@ export function bindApplicationHandler(server:Server,config:NodeConfiguration,pa
       if(dispatchPhotos&&target.url.pathname==='/api/business/scheduling/custody-context'&&response.ok)response.headers.set('X-Crest-Dropoff-Photos','1');
       if(dispatchGoogleCalendar&&target.url.pathname==='/api/business/settings'&&response.ok){response.headers.set('X-Crest-Calendar-Mode',productionCalendar?'production':'test');response.headers.set('X-Crest-Google-Calendar-Setup','1');}
       if(dispatchOpeningDocuments&&financeAccountRequest&&decoded===financeAccountPrefix+'context'&&response.ok)response.headers.set('X-Crest-Opening-Document-Uploads','1');
-      if(dispatchFinanceAccounts&&target.url.pathname==='/api/business/settings'&&response.ok)response.headers.set('X-Crest-Finance-Accounts','1');
+      if(dispatchFinanceAccounts && response.ok &&
+        (target.url.pathname==='/api/business/settings'||target.url.pathname==='/api/business/scheduling/workspace')){
+       response.headers.set('X-Crest-Finance-Accounts','1');
+      }
       if(dispatchReceipts&&expenseRequest&&decoded==='/api/business/expenses/context'&&response.ok)response.headers.set('X-Crest-Receipt-Uploads','1');
       if((decoded===sourceExportOriginalPath||supplierOriginalRequest||openingDocumentRequest||receiptRequest&&decoded===receiptPrefix+'download')&&photoFileReserved&&response.ok){
        if(!isReceiptDownloadResponse(response))throw Error('SUPPLIER_ORIGINAL_DELIVERY_REQUIRED');

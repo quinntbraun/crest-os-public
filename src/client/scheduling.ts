@@ -54,11 +54,32 @@ export {SchedulingClientError};
 function failure(error:unknown,kind:'input'|'unknown'|'unavailable'):never{throw error instanceof SchedulingClientError?error:new SchedulingClientError(kind);}
 function conflict(v:unknown,status:number,reasons:readonly string[]){if(status===409&&exact(v,['state','reason'])&&v.state==='conflict'&&typeof v.reason==='string'&&reasons.includes(v.reason))return Object.freeze({state:'conflict' as const,reason:v.reason});return null;}
 export const scheduling=Object.freeze({
- async workspace(proof:Proof,signal:AbortSignal){try{
-  const r=await postScheduling('workspace',{},proof,signal),v=r.value;check(r.status===200&&exact(v,['schemaVersion','businessId','operatorId','timezone','modeVersion','writeState','recoveryEpoch'])&&typeof r.binding==='string'&&/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(r.binding));
-  const workspace=parseBookingWorkspace({schemaVersion:v.schemaVersion,businessId:v.businessId,operatorId:v.operatorId,timezone:v.timezone,modeVersion:v.modeVersion},v.businessId as string);check(v.writeState==='ready'&&uuid(v.recoveryEpoch)||v.writeState==='paused'&&v.recoveryEpoch===null);
-  return Object.freeze({...r.pickupReturnsAvailable===true?{pickupReturnsAvailable:true as const}:{},...r.pickupReleaseAvailable===true?{pickupReleaseAvailable:true as const}:{},...r.amendedSchedulingAvailable===true?{amendedSchedulingAvailable:true as const}:{},...r.fieldSessionAvailable===true?{fieldSessionAvailable:true as const}:{},...r.jobCompletionAvailable===true?{jobCompletionAvailable:true as const}:{},...r.jobMileageAvailable===true?{jobMileageAvailable:true as const}:{},...r.pickupWorkAvailable===true?{pickupWorkAvailable:true as const}:{},...r.pickupPhotosAvailable===true?{pickupPhotosAvailable:true as const}:{},...r.pickupPolicyAvailable===true?{pickupPolicyAvailable:true as const}:{},...r.pickupCollectionAvailable===true?{pickupCollectionAvailable:true as const}:{},...r.pickupTripsAvailable===true?{pickupTripsAvailable:true as const}:{},...r.supportTripsAvailable===true?{supportTripsAvailable:true as const}:{},...r.unfulfilledCancellationAvailable===true?{unfulfilledCancellationAvailable:true as const}:{},...r.workTimeAvailable===true?{workTimeAvailable:true as const}:{},...r.workBoundaryAvailable===true?{workBoundaryAvailable:true as const}:{},...r.workStartAvailable===true?{workStartAvailable:true as const}:{},...r.workEndAvailable===true?{workEndAvailable:true as const}:{},...r.mobileDepartureAvailable===true?{mobileDepartureAvailable:true as const}:{},...r.reviewOutcomeAvailable===true?{reviewOutcomeAvailable:true as const}:{},...r.reviewHistoryAvailable===true?{reviewHistoryAvailable:true as const}:{},...r.maintenanceFollowUpAvailable===true?{maintenanceFollowUpAvailable:true as const}:{},...r.invoicePreparationAvailable===true?{invoicePreparationAvailable:true as const}:{},...r.googleCalendarAvailable===true?{googleCalendarAvailable:true as const}:{},...r.invoiceDraftsAvailable===true?{invoiceDraftsAvailable:true as const}:{},...r.dropoffCustodyAvailable===true?{dropoffCustodyAvailable:true as const}:{},...r.dropoffPolicyRevisionAvailable===true?{dropoffPolicyRevisionAvailable:true as const}:{},context:Object.freeze({...workspace,...v.writeState==='ready'?{writeState:'ready' as const,recoveryEpoch:v.recoveryEpoch as string}:{writeState:'paused' as const,recoveryEpoch:null}}),binding:r.binding});
- }catch(e){failure(e,'unavailable');}},
+ async workspace(proof: Proof, signal: AbortSignal) {
+  try {
+   const { status, value, binding, workspaceCapabilities } = await postScheduling('workspace', {}, proof, signal);
+   check(
+    status === 200 &&
+    exact(value, ['schemaVersion', 'businessId', 'operatorId', 'timezone', 'modeVersion', 'writeState', 'recoveryEpoch']) &&
+    typeof binding === 'string' && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(binding)
+   );
+   const { schemaVersion, businessId, operatorId, timezone, modeVersion, writeState, recoveryEpoch } = value;
+   const workspace = parseBookingWorkspace(
+    { schemaVersion, businessId, operatorId, timezone, modeVersion },
+    businessId as string,
+   );
+   check((writeState === 'ready' && uuid(recoveryEpoch)) || (writeState === 'paused' && recoveryEpoch === null));
+   const access = writeState === 'ready'
+    ? { writeState: 'ready' as const, recoveryEpoch: recoveryEpoch as string }
+    : { writeState: 'paused' as const, recoveryEpoch: null };
+   return Object.freeze({
+    ...workspaceCapabilities,
+    context: Object.freeze({ ...workspace, ...access }),
+    binding,
+   });
+  } catch (error) {
+   failure(error, 'unavailable');
+  }
+ },
  async reviewSlot(input:BookingConflictRequest,proof:Proof,signal:AbortSignal){let request:BookingConflictRequest;try{request=parseBookingConflictRequest(input);}catch{throw new SchedulingClientError('input');}try{const {businessId,...body}=request,r=await postScheduling('slot-review',body,proof,signal);check(r.status===200&&businessId===request.businessId);return parseBookingConflictReview(r.value,request);}catch(e){failure(e,'unavailable');}},
  async agreement(businessId:string,familyId:string,proof:Proof,signal:AbortSignal){try{check(uuid(businessId)&&uuid(familyId));const r=await postScheduling('agreement',{familyId},proof,signal);check(r.status===200);return parseBookingAgreement(r.value,businessId,familyId);}catch(e){failure(e,'unavailable');}},
  async resources(businessId:string,jobId:string,proof:Proof,signal:AbortSignal){try{check(uuid(businessId)&&uuid(jobId));const r=await postScheduling('resources',{jobId},proof,signal);check(r.status===200);return parseJobResources(r.value,businessId,jobId);}catch(e){failure(e,'unavailable');}},

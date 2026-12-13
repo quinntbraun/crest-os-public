@@ -18,6 +18,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
   financeAccounts:true,invoicePreparation:true,invoiceDrafts});
  let browser;
  const financeResponses=[],schedulingResponses=[];
+ let workspaceFinance;
  try{
   browser=await engine.launch();
   const context=await browser.newContext({ignoreHTTPSErrors:true,acceptDownloads:true,viewport:{width:390,height:844}});
@@ -26,6 +27,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
    const path=new URL(response.url()).pathname;
    if(path.startsWith('/api/business/finance-accounts/'))financeResponses.push([path,response.status()]);
    if(path.startsWith('/api/business/scheduling/'))schedulingResponses.push([path,response.status()]);
+   if(path==='/api/business/scheduling/workspace'&&response.ok())workspaceFinance=response.headers()['x-crest-finance-accounts'];
   });
   page.setDefaultTimeout(20000);
   const jobId=fixture.bookingRequest.jobId,job='/schedule?job='+jobId;
@@ -56,6 +58,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
   assert.equal(booked.value.state,'committed');
   await page.goto(fixture.origin+end);
   await expect(status).toContainText('Open a supported active job');
+  assert.equal(workspaceFinance,'1','An authenticated workspace advertises its configured finance service');
   const returnToJob=page.getByRole('link',{name:'Open saved job',exact:true});
   await expect(returnToJob).toHaveAttribute('href',job);
   await expect(page.getByRole('button',{name:'Reload saved work',exact:true})).toHaveClass('secondary');

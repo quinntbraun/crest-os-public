@@ -419,6 +419,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])test(name+'
   await expect(page.getByRole('region',{name:'Saved job context',exact:true})).toHaveCount(0);
   assert.equal(blockedReads,1);
   assert.equal(unexpectedDownloads,0);
+  assert.equal(
+   fixture.requests.some(request=>request.path==='/api/business/finance-accounts/context'),
+   false,
+   'Saved mileage must not probe an unavailable finance service',
+  );
  }catch(error){await diagnostic?.();throw error;}finally{
   await browser?.close();
   await fixture.close();

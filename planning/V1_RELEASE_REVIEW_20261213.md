@@ -58,6 +58,14 @@ An interrupted financial save must leave enough information to look up its outco
 
 `tests/unit/finance-pending-reference.test.ts` exercises 19 operations. The regression cases exposed seven paths that wrote extra fields before rejection and three credit or refund readers that accepted duplicate keys. The tests also cover malformed authority, valid recovery, loss of write access, invalid storage responses and attempts to replace an existing reference.
 
+### Mileage report availability
+
+The scheduling workspace advertises the existing finance service using the same authenticated response header as Settings. This is a discovery hint only. A mileage screen without the service can still show its saved history and offer the loaded CSV and JSON archive. If the service exists, PDF discovery checks the finance context and the file handoff independently checks current authority.
+
+A WebKit trace on a mileage-only installation showed a new session check followed by a failed finance context request when saved history appeared. The finance lookup finished during inspection of an existing correction. Holding its request until inspection began reproduced the failure. The browser test still requires no request during inspection and unchanged mileage evidence. It now also checks that this installation makes no finance context request. The completed-job exercise checks the positive case for an installation with finance.
+
+The scheduling client now maps all 27 workspace headers in one table. The tests check each header in isolation and cover unsupported values, body flags and unrelated headers. The 26 earlier header mappings were checked against the previous implementation.
+
 ### Browser test isolation
 
 The large contact review keeps the findings heading mounted during page changes. In a WebKit exercise with 100,000 generated contacts and 5.7 seconds of added response delay, the original focus assertion ran while the first 50 rows were still visible and the control was busy. The revised test waits for the next records within the review request window, then checks heading focus. It also checks the return to the first page. The same delayed exercise passed without changing the application or the keyboard requirement.
