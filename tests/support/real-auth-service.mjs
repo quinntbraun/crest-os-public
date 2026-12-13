@@ -21,13 +21,13 @@ export function authResult(result,stage) {
 const listen=server=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve(server.address().port));});
 const close=server=>new Promise(resolve=>{server.closeAllConnections();server.close(()=>resolve());});
 function docker(args, env = process.env) {
-  // On Windows the Docker Desktop bridge can still be attaching ports after
-  // the container starts. Keep this separate from the GoTrue health deadline.
-  const startingDesktop = process.platform === 'win32' && args[0] === 'start';
+  // On a busy Linux runner Docker can report a running process before the
+  // start command returns, just as on Desktop. Health and MFA checks stay separate.
+  const starting = args[0] === 'start';
   return execFileSync('docker', args, {
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
-    timeout: startingDesktop ? 60_000 : 20_000,
+    timeout: starting ? 60_000 : 20_000,
     maxBuffer: 128 * 1024,
   }).toString().trim();
 }

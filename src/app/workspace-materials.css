@@ -22,6 +22,7 @@ input::placeholder, textarea::placeholder { color:#646970; opacity:1; }
 }
 
 .workspace-header {
+  position:relative;
   background:linear-gradient(115deg, #121314 0%, #242629 68%, #17181a);
   padding-block-start:max(.4rem,env(safe-area-inset-top));
   padding-block-end:.4rem;
@@ -61,8 +62,15 @@ input::placeholder, textarea::placeholder { color:#646970; opacity:1; }
 }
 .workspace-menu summary::after { transition:transform var(--workspace-control-duration) var(--workspace-ease); }
 .workspace-menu[open] summary::after { transform:translateY(2px) rotate(225deg); }
+/* Anchor the panel to the header even when the summary wraps onto a new row. */
+.workspace-menu { position:static; }
 .workspace-menu nav {
-  max-height:min(40rem,calc(100dvh - 6rem - env(safe-area-inset-top) - max(1rem,var(--workspace-bottom-clearance,1rem))));
+  --menu-gutter:max(.625rem,env(safe-area-inset-left),env(safe-area-inset-right));
+  top:100%;
+  right:var(--menu-gutter);
+  width:min(20rem,100% - 2 * var(--menu-gutter));
+  /* Reserve the actual header and dock heights, but keep a full link tappable. */
+  max-height:clamp(min(7rem,50dvh),100dvh - 100% - max(.625rem,var(--workspace-bottom-clearance,0px)),40rem);
   overscroll-behavior:contain;
   border-radius:18px;
   border-color:transparent;

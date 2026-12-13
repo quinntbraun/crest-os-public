@@ -33,6 +33,46 @@ it('hides current-export metadata at a rate limit and rechecks the principal bef
  f.context.mockRejectedValueOnce(new SourceExportClientError('limited'));await f.c.prepare(f.first.files[0]!.partId);f.context.mockResolvedValueOnce({...current,actorId:randomUUID()});await f.c.continueLoading();
  expect(f.onAccessDenied).toHaveBeenCalledOnce();expect(f.c.view()).toMatchObject({files:[],packageInfo:null,prepared:null,canContinue:false});expect(f.api.receive).not.toHaveBeenCalled();
 });
+it('publishes a fresh loading state before waiting for authentication, including on reload', async () => {
+ const f=fixture();
+ const first=f.c.load();
+ const checking={
+  phase:'idle',busy:true,canLoad:false,canPrepare:false,
+  message:'Checking sign-in and the file list…',
+  files:[],packageInfo:null,prepared:null,loaded:0,total:null
+ };
+ expect(f.states.at(-1)).toMatchObject(checking);
+ await first;
+ expect(f.c.view().files).toHaveLength(7);
+ f.api.catalogue.mockResolvedValueOnce(f.first);
+ const prior=f.states.length;
+ const next=f.c.load();
+ expect(f.states[prior]).toMatchObject(checking);
+ expect(f.states.at(-1)).toMatchObject(checking);
+ await f.c.load();
+ await next;
+ expect(f.session).toHaveBeenCalledTimes(4);
+ expect(f.c.view()).toMatchObject({phase:'ready',busy:false,loaded:7,total:7});
+});
+it('replaces the prior save status while preparing another file or comparing local bytes', async () => {
+ const f=fixture();
+ await f.c.load();
+ await f.c.prepare(f.first.files[0]!.partId);
+ expect(f.c.view().canRequestSave).toBe(true);
+ const preparing=f.c.prepare(f.first.files[1]!.partId);
+ expect(f.states.at(-1)).toMatchObject({
+  busy:true, canRequestSave:false, prepared:null, message:'Checking the selected file…',
+ });
+ await preparing;
+ f.c.requestSave();
+ const comparing=f.c.compare(f.files);
+ expect(f.states.at(-1)).toMatchObject({
+  busy:true, canRequestSave:false, prepared:null, message:'Comparing files on this device…',
+ });
+ await comparing;
+ expect(f.c.view().files.every(file=>file.comparison==='matching')).toBe(true);
+ expect(f.api.receive).toHaveBeenCalledTimes(2);
+});
 function fixture(onAccessDenied=vi.fn()){
  const f=sourceExportDownloadFixture(),bodies=f.files.map((_,i)=>new Uint8Array(32).fill(65+i));for(const [i,file]of f.files.entries())file.sha256=createHash('sha256').update(bodies[i]!).digest('hex');for(const h of [f.header,f.first,f.second])h.manifestSha256=f.files.at(-1)!.sha256;
  const contextValue=parseSourceExportOwnerContext({schemaVersion:1,businessId:f.businessId,actorId:f.actorId,appReleaseId:'a'.repeat(40),profile:'crest.business-source-journal-bundle.v1',sourceSchemaVersion:43,writeState:'ready',recoveryEpoch:f.epoch}),proof={csrfToken:randomBytes(32).toString('base64url'),expiresAt:Date.now()+60000},session=vi.fn<typeof authentication.session>().mockResolvedValue(proof),context=vi.fn<typeof sourceExportOwnerContext>().mockResolvedValue(contextValue),states:SourceExportDownloadView[]=[];

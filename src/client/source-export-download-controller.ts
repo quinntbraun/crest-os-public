@@ -93,6 +93,17 @@ export const initialSourceExportDownloadView: SourceExportDownloadView = Object.
   canRequestSave: false,
   prepared: null,
 });
+const pendingMessages = {
+  load: 'Checking sign-in and the file list…',
+  continueLoading: 'Checking the next files…',
+  saveFolder: 'Choose a private folder for this export.',
+  prepare: 'Checking the selected file…',
+  listLogical: 'Checking the list of individual files…',
+  listOriginals: 'Checking the original file list…',
+  prepareOriginalBatch: 'Checking original files for this ZIP…',
+  compareOriginalBatches: 'Comparing ZIPs on this device…',
+  compare: 'Comparing files on this device…',
+} as const;
 type Dependencies = {
   jobId: string;
   change: (view: SourceExportDownloadView) => void;
@@ -265,14 +276,28 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     api ??= apiFactory(next.businessId);
     return proof;
   }
-  async function run(work: (signal: AbortSignal) => Promise<void>, folder = false) {
+  async function run(operation: keyof typeof pendingMessages, work: (signal: AbortSignal) => Promise<void>) {
     if (!alive || active) return;
-    const controller = new AbortController(),
+    const folder = operation === 'saveFolder',
+      controller = new AbortController(),
       signal = AbortSignal.any([controller.signal, AbortSignal.timeout(folder ? 840000 : 90000)]);
     active = controller;
     savingFolder = folder;
-    emit();
     try {
+      // Clear the previous result before publishing the busy state. A replaced
+      // download is not an expired file, and a reload must hide the old inventory.
+      if (operation === 'load') {
+        reset();
+        phase = 'idle';
+      } else {
+        clearPrepared();
+        if (phase === 'prepared' || phase === 'requested') phase = 'ready';
+        if (operation === 'compare') comparison = undefined;
+        if (operation === 'compareOriginalBatches') originalComparison = undefined;
+      }
+      message = pendingMessages[operation];
+      emit();
+      live(signal);
       await work(signal);
     } catch (error) {
       if (alive && active === controller) {
@@ -331,10 +356,10 @@ export function createSourceExportDownloadController(deps: Dependencies) {
           ? await api!.catalogueBatch(request, proof, signal, pin)
           : [await api!.catalogue(request, proof, signal, pin)];
       live(signal);
-      for (const page of pages) {
-        builder.append(page);
-        emit();
-      }
+      // The response is one batch. Never display progress for a partially
+      // checked batch, even if an earlier page in the same response was valid.
+      for (const page of pages) builder.append(page);
+      emit();
     }
     if (!builder || !context) throw Error();
     inventory = builder.snapshot().forDownloadInventory();
@@ -346,10 +371,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
   return Object.freeze({
     view,
     load: () =>
-      run(async (signal) => {
-        reset();
-        phase = 'idle';
-        message = 'Checking sign-in and the file list…';
+      run('load', async (signal) => {
         const proof = await fresh(signal);
         live(signal);
         builder = createSourceExportInventoryBuilder(context!.businessId, deps.jobId);
@@ -360,7 +382,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
       }),
     continueLoading() {
       if (!view().canContinue) return Promise.resolve();
-      return run(async (signal) => {
+      return run('continueLoading', async (signal) => {
         if (limited) {
           await fresh(signal);
           live(signal);
@@ -384,10 +406,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
         client = api;
       if (!view().canPrepare || !view().folderAvailable || !current || !client || !pick)
         return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
-        message = 'Choose a private folder for this export.';
-        emit();
+      return run('saveFolder', async (signal) => {
         const result = await saveVerifiedFolder(
           group,
           pick,
@@ -420,14 +439,13 @@ export function createSourceExportDownloadController(deps: Dependencies) {
               (group === 'records'
                 ? 'record files. Save available original files separately.'
                 : 'original ZIPs. Pending uploads have no confirmed original.');
-      }, true);
+      });
     },
     prepare(partId: string) {
       if (!view().canPrepare) return Promise.resolve();
       const file = inventory?.files.find((f) => f.partId === partId);
       if (!file) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
+      return run('prepare', async (signal) => {
         const proof = await fresh(signal);
         live(signal);
         save ??= saveFactory(emit);
@@ -444,8 +462,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     listLogical() {
       if (!view().canPrepare || !view().currentFormat) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
+      return run('listLogical', async (signal) => {
         await fresh(signal);
         live(signal);
         logicalReader ??= (deps.logical ?? createCurrentSourceFileReader)(inventory!, api!);
@@ -463,8 +480,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     prepareLogical(name: string) {
       if (!view().canPrepare || !view().currentFormat) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
+      return run('prepare', async (signal) => {
         await fresh(signal);
         live(signal);
         logicalReader ??= (deps.logical ?? createCurrentSourceFileReader)(inventory!, api!);
@@ -486,8 +502,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     listOriginals() {
       if (!view().canPrepare || !view().originals?.supported) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
+      return run('listOriginals', async (signal) => {
         await fresh(signal);
         live(signal);
         logicalReader ??= (deps.logical ?? createCurrentSourceFileReader)(inventory!, api!);
@@ -512,8 +527,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     prepareOriginalBatch(ordinal: number) {
       if (!view().canPrepare || !originalReader) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
+      return run('prepareOriginalBatch', async (signal) => {
         await fresh(signal);
         live(signal);
         originalSave ??= (deps.originalSave ?? createOriginalExportBrowserSave)(emit);
@@ -540,9 +554,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     compareOriginalBatches(files: readonly File[]) {
       if (!view().canCompare || !originalReader) return Promise.resolve();
-      return run(async (signal) => {
-        clearPrepared();
-        originalComparison = undefined;
+      return run('compareOriginalBatches', async (signal) => {
         const result = await originalReader!.compare(files, signal);
         live(signal);
         originalComparison = result;
@@ -573,9 +585,7 @@ export function createSourceExportDownloadController(deps: Dependencies) {
     },
     compare(files: readonly File[]) {
       if (!view().canCompare) return Promise.resolve();
-      return run(async (signal) => {
-        comparison = undefined;
-        clearPrepared();
+      return run('compare', async (signal) => {
         const result = await local!.verify(files, signal);
         live(signal);
         comparison = result;
