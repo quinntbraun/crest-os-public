@@ -66,6 +66,12 @@ A WebKit trace on a mileage-only installation showed a new session check followe
 
 The scheduling client now maps all 27 workspace headers in one table. The tests check each header in isolation and cover unsupported values, body flags and unrelated headers. The 26 earlier header mappings were checked against the previous implementation.
 
+### Fee review contrast
+
+On the 390 px fee review, the descriptions below “Bank & provider fees” and “Fees you paid” used `#65756c` on the workspace background `#f6f6f4`. Their contrast fell just below the 4.5 to 1 requirement. The shared fee and transfer styles now use the workspace’s secondary text color for those descriptions, status messages and amount notes. The standard theme gives about 6.16 to 1 against the same background.
+
+The existing registered fee journeys check the whole page at 390 and 1,440 px, then save a reviewed fee and confirm it in the fee history. A violation now reports the viewport, affected selectors and reason so a failed check can be reproduced directly.
+
 ### Browser test isolation
 
 The large contact review keeps the findings heading mounted during page changes. In a WebKit exercise with 100,000 generated contacts and 5.7 seconds of added response delay, the original focus assertion ran while the first 50 rows were still visible and the control was busy. The revised test waits for the next records within the review request window, then checks heading focus. It also checks the return to the first page. The same delayed exercise passed without changing the application or the keyboard requirement.
